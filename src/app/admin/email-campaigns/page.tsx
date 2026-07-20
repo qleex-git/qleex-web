@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { Plus, Mail } from 'lucide-react'
 import { formatDateTimeInTz } from '@/lib/format'
@@ -145,7 +146,7 @@ export default function AdminEmailCampaignsPage() {
           toolbar={filterBar}
           density="compact"
           ariaLabel="Email-рассылки"
-          emptyState={<div className="py-12 text-center text-text-muted">Нет рассылок в выбранном фильтре.</div>}
+          emptyState={<EmptyState size="inline" title="Нет рассылок в выбранном фильтре." />}
           renderCard={(c) => <CampaignCard key={c.id} campaign={c} onClick={() => router.push(`/admin/email-campaigns/${c.id}`)} />}
           renderTable={() => (
             <table className="w-full text-sm">

@@ -8,6 +8,7 @@ import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsFunnel } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { BookingFunnelCard } from '@/components/admin/BookingFunnelCard'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 export default function FunnelAnalyticsPage() {
   const range = useDateRange('30d')
@@ -15,7 +16,7 @@ export default function FunnelAnalyticsPage() {
 
   if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-text-muted">Нет данных</p>
+  if (!data) return <EmptyState size="inline" title="Нет данных" />
 
   return (
     <div className="space-y-6">
@@ -23,7 +24,7 @@ export default function FunnelAnalyticsPage() {
 
       <AnalyticsCard title="Воронка записи">
         {data.steps.length === 0 ? (
-          <p className="text-sm text-text-muted">Нет данных о воронке. Начните собирать события.</p>
+          <EmptyState size="inline" className="py-0" title="Нет данных о воронке. Начните собирать события." />
         ) : (
           <FunnelChart steps={data.steps} />
         )}

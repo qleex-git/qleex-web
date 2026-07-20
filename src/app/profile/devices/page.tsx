@@ -4,6 +4,7 @@ import { ArrowLeft, Smartphone, Trash2 } from 'lucide-react'
 import { useDevices, useRevokeDevice } from '@/hooks/useDevices'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { toast } from 'sonner'
 
 const PLATFORM_LABELS: Record<string, string> = {
@@ -47,15 +48,12 @@ export default function DevicesPage() {
           ))}
         </div>
       ) : devices.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 py-12 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
-            <Smartphone className="h-8 w-8 text-text-muted" />
-          </div>
-          <p className="font-medium">Нет доверенных устройств</p>
-          <p className="text-sm text-text-muted">
-            Устройство становится доверенным после оплаты сохранённой картой
-          </p>
-        </div>
+        <EmptyState
+          icon={<Smartphone className="h-8 w-8 text-text-muted" />}
+          iconClassName="flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted"
+          title="Нет доверенных устройств"
+          description="Устройство становится доверенным после оплаты сохранённой картой"
+        />
       ) : (
         <div className="space-y-3">
           {devices.map(device => (

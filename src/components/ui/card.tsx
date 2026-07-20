@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
@@ -22,13 +23,23 @@ const cardVariants = cva(
   }
 )
 
+/**
+ * `asChild` exists so a card can keep its own element semantics. A large share
+ * of the hand-rolled cards this primitive replaces are `<section>` wrappers
+ * around an `<h2>` — rendering them as `<div>` would silently delete sectioning
+ * elements from the a11y outline. Rather than fork the styling, the card
+ * forwards its classes onto the caller's element (same pattern as Button).
+ */
 function Card({
   className,
   variant = "default",
+  asChild = false,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof cardVariants>) {
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof cardVariants> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "div"
   return (
-    <div
+    <Comp
       data-slot="card"
       data-variant={variant}
       className={cn(cardVariants({ variant, className }))}

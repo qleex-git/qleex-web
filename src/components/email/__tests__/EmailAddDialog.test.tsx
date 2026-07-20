@@ -64,6 +64,25 @@ describe('EmailAddDialog', () => {
     expect(mocks.requestAdd).not.toHaveBeenCalled()
   })
 
+  it('associates the email error with the input via aria-describedby', async () => {
+    const user = userEvent.setup()
+    renderOpen()
+    const input = screen.getByTestId('email-add-input')
+    // Clean state: no error → no invalid/describedby noise.
+    expect(input).not.toHaveAttribute('aria-invalid')
+    expect(input).not.toHaveAttribute('aria-describedby')
+
+    await user.type(input, 'not-an-email')
+    await user.click(screen.getByTestId('email-add-submit'))
+
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('Введите корректный email')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    // The point of the exercise: the control POINTS at the message node.
+    expect(input.getAttribute('aria-describedby')).toBe(alert.id)
+    expect(alert.id).toBeTruthy()
+  })
+
   it('progresses to OTP step on successful requestAdd', async () => {
     mocks.requestAdd.mockResolvedValueOnce({ data: { success: true } })
     const user = userEvent.setup()

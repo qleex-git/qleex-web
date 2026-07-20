@@ -7,6 +7,7 @@ import { mastersApi } from '@/lib/api'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Loader2, Users, Clock } from 'lucide-react'
+import { EmptyState } from '@/components/shared/EmptyState'
 import type { MasterWaitlistEntry } from '@/types/api'
 
 interface MasterWaitlistSheetProps {
@@ -97,10 +98,13 @@ export function MasterWaitlistSheet({ open, onOpenChange, date, dateLabel }: Mas
             <Loader2 className="h-5 w-5 animate-spin text-text-muted" />
           </div>
         ) : !entries || entries.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-8 text-center" data-testid="master-waitlist-empty">
-            <Users className="h-8 w-8 text-text-placeholder" />
-            <p className="text-sm text-text-muted">В очереди на этот день никого нет.</p>
-          </div>
+          <EmptyState
+            data-testid="master-waitlist-empty"
+            size="inline"
+            className="py-8"
+            icon={<Users className="h-8 w-8 text-text-placeholder" />}
+            title="В очереди на этот день никого нет."
+          />
         ) : (
           <ul className="space-y-2" data-testid="master-waitlist-list">
             {entries.map((e) => {

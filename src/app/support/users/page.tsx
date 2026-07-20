@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Search } from 'lucide-react'
@@ -59,9 +60,10 @@ export default function SupportUsersPage() {
         items={rows}
         isLoading={isLoading}
         emptyState={
-          <div className="py-12 text-center text-text-muted">
-            {search ? 'Пользователи не найдены' : 'Введите запрос для поиска'}
-          </div>
+          <EmptyState
+            size="inline"
+            title={search ? 'Пользователи не найдены' : 'Введите запрос для поиска'}
+          />
         }
         toolbar={searchBar}
         density="compact"

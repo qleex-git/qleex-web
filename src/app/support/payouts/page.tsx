@@ -10,6 +10,7 @@ import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -84,7 +85,7 @@ export default function SupportPayoutsPage() {
       <DataSurface
         items={payouts}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-text-muted">Выплаты не найдены</div>}
+        emptyState={<EmptyState size="inline" title="Выплаты не найдены" />}
         toolbar={
           <FilterDrawer activeCount={activeFilterCount} mode="draft" onApply={applyFilters}
             onReset={() => { setMasterIdInput(''); setBookingIdInput(''); setParams({ masterId: undefined, bookingId: undefined, page: undefined }) }}>

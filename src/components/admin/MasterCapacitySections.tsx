@@ -6,6 +6,7 @@ import { analyticsApi } from '@/lib/admin-api'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { KPICard } from '@/components/admin/analytics/KPICard'
 import { formatKopecks } from '@/lib/format'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${v.toFixed(0)}%`)
 const mins = (v: number | null | undefined) => (v == null ? '—' : v < 60 ? `${v.toFixed(0)} мин` : `${(v / 60).toFixed(1)} ч`)
@@ -60,7 +61,7 @@ export function MasterCapacitySections({ masterId, from, to }: { masterId: strin
         {services.isLoading && shimmer}
         {services.isError && <p className="text-sm text-state-error">Не удалось загрузить услуги</p>}
         {!services.isLoading && !services.isError && (services.data?.services.length ?? 0) === 0 && (
-          <p className="text-sm text-text-muted">Нет данных</p>
+          <EmptyState size="inline" className="py-0" title="Нет данных" />
         )}
         {(services.data?.services.length ?? 0) > 0 && (
           <div className="overflow-x-auto">
@@ -92,7 +93,7 @@ export function MasterCapacitySections({ masterId, from, to }: { masterId: strin
         {peak.isLoading && shimmer}
         {peak.isError && <p className="text-sm text-state-error">Не удалось загрузить</p>}
         {!peak.isLoading && !peak.isError && (peak.data?.peakHours.length ?? 0) === 0 && (
-          <p className="text-sm text-text-muted">Нет данных</p>
+          <EmptyState size="inline" className="py-0" title="Нет данных" />
         )}
         {(peak.data?.peakHours.length ?? 0) > 0 && (
           <AnalyticsBarChart

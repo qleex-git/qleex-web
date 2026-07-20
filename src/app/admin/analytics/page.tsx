@@ -8,6 +8,7 @@ import { useAnalyticsOverview, useAnalyticsRealtime } from '@/hooks/admin/useAna
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { Users, CalendarDays, CheckCircle2, Sparkles, Activity } from 'lucide-react'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 export default function AnalyticsOverviewPage() {
   const range = useDateRange('30d')
@@ -16,7 +17,7 @@ export default function AnalyticsOverviewPage() {
 
   if (isLoading) return <AnalyticsSkeleton />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-text-muted">Нет данных</p>
+  if (!data) return <EmptyState size="inline" title="Нет данных" />
 
   return (
     <div className="space-y-6">

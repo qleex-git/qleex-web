@@ -7,6 +7,7 @@ import { supportApi } from '@/lib/admin-api'
 import { TicketList } from '@/components/shared/TicketList'
 import { TicketDetail } from '@/components/shared/TicketDetail'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { SplitViewLayout } from '@/components/layout/SplitViewLayout'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -99,7 +100,7 @@ function SupportTicketsContent() {
       <DataSurface
         items={tickets ?? []}
         isLoading={isLoading}
-        emptyState={<div className="py-16 text-center text-text-muted">Тикетов не найдено</div>}
+        emptyState={<EmptyState size="inline" className="py-16" title="Тикетов не найдено" />}
         toolbar={
           <FilterDrawer activeCount={activeFilterCount}>
             <select data-testid="status-filter" value={status} onChange={(e) => setParams({ status: e.target.value || undefined })}

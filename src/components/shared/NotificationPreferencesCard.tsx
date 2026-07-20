@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Send, Mail, Bell, CalendarPlus, Moon, AlertCircle } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Card } from '@/components/ui/card'
 import { useNotificationPreferences, useUpdateNotificationPreferences } from '@/hooks/useNotificationPreferences'
 import { usePushSubscription } from '@/hooks/usePushSubscription'
 import { isTelegramNotificationsEnabled, isPushEnabled } from '@/lib/features'
@@ -130,7 +131,7 @@ export function NotificationPreferencesCard() {
 
   if (isLoading || !prefs) {
     return (
-      <div className="rounded-2xl border bg-card divide-y">
+      <Card variant="flat" className="gap-0 divide-y">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={`skeleton-channel-${i}`} className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center gap-3">
@@ -143,7 +144,7 @@ export function NotificationPreferencesCard() {
             <Skeleton className="h-5 w-9 rounded-full" />
           </div>
         ))}
-      </div>
+      </Card>
     )
   }
 
@@ -185,7 +186,7 @@ export function NotificationPreferencesCard() {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border bg-card divide-y">
+      <Card variant="flat" className="gap-0 divide-y">
         {/* Telegram channel hidden behind a flag until Telegram delivery is live. */}
         {isTelegramNotificationsEnabled() && (
           <ChannelRow
@@ -215,10 +216,10 @@ export function NotificationPreferencesCard() {
             tooltip={pushTooltip}
           />
         )}
-      </div>
+      </Card>
 
       {/* Stage 5 — Тихие часы */}
-      <div data-testid="quiet-hours-section" className="rounded-2xl border bg-card">
+      <Card data-testid="quiet-hours-section" variant="flat" className="gap-0">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-tinted">
@@ -302,10 +303,10 @@ export function NotificationPreferencesCard() {
             </div>
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Stage 5 — Категории */}
-      <div className="rounded-2xl border bg-card divide-y">
+      <Card variant="flat" className="gap-0 divide-y">
         <div className="px-4 py-2">
           <p className="text-xs font-medium text-text-muted uppercase tracking-wider">Категории</p>
         </div>
@@ -323,7 +324,7 @@ export function NotificationPreferencesCard() {
             />
           )
         })}
-      </div>
+      </Card>
     </div>
   )
 }

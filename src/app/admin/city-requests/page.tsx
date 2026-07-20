@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { adminApi } from '@/lib/admin-api'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -74,7 +75,7 @@ export default function AdminCityRequestsPage() {
         isLoading={isLoading}
         density="compact"
         ariaLabel="Заявки на города вне платформы"
-        emptyState={<div className="py-12 text-center text-text-muted">Пока нет заявок из городов вне платформы</div>}
+        emptyState={<EmptyState size="inline" title="Пока нет заявок из городов вне платформы" />}
         renderCard={(m: AdminMasterModerationDto) => (
           <MobileDataCard
             key={m.id}

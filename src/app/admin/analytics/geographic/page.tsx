@@ -10,6 +10,7 @@ import { useGeographicAnalytics } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { formatKopecks } from '@/lib/format'
 import dynamic from 'next/dynamic'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 const AnalyticsBarChart = dynamic(
   () => import('@/components/admin/analytics/AnalyticsBarChart').then((m) => m.AnalyticsBarChart),
@@ -22,7 +23,7 @@ export default function GeographicPage() {
 
   if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-text-muted">Нет данных</p>
+  if (!data) return <EmptyState size="inline" title="Нет данных" />
 
   const totalBookings = data.cities.reduce((s, c) => s + c.bookings, 0)
   const totalMasters = data.cities.reduce((s, c) => s + c.masters, 0)

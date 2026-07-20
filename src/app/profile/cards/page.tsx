@@ -10,6 +10,7 @@ import { isAllowedPaymentUrl } from '@/hooks/usePayment'
 import { SavedCardItem } from '@/components/shared/SavedCardItem'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
+import { EmptyState } from '@/components/shared/EmptyState'
 import type { SavedPaymentMethod } from '@/types/api'
 
 const UNDO_WINDOW_MS = 5000
@@ -96,21 +97,18 @@ export default function CardsPage() {
           ))}
         </div>
       ) : cards.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 py-12 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
-            <CreditCard className="h-8 w-8 text-text-muted" />
-          </div>
-          <div>
-            <p className="font-medium">Нет сохранённых карт</p>
-            <p className="text-sm text-text-muted mt-1">
-              Добавьте карту для быстрой оплаты записей
-            </p>
-          </div>
-          <Button onClick={handleBind} disabled={bindCard.isPending}>
-            <Plus className="mr-2 h-4 w-4" />
-            Добавить карту
-          </Button>
-        </div>
+        <EmptyState
+          icon={<CreditCard className="h-8 w-8 text-text-muted" />}
+          iconClassName="flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted"
+          title="Нет сохранённых карт"
+          description="Добавьте карту для быстрой оплаты записей"
+          actions={
+            <Button className="mt-4" onClick={handleBind} disabled={bindCard.isPending}>
+              <Plus className="mr-2 h-4 w-4" />
+              Добавить карту
+            </Button>
+          }
+        />
       ) : (
         <div className="space-y-3">
           {cards.map(card => (

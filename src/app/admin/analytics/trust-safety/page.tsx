@@ -4,13 +4,14 @@ import { KPICard } from '@/components/admin/analytics/KPICard'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useTrustSafety } from '@/hooks/admin/useAnalytics'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 export default function TrustSafetyPage() {
   const { data, isLoading, isError, refetch } = useTrustSafety()
 
   if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-text-muted">Нет данных</p>
+  if (!data) return <EmptyState size="inline" title="Нет данных" />
 
   return (
     <div className="space-y-6">

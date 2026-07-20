@@ -17,6 +17,7 @@ import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -92,7 +93,7 @@ export default function AdminPaymentsPage() {
       <DataSurface
         items={payments ?? []}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-text-muted">Застрявших платежей нет</div>}
+        emptyState={<EmptyState size="inline" title="Застрявших платежей нет" />}
         toolbar={
           <FilterDrawer activeCount={hours !== 6 ? 1 : 0}>
             <div className="flex gap-1">

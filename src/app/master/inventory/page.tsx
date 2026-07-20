@@ -9,6 +9,7 @@ import { notFound } from 'next/navigation'
 import { mastersApi } from '@/lib/api'
 import { isInventoryEnabled } from '@/lib/features'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Card } from '@/components/ui/card'
 import { Field, FormInput, FormSelect } from '@/components/master/MasterForm'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { EmptyState } from '@/components/shared/EmptyState'
@@ -140,42 +141,44 @@ function ReceiveSection() {
   }
 
   return (
-    <section className="rounded-2xl border bg-card p-4">
-      <h2 className="mb-3 text-sm font-semibold text-foreground">Приёмка материалов</h2>
-      {activeItems.length === 0 ? (
-        <p className="text-sm text-text-muted">Сначала добавьте материалы во вкладке «Остатки»</p>
-      ) : (
-        <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-          <Select value={itemId} onValueChange={setItemId}>
-            <SelectTrigger aria-label="Материал" className="h-11 min-w-40">
-              <SelectValue placeholder="Материал…" />
-            </SelectTrigger>
-            <SelectContent>
-              {activeItems.map((i) => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <input type="number" inputMode="decimal" min="0" step="0.001" aria-label="Количество" placeholder="Кол-во" value={qty} onChange={(e) => setQty(e.target.value)} className="h-11 w-24 rounded-lg border border-border-rest px-2 text-sm" />
-          <input type="number" inputMode="decimal" min="0" step="0.01" aria-label="Цена за единицу, ₽" placeholder="Цена/ед, ₽" value={cost} onChange={(e) => setCost(e.target.value)} className="h-11 w-28 rounded-lg border border-border-rest px-2 text-sm" />
-          {/* "Без поставщика" is a re-selectable choice, not just a placeholder, so it
-              needs a non-empty sentinel — Radix rejects <SelectItem value="">. The
-              sentinel is mapped back to '' at the boundary so state stays identical. */}
-          <Select value={supplierId || NO_SUPPLIER} onValueChange={(v) => setSupplierId(v === NO_SUPPLIER ? '' : v)}>
-            <SelectTrigger aria-label="Поставщик" className="h-11">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NO_SUPPLIER}>Без поставщика</SelectItem>
-              {(suppliers ?? []).map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <input type="text" aria-label="Комментарий" placeholder="Комментарий" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
-          <button type="submit" disabled={receive.isPending || !itemId || !qty} className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
-            <Plus size={16} /> Принять
-          </button>
-        </form>
-      )}
-      <p className="mt-2 text-xs text-text-muted">Приёмка обновляет остаток и пересчитывает среднюю себестоимость (weighted-average).</p>
-    </section>
+    <Card asChild variant="flat" className="gap-0 p-4">
+      <section>
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Приёмка материалов</h2>
+        {activeItems.length === 0 ? (
+          <p className="text-sm text-text-muted">Сначала добавьте материалы во вкладке «Остатки»</p>
+        ) : (
+          <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
+            <Select value={itemId} onValueChange={setItemId}>
+              <SelectTrigger aria-label="Материал" className="h-11 min-w-40">
+                <SelectValue placeholder="Материал…" />
+              </SelectTrigger>
+              <SelectContent>
+                {activeItems.map((i) => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <input type="number" inputMode="decimal" min="0" step="0.001" aria-label="Количество" placeholder="Кол-во" value={qty} onChange={(e) => setQty(e.target.value)} className="h-11 w-24 rounded-lg border border-border-rest px-2 text-sm" />
+            <input type="number" inputMode="decimal" min="0" step="0.01" aria-label="Цена за единицу, ₽" placeholder="Цена/ед, ₽" value={cost} onChange={(e) => setCost(e.target.value)} className="h-11 w-28 rounded-lg border border-border-rest px-2 text-sm" />
+            {/* "Без поставщика" is a re-selectable choice, not just a placeholder, so it
+                needs a non-empty sentinel — Radix rejects <SelectItem value="">. The
+                sentinel is mapped back to '' at the boundary so state stays identical. */}
+            <Select value={supplierId || NO_SUPPLIER} onValueChange={(v) => setSupplierId(v === NO_SUPPLIER ? '' : v)}>
+              <SelectTrigger aria-label="Поставщик" className="h-11">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_SUPPLIER}>Без поставщика</SelectItem>
+                {(suppliers ?? []).map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <input type="text" aria-label="Комментарий" placeholder="Комментарий" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
+            <button type="submit" disabled={receive.isPending || !itemId || !qty} className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
+              <Plus size={16} /> Принять
+            </button>
+          </form>
+        )}
+        <p className="mt-2 text-xs text-text-muted">Приёмка обновляет остаток и пересчитывает среднюю себестоимость (weighted-average).</p>
+      </section>
+    </Card>
   )
 }
 
@@ -199,35 +202,37 @@ function SuppliersSection() {
   }
 
   return (
-    <section className="rounded-2xl border bg-card p-4">
-      <h2 className="mb-3 text-sm font-semibold text-foreground">Поставщики</h2>
-      <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">
-        <input type="text" aria-label="Название поставщика" placeholder="Название" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} className="h-11 min-w-40 rounded-lg border border-border-rest px-2 text-sm" />
-        <input type="text" aria-label="Контакт" placeholder="Контакт (тел./e-mail)" value={contact} maxLength={200} onChange={(e) => setContact(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
-        <button type="submit" disabled={create.isPending || !name.trim()} className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
-          <Plus size={16} /> Добавить
-        </button>
-      </form>
-      {isLoading ? (
-        <p className="text-sm text-text-muted">Загрузка…</p>
-      ) : !data || data.length === 0 ? (
-        <p className="text-sm text-text-muted">Пока нет поставщиков</p>
-      ) : (
-        <ul className="divide-y divide-border-rest">
-          {data.map((s) => (
-            <li key={s.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-              <div className="min-w-0">
-                <span className="font-medium text-foreground">{s.name}</span>
-                {s.contact && <span className="ml-2 text-text-muted">{s.contact}</span>}
-              </div>
-              <button type="button" onClick={() => remove.mutate(s.id)} disabled={remove.isPending} aria-label="Удалить поставщика" className="text-text-muted hover:text-state-error disabled:opacity-50">
-                <Trash2 size={16} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <Card asChild variant="flat" className="gap-0 p-4">
+      <section>
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Поставщики</h2>
+        <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">
+          <input type="text" aria-label="Название поставщика" placeholder="Название" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} className="h-11 min-w-40 rounded-lg border border-border-rest px-2 text-sm" />
+          <input type="text" aria-label="Контакт" placeholder="Контакт (тел./e-mail)" value={contact} maxLength={200} onChange={(e) => setContact(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
+          <button type="submit" disabled={create.isPending || !name.trim()} className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
+            <Plus size={16} /> Добавить
+          </button>
+        </form>
+        {isLoading ? (
+          <p className="text-sm text-text-muted">Загрузка…</p>
+        ) : !data || data.length === 0 ? (
+          <p className="text-sm text-text-muted">Пока нет поставщиков</p>
+        ) : (
+          <ul className="divide-y divide-border-rest">
+            {data.map((s) => (
+              <li key={s.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                <div className="min-w-0">
+                  <span className="font-medium text-foreground">{s.name}</span>
+                  {s.contact && <span className="ml-2 text-text-muted">{s.contact}</span>}
+                </div>
+                <button type="button" onClick={() => remove.mutate(s.id)} disabled={remove.isPending} aria-label="Удалить поставщика" className="text-text-muted hover:text-state-error disabled:opacity-50">
+                  <Trash2 size={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </Card>
   )
 }
 
@@ -243,38 +248,40 @@ const MOVEMENT_LABELS: Record<string, string> = {
 function MovementsSection() {
   const { data, isLoading, isError } = useInventoryMovements()
   return (
-    <section className="rounded-2xl border bg-card p-4">
-      <h2 className="mb-3 text-sm font-semibold text-foreground">Движения остатков</h2>
-      {isLoading ? (
-        <p className="text-sm text-text-muted">Загрузка…</p>
-      ) : isError ? (
-        <p className="text-sm text-text-muted">Не удалось загрузить движения</p>
-      ) : !data || data.length === 0 ? (
-        <p className="text-sm text-text-muted">Пока нет движений по складу</p>
-      ) : (
-        <ul className="divide-y divide-border-rest">
-          {data.map((m) => {
-            const up = m.quantityDeltaMilliunits >= 0
-            return (
-              <li key={m.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-                <div className="min-w-0">
-                  <span className="font-medium text-foreground">{m.itemName}</span>
-                  <span className="ml-2 text-xs text-text-muted">
-                    {MOVEMENT_LABELS[m.type] ?? m.type} · {formatDateTime(m.createdAt)}
-                  </span>
-                </div>
-                <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums">
-                  <span className={cn('font-medium', up ? 'text-state-success' : 'text-state-error')}>
-                    {up ? '+' : '−'}{fmtUnits(Math.abs(m.quantityDeltaMilliunits))}
-                  </span>
-                  <span className="text-text-muted">ост. {fmtUnits(m.balanceAfterMilliunits)}</span>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </section>
+    <Card asChild variant="flat" className="gap-0 p-4">
+      <section>
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Движения остатков</h2>
+        {isLoading ? (
+          <p className="text-sm text-text-muted">Загрузка…</p>
+        ) : isError ? (
+          <p className="text-sm text-text-muted">Не удалось загрузить движения</p>
+        ) : !data || data.length === 0 ? (
+          <p className="text-sm text-text-muted">Пока нет движений по складу</p>
+        ) : (
+          <ul className="divide-y divide-border-rest">
+            {data.map((m) => {
+              const up = m.quantityDeltaMilliunits >= 0
+              return (
+                <li key={m.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                  <div className="min-w-0">
+                    <span className="font-medium text-foreground">{m.itemName}</span>
+                    <span className="ml-2 text-xs text-text-muted">
+                      {MOVEMENT_LABELS[m.type] ?? m.type} · {formatDateTime(m.createdAt)}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums">
+                    <span className={cn('font-medium', up ? 'text-state-success' : 'text-state-error')}>
+                      {up ? '+' : '−'}{fmtUnits(Math.abs(m.quantityDeltaMilliunits))}
+                    </span>
+                    <span className="text-text-muted">ост. {fmtUnits(m.balanceAfterMilliunits)}</span>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+    </Card>
   )
 }
 
@@ -337,7 +344,7 @@ function ItemsSection() {
   const saving = create.isPending || update.isPending
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-card p-4 sm:p-6 space-y-4">
+    <Card variant="flat" className="gap-0 p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold text-foreground">Материалы</h2>
@@ -412,8 +419,8 @@ function ItemsSection() {
       ) : (
         <div className="space-y-2">
           {items.map((it) => (
-            <div key={it.id} data-testid={`master-inventory-item-${it.id}`}
-              className="flex items-center gap-3 rounded-2xl border border-border-rest bg-card p-4">
+            <Card key={it.id} variant="flat" data-testid={`master-inventory-item-${it.id}`}
+              className="flex-row items-center gap-3 p-4">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="font-display text-sm font-semibold text-foreground truncate">{it.name}</p>
@@ -438,7 +445,7 @@ function ItemsSection() {
                   <Trash2 size={16} />
                 </button>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}
@@ -463,7 +470,7 @@ function ItemsSection() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </Card>
   )
 }
 
@@ -483,7 +490,7 @@ function ServicesBomSection() {
   const [expanded, setExpanded] = useState<string | null>(null)
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-card p-4 sm:p-6 space-y-4">
+    <Card variant="flat" className="gap-0 p-4 sm:p-6 space-y-4">
       <div>
         <h2 className="text-base font-semibold text-foreground">Состав услуг</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">Какие материалы и сколько списывается за услугу</p>
@@ -510,7 +517,7 @@ function ServicesBomSection() {
           ))}
         </div>
       )}
-    </div>
+    </Card>
   )
 }
 

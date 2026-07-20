@@ -13,6 +13,8 @@ import {
 import { formatKopecks, formatDateTime } from '@/lib/format'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { EmptyState } from '@/components/shared/EmptyState'
+import { Card } from '@/components/ui/card'
 import type { ExpenseCategory, FinanceJournalEntry, JournalEntryType } from '@/types/api'
 
 const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
@@ -169,36 +171,38 @@ function PnlWaterfall(
     { label: 'Чистыми', value: net, kind: 'net', filter: 'ALL' },
   ] as const
   return (
-    <section className="rounded-2xl border bg-card p-4">
-      <h2 className="mb-3 text-sm font-semibold text-foreground">Откуда прибыль</h2>
-      <div className="space-y-1">
-        {rows.map((r) => {
-          const pct = Math.min(100, (Math.abs(r.value) / base) * 100)
-          const color = r.kind === 'in' ? 'bg-[var(--color-state-success)]' : r.kind === 'out' ? 'bg-[var(--color-state-error)]' : net >= 0 ? 'bg-[var(--raw-violet)]' : 'bg-[var(--color-state-error)]'
-          const strong = r.kind === 'net'
-          return (
-            <button
-              key={r.label}
-              type="button"
-              onClick={() => onDrill(r.filter)}
-              aria-pressed={active === r.filter}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-lg px-1 py-1 text-left transition hover:bg-surface-tinted/40',
-                active === r.filter && 'bg-surface-tinted/60',
-              )}
-            >
-              <span className={cn('w-28 shrink-0 text-xs', strong ? 'font-semibold text-foreground' : 'text-text-muted')}>{r.label}</span>
-              <div className="h-5 flex-1 overflow-hidden rounded bg-surface-tinted/40">
-                <div className={cn('h-5 rounded', color)} style={{ width: `${pct}%` }} />
-              </div>
-              <span className={cn('w-24 shrink-0 text-right text-xs tabular-nums', strong ? 'font-semibold text-foreground' : 'text-text-muted')}>
-                {r.kind === 'out' ? '−' : ''}{formatKopecks(Math.abs(r.value))}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-    </section>
+    <Card asChild variant="flat" className="gap-0 p-4">
+      <section>
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Откуда прибыль</h2>
+        <div className="space-y-1">
+          {rows.map((r) => {
+            const pct = Math.min(100, (Math.abs(r.value) / base) * 100)
+            const color = r.kind === 'in' ? 'bg-[var(--color-state-success)]' : r.kind === 'out' ? 'bg-[var(--color-state-error)]' : net >= 0 ? 'bg-[var(--raw-violet)]' : 'bg-[var(--color-state-error)]'
+            const strong = r.kind === 'net'
+            return (
+              <button
+                key={r.label}
+                type="button"
+                onClick={() => onDrill(r.filter)}
+                aria-pressed={active === r.filter}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-lg px-1 py-1 text-left transition hover:bg-surface-tinted/40',
+                  active === r.filter && 'bg-surface-tinted/60',
+                )}
+              >
+                <span className={cn('w-28 shrink-0 text-xs', strong ? 'font-semibold text-foreground' : 'text-text-muted')}>{r.label}</span>
+                <div className="h-5 flex-1 overflow-hidden rounded bg-surface-tinted/40">
+                  <div className={cn('h-5 rounded', color)} style={{ width: `${pct}%` }} />
+                </div>
+                <span className={cn('w-24 shrink-0 text-right text-xs tabular-nums', strong ? 'font-semibold text-foreground' : 'text-text-muted')}>
+                  {r.kind === 'out' ? '−' : ''}{formatKopecks(Math.abs(r.value))}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+    </Card>
   )
 }
 
@@ -218,28 +222,30 @@ function TrendSection() {
   const first = data[0]
   const last = data[data.length - 1]
   return (
-    <section className="rounded-2xl border bg-card p-4">
-      <h2 className="mb-3 text-sm font-semibold text-foreground">Чистая прибыль · {data.length} мес</h2>
-      <div className="flex h-24 items-end gap-1">
-        {data.map((p) => {
-          const h = Math.max(2, Math.round((Math.abs(p.netProfitKopecks) / maxAbs) * 100))
-          const pos = p.netProfitKopecks >= 0
-          return (
-            <div
-              key={p.month}
-              className="flex flex-1 flex-col justify-end"
-              title={`${monthLabel(p.month)}: ${formatKopecks(p.netProfitKopecks)}`}
-            >
-              <div className={cn('w-full rounded-t', pos ? 'bg-[var(--color-state-success)]' : 'bg-[var(--color-state-error)]')} style={{ height: `${h}%` }} />
-            </div>
-          )
-        })}
-      </div>
-      <div className="mt-1 flex justify-between text-2xs text-text-muted">
-        <span>{first ? monthLabel(first.month) : ''}</span>
-        <span className="font-medium text-foreground">{last ? formatKopecks(last.netProfitKopecks) : ''}</span>
-      </div>
-    </section>
+    <Card asChild variant="flat" className="gap-0 p-4">
+      <section>
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Чистая прибыль · {data.length} мес</h2>
+        <div className="flex h-24 items-end gap-1">
+          {data.map((p) => {
+            const h = Math.max(2, Math.round((Math.abs(p.netProfitKopecks) / maxAbs) * 100))
+            const pos = p.netProfitKopecks >= 0
+            return (
+              <div
+                key={p.month}
+                className="flex flex-1 flex-col justify-end"
+                title={`${monthLabel(p.month)}: ${formatKopecks(p.netProfitKopecks)}`}
+              >
+                <div className={cn('w-full rounded-t', pos ? 'bg-[var(--color-state-success)]' : 'bg-[var(--color-state-error)]')} style={{ height: `${h}%` }} />
+              </div>
+            )
+          })}
+        </div>
+        <div className="mt-1 flex justify-between text-2xs text-text-muted">
+          <span>{first ? monthLabel(first.month) : ''}</span>
+          <span className="font-medium text-foreground">{last ? formatKopecks(last.netProfitKopecks) : ''}</span>
+        </div>
+      </section>
+    </Card>
   )
 }
 
@@ -275,79 +281,81 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
   }
 
   return (
-    <section className="rounded-2xl border bg-card p-4">
-      <h2 className="mb-3 text-sm font-semibold text-foreground">Расходы</h2>
+    <Card asChild variant="flat" className="gap-0 p-4">
+      <section>
+        <h2 className="mb-3 text-sm font-semibold text-foreground">Расходы</h2>
 
-      <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">
-        <Select value={category} onValueChange={(v) => setCategory(v as ExpenseCategory)}>
-          <SelectTrigger aria-label="Категория расхода" className="h-11">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {categories.map((c) => (
-              <SelectItem key={c} value={c}>{CATEGORY_LABELS[c]}</SelectItem>
+        <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">
+          <Select value={category} onValueChange={(v) => setCategory(v as ExpenseCategory)}>
+            <SelectTrigger aria-label="Категория расхода" className="h-11">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((c) => (
+                <SelectItem key={c} value={c}>{CATEGORY_LABELS[c]}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <input
+            type="number"
+            inputMode="decimal"
+            aria-label="Сумма расхода, ₽"
+            min="0"
+            step="0.01"
+            placeholder="Сумма, ₽"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="h-11 w-28 rounded-lg border border-border-rest px-2 text-sm"
+          />
+          <input
+            type="text"
+            aria-label="Комментарий к расходу"
+            placeholder="Комментарий"
+            value={note}
+            maxLength={300}
+            onChange={(e) => setNote(e.target.value)}
+            className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={create.isPending || !amount}
+            className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50"
+          >
+            <Plus size={16} /> Добавить
+          </button>
+        </form>
+
+        {isLoading ? (
+          <p className="text-sm text-text-muted">Загрузка…</p>
+        ) : !data || data.length === 0 ? (
+          <p className="text-sm text-text-muted">Нет расходов за выбранный период</p>
+        ) : (
+          <ul className="divide-y divide-border-rest">
+            {data.map((ex) => (
+              <li key={ex.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+                <div className="min-w-0">
+                  <span className="font-medium text-foreground">{CATEGORY_LABELS[ex.category]}</span>
+                  {ex.note && <span className="ml-2 text-text-muted">{ex.note}</span>}
+                  <span className="ml-2 text-xs text-text-muted">{formatDateTime(ex.incurredAt)}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="font-medium text-state-error">−{formatKopecks(ex.amountKopecks)}</span>
+                  <button
+                    type="button"
+                    onClick={() => remove.mutate(ex.id)}
+                    disabled={remove.isPending}
+                    aria-label="Удалить расход"
+                    className="text-text-muted hover:text-state-error disabled:opacity-50"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </li>
             ))}
-          </SelectContent>
-        </Select>
-        <input
-          type="number"
-          inputMode="decimal"
-          aria-label="Сумма расхода, ₽"
-          min="0"
-          step="0.01"
-          placeholder="Сумма, ₽"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          className="h-11 w-28 rounded-lg border border-border-rest px-2 text-sm"
-        />
-        <input
-          type="text"
-          aria-label="Комментарий к расходу"
-          placeholder="Комментарий"
-          value={note}
-          maxLength={300}
-          onChange={(e) => setNote(e.target.value)}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm"
-        />
-        <button
-          type="submit"
-          disabled={create.isPending || !amount}
-          className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50"
-        >
-          <Plus size={16} /> Добавить
-        </button>
-      </form>
-
-      {isLoading ? (
-        <p className="text-sm text-text-muted">Загрузка…</p>
-      ) : !data || data.length === 0 ? (
-        <p className="text-sm text-text-muted">Нет расходов за выбранный период</p>
-      ) : (
-        <ul className="divide-y divide-border-rest">
-          {data.map((ex) => (
-            <li key={ex.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-              <div className="min-w-0">
-                <span className="font-medium text-foreground">{CATEGORY_LABELS[ex.category]}</span>
-                {ex.note && <span className="ml-2 text-text-muted">{ex.note}</span>}
-                <span className="ml-2 text-xs text-text-muted">{formatDateTime(ex.incurredAt)}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="font-medium text-state-error">−{formatKopecks(ex.amountKopecks)}</span>
-                <button
-                  type="button"
-                  onClick={() => remove.mutate(ex.id)}
-                  disabled={remove.isPending}
-                  aria-label="Удалить расход"
-                  className="text-text-muted hover:text-state-error disabled:opacity-50"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+          </ul>
+        )}
+      </section>
+    </Card>
   )
 }
 
@@ -394,17 +402,19 @@ function JournalSection({ from, to, filter, onClear }: { from: string; to: strin
         <span className="font-semibold text-foreground">Итого {formatKopecks(totalIn - totalOut)}</span>
       </div>
       {entries.length === 0 ? (
-        <div className="flex flex-col items-center py-8 text-center">
-          <Wallet2 size={28} className="mb-2 text-foreground/20" />
-          <p className="text-sm font-medium text-foreground/60">
-            {filter === 'ALL' ? 'Пока нет операций' : 'Нет операций по этому фильтру'}
-          </p>
-          <p className="mt-1 text-xs text-text-muted">
-            {filter === 'ALL'
+        <EmptyState
+          size="inline"
+          className="py-8"
+          icon={<Wallet2 size={28} className="text-foreground/20" />}
+          title={filter === 'ALL' ? 'Пока нет операций' : 'Нет операций по этому фильтру'}
+          titleClassName="text-sm font-medium text-foreground/60"
+          description={
+            filter === 'ALL'
               ? 'Завершите запись или добавьте расход — операции появятся здесь'
-              : 'Сбросьте фильтр, чтобы увидеть все операции'}
-          </p>
-        </div>
+              : 'Сбросьте фильтр, чтобы увидеть все операции'
+          }
+          descriptionClassName="mt-1 text-xs text-text-muted"
+        />
       ) : (
         <ul className="divide-y divide-border-rest">
           {entries.map((e, i) => (
@@ -443,13 +453,15 @@ function JournalRow({ entry }: { entry: FinanceJournalEntry }) {
 
 function SectionShell({ title, children, id, action }: { title: string; children: React.ReactNode; id?: string; action?: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-4 rounded-2xl border bg-card p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
+    <Card asChild variant="flat" className="scroll-mt-4 gap-0 p-4">
+      <section id={id}>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+          {action}
+        </div>
+        {children}
+      </section>
+    </Card>
   )
 }
 

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { analyticsApi } from '@/lib/admin-api'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { formatKopecks } from '@/lib/format'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 const AnalyticsBarChart = dynamic(
   () => import('@/components/admin/analytics/AnalyticsBarChart').then((m) => m.AnalyticsBarChart),
@@ -26,7 +27,7 @@ export function BookingSourceCard({ from, to }: { from: string; to: string }) {
     <AnalyticsCard title="Источники записей">
       {isLoading && <div className="h-40 rounded-xl motion-shimmer" />}
       {isError && <p className="text-sm text-state-error">Не удалось загрузить</p>}
-      {data && data.bySource.length === 0 && <p className="text-sm text-text-muted">Нет данных</p>}
+      {data && data.bySource.length === 0 && <EmptyState size="inline" className="py-0" title="Нет данных" />}
       {data && data.bySource.length > 0 && (
         <>
           <AnalyticsBarChart

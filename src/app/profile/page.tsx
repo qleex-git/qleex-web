@@ -5,6 +5,7 @@ import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { isTelegramNotificationsEnabled, isPhoneAuthEnabled } from '@/lib/features'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Card } from '@/components/ui/card'
 import Link from 'next/link'
 import {
   LogOut, ChevronRight, Pencil, LayoutDashboard, Briefcase,
@@ -47,14 +48,14 @@ const ROLE_LABEL: Record<string, string> = {
 function ProfileSkeleton() {
   return (
     <div data-testid="profile-skeleton" className="mx-auto max-w-2xl px-5 pt-8 sm:px-8 lg:max-w-4xl">
-      <div className="rounded-2xl border border-border-rest bg-card p-6 flex items-center gap-5">
+      <Card variant="flat" className="p-6 flex-row items-center gap-5">
         <div className="h-20 w-20 rounded-full motion-shimmer shrink-0" />
         <div className="flex-1 space-y-2.5">
           <div className="h-5 w-44 rounded-full motion-shimmer" />
           <div className="h-3.5 w-28 rounded-full motion-shimmer" />
           <div className="h-5 w-16 rounded-lg motion-shimmer" />
         </div>
-      </div>
+      </Card>
       <div className="mt-4 space-y-3">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="h-[72px] w-full rounded-2xl motion-shimmer" />
@@ -82,7 +83,7 @@ function NavCard({ href, icon: Icon, title, subtitle, onClick }: {
   onClick?: () => void
 }) {
   const inner = (
-    <div className="rounded-2xl border border-border-rest bg-card px-5 py-4 flex items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
+    <Card variant="flat" className="gap-0 px-5 py-4 flex-row items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
       <div className="flex items-center gap-3.5">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted">
           <Icon size={18} className="text-primary" />
@@ -93,7 +94,7 @@ function NavCard({ href, icon: Icon, title, subtitle, onClick }: {
         </div>
       </div>
       <ChevronRight size={16} className="text-text-muted" />
-    </div>
+    </Card>
   )
 
   if (onClick) return <button type="button" onClick={onClick} className="w-full text-left">{inner}</button>
@@ -148,7 +149,7 @@ export default function ProfilePage() {
       <PendingDeletionBanner user={user} />
 
       {/* ═══ USER CARD ═══ */}
-      <div className="rounded-2xl border border-border-rest bg-card p-6 flex items-center gap-5">
+      <Card variant="flat" className="p-6 flex-row items-center gap-5">
         <Avatar className="h-20 w-20 shrink-0">
           {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={displayName} />}
           <AvatarFallback className="bg-surface-tinted text-primary text-2xl font-bold">
@@ -179,7 +180,7 @@ export default function ProfilePage() {
         >
           <Pencil size={16} />
         </Link>
-      </div>
+      </Card>
 
       {/* ═══ АККАУНТ ═══ */}
       <SectionHeader>Аккаунт</SectionHeader>
@@ -265,7 +266,7 @@ export default function ProfilePage() {
             )}
             {isClient && (
               <CrossDomainLink targetCtx="master" path="/auth" className="block">
-                <div className="rounded-2xl border border-border-rest bg-card px-5 py-4 flex items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
+                <Card variant="flat" className="gap-0 px-5 py-4 flex-row items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
                   <div className="flex items-center gap-3.5">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-gold">
                       <Briefcase size={18} className="text-accent" />
@@ -276,7 +277,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
                   <ChevronRight size={16} className="text-text-muted" />
-                </div>
+                </Card>
               </CrossDomainLink>
             )}
             {/* Stage 2: «Выйти со всех устройств» здесь */}

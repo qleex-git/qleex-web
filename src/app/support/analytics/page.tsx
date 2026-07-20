@@ -7,6 +7,7 @@ import { AnalyticsLineChart } from '@/components/admin/analytics/AnalyticsLineCh
 import { AnalyticsPieChart } from '@/components/admin/analytics/AnalyticsPieChart'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Card } from '@/components/ui/card'
 
 export default function SupportAnalyticsPage() {
   const range = useDateRange('30d')
@@ -32,7 +33,7 @@ export default function SupportAnalyticsPage() {
     return (
       <div className="space-y-6">
         <PageHeader title="Аналитика поддержки" />
-        <div className="rounded-2xl border border-border-rest bg-card p-6 text-sm text-text-muted">Нет данных</div>
+        <Card variant="flat" className="gap-0 p-6 text-sm text-text-muted">Нет данных</Card>
       </div>
     )
   }
@@ -56,25 +57,25 @@ export default function SupportAnalyticsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border-rest bg-card p-5">
+        <Card variant="flat" className="gap-0 p-5">
           <h2 className="mb-3 text-sm font-semibold">Объём тикетов</h2>
           <AnalyticsLineChart
             data={data.timeline}
             xKey="date"
             lines={[{ dataKey: 'value', color: 'var(--color-primary)', name: 'Тикеты' }]}
           />
-        </div>
-        <div className="rounded-2xl border border-border-rest bg-card p-5">
+        </Card>
+        <Card variant="flat" className="gap-0 p-5">
           <h2 className="mb-3 text-sm font-semibold">По категориям</h2>
           <AnalyticsPieChart data={categoryData} />
-        </div>
+        </Card>
       </div>
 
       {severityData.length > 0 && (
-        <div className="rounded-2xl border border-border-rest bg-card p-5">
+        <Card variant="flat" className="gap-0 p-5">
           <h2 className="mb-3 text-sm font-semibold">По серьёзности</h2>
           <AnalyticsPieChart data={severityData} />
-        </div>
+        </Card>
       )}
 
       {/* Backlog */}
@@ -93,7 +94,7 @@ export default function SupportAnalyticsPage() {
       {data.agentWorkload.length > 0 && (
         <div>
           <h2 className="mb-3 text-sm font-semibold">Текущая нагрузка</h2>
-          <div className="overflow-x-auto rounded-2xl border border-border-rest bg-card">
+          <Card variant="flat" className="gap-0 overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-surface-tinted">
                 <tr>
@@ -114,7 +115,7 @@ export default function SupportAnalyticsPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Card>
         </div>
       )}
     </div>

@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { BookingChatViewer } from '@/components/admin/BookingChatViewer'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { SplitViewLayout } from '@/components/layout/SplitViewLayout'
@@ -94,7 +95,7 @@ function AdminBookingsContent() {
       <DataSurface
         items={filtered}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-text-muted">Записи не найдены</div>}
+        emptyState={<EmptyState size="inline" title="Записи не найдены" />}
         toolbar={filterBar}
         density="compact"
         ariaLabel="Записи"

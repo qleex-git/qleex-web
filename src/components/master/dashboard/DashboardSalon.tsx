@@ -11,6 +11,7 @@ import { useSalonStats } from '@/hooks/useSalonStats'
 import { useSalonMasters } from '@/hooks/useSalonMasters'
 import type { RevenueByDay } from '@/types/api'
 import { QuickAction, DeltaBadge } from './shared'
+import { Card } from '@/components/ui/card'
 import { MasterBreakdownTable } from './MasterBreakdownTable'
 import { ModerationBanner } from '@/components/master/ModerationBanner'
 import { useQuery } from '@tanstack/react-query'
@@ -115,7 +116,7 @@ export function DashboardSalon() {
         </div>
       ) : stats ? (
         <div data-testid="salon-dashboard-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-2xl border border-border-rest bg-card p-4">
+          <Card variant="flat" className="gap-0 p-4">
             <div className="flex items-center gap-2">
               <CalendarDays size={16} className="text-primary" />
               <p className="text-sm font-medium text-foreground/70">Записей</p>
@@ -125,9 +126,9 @@ export function DashboardSalon() {
               <DeltaBadge value={stats.deltaBookingsPercent} />
             </p>
             <p className="text-sm text-foreground/50">за период</p>
-          </div>
+          </Card>
 
-          <div className="rounded-2xl border border-border-rest bg-card p-4">
+          <Card variant="flat" className="gap-0 p-4">
             <div className="flex items-center gap-2">
               <TrendingUp size={16} className="text-accent" />
               <p className="text-sm font-medium text-foreground/70">Выручка</p>
@@ -138,9 +139,9 @@ export function DashboardSalon() {
             <p className="text-sm text-foreground/50">
               <DeltaBadge value={stats.deltaGmvPercent} />
             </p>
-          </div>
+          </Card>
 
-          <div className="rounded-2xl border border-border-rest bg-card p-4">
+          <Card variant="flat" className="gap-0 p-4">
             <div className="flex items-center gap-2">
               <TrendingUp size={16} className="text-state-success" />
               <p className="text-sm font-medium text-foreground/70">Завершено</p>
@@ -149,9 +150,9 @@ export function DashboardSalon() {
             <p className="text-sm text-foreground/50">
               {stats.completionRate != null ? `${Math.round(stats.completionRate)}%` : 'мало данных'}
             </p>
-          </div>
+          </Card>
 
-          <div className="rounded-2xl border border-border-rest bg-card p-4">
+          <Card variant="flat" className="gap-0 p-4">
             <div className="flex items-center gap-2">
               <Star size={16} className="text-accent" />
               <p className="text-sm font-medium text-foreground/70">Рейтинг</p>
@@ -166,7 +167,7 @@ export function DashboardSalon() {
             ) : (
               <p className="mt-2 text-sm text-foreground/50">Пока нет отзывов</p>
             )}
-          </div>
+          </Card>
         </div>
       ) : null}
 
@@ -220,53 +221,55 @@ export function DashboardSalon() {
           operational content (health · «По мастерам» · quick actions) so the salon cockpit leads with
           «что происходит», and «как дела» (the earnings chart) sits below the fold. ═══ */}
       {stats && (
-        <section className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-accent">
-                <TrendingUp size={16} />
+        <Card asChild variant="flat" className="gap-0 p-5 space-y-4">
+          <section>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-accent">
+                  <TrendingUp size={16} />
+                </div>
+                <h2 className="font-display text-base font-semibold text-foreground">Динамика</h2>
               </div>
-              <h2 className="font-display text-base font-semibold text-foreground">Динамика</h2>
-            </div>
-            <div className="flex gap-1" data-testid="chart-mode-toggle">
-              <button
-                onClick={() => setChartMode('revenue')}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                  chartMode === 'revenue' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'
-                }`}
-              >
-                Выручка
-              </button>
-              <button
-                onClick={() => setChartMode('bookings')}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                  chartMode === 'bookings' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'
-                }`}
-              >
-                Записи
-              </button>
-            </div>
-          </div>
-
-          <PeriodSelector value={period} onChange={handlePeriodChange} />
-
-          {hasNoBookings ? (
-            <div className="flex flex-col items-center py-8">
-              <CalendarDays size={24} className="mb-2 text-foreground/20" />
-              <p className="text-sm text-foreground/50">Нет записей за период</p>
-              <div className="mt-3 flex gap-2">
-                <Link href="/master/calendar" className="rounded-full border border-border-rest px-3 py-1.5 text-xs font-medium text-foreground/60 hover:bg-surface-tinted">
-                  Календарь
-                </Link>
-                <Link href="/master/services" className="rounded-full border border-border-rest px-3 py-1.5 text-xs font-medium text-foreground/60 hover:bg-surface-tinted">
-                  Услуги
-                </Link>
+              <div className="flex gap-1" data-testid="chart-mode-toggle">
+                <button
+                  onClick={() => setChartMode('revenue')}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    chartMode === 'revenue' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'
+                  }`}
+                >
+                  Выручка
+                </button>
+                <button
+                  onClick={() => setChartMode('bookings')}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    chartMode === 'bookings' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'
+                  }`}
+                >
+                  Записи
+                </button>
               </div>
             </div>
-          ) : (
-            <EarningsChart data={chartData} />
-          )}
-        </section>
+
+            <PeriodSelector value={period} onChange={handlePeriodChange} />
+
+            {hasNoBookings ? (
+              <div className="flex flex-col items-center py-8">
+                <CalendarDays size={24} className="mb-2 text-foreground/20" />
+                <p className="text-sm text-foreground/50">Нет записей за период</p>
+                <div className="mt-3 flex gap-2">
+                  <Link href="/master/calendar" className="rounded-full border border-border-rest px-3 py-1.5 text-xs font-medium text-foreground/60 hover:bg-surface-tinted">
+                    Календарь
+                  </Link>
+                  <Link href="/master/services" className="rounded-full border border-border-rest px-3 py-1.5 text-xs font-medium text-foreground/60 hover:bg-surface-tinted">
+                    Услуги
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <EarningsChart data={chartData} />
+            )}
+          </section>
+        </Card>
       )}
     </div>
   )

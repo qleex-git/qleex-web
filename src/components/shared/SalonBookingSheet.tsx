@@ -16,6 +16,7 @@ import { useAuthSheetStore } from '@/stores/auth-sheet'
 import { cn } from '@/lib/utils'
 import { Clock, User, ChevronLeft, Palmtree, CalendarDays } from 'lucide-react'
 import { toast } from 'sonner'
+import { EmptyState } from '@/components/shared/EmptyState'
 import type { SalonServiceOffering, SalonAnySlot } from '@/types/api'
 
 type Step = 'service' | 'master' | 'time' | 'confirm' | 'done'
@@ -393,11 +394,15 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
             )}
 
             {!slotsLoading && displaySlots.length === 0 && (
-              <div className="flex flex-col items-center py-8 text-center">
-                <CalendarDays size={28} className="text-foreground/20 mb-2" />
-                <p className="text-sm text-foreground/50">Нет свободных слотов на эту дату</p>
-                <p className="text-xs text-foreground/40 mt-1">Попробуйте другую дату или выберите «Любой мастер»</p>
-              </div>
+              <EmptyState
+                size="inline"
+                className="py-8"
+                icon={<CalendarDays size={28} className="text-foreground/20" />}
+                title="Нет свободных слотов на эту дату"
+                titleClassName="text-sm text-foreground/50"
+                description="Попробуйте другую дату или выберите «Любой мастер»"
+                descriptionClassName="text-xs text-foreground/40 mt-1"
+              />
             )}
 
             {displaySlots.length > 0 && (

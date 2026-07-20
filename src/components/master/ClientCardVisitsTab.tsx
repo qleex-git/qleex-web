@@ -5,6 +5,7 @@ import { CalendarDays, ChevronDown, User } from 'lucide-react'
 import { useClientVisits } from '@/hooks/useClientCrm'
 import { useSalonClientVisits } from '@/hooks/useSalonClientCrm'
 import { cn } from '@/lib/utils'
+import { EmptyState } from '@/components/shared/EmptyState'
 import type { ClientVisit } from '@/types/api'
 
 interface ClientCardVisitsTabProps {
@@ -50,10 +51,13 @@ export function ClientCardVisitsTab({ clientId, salonContext }: ClientCardVisits
 
   if (!visits || visits.length === 0) {
     return (
-      <div data-testid="visits-tab-empty" className="flex flex-col items-center justify-center py-12 text-center">
-        <CalendarDays size={36} className="text-foreground/20 mb-3" />
-        <p className="text-sm text-foreground/50">Нет визитов</p>
-      </div>
+      <EmptyState
+        data-testid="visits-tab-empty"
+        icon={<CalendarDays size={36} className="text-foreground/20" />}
+        iconClassName="mb-3"
+        title="Нет визитов"
+        titleClassName="text-sm text-foreground/50"
+      />
     )
   }
 

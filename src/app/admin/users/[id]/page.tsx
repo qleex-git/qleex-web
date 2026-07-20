@@ -6,6 +6,7 @@ import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Card } from '@/components/ui/card'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { StepUpModal } from '@/components/auth/StepUpModal'
@@ -103,9 +104,9 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     return (
       <div className="space-y-4">
         <Skeleton className="h-8 w-48" />
-        <div className="rounded-2xl border p-6 space-y-3">
+        <Card variant="flat" className="gap-0 p-6 space-y-3">
           {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-5 w-full" />)}
-        </div>
+        </Card>
       </div>
     )
   }
@@ -155,7 +156,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       />
 
       {/* Info */}
-      <div className="rounded-2xl border bg-card divide-y">
+      <Card variant="flat" className="gap-0 divide-y">
         <Row label="ID" value={<span className="font-mono text-sm">{user.id}</span>} />
         <Row
           label="Статус аккаунта"
@@ -203,7 +204,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           label="Дата регистрации"
           value={new Date(user.createdAt).toLocaleString('ru-RU')}
         />
-      </div>
+      </Card>
 
       {/* Account avatar (any user) — show + delete with reason. */}
       <AdminAvatarCard
@@ -216,7 +217,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 
       {/* Change role */}
       {canChangeUserRole(actorRole) && !isSelf && (
-        <div className="rounded-2xl border bg-card p-5 space-y-3">
+        <Card variant="flat" className="gap-0 p-5 space-y-3">
           <p className="font-semibold">Роль: <span className="text-primary">{user.role}</span></p>
           <div className="flex flex-wrap gap-2">
             {visibleRoles.map((r) => (
@@ -236,7 +237,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
               </Button>
             ))}
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Active sessions (Phase 2b) — only when the actor outranks the target (mirrors the backend
@@ -414,7 +415,7 @@ function PlatformFeeSection({
 
   return (
     <>
-      <div className="rounded-2xl border bg-card p-5 space-y-4">
+      <Card variant="flat" className="gap-0 p-5 space-y-4">
         <div className="space-y-3">
           <p className="font-semibold">Комиссия платформы</p>
           <div className="flex items-center gap-3">
@@ -494,7 +495,7 @@ function PlatformFeeSection({
             </Button>
           </div>
         </div>
-      </div>
+      </Card>
       <ReasonDialog
         open={feeReasonOpen}
         onOpenChange={setFeeReasonOpen}
@@ -557,7 +558,7 @@ function SessionsAdminSection({ userId }: { userId: string }) {
   })
 
   return (
-    <div className="rounded-2xl border bg-card p-5 space-y-3">
+    <Card variant="flat" className="gap-0 p-5 space-y-3">
       <div className="flex items-center justify-between">
         <p className="font-semibold">Активные сессии</p>
         {(sessions?.length ?? 0) > 0 && (
@@ -609,7 +610,7 @@ function SessionsAdminSection({ userId }: { userId: string }) {
         onPassed={stepUp.handlePassed}
         actionLabel="Управление сессиями"
       />
-    </div>
+    </Card>
   )
 }
 
@@ -628,7 +629,7 @@ function RoleExpirySection({ userId, currentExpiry }: { userId: string; currentE
   })
 
   return (
-    <div className="rounded-2xl border bg-card p-5 space-y-3">
+    <Card variant="flat" className="gap-0 p-5 space-y-3">
       <p className="font-semibold">Срок действия роли</p>
       <p className="text-xs text-text-muted">
         {currentExpiry
@@ -660,7 +661,7 @@ function RoleExpirySection({ userId, currentExpiry }: { userId: string; currentE
           mutate.mutateAsync({ value: p.value, reason })
         }}
       />
-    </div>
+    </Card>
   )
 }
 
@@ -678,7 +679,7 @@ function FeaturedSection({ masterProfileId, featured }: { masterProfileId: strin
   })
 
   return (
-    <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="featured-section">
+    <Card variant="flat" className="gap-0 p-5 space-y-3" data-testid="featured-section">
       <p className="font-semibold">Рекомендация</p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -700,7 +701,7 @@ function FeaturedSection({ masterProfileId, featured }: { masterProfileId: strin
           Обычный
         </Button>
       </div>
-    </div>
+    </Card>
   )
 }
 
@@ -729,7 +730,7 @@ function MasterBookingsSection({ masterId }: { masterId: string }) {
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
 
   return (
-    <div className="rounded-2xl border bg-card p-5 space-y-3">
+    <Card variant="flat" className="gap-0 p-5 space-y-3">
       <p className="font-semibold">Записи мастера</p>
       {isLoading ? (
         <p className="text-sm text-text-muted">Загрузка…</p>
@@ -756,7 +757,7 @@ function MasterBookingsSection({ masterId }: { masterId: string }) {
           })}
         </div>
       )}
-    </div>
+    </Card>
   )
 }
 

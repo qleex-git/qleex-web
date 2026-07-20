@@ -7,6 +7,7 @@ import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 import { useAnalyticsServices } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 export default function ServicesAnalyticsPage() {
   const range = useDateRange('30d')
@@ -14,7 +15,7 @@ export default function ServicesAnalyticsPage() {
 
   if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-text-muted">Нет данных</p>
+  if (!data) return <EmptyState size="inline" title="Нет данных" />
 
   return (
     <div className="space-y-6">
@@ -27,7 +28,7 @@ export default function ServicesAnalyticsPage() {
 
       <AnalyticsCard title="Популярные услуги">
         {data.topServices.length === 0 ? (
-          <p className="text-sm text-text-muted">Нет данных</p>
+          <EmptyState size="inline" className="py-0" title="Нет данных" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

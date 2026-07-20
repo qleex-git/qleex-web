@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -53,7 +54,7 @@ export default function SupportBookingsPage() {
       <DataSurface
         items={filtered}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-text-muted">Записи не найдены</div>}
+        emptyState={<EmptyState size="inline" title="Записи не найдены" />}
         density="compact"
         ariaLabel="Записи"
         toolbar={

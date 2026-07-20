@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { adminApi, handleStaffError, ADMIN_PAGE_SIZE, type StaffEntry, type StaffRoleGrant } from '@/lib/admin-api'
 import type { AdminUserDetail } from '@/types/admin'
 import { Input } from '@/components/ui/input'
+import { FormError } from '@/components/ui/form-error'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
@@ -211,6 +212,7 @@ function FieldDialog({ open, onOpenChange, title, description, label, type, plac
   const [value, setValue] = useState('')
   const err = value.length > 0 ? validate(value) : null
   const canSubmit = value.length > 0 && !err && !isPending
+  const errorId = 'field-dialog-input-error'
   return (
     <AlertDialog open={open} onOpenChange={(o) => { if (!o) setValue(''); onOpenChange(o) }}>
       <AlertDialogContent>
@@ -223,8 +225,13 @@ function FieldDialog({ open, onOpenChange, title, description, label, type, plac
               positive on the custom <Input> wrapper (rest of the codebase disables it the same way). */}
           {/* eslint-disable-next-line jsx-a11y/label-has-for */}
           <label htmlFor="field-dialog-input" className="text-sm font-medium text-foreground">{label}</label>
-          <Input id="field-dialog-input" type={type} value={value} placeholder={placeholder} onChange={(e) => setValue(e.target.value)} />
-          {err && <p className="text-xs text-state-error">{err}</p>}
+          <Input id="field-dialog-input" type={type} value={value} placeholder={placeholder} onChange={(e) => setValue(e.target.value)}
+            error={err} errorId={errorId} />
+          {/* This field re-validates on EVERY keystroke (password policy hints), so the
+              message must NOT be an assertive live region — it would interrupt the
+              screen-reader user on every character. `announce={false}` drops role="alert";
+              the message stays reachable via the input's aria-describedby. */}
+          <FormError id={errorId} announce={false} className="text-xs">{err}</FormError>
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => setValue('')}>Отмена</AlertDialogCancel>
@@ -271,6 +278,10 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
   const qc = useQueryClient()
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
+  // Blur-gated ("touched") so the explanation appears once the operator leaves the
+  // field — not on every keystroke. Keeps role="alert" honest (one announcement).
+  const [emailTouched, setEmailTouched] = useState(false)
+  const [nameTouched, setNameTouched] = useState(false)
   const [pwFor, setPwFor] = useState<StaffEntry | null>(null)
   const [emailFor, setEmailFor] = useState<StaffEntry | null>(null)
   const stepUp = useStepUp()
@@ -291,7 +302,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
 
   const create = useMutation({
     mutationFn: () => adminApi.createStaff(email.trim(), name.trim(), role),
-    onSuccess: () => { toast.success('Приглашение отправлено'); setEmail(''); setName(''); invalidate() },
+    onSuccess: () => { toast.success('Приглашение отправлено'); setEmail(''); setName(''); setEmailTouched(false); setNameTouched(false); invalidate() },
     onError: handleStaffError,
   })
   const changeEmail = useMutation({
@@ -307,6 +318,10 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
   })
 
   const canSubmit = isValidEmail(email) && name.trim().length > 0 && !create.isPending
+  // The submit button is disabled until both fields are valid; without a message that
+  // reads as a dead end for a screen-reader user, so surface the reason on blur.
+  const inviteEmailError = emailTouched && !isValidEmail(email) ? 'Некорректный email' : null
+  const inviteNameError = nameTouched && name.trim().length === 0 ? 'Укажите имя' : null
 
   return (
     <div className="space-y-4">
@@ -314,9 +329,21 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         <div className="mb-3 text-sm font-medium text-foreground">
           Пригласить {role === 'ADMIN' ? 'администратора' : 'саппорта'}
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Input placeholder="email@qleex.com" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Input placeholder="Имя" value={name} onChange={(e) => setName(e.target.value)} />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+          <div className="flex-1 space-y-1.5">
+            <Input placeholder="email@qleex.com" type="email" aria-label="Email сотрудника" value={email}
+              onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailTouched(false) }}
+              onBlur={() => setEmailTouched(true)}
+              error={inviteEmailError} errorId="staff-invite-email-error" />
+            <FormError id="staff-invite-email-error" className="text-xs">{inviteEmailError}</FormError>
+          </div>
+          <div className="flex-1 space-y-1.5">
+            <Input placeholder="Имя" aria-label="Имя сотрудника" value={name}
+              onChange={(e) => { setName(e.target.value); if (nameTouched) setNameTouched(false) }}
+              onBlur={() => setNameTouched(true)}
+              error={inviteNameError} errorId="staff-invite-name-error" />
+            <FormError id="staff-invite-name-error" className="text-xs">{inviteNameError}</FormError>
+          </div>
           <Button
             onClick={() => {
               setStepUpLabel('Пригласить сотрудника')

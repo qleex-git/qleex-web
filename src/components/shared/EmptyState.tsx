@@ -13,12 +13,22 @@ interface EmptyStateAction {
 }
 
 interface EmptyStateProps {
-  icon: React.ReactNode
+  /**
+   * Optional — `inline` empties (chart/table placeholders) carry no icon chip
+   * at all, and some compact callers only need the copy.
+   */
+  icon?: React.ReactNode
   title: string
   description?: string
   primaryAction?: EmptyStateAction
   secondaryAction?: EmptyStateAction
-  size?: 'default' | 'compact'
+  /**
+   * `default` / `compact` — the illustrated empty state (icon chip + display
+   * heading). `inline` — the muted one-liner used inside analytics cards,
+   * chart bodies and `DataSurface`'s `emptyState` slot: no chip, no display
+   * font, just centred `text-sm text-text-muted` copy.
+   */
+  size?: 'default' | 'compact' | 'inline'
   className?: string
   page?: string
   'data-testid'?: string
@@ -104,35 +114,45 @@ export function EmptyState({
     return btn
   }
 
+  const isInline = size === 'inline'
+
   return (
     <div
       data-testid={testId}
       className={cn(
         'relative flex flex-col items-center text-center',
-        size === 'default' ? 'py-12' : 'py-6',
+        size === 'compact' ? 'py-6' : 'py-12',
         className,
       )}
     >
       {decoration}
 
-      <div className={iconClassName ?? cn(
-        'flex items-center justify-center rounded-2xl bg-surface-tinted',
-        size === 'default' ? 'h-12 w-12' : 'h-10 w-10',
-      )}>
-        {icon}
-      </div>
+      {icon && (
+        isInline ? (
+          <span className={iconClassName ?? 'mb-2 text-text-muted'}>{icon}</span>
+        ) : (
+          <div className={iconClassName ?? cn(
+            'flex items-center justify-center rounded-2xl bg-surface-tinted',
+            size === 'default' ? 'h-12 w-12' : 'h-10 w-10',
+          )}>
+            {icon}
+          </div>
+        )
+      )}
 
       <p className={titleClassName ?? cn(
-        'font-display font-semibold mt-3',
-        size === 'default' ? 'text-base' : 'text-sm',
+        isInline
+          ? 'text-sm text-text-muted'
+          : cn('font-display font-semibold', icon && 'mt-3', size === 'default' ? 'text-base' : 'text-sm'),
       )}>
         {title}
       </p>
 
       {description && (
         <p className={descriptionClassName ?? cn(
-          'text-text-secondary mt-1 max-w-xs',
-          size === 'default' ? 'text-sm' : 'text-xs',
+          'mt-1 max-w-xs',
+          isInline ? 'text-xs text-text-muted' : 'text-text-secondary',
+          size === 'default' ? 'text-sm' : isInline ? '' : 'text-xs',
         )}>
           {description}
         </p>

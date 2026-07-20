@@ -5,6 +5,7 @@ import { adminApi } from '@/lib/admin-api'
 import { useAnalyticsHealth } from '@/hooks/admin/useAnalytics'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Users, Briefcase, CalendarDays, Clock, Calendar } from 'lucide-react'
@@ -126,7 +127,7 @@ export default function AdminDashboardPage() {
           <DataSurface
             items={recentBookings}
             isLoading={bookingsLoading}
-            emptyState={<div className="py-8 text-center text-sm text-text-muted">Записей пока нет</div>}
+            emptyState={<EmptyState size="inline" className="py-8" title="Записей пока нет" />}
             density="compact"
             ariaLabel="Последние записи"
             renderCard={(b) => (

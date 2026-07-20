@@ -15,8 +15,28 @@ import { cn } from "@/lib/utils"
  * For the "hero" auth identifier input (large, text-lg) use the bespoke
  * style inside AuthIdentifierStep.tsx — that one is intentionally bigger
  * because it's the primary input of the whole flow.
+ *
+ * A11y: pass `error` (the message, or any truthy flag) + `errorId` (the id of the
+ * associated `<FormError>`) and the input wires `aria-invalid` + `aria-describedby`
+ * itself — correctness becomes opt-OUT rather than opt-in. Both props are optional
+ * and, when omitted, the rendered DOM is byte-identical to before, so none of the
+ * existing call-sites change. An explicit `aria-invalid` / `aria-describedby` from
+ * the caller still wins (the caller's `aria-describedby` is merged, not replaced).
  */
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+type InputProps = React.ComponentProps<"input"> & {
+  /** Truthy → `aria-invalid` + the error ring. Usually the error message itself. */
+  error?: React.ReactNode | boolean | null
+  /** `id` of the `<FormError>` holding the message for this field. */
+  errorId?: string
+}
+
+function Input({ className, type, error, errorId, ...props }: InputProps) {
+  const hasError = Boolean(error)
+  // Merge rather than replace: a field can legitimately have both a hint and an error.
+  const describedBy =
+    [hasError && errorId ? errorId : null, props["aria-describedby"]]
+      .filter(Boolean)
+      .join(" ") || undefined
   return (
     <input
       type={type}
@@ -51,6 +71,8 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         className,
       )}
       {...props}
+      aria-invalid={props["aria-invalid"] ?? (hasError || undefined)}
+      aria-describedby={describedBy}
     />
   )
 }

@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { analyticsApi } from '@/lib/admin-api'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 function cellColor(v: number | null): string {
   if (v == null) return ''
@@ -24,7 +25,7 @@ export function CohortRetentionCard({ from, to }: { from: string; to: string }) 
     <AnalyticsCard title="Удержание по когортам (месяц регистрации)">
       {isLoading && <div className="h-40 rounded-xl motion-shimmer" />}
       {isError && <p className="text-sm text-state-error">Не удалось загрузить</p>}
-      {data && data.cohorts.length === 0 && <p className="text-sm text-text-muted">Нет данных</p>}
+      {data && data.cohorts.length === 0 && <EmptyState size="inline" className="py-0" title="Нет данных" />}
       {data && data.cohorts.length > 0 && (
         <div className="overflow-x-auto">
           <table className="text-xs">

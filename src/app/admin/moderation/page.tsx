@@ -7,6 +7,7 @@ import { useFilterParams, enumCodec } from '@/hooks/useFilterParams'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -116,7 +117,7 @@ function AdminModerationContent() {
         toolbar={filterBar}
         density="compact"
         ariaLabel="Очередь модерации мастеров"
-        emptyState={<div className="py-12 text-center text-text-muted">Очередь пуста — все профили проверены</div>}
+        emptyState={<EmptyState size="inline" title="Очередь пуста — все профили проверены" />}
         renderCard={(m) => {
           const meta = getMasterModerationMeta(m.moderationStatus)
           return (

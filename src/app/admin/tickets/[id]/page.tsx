@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import { supportApi } from '@/lib/admin-api'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 const STATUS_LABEL: Record<string, string> = {
   OPEN: 'Открыт', IN_PROGRESS: 'В работе', RESOLVED: 'Решён', CLOSED: 'Закрыт',
@@ -30,7 +31,7 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
 
   if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-text-muted">Нет данных</p>
+  if (!data) return <EmptyState size="inline" title="Нет данных" />
 
   const { ticket, replies } = data
 

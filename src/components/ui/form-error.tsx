@@ -7,6 +7,14 @@ interface FormErrorProps extends React.ComponentProps<"p"> {
   id?: string
   children?: React.ReactNode
   className?: string
+  /**
+   * Announce the message to screen readers the moment it appears (role="alert",
+   * the default). Set to `false` for fields that re-validate on EVERY keystroke —
+   * an assertive live region there interrupts the user on every character typed.
+   * The message is still programmatically reachable because the control points at
+   * it via `aria-describedby` (see `fieldErrorProps` / `<Input error errorId>`).
+   */
+  announce?: boolean
 }
 
 /**
@@ -17,7 +25,7 @@ interface FormErrorProps extends React.ComponentProps<"p"> {
  * Pair with `fieldErrorProps` on the associated input so `aria-invalid` /
  * `aria-describedby` stay wired consistently across forms.
  */
-function FormError({ id, children, className, ...rest }: FormErrorProps) {
+function FormError({ id, children, className, announce = true, ...rest }: FormErrorProps) {
   // Render nothing for empty OR whitespace-only messages so a stray " " never
   // paints an icon-only alert bubble.
   if (!children || (typeof children === "string" && !children.trim())) return null
@@ -31,7 +39,7 @@ function FormError({ id, children, className, ...rest }: FormErrorProps) {
     <p
       {...rest}
       id={id}
-      role="alert"
+      role={announce ? "alert" : undefined}
       className={cn(
         "flex items-center gap-1.5 text-sm text-state-error",
         className

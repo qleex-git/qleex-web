@@ -10,6 +10,7 @@ import { mastersApi } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { UserRoundCheck, Loader2, Send, ChevronRight } from 'lucide-react'
 import { formatDateShort } from '@/lib/format'
+import { EmptyState } from '@/components/shared/EmptyState'
 import type { MasterClient } from '@/types/api'
 
 const ClientCardSheet = dynamic(
@@ -106,9 +107,11 @@ export default function WinBackPage() {
       {clients.isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="size-6 animate-spin text-text-muted" /></div>
       ) : rows.length === 0 ? (
-        <p className="py-12 text-center text-sm text-text-muted" data-testid="winback-empty">
-          Нет клиентов в зоне риска — все на связи 🎉
-        </p>
+        <EmptyState
+          size="inline"
+          data-testid="winback-empty"
+          title="Нет клиентов в зоне риска — все на связи 🎉"
+        />
       ) : (
         <div className="divide-y divide-border" data-testid="winback-list">
           {rows.map((c) => (

@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { FormError } from '@/components/ui/form-error'
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/lib/api'
 import { useRequestChangeEmail, useConfirmChangeEmail } from '@/hooks/useEmailManagement'
@@ -33,6 +34,12 @@ import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
  * Returns a fragment of sections; each consumer wraps it in its own page container/header.
  * Email/phone management stay behind their feature flags.
  */
+// Stable ids so each control's `aria-describedby` always points at its live message node.
+const EMAIL_ERROR_ID = 'security-new-email-error'
+const CODE_ERROR_ID = 'security-change-code-error'
+const PHONE_ERROR_ID = 'security-new-phone-error'
+const PHONE_CODE_ERROR_ID = 'security-phone-change-code-error'
+
 export function AccountSecuritySections() {
   const user = useAuthStore((s) => s.user)
   const setUser = useAuthStore((s) => s.setUser)
@@ -200,8 +207,9 @@ export function AccountSecuritySections() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="security-new-email">Новый email</Label>
-              <Input id="security-new-email" data-testid="security-new-email-input" type="email" inputMode="email" autoComplete="email" placeholder="new@example.com" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} disabled={requestChange.isPending} />
-              {emailError && <p className="text-xs text-state-error" role="alert">{emailError}</p>}
+              <Input id="security-new-email" data-testid="security-new-email-input" type="email" inputMode="email" autoComplete="email" placeholder="new@example.com" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} disabled={requestChange.isPending} error={emailError} errorId={EMAIL_ERROR_ID} />
+              {/* Validated on submit only → role="alert" announces once per attempt. */}
+              <FormError id={EMAIL_ERROR_ID} className="text-xs">{emailError}</FormError>
             </div>
             <CaptchaWidget
               key={turnstileResetTick}
@@ -230,8 +238,8 @@ export function AccountSecuritySections() {
             <p className="text-sm text-text-secondary">Мы отправили код на <span className="font-medium text-foreground">{newEmail}</span></p>
             <div className="space-y-1.5">
               <Label htmlFor="security-change-code">Код подтверждения</Label>
-              <Input id="security-change-code" data-testid="security-change-code-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} placeholder="• • • • • •" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} disabled={confirmChange.isPending} className="text-center font-mono text-2xl tracking-[0.4em]" autoFocus /* eslint-disable-line jsx-a11y/no-autofocus */ />
-              {codeError && <p className="text-xs text-state-error" role="alert">{codeError}</p>}
+              <Input id="security-change-code" data-testid="security-change-code-input" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} placeholder="• • • • • •" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} disabled={confirmChange.isPending} className="text-center font-mono text-2xl tracking-[0.4em]" autoFocus /* eslint-disable-line jsx-a11y/no-autofocus */ error={codeError} errorId={CODE_ERROR_ID} />
+              <FormError id={CODE_ERROR_ID} className="text-xs">{codeError}</FormError>
             </div>
             <div className="flex gap-2">
               <Button type="submit" data-testid="security-change-confirm" disabled={confirmChange.isPending || code.length !== 6}>
@@ -281,8 +289,8 @@ export function AccountSecuritySections() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="new-phone-input">Новый номер</Label>
-                <Input id="new-phone-input" data-testid="security-new-phone-input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 999 123-45-67" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} disabled={requestChangePhone.isPending} />
-                {newPhoneError && <p className="text-xs text-state-error" role="alert">{newPhoneError}</p>}
+                <Input id="new-phone-input" data-testid="security-new-phone-input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 999 123-45-67" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} disabled={requestChangePhone.isPending} error={newPhoneError} errorId={PHONE_ERROR_ID} />
+                <FormError id={PHONE_ERROR_ID} className="text-xs">{newPhoneError}</FormError>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" data-testid="security-new-phone-submit" disabled={requestChangePhone.isPending}>
@@ -300,8 +308,8 @@ export function AccountSecuritySections() {
               <div className="space-y-1.5">
                 <Label htmlFor="phone-change-code">Код из SMS</Label>
                 <p className="text-xs text-text-secondary">Мы отправили код на <span className="font-medium text-foreground">{newPhone.trim()}</span></p>
-                <Input id="phone-change-code" data-testid="security-phone-change-code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} placeholder="• • • • • •" value={phoneCode} onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, '').slice(0, 6))} disabled={confirmChangePhone.isPending} className="text-center font-mono text-2xl tracking-[0.4em]" autoFocus /* eslint-disable-line jsx-a11y/no-autofocus */ />
-                {phoneCodeError && <p className="text-xs text-state-error" role="alert">{phoneCodeError}</p>}
+                <Input id="phone-change-code" data-testid="security-phone-change-code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} placeholder="• • • • • •" value={phoneCode} onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, '').slice(0, 6))} disabled={confirmChangePhone.isPending} className="text-center font-mono text-2xl tracking-[0.4em]" autoFocus /* eslint-disable-line jsx-a11y/no-autofocus */ error={phoneCodeError} errorId={PHONE_CODE_ERROR_ID} />
+                <FormError id={PHONE_CODE_ERROR_ID} className="text-xs">{phoneCodeError}</FormError>
               </div>
               <div className="rounded-xl border border-state-warning/30 bg-state-warning/5 p-3 text-xs text-text-secondary" role="note">
                 <AlertCircle size={14} className="float-left mr-2 mt-0.5 text-state-warning" />

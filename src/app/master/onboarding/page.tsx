@@ -28,6 +28,7 @@ import { normalizeGeoSourceForBackend as normalizeGeoSource } from '@/lib/locati
 import Image from 'next/image'
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -83,6 +84,11 @@ export default function MasterOnboardingPage() {
   // Draft fields
   const [profileType, setProfileType] = useState<ProfileType | null>('INDIVIDUAL')
   const [displayName, setDisplayName] = useState('')
+  // Step-1 validation used to fire as toasts only — nothing tied the complaint to the
+  // offending field. Now it renders inline (SAME copy) and is wired to the control via
+  // aria-describedby. Set on submit only, so role="alert" announces once per attempt.
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [cityError, setCityError] = useState<string | null>(null)
   const [city, setCity] = useState('')
   // Off-platform city ("моего города нет в списке") — DaData-verified but not on the
   // platform yet → waitlist path (no address, "ваш город скоро появится").
@@ -189,10 +195,13 @@ export default function MasterOnboardingPage() {
   async function saveProfileStep() {
     const trimmedName = displayName.trim()
     const trimmedCity = city.trim()
+    setNameError(null)
+    setCityError(null)
     if (!trimmedName || !trimmedCity) {
       // In manual ("нет в списке") mode the city only commits once a DaData suggestion is
       // picked — guide the master to pick rather than the generic "укажите город".
-      toast.error(cityPending && trimmedName ? 'Выберите ваш город из подсказок' : 'Укажите имя и город')
+      if (!trimmedName) setNameError('Укажите имя и город')
+      if (!trimmedCity) setCityError(cityPending && trimmedName ? 'Выберите ваш город из подсказок' : 'Укажите имя и город')
       return
     }
     // Resolve the typed city to a supported registry entry (case/ё-insensitive) so we
@@ -205,7 +214,7 @@ export default function MasterOnboardingPage() {
     const list = cities ?? FALLBACK_CITIES
     const matched = list.find((c) => normalizeCityName(c.name) === normalizeCityName(trimmedCity))
     if (!cityPending && list.length > 0 && !matched) {
-      toast.error('Выберите город из списка — или нажмите «Моего города нет в списке»')
+      setCityError('Выберите город из списка — или нажмите «Моего города нет в списке»')
       return
     }
     setBusy(true)
@@ -528,18 +537,34 @@ export default function MasterOnboardingPage() {
         {step === 1 && (
           <Section title="Ваш профиль" subtitle="Минимум, чтобы вас могли найти. Остальное — позже">
             <Field label="Имя / название">
-              <input aria-label="Имя или название" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Например, Анна Иванова" maxLength={100} className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-base outline-none focus:border-primary" />
+              <input
+                aria-label="Имя или название"
+                value={displayName}
+                onChange={(e) => { setDisplayName(e.target.value); if (nameError) setNameError(null) }}
+                placeholder="Например, Анна Иванова"
+                maxLength={100}
+                {...fieldErrorProps(!!nameError, 'onboarding-name-error')}
+                className={`w-full rounded-xl border bg-card px-3.5 py-2.5 text-base outline-none focus:border-primary ${nameError ? 'border-state-error' : 'border-border-rest'}`}
+              />
+              <FormError id="onboarding-name-error" className="text-xs">{nameError}</FormError>
             </Field>
             <Field label="Город">
+              {/* CityAutocomplete owns its own <input>; it accepts `error` for the red
+                  border but exposes no hook for aria-describedby, so the message below is
+                  visible + announced but not yet tied to the control. Adding an `errorId`
+                  passthrough there is a one-line follow-up (file outside this change). */}
               <CityAutocomplete
                 value={city}
                 onChange={(sel) => {
                   setCity(sel.name)
                   setCityPending(sel.pending)
+                  if (cityError) setCityError(null)
                 }}
+                error={!!cityError}
                 ariaLabel="Город"
                 placeholder="Начните вводить город"
               />
+              <FormError id="onboarding-city-error" className="text-xs">{cityError}</FormError>
             </Field>
             <PrimaryButton onClick={saveProfileStep} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : 'Далее'}</PrimaryButton>
           </Section>

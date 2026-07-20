@@ -8,6 +8,7 @@ import { VERIFICATION_STATUS_META, PAYOUT_METHOD_LABELS, type VerificationStatus
 import { formatDateTime } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Card } from '@/components/ui/card'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { toast } from 'sonner'
 
@@ -54,31 +55,31 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
 
   if (isLoading) {
     return (
-      <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="payout-settings-section">
+      <Card variant="flat" className="gap-0 p-5 space-y-3" data-testid="payout-settings-section">
         <p className="font-semibold">Настройки выплат</p>
         {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-5 w-full" />)}
-      </div>
+      </Card>
     )
   }
 
   if (isError) {
     return (
-      <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="payout-settings-section">
+      <Card variant="flat" className="gap-0 p-5 space-y-3" data-testid="payout-settings-section">
         <p className="font-semibold">Настройки выплат</p>
         <p className="text-sm text-state-error">Не удалось загрузить настройки выплат</p>
         <Button variant="outline" size="sm" className="rounded-xl" onClick={() => void refetch()}>
           Повторить
         </Button>
-      </div>
+      </Card>
     )
   }
 
   if (!settings) {
     return (
-      <div className="rounded-2xl border bg-card p-5 space-y-3" data-testid="payout-settings-section">
+      <Card variant="flat" className="gap-0 p-5 space-y-3" data-testid="payout-settings-section">
         <p className="font-semibold">Настройки выплат</p>
         <p className="text-sm text-text-muted">Настройки выплат не заданы</p>
-      </div>
+      </Card>
     )
   }
 
@@ -89,7 +90,7 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
 
   return (
     <>
-      <div className="rounded-2xl border bg-card divide-y" data-testid="payout-settings-section">
+      <Card variant="flat" className="gap-0 divide-y" data-testid="payout-settings-section">
         <div className="px-5 py-4">
           <p className="font-semibold">Настройки выплат</p>
         </div>
@@ -137,7 +138,7 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
             )}
           </div>
         )}
-      </div>
+      </Card>
       <ReasonDialog
         open={rejectOpen}
         onOpenChange={setRejectOpen}

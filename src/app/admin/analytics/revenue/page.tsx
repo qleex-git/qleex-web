@@ -13,6 +13,7 @@ import { formatKopecks } from '@/lib/format'
 import { BookingSourceCard } from '@/components/admin/BookingSourceCard'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 const AnalyticsLineChart = dynamic(
   () => import('@/components/admin/analytics/AnalyticsLineChart').then((m) => m.AnalyticsLineChart),
@@ -30,7 +31,7 @@ export default function RevenuePage() {
 
   if (isLoading) return <div className="h-96 rounded-2xl motion-shimmer" />
   if (isError && !data) return <QueryErrorCard onRetry={() => void refetch()} />
-  if (!data) return <p className="text-text-muted">Нет данных</p>
+  if (!data) return <EmptyState size="inline" title="Нет данных" />
 
   // Booking-derived ("по броням") — real numbers even in Offline Settlement Mode.
   // Optional chaining + ?? 0 so a pre-deploy backend payload still renders.

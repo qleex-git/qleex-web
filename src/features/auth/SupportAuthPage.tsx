@@ -12,6 +12,7 @@ import { extractError } from '@/app/auth/utils'
 import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { sanitizeReturnTo } from '@/lib/routes'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { captchaErrorMessage } from '@/lib/captcha'
 import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
@@ -46,6 +47,13 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
   const [step, setStep] = useState<Step>('credentials')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // Blur-gated ("touched") validation: the submit button is disabled until the
+  // credentials are well-formed, which without a message is a dead end for a
+  // screen-reader user. Validating on blur (not on keystroke) means the
+  // role="alert" region announces once when the operator leaves the field
+  // instead of on every character typed.
+  const [emailTouched, setEmailTouched] = useState(false)
+  const [passwordTouched, setPasswordTouched] = useState(false)
   const [preAuthToken, setPreAuthToken] = useState('')
   const [recoveryCode, setRecoveryCode] = useState('')
   const [loading, setLoading] = useState(false)
@@ -189,6 +197,8 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
   }
 
   const submitDisabled = loading || !isValidEmail(email) || password.length === 0 || !captcha.canSubmit
+  const emailError = emailTouched && !isValidEmail(email) ? 'Введите корректный email' : null
+  const passwordError = passwordTouched && password.length === 0 ? 'Введите пароль' : null
 
   return (
     <div className="fixed inset-0 overflow-y-auto bg-surface-base">
@@ -219,11 +229,15 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                   <label htmlFor="support-email-input" className="mb-1.5 block text-sm font-medium text-foreground">Email</label>
                   <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-4 py-3">
                     <Mail size={16} className="shrink-0 text-text-muted" />
-                    <input id="support-email-input" type="email" inputMode="email" aria-label="Email" value={email} onChange={e => setEmail(e.target.value)}
+                    <input id="support-email-input" type="email" inputMode="email" aria-label="Email" value={email}
+                      onChange={e => { setEmail(e.target.value); if (emailTouched) setEmailTouched(false) }}
+                      onBlur={() => setEmailTouched(true)}
+                      {...fieldErrorProps(!!emailError, 'support-email-error')}
                       placeholder="support@qleex.com" data-testid="support-email-input"
                       className="flex-1 bg-transparent text-base text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                     />
                   </div>
+                  <FormError id="support-email-error" className="mt-1.5 text-xs">{emailError}</FormError>
                 </div>
 
                 <div>
@@ -231,12 +245,16 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                   <label htmlFor="support-password-input" className="mb-1.5 block text-sm font-medium text-foreground">Пароль</label>
                   <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-4 py-3">
                     <Lock size={16} className="shrink-0 text-text-muted" />
-                    <input id="support-password-input" type="password" aria-label="Пароль" value={password} onChange={e => setPassword(e.target.value)}
+                    <input id="support-password-input" type="password" aria-label="Пароль" value={password}
+                      onChange={e => { setPassword(e.target.value); if (passwordTouched) setPasswordTouched(false) }}
+                      onBlur={() => setPasswordTouched(true)}
+                      {...fieldErrorProps(!!passwordError, 'support-password-error')}
                       onKeyDown={e => { if (e.key === 'Enter') submitCredentials() }} placeholder="••••••••"
                       data-testid="support-password-input"
                       className="flex-1 bg-transparent text-base text-foreground placeholder:text-text-placeholder outline-none"
                     />
                   </div>
+                  <FormError id="support-password-error" className="mt-1.5 text-xs">{passwordError}</FormError>
                 </div>
 
                 {/* Captcha — invisible (Yandex, execute()-at-submit) / visible

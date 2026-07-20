@@ -11,6 +11,7 @@ import { AccessDenied } from '@/components/admin/AccessDenied'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -171,7 +172,7 @@ function AdminPayoutsContent() {
       <DataSurface
         items={payouts}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-text-muted">Выплаты не найдены</div>}
+        emptyState={<EmptyState size="inline" title="Выплаты не найдены" />}
         toolbar={
           <FilterDrawer activeCount={activeFilterCount}>
             <Button variant={!status ? 'default' : 'outline'} size="sm" className="rounded-xl h-9"

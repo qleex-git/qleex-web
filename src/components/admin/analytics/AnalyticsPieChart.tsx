@@ -3,6 +3,7 @@
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts'
 
 import { chartSeries } from './chartPalette'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 interface PieDataItem {
   name: string
@@ -19,7 +20,7 @@ interface AnalyticsPieChartProps {
 
 export function AnalyticsPieChart({ data, height = 280 }: AnalyticsPieChartProps) {
   if (data.length === 0 || data.every((d) => d.value === 0)) {
-    return <p className="py-8 text-center text-sm text-text-muted">Нет данных</p>
+    return <EmptyState size="inline" className="py-8" title="Нет данных" />
   }
 
   return (

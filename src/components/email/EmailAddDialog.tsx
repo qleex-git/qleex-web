@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { FormError } from '@/components/ui/form-error'
 import { ChevronLeft } from 'lucide-react'
 import { useRequestAddEmail, useVerifyAddEmail } from '@/hooks/useEmailManagement'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
@@ -61,6 +62,10 @@ export interface EmailAddDialogProps {
 }
 
 type Step = 'email' | 'code'
+
+// Stable ids so `aria-describedby` on the control always points at the live node.
+const EMAIL_ERROR_ID = 'email-add-input-error'
+const CODE_ERROR_ID = 'email-add-code-error'
 
 export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSING' }: EmailAddDialogProps) {
   const [step, setStep] = useState<Step>('email')
@@ -190,8 +195,12 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={requestAdd.isPending}
+                error={emailError}
+                errorId={EMAIL_ERROR_ID}
               />
-              {emailError && <p className="text-xs text-state-error" role="alert">{emailError}</p>}
+              {/* Submit-time validation only (never on keystroke) → role="alert"
+                  fires once per failed submit, no screen-reader spam. */}
+              <FormError id={EMAIL_ERROR_ID} className="text-xs">{emailError}</FormError>
             </div>
             {/*
               Honeypot — visually hidden, accessible-tree hidden via aria-hidden + tabIndex=-1.
@@ -266,8 +275,10 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
                 disabled={verifyAdd.isPending}
                 className="text-center font-mono text-2xl tracking-[0.4em]"
                 autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                error={codeError}
+                errorId={CODE_ERROR_ID}
               />
-              {codeError && <p className="text-xs text-state-error" role="alert">{codeError}</p>}
+              <FormError id={CODE_ERROR_ID} className="text-xs">{codeError}</FormError>
             </div>
             <Button
               type="submit"

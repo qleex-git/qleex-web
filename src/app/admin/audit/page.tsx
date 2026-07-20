@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
 import { FilterDrawer } from '@/components/shared/FilterDrawer'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -276,7 +277,7 @@ function AdminAuditContent() {
       <DataSurface
         items={events}
         isLoading={isLoading}
-        emptyState={<div className="py-12 text-center text-text-muted">Событий пока нет</div>}
+        emptyState={<EmptyState size="inline" title="Событий пока нет" />}
         toolbar={<FilterDrawer activeCount={activeFilterCount} onReset={resetFilters}>{filterContent}</FilterDrawer>}
         density="compact"
         ariaLabel="Аудит"

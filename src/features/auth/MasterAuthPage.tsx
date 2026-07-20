@@ -791,7 +791,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
               <>
                 {roleResult === 'loading' && (
                   <div className="flex items-center justify-center py-8">
-                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-border-interactive border-t-white/60" />
+                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-border-interactive border-t-primary" />
                   </div>
                 )}
                 {roleResult === 'needs-profile' && (

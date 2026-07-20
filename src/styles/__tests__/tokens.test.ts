@@ -8,6 +8,60 @@ function readGlobals(): string {
   return readFileSync(GLOBALS_CSS_PATH, 'utf-8')
 }
 
+type Decl = { key: string; value: string; line: number }
+
+/**
+ * Extract every custom-property declaration inside the top-level block opened by
+ * `selector`, tracking brace depth so nested at-rules don't leak in and the
+ * block's own closing brace ends the scan. Duplicates are PRESERVED (they are
+ * the thing under test).
+ */
+function declarationsIn(css: string, selector: string): Decl[] {
+  const lines = css.split('\n')
+  const start = lines.findIndex((l) => l.trim().startsWith(selector))
+  if (start < 0) throw new Error(`block not found: ${selector}`)
+
+  const out: Decl[] = []
+  let depth = 0
+  let opened = false
+  for (let i = start; i < lines.length; i++) {
+    const line = lines[i] ?? ''
+    for (const ch of line) {
+      if (ch === '{') {
+        depth++
+        opened = true
+      } else if (ch === '}') depth--
+    }
+    const m = /^\s*(--[\w-]+)\s*:\s*([^;]+);/.exec(line)
+    const key = m?.[1]
+    const value = m?.[2]
+    if (key && value && depth >= 1) out.push({ key, value: value.trim(), line: i + 1 })
+    if (opened && depth === 0) break
+  }
+  return out
+}
+
+function toMap(decls: Decl[]): Record<string, string> {
+  // Last declaration wins, matching the CSS cascade.
+  const map: Record<string, string> = {}
+  for (const d of decls) map[d.key] = d.value
+  return map
+}
+
+/** Follow a `var(--x)` chain to its literal value. Returns null if undefined. */
+function resolveVar(value: string, map: Record<string, string>): string | null {
+  let v = value
+  for (let i = 0; i < 20; i++) {
+    const m = /^var\((--[\w-]+)\)$/.exec(v)
+    const ref = m?.[1]
+    if (!ref) return v
+    const next = map[ref]
+    if (next === undefined) return null
+    v = next
+  }
+  return v
+}
+
 describe('Design Token Integrity', () => {
   const css = readGlobals()
 
@@ -126,5 +180,163 @@ describe('Design Token Integrity', () => {
       expect(css).toContain('--font-display:')
       expect(css).toMatch(/--font-display:.*Lora/)
     })
+  })
+
+  // ── Phase 2: single-source colour layer ─────────────────────────────────
+  // globals.css used to carry `--color-primary` and `--color-accent` TWICE in
+  // one `@theme inline` block. The later declaration silently won, so the
+  // earlier one was dead code that read like the real mapping. These tests make
+  // that class of bug impossible to reintroduce, and pin the two-layer contract
+  // (Qleex `--q-*` vs the frozen shadcn compat layer) that the collapse landed on.
+
+  const themeDecls = declarationsIn(css, '@theme inline')
+  const rootDecls = declarationsIn(css, ':root {')
+  const darkDecls = declarationsIn(css, '.dark {')
+  const rootMap = toMap(rootDecls)
+  const darkMap = { ...rootMap, ...toMap(darkDecls) }
+  const themeMap = toMap(themeDecls)
+
+  describe('No duplicate custom-property keys within a block', () => {
+    const blocks: Array<[string, Decl[]]> = [
+      ['@theme inline', themeDecls],
+      [':root', rootDecls],
+      ['.dark', darkDecls],
+    ]
+
+    it.each(blocks)('%s declares every custom property exactly once', (_name, decls) => {
+      const seen = new Map<string, number[]>()
+      for (const d of decls) seen.set(d.key, [...(seen.get(d.key) ?? []), d.line])
+      const dupes = [...seen.entries()].filter(([, l]) => l.length > 1)
+      // Fail with the offending key AND its line numbers — a bare count is useless.
+      expect(dupes.map(([k, l]) => `${k} @ lines ${l.join(', ')}`)).toEqual([])
+    })
+
+    it('parsed real blocks (guards against a silently-empty selector match)', () => {
+      expect(themeDecls.length).toBeGreaterThan(50)
+      expect(rootDecls.length).toBeGreaterThan(80)
+      expect(darkDecls.length).toBeGreaterThan(40)
+    })
+  })
+
+  describe('@theme --color-* mappings resolve', () => {
+    const colorDecls = themeDecls.filter((d) => d.key.startsWith('--color-'))
+    const lookup = { ...themeMap, ...rootMap }
+
+    it('has colour mappings to check', () => {
+      expect(colorDecls.length).toBeGreaterThan(30)
+    })
+
+    it.each(colorDecls.map((d) => [d.key, d.value]))(
+      '%s resolves to a defined variable',
+      (_key, value) => {
+        expect(resolveVar(value, lookup)).not.toBeNull()
+      },
+    )
+
+    it('--color-primary / --color-accent map to the Qleex brand layer, not shadcn', () => {
+      // If these ever point back at var(--primary) / var(--accent), dark-mode
+      // bg-primary flips #7C3AED → #907BFF and accent stops being gold.
+      expect(themeMap['--color-primary']).toBe('var(--q-primary)')
+      expect(themeMap['--color-accent']).toBe('var(--q-accent)')
+    })
+  })
+
+  describe('shadcn ↔ --q-* aliases stay in agreement', () => {
+    // Aliased in BOTH themes — these pairs are colour-identical by construction.
+    const aliasedBoth: Array<[string, string]> = [
+      ['--muted-foreground', '--q-text-muted'],
+      ['--destructive', '--q-state-error'],
+      ['--ring', '--q-ring'],
+    ]
+
+    it.each(aliasedBoth)('%s aliases %s in :root and .dark', (shadcnToken, qToken) => {
+      expect(toMap(rootDecls)[shadcnToken]).toBe(`var(${qToken})`)
+      expect(toMap(darkDecls)[shadcnToken]).toBe(`var(${qToken})`)
+      expect(resolveVar(`var(${shadcnToken})`, rootMap)).toBe(resolveVar(`var(${qToken})`, rootMap))
+      expect(resolveVar(`var(${shadcnToken})`, darkMap)).toBe(resolveVar(`var(${qToken})`, darkMap))
+    })
+
+    // Aliased in LIGHT only. `.dark` deliberately re-lightens --primary for
+    // on-dark legibility of the vendored shadcn primitives; see globals.css.
+    const aliasedLightOnly: Array<[string, string]> = [
+      ['--primary', '--q-primary'],
+      ['--secondary-foreground', '--q-primary'],
+    ]
+
+    it.each(aliasedLightOnly)('%s aliases %s in :root', (shadcnToken, qToken) => {
+      expect(toMap(rootDecls)[shadcnToken]).toBe(`var(${qToken})`)
+    })
+
+    // ΔE=0 within the shadcn layer: these were byte-identical copies of
+    // --foreground in both themes and are now one source.
+    it.each(['--card-foreground', '--popover-foreground'])(
+      '%s aliases --foreground in both themes',
+      (token) => {
+        expect(toMap(rootDecls)[token]).toBe('var(--foreground)')
+        expect(toMap(darkDecls)[token]).toBe('var(--foreground)')
+      },
+    )
+  })
+
+  describe('shadcn compat layer stays frozen (no silent drift)', () => {
+    // These carry independent values on purpose — they are NOT close enough to
+    // any --q-* token to alias without a visual change. Aliasing them to --q-*
+    // would be a redesign, so it must be a conscious edit that updates this list.
+    const frozen = [
+      '--background',
+      '--foreground',
+      '--card',
+      '--popover',
+      '--primary-foreground',
+      '--secondary',
+      '--muted',
+      '--accent',
+      '--accent-foreground',
+      '--border',
+      '--input',
+      '--chart-1',
+      '--chart-2',
+      '--chart-3',
+      '--chart-4',
+      '--chart-5',
+      '--sidebar',
+      '--sidebar-foreground',
+      '--sidebar-primary',
+      '--sidebar-primary-foreground',
+      '--sidebar-accent',
+      '--sidebar-accent-foreground',
+      '--sidebar-border',
+      '--sidebar-ring',
+    ]
+
+    it.each(frozen)('%s is declared independently in :root (never var(--q-*))', (token) => {
+      const v = toMap(rootDecls)[token]
+      expect(v).toBeDefined()
+      expect(v).not.toMatch(/var\(--q-/)
+    })
+
+    it.each(frozen)('%s, when overridden in .dark, is still not var(--q-*)', (token) => {
+      const v = toMap(darkDecls)[token]
+      if (v === undefined) return
+      expect(v).not.toMatch(/var\(--q-/)
+    })
+
+    // The divergences that make the freeze necessary. If someone "reconciles"
+    // a pair, this table tells them exactly which surface they just moved.
+    const knownDivergences: Array<[string, string]> = [
+      ['--card', '--q-surface-card'],
+      ['--popover', '--q-surface-card'],
+      ['--background', '--q-surface-base'],
+      ['--sidebar', '--q-surface-base'],
+    ]
+
+    it.each(knownDivergences)(
+      '%s still differs from %s in dark (documented, do not force)',
+      (shadcnToken, qToken) => {
+        expect(resolveVar(`var(${shadcnToken})`, darkMap)).not.toBe(
+          resolveVar(`var(${qToken})`, darkMap),
+        )
+      },
+    )
   })
 })
