@@ -331,7 +331,7 @@ function UploadStep({
         <Upload size={24} className="text-text-secondary" />
         <span className="text-sm font-medium">{file ? file.name : 'Выберите файл'}</span>
         <span className="text-xs text-text-secondary">
-          CSV, Excel (.xlsx) или контакты телефона (.vcf) — до 10 МБ
+          CSV, Excel (.xlsx / .xls) или контакты телефона (.vcf) — до 10 МБ
         </span>
         <span className="text-xs text-text-secondary">
           Подойдёт выгрузка из YCLIENTS, DIKIDI, Altegio, Арники или обычная таблица —
