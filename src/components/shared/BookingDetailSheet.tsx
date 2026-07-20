@@ -207,7 +207,7 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
             <button
               type="button"
               onClick={onDuplicate}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-rest py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-rest py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted"
             >
               <CopyPlus size={15} /> Дублировать запись
             </button>
@@ -420,7 +420,7 @@ function MasterNoteField({ bookingId, initialValue }: { bookingId: string; initi
           if (value !== initialValue) save(value)
         }}
       />
-      <p className="text-[10px] text-text-muted text-right">
+      <p className="text-2xs text-text-muted text-right">
         {saveState === 'saving' && 'Сохранение...'}
         {saveState === 'saved' && 'Сохранено'}
         {saveState === 'error' && 'Ошибка сохранения'}

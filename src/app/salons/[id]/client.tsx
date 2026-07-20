@@ -84,13 +84,13 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
               <Building2 size={28} className="text-primary" />
             </div>
           )}
-          <h1 className="mt-4 font-display text-[24px] font-semibold text-foreground sm:text-[28px] max-w-full break-words">
+          <h1 className="mt-4 font-display text-2xl font-semibold text-foreground sm:text-3xl max-w-full break-words">
             {s.name}
           </h1>
           {s.description && (
-            <p className="mt-1.5 max-w-md text-[13px] text-foreground/50">{s.description}</p>
+            <p className="mt-1.5 max-w-md text-sm text-foreground/50">{s.description}</p>
           )}
-          <p className="mt-2 flex items-center gap-1.5 text-[13px] text-foreground/40">
+          <p className="mt-2 flex items-center gap-1.5 text-sm text-foreground/40">
             <Users size={14} className="shrink-0" />
             {s.masterCount} {pluralMasters(s.masterCount)}
           </p>
@@ -99,7 +99,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
         {/* ═══ LOCATION ═══ */}
         {salonHasLocation(s) && (
           <section className="mt-8">
-            <h2 className="font-display text-[18px] font-semibold text-foreground mb-4">Адрес</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground mb-4">Адрес</h2>
             <LocationCard
               location={salonToPublicLocation(s)}
               context="salon_page"
@@ -111,7 +111,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
 
         {/* ═══ SERVICES ═══ */}
         <section className="mt-8">
-          <h2 className="font-display text-[18px] font-semibold text-foreground mb-4">Услуги</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground mb-4">Услуги</h2>
 
           {catalogLoading && (
             <div className="space-y-3">
@@ -120,7 +120,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
           )}
 
           {!catalogLoading && catalog && catalog.length === 0 && (
-            <p className="text-[13px] text-foreground/50 py-4">Услуги скоро появятся</p>
+            <p className="text-sm text-foreground/50 py-4">Услуги скоро появятся</p>
           )}
 
           {catalog && catalog.length > 0 && (
@@ -138,7 +138,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
 
         {/* ═══ TEAM ═══ */}
         <section className="mt-8">
-          <h2 className="font-display text-[18px] font-semibold text-foreground mb-4">Команда</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground mb-4">Команда</h2>
 
           {mastersLoading && (
             <div className="flex gap-3 overflow-x-auto scrollbar-none pb-2">
@@ -147,7 +147,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
           )}
 
           {!mastersLoading && salonMasters && salonMasters.length === 0 && (
-            <p className="text-[13px] text-foreground/50 py-4">В салоне пока нет мастеров</p>
+            <p className="text-sm text-foreground/50 py-4">В салоне пока нет мастеров</p>
           )}
 
           {salonMasters && salonMasters.length > 0 && (
@@ -184,8 +184,8 @@ function ServiceCard({ service, onBook }: { service: SalonCatalogService; onBook
   return (
     <div className="flex items-center justify-between rounded-2xl border border-border-rest bg-card p-4 transition-all hover:shadow-[var(--shadow-elevated)]">
       <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-medium text-foreground truncate">{service.name}</p>
-        <div className="flex items-center gap-2 mt-0.5 text-[12px] text-foreground/50">
+        <p className="text-sm font-medium text-foreground truncate">{service.name}</p>
+        <div className="flex items-center gap-2 mt-0.5 text-xs text-foreground/50">
           <span>{isSinglePrice ? `${priceFrom} ₽` : `от ${priceFrom} ₽`}</span>
           <span className="flex items-center gap-0.5"><Clock size={10} /> {service.minDurationMinutes} мин</span>
           <span>{service.masterCount} {pluralMasters(service.masterCount)}</span>
@@ -193,7 +193,7 @@ function ServiceCard({ service, onBook }: { service: SalonCatalogService; onBook
       </div>
       <button
         onClick={onBook}
-        className="inline-flex min-h-[var(--tap)] shrink-0 items-center justify-center rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-white transition-all hover:bg-primary/90"
+        className="inline-flex min-h-[var(--tap)] shrink-0 items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition-all hover:bg-primary/90"
       >
         Записаться
       </button>
@@ -210,20 +210,20 @@ function MiniMasterCard({ master, onClick }: { master: SalonMasterData; onClick:
       {master.avatarUrl ? (
         <Image src={master.avatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
       ) : (
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-tinted text-xs font-semibold text-foreground/50">
           {master.displayName.charAt(0)}
         </div>
       )}
-      <p className="text-[11px] font-medium text-foreground truncate w-full text-center">{master.displayName}</p>
+      <p className="text-xs font-medium text-foreground truncate w-full text-center">{master.displayName}</p>
       {master.rating != null && (
-        <span className="flex items-center gap-0.5 text-[10px] font-medium text-foreground/60" aria-label={`Рейтинг ${master.rating.toFixed(1)}`}>
+        <span className="flex items-center gap-0.5 text-2xs font-medium text-foreground/60" aria-label={`Рейтинг ${master.rating.toFixed(1)}`}>
           <Star size={9} className="fill-accent text-accent" />
           {master.rating.toFixed(1)}
           {master.reviewCount ? <span className="text-foreground/40">·{master.reviewCount}</span> : null}
         </span>
       )}
       {master.onVacation && (
-        <span className="flex items-center gap-0.5 text-[11px] text-accent">
+        <span className="flex items-center gap-0.5 text-xs text-accent">
           <Palmtree size={9} /> Отпуск
         </span>
       )}

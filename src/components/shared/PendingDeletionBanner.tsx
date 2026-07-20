@@ -37,13 +37,13 @@ export function PendingDeletionBanner({ user }: Props) {
     >
       <TriangleAlert size={18} className="text-state-error mt-0.5 shrink-0" />
       <div className="flex-1 min-w-0 space-y-2">
-        <p className="text-[14px] font-medium text-state-error">
+        <p className="text-sm font-medium text-state-error">
           {scheduledDate
             ? `Аккаунт будет удалён ${scheduledDate}.`
             : 'Аккаунт запланирован к удалению.'}
         </p>
         <button
-          className="rounded-xl border border-state-error/30 px-3 py-1.5 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50"
+          className="rounded-xl border border-state-error/30 px-3 py-1.5 text-sm font-medium text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50"
           disabled={restore.isPending}
           onClick={() => restore.mutate()}
           data-testid="restore-account-button"

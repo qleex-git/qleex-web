@@ -63,7 +63,7 @@ export function DeleteProfileDialog({
         </AlertDialogHeader>
 
         <div className="space-y-2 py-2">
-          <p className="text-[13px] text-foreground/60">
+          <p className="text-sm text-foreground/60">
             Введите <strong>{confirmWord}</strong> для подтверждения:
           </p>
           <Input

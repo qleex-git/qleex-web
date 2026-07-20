@@ -29,13 +29,13 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <div className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-red-100 ring-4 ring-surface-base" />
       </div>
 
-      <h1 className="font-display text-[22px] font-bold text-foreground">Что-то пошло не так</h1>
-      <p className="mt-2 max-w-xs text-[14px] leading-relaxed text-text-secondary">
+      <h1 className="font-display text-2xl font-bold text-foreground">Что-то пошло не так</h1>
+      <p className="mt-2 max-w-xs text-sm leading-relaxed text-text-secondary">
         Произошла непредвиденная ошибка. Попробуйте обновить страницу или вернитесь на главную
       </p>
 
       {error.digest && (
-        <p className="mt-3 rounded-lg bg-surface-tinted px-3 py-1.5 font-mono text-[11px] text-text-muted">
+        <p className="mt-3 rounded-lg bg-surface-tinted px-3 py-1.5 font-mono text-xs text-text-muted">
           {error.digest}
         </p>
       )}
@@ -43,14 +43,14 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <div className="mt-6 flex gap-3">
         <button
           onClick={reset}
-          className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_2px_12px_rgba(var(--raw-violet-rgb),0.25)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+          className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-[0_2px_12px_rgba(var(--raw-violet-rgb),0.25)] transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
           <RefreshCw size={15} />
           Попробовать снова
         </button>
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-xl border border-border-interactive px-5 py-2.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted"
+          className="flex items-center gap-2 rounded-xl border border-border-interactive px-5 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted"
         >
           <Home size={15} />
           На главную

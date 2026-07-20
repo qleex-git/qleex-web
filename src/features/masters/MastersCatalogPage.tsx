@@ -355,7 +355,7 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
               <SlidersHorizontal size={16} />
               Фильтры
               {filters.activeFilterCount > 0 && (
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25 text-[10px] font-bold">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25 text-2xs font-bold">
                   {filters.activeFilterCount}
                 </span>
               )}
@@ -383,13 +383,13 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
               <Drawer open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
                 <DrawerContent className="max-h-[85svh]">
                   <DrawerHeader className="pb-2">
-                    <DrawerTitle className="font-display text-[18px] font-semibold">Фильтры</DrawerTitle>
+                    <DrawerTitle className="font-display text-lg font-semibold">Фильтры</DrawerTitle>
                   </DrawerHeader>
                   <div className="overflow-y-auto overscroll-contain flex-1 px-4 pb-4">
                     {filterContent}
                     <button
                       onClick={() => setMobileFiltersOpen(false)}
-                      className="mt-4 w-full rounded-full bg-primary py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-primary/90"
+                      className="mt-4 w-full rounded-full bg-primary py-3.5 text-base font-bold text-white transition-colors hover:bg-primary/90"
                     >
                       Показать результаты
                     </button>
@@ -653,7 +653,7 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
                             <div key={`tier-${group.tier}-${gi}`}>
                               {divider && (
                                 <div data-testid="tier-divider" className="mb-5 flex items-center gap-3">
-                                  <span className="text-[13px] font-medium text-text-muted">{divider}</span>
+                                  <span className="text-sm font-medium text-text-muted">{divider}</span>
                                   <div aria-hidden className="h-px flex-1 bg-border-rest" />
                                 </div>
                               )}

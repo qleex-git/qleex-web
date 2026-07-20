@@ -67,7 +67,7 @@ export function BookingStatusSection({
       {booking.status === 'COMPLETED' && booking.arrivedAt && (
         <div className="rounded-xl border border-state-success/20 bg-state-success/5 p-3 flex items-center gap-2">
           <Clock size={14} className="text-state-success" />
-          <p className="text-[13px] text-foreground">
+          <p className="text-sm text-foreground">
             Длительность: {Math.round((new Date(booking.endsAt).getTime() - new Date(booking.arrivedAt).getTime()) / 60000)} мин
             <span className="text-foreground/50"> (запланировано {booking.service?.durationMinutes ?? 0} мин)</span>
           </p>
@@ -197,11 +197,11 @@ function LiveFlowBanner({ arrivedAt, plannedDurationMinutes }: { arrivedAt: stri
         <span className={cn('relative inline-flex h-3 w-3 rounded-full', isOverdue ? 'bg-amber-500' : 'bg-state-success')} />
       </div>
       <div>
-        <p className={cn('text-[13px] font-medium', isOverdue ? 'text-amber-700' : 'text-state-success')}>
+        <p className={cn('text-sm font-medium', isOverdue ? 'text-amber-700' : 'text-state-success')}>
           {isOverdue ? `Превышение • +${overrunMinutes} мин` : `Услуга в процессе • ${elapsed} мин`}
         </p>
         {!isOverdue && (
-          <p className="text-[11px] text-foreground/40">запланировано {plannedDurationMinutes} мин</p>
+          <p className="text-xs text-foreground/40">запланировано {plannedDurationMinutes} мин</p>
         )}
       </div>
     </div>

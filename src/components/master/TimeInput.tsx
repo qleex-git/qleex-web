@@ -229,9 +229,9 @@ export function TimeInput({ value, onChange, disabled, className, step = 30, id,
           maxLength={2}
           placeholder="00"
           autoComplete="off"
-          className="h-full w-7 bg-transparent text-right text-[15px] font-semibold text-foreground outline-none placeholder:text-foreground/20 ml-2"
+          className="h-full w-7 bg-transparent text-right text-base font-semibold text-foreground outline-none placeholder:text-foreground/20 ml-2"
         />
-        <span className="text-[15px] font-semibold text-foreground/25 select-none px-px">:</span>
+        <span className="text-base font-semibold text-foreground/25 select-none px-px">:</span>
         {/* Minutes */}
         <input
           ref={mRef}
@@ -247,7 +247,7 @@ export function TimeInput({ value, onChange, disabled, className, step = 30, id,
           maxLength={2}
           placeholder="00"
           autoComplete="off"
-          className="h-full w-7 bg-transparent text-left text-[15px] font-semibold text-foreground outline-none placeholder:text-foreground/20"
+          className="h-full w-7 bg-transparent text-left text-base font-semibold text-foreground outline-none placeholder:text-foreground/20"
         />
         {/* Clock icon — full-height hit area so touch users get the full 44 px
             vertical reach of the containing chip. `px-3` extends the tappable
@@ -273,7 +273,7 @@ export function TimeInput({ value, onChange, disabled, className, step = 30, id,
               data-active={time === value}
               onMouseDown={(e) => { e.preventDefault(); selectPreset(time) }}
               className={cn(
-                'flex w-full items-center px-3 py-1.5 text-[14px] transition-colors',
+                'flex w-full items-center px-3 py-1.5 text-sm transition-colors',
                 time === value
                   ? 'bg-primary/10 font-semibold text-primary'
                   : 'text-foreground hover:bg-surface-tinted',

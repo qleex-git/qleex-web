@@ -43,8 +43,8 @@ export function RecurringBreaksSection() {
 
   return (
     <div className="rounded-2xl border border-border-rest bg-card p-4" data-testid="recurring-breaks-section">
-      <p className="text-[14px] font-semibold text-foreground">Повторяющиеся перерывы</p>
-      <p className="mt-0.5 text-[12px] text-muted-foreground">
+      <p className="text-sm font-semibold text-foreground">Повторяющиеся перерывы</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
         Например, обед каждый будний день — это время не предлагается для записи.
       </p>
 
@@ -55,7 +55,7 @@ export function RecurringBreaksSection() {
               key={b.id}
               className="flex items-center justify-between gap-2 rounded-xl bg-surface-tinted px-3 py-2"
             >
-              <span className="flex items-center gap-2 text-[13px] text-foreground">
+              <span className="flex items-center gap-2 text-sm text-foreground">
                 <span className="font-medium">{DAY_LABELS[b.dayOfWeek] ?? b.dayOfWeek}</span>
                 <span className="text-foreground/60">
                   {b.startTime.slice(0, 5)}–{b.endTime.slice(0, 5)}
@@ -86,7 +86,7 @@ export function RecurringBreaksSection() {
                 type="button"
                 onClick={() => toggleDay(key)}
                 aria-pressed={on}
-                className={`flex size-9 items-center justify-center rounded-lg border text-[12px] font-medium transition-colors ${
+                className={`flex size-9 items-center justify-center rounded-lg border text-xs font-medium transition-colors ${
                   on
                     ? 'border-primary bg-primary text-white'
                     : 'border-border-rest text-foreground hover:bg-surface-tinted'
@@ -104,7 +104,7 @@ export function RecurringBreaksSection() {
             value={start}
             onChange={(e) => setStart(e.target.value)}
             aria-label="Начало перерыва"
-            className="rounded-lg border border-border-rest px-2 py-1.5 text-[13px]"
+            className="rounded-lg border border-border-rest px-2 py-1.5 text-sm"
           />
           <span className="text-foreground/50">–</span>
           <input
@@ -112,18 +112,18 @@ export function RecurringBreaksSection() {
             value={end}
             onChange={(e) => setEnd(e.target.value)}
             aria-label="Конец перерыва"
-            className="rounded-lg border border-border-rest px-2 py-1.5 text-[13px]"
+            className="rounded-lg border border-border-rest px-2 py-1.5 text-sm"
           />
           <button
             type="button"
             onClick={submit}
             disabled={!canAdd}
-            className="ml-auto flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
+            className="ml-auto flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
           >
             <Plus size={14} /> Добавить
           </button>
         </div>
-        {!timesValid && <p className="text-[12px] text-state-error">Конец должен быть позже начала</p>}
+        {!timesValid && <p className="text-xs text-state-error">Конец должен быть позже начала</p>}
       </div>
     </div>
   )

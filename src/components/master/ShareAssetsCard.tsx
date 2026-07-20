@@ -250,8 +250,8 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
     // Story-font .variable classes only register the @font-face (no visible
     // font change here) so makeStory's canvas can load them via document.fonts.
     <div className={`${storyDisplay.variable} ${storyBody.variable} ${storyBrand.variable} rounded-2xl border border-border-rest bg-card p-4`}>
-      <p className="text-[14px] font-semibold text-foreground">Материалы для записи</p>
-      <p className="mt-0.5 text-[12px] text-muted-foreground">
+      <p className="text-sm font-semibold text-foreground">Материалы для записи</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
         QR-код и готовая сторис — делитесь, чтобы клиенты записывались
       </p>
 
@@ -267,18 +267,18 @@ export function ShareAssetsCard({ profile }: { profile: MasterProfile }) {
             type="button"
             onClick={makeStory}
             disabled={busy}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60"
           >
             <ImageDown size={16} /> {busy ? 'Создаём…' : 'Сторис для соцсетей'}
           </button>
           <button
             type="button"
             onClick={downloadQr}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border-rest px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border-rest px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted"
           >
             <QrCode size={16} /> Скачать QR-код
           </button>
-          <p className="text-[11px] text-muted-foreground">QR — для визитки или стойки в салоне</p>
+          <p className="text-xs text-muted-foreground">QR — для визитки или стойки в салоне</p>
         </div>
       </div>
     </div>

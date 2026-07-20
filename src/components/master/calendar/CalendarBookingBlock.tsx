@@ -146,11 +146,11 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
         <div className="flex h-full flex-col justify-between py-1 gap-0 min-w-0">
           <div className="min-w-0 space-y-px">
             <div className="flex items-start justify-between gap-1">
-              <p className="text-[11px] font-bold leading-tight truncate text-foreground flex-1">
+              <p className="text-xs font-bold leading-tight truncate text-foreground flex-1">
                 {block.serviceTitle}
               </p>
               {block.price != null && (
-                <span className="shrink-0 text-[10px] font-bold text-foreground/70">
+                <span className="shrink-0 text-2xs font-bold text-foreground/70">
                   {block.price.toLocaleString('ru-RU')} ₽
                 </span>
               )}
@@ -164,7 +164,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
                 ) : (
                   <User size={9} className="shrink-0 text-foreground/40" />
                 )}
-                <p className="text-[10px] leading-tight truncate text-foreground/60 font-medium">
+                <p className="text-2xs leading-tight truncate text-foreground/60 font-medium">
                   {block.clientName}
                 </p>
               </div>
@@ -174,13 +174,13 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
             <div className="flex items-center gap-1.5 min-w-0">
               <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status], block.status === 'CLIENT_ARRIVED' && 'animate-pulse')} />
               {block.status === 'CLIENT_ARRIVED' && block.elapsedMinutes != null ? (
-                <span className={cn('text-[11px] font-medium truncate flex items-center gap-0.5', block.isOverdue ? 'text-state-error' : 'text-primary')}>
+                <span className={cn('text-xs font-medium truncate flex items-center gap-0.5', block.isOverdue ? 'text-state-error' : 'text-primary')}>
                   <Timer size={9} className="shrink-0" />
                   {block.elapsedMinutes} мин
                   {block.isOverdue && ' · просрочено'}
                 </span>
               ) : (
-                <span className="text-[11px] text-foreground/45 font-medium truncate">
+                <span className="text-xs text-foreground/45 font-medium truncate">
                   {timeStr}–{endStr} · {durationMin} мин
                 </span>
               )}
@@ -191,7 +191,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
                   <BadgeIcon key={badge.key} badge={badge} chatCount={block.unreadChatCount} />
                 ))}
                 {overflowCount > 0 && (
-                  <span className="text-[8px] font-semibold text-foreground/40">+{overflowCount}</span>
+                  <span className="text-2xs font-semibold text-foreground/40">+{overflowCount}</span>
                 )}
               </div>
             )}
@@ -204,24 +204,24 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
         <div className="flex h-full flex-col justify-between py-0.5 gap-0 min-w-0">
           <div className="min-w-0">
             <div className="flex items-center justify-between gap-1">
-              <p className="text-[11px] font-bold leading-tight truncate text-foreground flex-1">
+              <p className="text-xs font-bold leading-tight truncate text-foreground flex-1">
                 {block.serviceTitle}
               </p>
               {block.price != null && (
-                <span className="shrink-0 text-[10px] font-bold text-foreground/60">
+                <span className="shrink-0 text-2xs font-bold text-foreground/60">
                   {block.price.toLocaleString('ru-RU')} ₽
                 </span>
               )}
             </div>
             {block.clientName && (
-              <p className="text-[10px] leading-tight truncate text-foreground/55 mt-px">
+              <p className="text-2xs leading-tight truncate text-foreground/55 mt-px">
                 {block.clientName}
               </p>
             )}
           </div>
           <div className="flex items-center gap-1.5">
             <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status])} />
-            <span className="text-[11px] text-foreground/45 font-medium">
+            <span className="text-xs text-foreground/45 font-medium">
               {timeStr}–{endStr}
             </span>
             {visibleBadges.length > 0 && (
@@ -230,7 +230,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
                   <BadgeIcon key={badge.key} badge={badge} chatCount={block.unreadChatCount} />
                 ))}
                 {overflowCount > 0 && (
-                  <span className="text-[8px] font-semibold text-foreground/40">+{overflowCount}</span>
+                  <span className="text-2xs font-semibold text-foreground/40">+{overflowCount}</span>
                 )}
               </div>
             )}
@@ -242,7 +242,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
         /* ── Compact: service + time on one line ── */
         <div className="flex h-full items-center gap-1.5 min-w-0 py-0.5">
           <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', STATUS_DOT[block.status])} />
-          <p className="text-[10px] font-semibold leading-tight truncate text-foreground flex-1">
+          <p className="text-2xs font-semibold leading-tight truncate text-foreground flex-1">
             {block.serviceTitle}
           </p>
           {visibleBadges.length > 0 && (
@@ -251,11 +251,11 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
                 <BadgeIcon key={badge.key} badge={badge} chatCount={block.unreadChatCount} />
               ))}
               {overflowCount > 0 && (
-                <span className="text-[8px] font-semibold text-foreground/40">+{overflowCount}</span>
+                <span className="text-2xs font-semibold text-foreground/40">+{overflowCount}</span>
               )}
             </div>
           )}
-          <span className="shrink-0 text-[11px] text-foreground/50 font-medium">
+          <span className="shrink-0 text-xs text-foreground/50 font-medium">
             {timeStr}
           </span>
         </div>
@@ -265,7 +265,7 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
         /* ── Micro: just time ── */
         <div className="flex h-full items-center min-w-0">
           <span className={cn('h-1.5 w-1.5 rounded-full shrink-0 mr-1', STATUS_DOT[block.status])} />
-          <p className="text-[11px] font-medium leading-tight truncate text-foreground/60">
+          <p className="text-xs font-medium leading-tight truncate text-foreground/60">
             {timeStr}
           </p>
         </div>
@@ -311,7 +311,7 @@ function BadgeIcon({ badge, chatCount }: { badge: Badge; chatCount?: number }) {
         <span className="relative shrink-0">
           <MessageCircle size={size} className="text-blue-500" />
           {(chatCount ?? 0) > 0 && (
-            <span className="absolute -top-1 -right-1.5 flex h-3 min-w-3 items-center justify-center rounded-full bg-state-error px-0.5 text-[7px] font-bold text-white leading-none">
+            <span className="absolute -top-1 -right-1.5 flex h-3 min-w-3 items-center justify-center rounded-full bg-state-error px-0.5 text-2xs font-bold text-white leading-none">
               {chatCount! > 9 ? '9+' : chatCount}
             </span>
           )}
@@ -350,21 +350,21 @@ export function CalendarOverflowBadge({
           type="button"
           aria-label={`Показать ещё ${hiddenBlocks.length} перекрывающихся записей`}
           aria-expanded={open}
-          className="absolute right-1 z-20 rounded-md bg-surface-tinted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground transition-colors hover:bg-border-rest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          className="absolute right-1 z-20 rounded-md bg-surface-tinted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground transition-colors hover:bg-border-rest focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           style={{ top: `${topPx}px` }}
         >
           +{hiddenBlocks.length}
         </button>
       </PopoverTrigger>
       <PopoverContent side="left" align="start" sideOffset={4} className="w-56 p-1">
-        <p className="px-2 py-1 text-[11px] font-medium text-muted-foreground">Ещё записи</p>
+        <p className="px-2 py-1 text-xs font-medium text-muted-foreground">Ещё записи</p>
         <div className="max-h-64 space-y-0.5 overflow-y-auto">
           {hiddenBlocks.map((block) => (
             <button
               key={block.id}
               type="button"
               onClick={() => { onSelect(block); setOpen(false) }}
-              className="w-full rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors hover:bg-surface-tinted focus:outline-none focus-visible:bg-surface-tinted"
+              className="w-full rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-surface-tinted focus:outline-none focus-visible:bg-surface-tinted"
             >
               <span className="font-medium text-foreground">{formatBlockTime(block.startsAt)}</span>{' '}
               <span className="text-muted-foreground">{block.clientName ?? block.serviceTitle}</span>

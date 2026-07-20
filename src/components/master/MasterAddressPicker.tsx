@@ -161,24 +161,24 @@ export function MasterAddressPicker({
           {isRequesting ? <Loader2 size={18} className="animate-spin text-primary" /> : <Crosshair size={18} className="text-primary" />}
         </button>
 
-        <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-foreground/80 px-3 py-1 text-[12px] font-medium text-background">
+        <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-foreground/80 px-3 py-1 text-xs font-medium text-background">
           {ui.zoomTooFar ? 'Приблизьте карту, чтобы выбрать дом' : ui.reverseBusy ? 'Определяем адрес…' : 'Двигайте карту, чтобы выбрать точку'}
         </div>
       </div>
 
       {ui.reverseFailed && (
-        <p className="text-[12px] text-amber-600">
+        <p className="text-xs text-amber-600">
           Не удалось определить адрес по точке — введите его вручную в поле выше.
         </p>
       )}
 
       {!hasPoint && (preview.address?.length ?? 0) > 0 && (
-        <p className="text-[12px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Адрес без точки на карте — мы проверим его вручную. Поставьте точку, чтобы он появился у клиентов сразу.
         </p>
       )}
       {needsVerification && (
-        <p className="text-[12px] text-amber-600">Адрес на проверке — обычно до 1 дня.</p>
+        <p className="text-xs text-amber-600">Адрес на проверке — обычно до 1 дня.</p>
       )}
 
       {/* Arrival details — at-home masters specify apartment / entrance / floor /
@@ -193,7 +193,7 @@ export function MasterAddressPicker({
         // form is already live-synced, so confirm is feedback-only.
         disabled={!preview.address}
         className={cn(
-          'inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold transition-colors',
+          'inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors',
           'bg-primary text-white hover:bg-primary/90 active:scale-[0.99]',
           'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary',
         )}

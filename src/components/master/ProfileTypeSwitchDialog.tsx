@@ -67,8 +67,8 @@ export function ProfileTypeSwitchDialog({ target, isPending, onConfirm, onCancel
                 <copy.icon size={26} />
               </div>
               <AlertDialogHeader className="space-y-2">
-                <AlertDialogTitle className="text-center text-[18px] font-bold">{copy.title}</AlertDialogTitle>
-                <AlertDialogDescription className="text-center text-[13px] leading-relaxed text-muted-foreground">
+                <AlertDialogTitle className="text-center text-lg font-bold">{copy.title}</AlertDialogTitle>
+                <AlertDialogDescription className="text-center text-sm leading-relaxed text-muted-foreground">
                   {copy.lead}
                 </AlertDialogDescription>
               </AlertDialogHeader>
@@ -86,7 +86,7 @@ export function ProfileTypeSwitchDialog({ target, isPending, onConfirm, onCancel
                   >
                     <p.icon size={12} />
                   </span>
-                  <span className={p.muted ? 'text-[13px] leading-snug text-muted-foreground' : 'text-[13px] leading-snug text-foreground'}>
+                  <span className={p.muted ? 'text-sm leading-snug text-muted-foreground' : 'text-sm leading-snug text-foreground'}>
                     {p.text}
                   </span>
                 </li>
@@ -98,7 +98,7 @@ export function ProfileTypeSwitchDialog({ target, isPending, onConfirm, onCancel
                 type="button"
                 onClick={onCancel}
                 disabled={isPending}
-                className="flex-1 rounded-xl border border-border-rest bg-card py-2.5 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
+                className="flex-1 rounded-xl border border-border-rest bg-card py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
               >
                 Отмена
               </button>
@@ -106,7 +106,7 @@ export function ProfileTypeSwitchDialog({ target, isPending, onConfirm, onCancel
                 type="button"
                 onClick={onConfirm}
                 disabled={isPending}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-[14px] font-bold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60"
               >
                 {isPending && <Loader2 size={15} className="animate-spin" />}
                 {isPending ? 'Переключаем…' : copy.cta}

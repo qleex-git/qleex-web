@@ -89,7 +89,7 @@ export function AdminPortfolioGallery({
               />
               {photo.moderationStatus !== 'APPROVED' && (
                 <span
-                  className={`absolute left-1 top-1 rounded px-1 text-[10px] font-medium ${STATUS_COLORS[photo.moderationStatus] ?? 'bg-gray-100 text-gray-700'}`}
+                  className={`absolute left-1 top-1 rounded px-1 text-2xs font-medium ${STATUS_COLORS[photo.moderationStatus] ?? 'bg-gray-100 text-gray-700'}`}
                 >
                   {photo.moderationStatus}
                 </span>

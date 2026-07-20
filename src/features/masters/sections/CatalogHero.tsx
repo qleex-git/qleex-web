@@ -90,15 +90,15 @@ export function CatalogHero({
                   <p className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-text-muted">
                     Каталог мастеров
                   </p>
-                  <h1 data-testid="masters-heading" className="font-display text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground sm:text-[44px]">
+                  <h1 data-testid="masters-heading" className="font-display text-4xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground sm:text-5xl">
                     Найдите своего{' '}<GradientText>мастера</GradientText>
                   </h1>
                 </>
               )}
 
               {hasCount && (
-                <p className={cn('text-[15px] leading-relaxed text-text-secondary', !hideHeading && 'mt-3.5')}>
-                  <span className="font-display text-[22px] font-bold tabular-nums text-primary">
+                <p className={cn('text-base leading-relaxed text-text-secondary', !hideHeading && 'mt-3.5')}>
+                  <span className="font-display text-2xl font-bold tabular-nums text-primary">
                     {animatedCount.toLocaleString('ru-RU')}
                   </span>
                   {' '}{pluralMasters(masterCount)} красоты в {cityName} ждут вас
@@ -146,7 +146,7 @@ export function CatalogHero({
             onKeyDown={(e) => e.key === 'Enter' && onSearch()}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
-            className="min-h-[44px] w-full bg-transparent text-[15px] font-medium text-foreground outline-none placeholder:text-text-placeholder"
+            className="min-h-[44px] w-full bg-transparent text-base font-medium text-foreground outline-none placeholder:text-text-placeholder"
           />
           <button
             onClick={onSearch}

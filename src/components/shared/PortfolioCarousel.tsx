@@ -227,7 +227,7 @@ function BookServiceChip({ photo, onBookService }: { photo: PortfolioPhoto; onBo
     <button
       type="button"
       onClick={(e) => { e.stopPropagation(); onBookService(serviceId) }}
-      className="absolute bottom-2 left-2 z-10 inline-flex max-w-[85%] items-center truncate rounded-full bg-primary px-3 py-1.5 text-[12px] font-medium text-white shadow-sm transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+      className="absolute bottom-2 left-2 z-10 inline-flex max-w-[85%] items-center truncate rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
     >
       Записаться: {photo.serviceTitle}
     </button>

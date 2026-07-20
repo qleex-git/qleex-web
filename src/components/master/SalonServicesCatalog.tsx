@@ -44,7 +44,7 @@ export function SalonServicesCatalog() {
         description="Единый каталог для всего салона. Назначайте услуги мастерам с возможностью переопределения цены."
       >
         {active.length === 0 && (
-          <p className="text-[13px] text-muted-foreground py-4 text-center">
+          <p className="text-sm text-muted-foreground py-4 text-center">
             Добавьте первую услугу в каталог салона
           </p>
         )}
@@ -57,7 +57,7 @@ export function SalonServicesCatalog() {
 
         <button
           onClick={handleAdd}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest py-3 text-[13px] font-medium text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors mt-2"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border-rest py-3 text-sm font-medium text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors mt-2"
         >
           <Plus size={15} /> Добавить услугу
         </button>
@@ -91,14 +91,14 @@ function ServiceCard({ service, onEdit }: { service: SalonServiceData; onEdit: (
     <div className="rounded-xl border border-border-rest bg-card px-4 py-3 flex items-center gap-3">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className="text-[14px] font-semibold text-foreground truncate">{service.title}</p>
+          <p className="text-sm font-semibold text-foreground truncate">{service.title}</p>
           {category && (
-            <span className="rounded-md bg-surface-tinted px-2 py-0.5 text-[10px] font-medium text-muted-foreground shrink-0">
+            <span className="rounded-md bg-surface-tinted px-2 py-0.5 text-2xs font-medium text-muted-foreground shrink-0">
               {category.label}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-3 mt-1 text-[12px] text-muted-foreground">
+        <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">{service.price.toLocaleString('ru-RU')} ₽</span>
           <span className="flex items-center gap-1"><Clock size={11} />{service.durationMinutes} мин</span>
           {service.autoConfirm && <span className="text-emerald-600">Автоподтв.</span>}
@@ -233,7 +233,7 @@ function ServiceFormSheet({
 
         <label htmlFor="salon-service-autoconfirm" className="flex items-center gap-2 cursor-pointer">
           <input id="salon-service-autoconfirm" aria-label="Автоподтверждение записи" type="checkbox" checked={autoConfirm} onChange={(e) => setAutoConfirm(e.target.checked)} className="rounded" />
-          <span className="text-[13px] text-foreground">Автоподтверждение записи</span>
+          <span className="text-sm text-foreground">Автоподтверждение записи</span>
         </label>
 
         <Button className="w-full rounded-xl h-11 font-semibold" onClick={handleSave} disabled={!canSave || isPending}>
@@ -244,7 +244,7 @@ function ServiceFormSheet({
           <button
             onClick={handleDelete}
             disabled={remove.isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-medium text-red-500 hover:bg-red-50 transition-colors"
+            className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium text-red-500 hover:bg-red-50 transition-colors"
           >
             <Trash2 size={14} />
             {remove.isPending ? 'Удаляем...' : 'Деактивировать услугу'}

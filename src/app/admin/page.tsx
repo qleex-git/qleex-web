@@ -44,12 +44,12 @@ function HealthBanner() {
     <div className={cn('rounded-2xl border p-4', statusColors[data.status] ?? statusColors.healthy)}>
       <div className="flex items-center gap-2 mb-2">
         <div className={cn('h-2.5 w-2.5 rounded-full', statusDot[data.status] ?? statusDot.healthy)} />
-        <span className="text-[14px] font-semibold text-foreground">{statusLabel[data.status] ?? data.status}</span>
+        <span className="text-sm font-semibold text-foreground">{statusLabel[data.status] ?? data.status}</span>
       </div>
       {alerts.length > 0 && (
         <div className="space-y-1">
           {alerts.map((a) => (
-            <p key={a.name} className="text-[12px] text-text-muted">
+            <p key={a.name} className="text-xs text-text-muted">
               <span className={a.severity === 'critical' ? 'text-state-error font-medium' : 'text-accent font-medium'}>
                 {a.severity.toUpperCase()}
               </span>{' '}{a.name.replaceAll('_', ' ')}: {a.value}
@@ -105,12 +105,12 @@ export default function AdminDashboardPage() {
             <div key={label} className="rounded-2xl border border-border-rest bg-card p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
               <div className="flex items-center gap-2 mb-3">
                 <Icon size={18} className={color} />
-                <span className="text-[13px] text-text-muted">{label}</span>
+                <span className="text-sm text-text-muted">{label}</span>
               </div>
               {isLoading ? (
                 <div className="h-8 w-16 rounded-lg motion-shimmer" />
               ) : (
-                <p className="font-display text-[28px] font-bold text-foreground">{value ?? '—'}</p>
+                <p className="font-display text-3xl font-bold text-foreground">{value ?? '—'}</p>
               )}
             </div>
           ))}
@@ -119,14 +119,14 @@ export default function AdminDashboardPage() {
 
       {/* Recent bookings */}
       <div>
-        <h2 className="font-display text-[18px] font-semibold text-foreground mb-4">Последние записи</h2>
+        <h2 className="font-display text-lg font-semibold text-foreground mb-4">Последние записи</h2>
         {bookingsError && !bookings ? (
           <QueryErrorCard onRetry={() => void refetchBookings()} />
         ) : (
           <DataSurface
             items={recentBookings}
             isLoading={bookingsLoading}
-            emptyState={<div className="py-8 text-center text-[14px] text-text-muted">Записей пока нет</div>}
+            emptyState={<div className="py-8 text-center text-sm text-text-muted">Записей пока нет</div>}
             density="compact"
             ariaLabel="Последние записи"
             renderCard={(b) => (
@@ -140,11 +140,11 @@ export default function AdminDashboardPage() {
             )}
             renderTable={() => (
               <div className="rounded-2xl border border-border-rest overflow-hidden">
-                <table className="w-full text-[13px]">
+                <table className="w-full text-sm">
                   <thead className="bg-surface-tinted">
                     <tr>
                       {['Мастер', 'Услуга', 'Дата', 'Статус'].map((h) => (
-                        <th key={h} className="px-5 py-3 text-left text-[12px] font-medium text-text-muted">{h}</th>
+                        <th key={h} className="px-5 py-3 text-left text-xs font-medium text-text-muted">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -157,7 +157,7 @@ export default function AdminDashboardPage() {
                           {formatDateTimeInTz(b.startsAt, b.master?.timezone)}
                         </td>
                         <td className="px-5 py-3">
-                          <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium', STATUS_COLORS[b.status] ?? 'bg-surface-tinted text-text-muted')}>
+                          <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium', STATUS_COLORS[b.status] ?? 'bg-surface-tinted text-text-muted')}>
                             {STATUS_LABELS[b.status] ?? b.status}
                           </span>
                         </td>

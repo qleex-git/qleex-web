@@ -86,7 +86,7 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
       {/* ── Heading with gold accent + page dots ── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <h2 className="font-display text-[20px] font-semibold leading-none text-foreground sm:text-[24px]">
+          <h2 className="font-display text-xl font-semibold leading-none text-foreground sm:text-2xl">
             Рекомендуемые
           </h2>
           <div
@@ -193,10 +193,10 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
                       <svg width="13" height="13" viewBox="0 0 14 14" className="shrink-0 fill-accent">
                         <path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" />
                       </svg>
-                      <span className="text-[14px] font-bold leading-none text-white">
+                      <span className="text-sm font-bold leading-none text-white">
                         {master.averageRating.toFixed(1)}
                       </span>
-                      <span className="text-[11px] leading-none text-white/60">
+                      <span className="text-xs leading-none text-white/60">
                         ({master.reviewCount})
                       </span>
                     </div>
@@ -204,7 +204,7 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
 
                   {/* Name overlay — bottom right */}
                   <div className="absolute bottom-3.5 right-3.5 max-w-[55%] text-right">
-                    <h3 className="font-display text-[18px] font-semibold leading-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.3)]">
+                    <h3 className="font-display text-lg font-semibold leading-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.3)]">
                       {master.displayName}
                     </h3>
                   </div>
@@ -215,18 +215,18 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
                   className="flex items-center justify-between gap-2 px-[18px] pb-4 pt-3.5"
                   style={{ boxShadow: 'inset 0 8px 20px -12px rgba(var(--raw-gold-rgb), 0.08)' }}
                 >
-                  <div className="flex items-center gap-2 text-[13px]">
+                  <div className="flex items-center gap-2 text-sm">
                     {specialty && (
                       <span className="font-semibold text-primary">{specialty}</span>
                     )}
                     {specialty && master.city && (
-                      <span className="text-[10px] text-border-interactive">●</span>
+                      <span className="text-2xs text-border-interactive">●</span>
                     )}
                     <span className="text-text-muted">{master.city}</span>
                   </div>
 
                   {master.nextSlotAt && (
-                    <span className="rounded-full bg-state-success/[0.06] px-2 py-0.5 text-[11px] font-semibold text-state-success">
+                    <span className="rounded-full bg-state-success/[0.06] px-2 py-0.5 text-xs font-semibold text-state-success">
                       Сегодня
                     </span>
                   )}

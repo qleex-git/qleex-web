@@ -59,8 +59,8 @@ export default function PromotePage() {
   return (
     <div className="max-w-3xl space-y-5">
       <div>
-        <h1 className="font-display text-[24px] font-bold text-foreground">Продвижение</h1>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <h1 className="font-display text-2xl font-bold text-foreground">Продвижение</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Делитесь профилем и собирайте отзывы — так клиенты находят вас и записываются
         </p>
       </div>
@@ -82,9 +82,9 @@ export default function PromotePage() {
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Rocket size={16} />
             </span>
-            <h2 className="font-display text-[17px] font-semibold text-foreground">Расскажите о себе первым клиентам</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Расскажите о себе первым клиентам</h2>
           </div>
-          <p className="mt-1.5 text-[13px] text-foreground/60">
+          <p className="mt-1.5 text-sm text-foreground/60">
             {profile.moderationStatus === 'DRAFT'
               ? 'Заполните профиль — после этого мы отправим его на проверку. Подготовьте услуги, расписание и адрес.'
               : notApproved
@@ -95,7 +95,7 @@ export default function PromotePage() {
             <Link
               href="/master/profile"
               onClick={() => track('promote_finish_profile_clicked')}
-              className="mt-3 inline-flex items-center rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary/90"
+              className="mt-3 inline-flex items-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
             >
               Заполнить профиль
             </Link>
@@ -110,13 +110,13 @@ export default function PromotePage() {
           {proof.map(({ icon: Icon, value, label, delta }) => (
             <div key={label} className="relative rounded-2xl border border-border-rest bg-card p-3 text-center">
               {delta != null && delta > 0 && (
-                <span className="absolute right-1.5 top-1.5 rounded-full bg-state-success/10 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-state-success">
+                <span className="absolute right-1.5 top-1.5 rounded-full bg-state-success/10 px-1.5 py-0.5 text-2xs font-semibold leading-none text-state-success">
                   +{delta}
                 </span>
               )}
               <Icon size={16} className="mx-auto text-primary" />
-              <p className="mt-1 text-[16px] font-bold text-foreground leading-none">{value}</p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">{label}</p>
+              <p className="mt-1 text-base font-bold text-foreground leading-none">{value}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
             </div>
           ))}
         </div>

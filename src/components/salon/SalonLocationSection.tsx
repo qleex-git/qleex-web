@@ -93,13 +93,13 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
           <MapPin size={16} className="text-primary" /> Адрес салона
         </h2>
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="inline-flex min-h-[var(--tap)] items-center gap-1.5 rounded-full border border-border-rest bg-card px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+          className="inline-flex min-h-[var(--tap)] items-center gap-1.5 rounded-full border border-border-rest bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-tinted"
         >
           <Pencil size={12} /> {location ? 'Изменить' : 'Добавить адрес'}
         </button>
@@ -118,7 +118,7 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
           {quality && <QualityScoreBar score={quality} />}
           {salon.id && (
             <div className="mt-1">
-              <p className="mb-2 text-[12px] text-text-muted">
+              <p className="mb-2 text-xs text-text-muted">
                 Поделитесь салоном на внешних картах — клиенты увидят ваш листинг:
               </p>
               <SalonExternalMapLinks salonId={salon.id as string} />
@@ -126,7 +126,7 @@ export function SalonLocationSection({ salon }: SalonLocationSectionProps) {
           )}
         </>
       ) : (
-        <p className="rounded-xl border border-dashed border-border-rest bg-surface-tinted/50 p-4 text-center text-[13px] text-text-muted">
+        <p className="rounded-xl border border-dashed border-border-rest bg-surface-tinted/50 p-4 text-center text-sm text-text-muted">
           Адрес салона не указан. Клиенты видят салон в каталоге только с адресом.
         </p>
       )}

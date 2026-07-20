@@ -162,14 +162,14 @@ export function MasterProfilePage({
   /* ── Schedule renderer (shared by mobile + desktop) ─────────────── */
   const renderScheduleRows = (variant: 'mobile' | 'desktop') =>
     master.schedule.length === 0 ? (
-      <p className={variant === 'mobile' ? 'p-4 text-[13px] text-text-muted' : 'text-[13px] text-text-muted'}>Не указано</p>
+      <p className={variant === 'mobile' ? 'p-4 text-sm text-text-muted' : 'text-sm text-text-muted'}>Не указано</p>
     ) : (
       DAY_ORDER.map((day, i) => {
         const entry = scheduleMap.get(day)
         const isToday = day === todayKey
         return (
           <div key={day} className={cn(
-            'flex items-center justify-between text-[13px]',
+            'flex items-center justify-between text-sm',
             variant === 'mobile'
               ? cn('px-4 py-2.5', i > 0 && 'border-t border-border-rest')
               : 'rounded-lg px-3 py-2',
@@ -293,7 +293,7 @@ export function MasterProfilePage({
         {/* Vacation banner */}
         {master.onVacation && (
           <div className="mx-auto mt-3 max-w-[1200px] px-5 sm:px-8 lg:px-10">
-            <div className="rounded-xl bg-state-error/10 px-4 py-2.5 text-center text-[12px] font-bold text-state-error">
+            <div className="rounded-xl bg-state-error/10 px-4 py-2.5 text-center text-xs font-bold text-state-error">
               Мастер в отпуске
             </div>
           </div>
@@ -318,14 +318,14 @@ export function MasterProfilePage({
                 {isOnline && <span className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-[2.5px] border-white bg-state-success" />}
               </div>
               <div className="flex-1 min-w-0">
-                <h1 className="font-display text-[24px] font-bold leading-tight text-foreground lg:text-[32px]">
+                <h1 className="font-display text-2xl font-bold leading-tight text-foreground lg:text-3xl">
                   {master.displayName}
                 </h1>
-                {specialty && <p className="mt-1 text-[14px] font-medium text-primary">{specialty}</p>}
+                {specialty && <p className="mt-1 text-sm font-medium text-primary">{specialty}</p>}
                 {/* City lives in the full address below (single source of truth),
                     so this line carries only the rating. */}
                 {master.averageRating != null && master.reviewCount > 0 && (
-                  <p className="mt-1 text-[13px] text-text-secondary lg:text-[14px]">
+                  <p className="mt-1 text-sm text-text-secondary lg:text-sm">
                     <span className="text-accent">★</span> {master.averageRating.toFixed(1)} ({master.reviewCount})
                   </p>
                 )}
@@ -333,7 +333,7 @@ export function MasterProfilePage({
             </div>
 
             {/* Meta row */}
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-text-secondary empty:hidden empty:mt-0">
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-text-secondary empty:hidden empty:mt-0">
               {fullAddress ? (
                 <span className="flex items-center gap-1.5 font-medium">
                   <MapPin size={13} className="text-primary" />
@@ -360,12 +360,12 @@ export function MasterProfilePage({
               )}
               {master.socialInstagram && (
                 <a href={instagramUrl(master.socialInstagram)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-text-muted transition-colors hover:text-[#E4405F]">
-                  <InstagramLogo size={14} /><span className="text-[12px]">@{master.socialInstagram}</span>
+                  <InstagramLogo size={14} /><span className="text-xs">@{master.socialInstagram}</span>
                 </a>
               )}
               {master.socialTiktok && (
                 <a href={tiktokUrl(master.socialTiktok)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-text-muted transition-colors hover:text-foreground">
-                  <TikTokLogo size={14} /><span className="text-[12px]">@{master.socialTiktok}</span>
+                  <TikTokLogo size={14} /><span className="text-xs">@{master.socialTiktok}</span>
                 </a>
               )}
             </div>
@@ -401,7 +401,7 @@ export function MasterProfilePage({
                   }
                   track('profile_shared', { masterId })
                 }}
-                className="flex items-center gap-2 rounded-xl border border-border-interactive px-4 py-2 text-[13px] font-medium text-text-secondary transition-all hover:border-border-focus hover:text-foreground active:scale-[0.97]"
+                className="flex items-center gap-2 rounded-xl border border-border-interactive px-4 py-2 text-sm font-medium text-text-secondary transition-all hover:border-border-focus hover:text-foreground active:scale-[0.97]"
               >
                 <Share2 size={15} />
                 Поделиться
@@ -417,7 +417,7 @@ export function MasterProfilePage({
             {visibleBadges.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {visibleBadges.map(badge => (
-                  <span key={badge} className="inline-flex items-center gap-1 rounded-full bg-primary/8 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                  <span key={badge} className="inline-flex items-center gap-1 rounded-full bg-primary/8 px-2.5 py-1 text-xs font-semibold text-primary">
                     <Sparkles size={10} />{BADGE_LABELS[badge]}
                   </span>
                 ))}
@@ -427,11 +427,11 @@ export function MasterProfilePage({
             {/* Bio */}
             {hasBio && (
               <div className="mt-5 border-b border-border-rest pb-6">
-                <p className={cn('text-[14px] leading-relaxed text-text-deep lg:text-[15px]', !bioExpanded && 'line-clamp-3')}>
+                <p className={cn('text-sm leading-relaxed text-text-deep lg:text-base', !bioExpanded && 'line-clamp-3')}>
                   {master.bio}
                 </p>
                 {master.bio!.length > 140 && !bioExpanded && (
-                  <button onClick={() => setBioExpanded(true)} className="mt-1 flex items-center gap-0.5 text-[13px] font-medium text-primary">
+                  <button onClick={() => setBioExpanded(true)} className="mt-1 flex items-center gap-0.5 text-sm font-medium text-primary">
                     Подробнее <ChevronDown size={14} />
                   </button>
                 )}
@@ -449,7 +449,7 @@ export function MasterProfilePage({
                   if (viewerCtx?.lastBookedServiceId) setSelectedServiceId(viewerCtx.lastBookedServiceId)
                   setBookingOpen(true)
                 }}
-                className="mt-4 w-full rounded-2xl border border-primary/15 bg-surface-tinted px-4 py-3 text-left text-[13px] font-medium text-primary transition-colors hover:bg-surface-tinted/80"
+                className="mt-4 w-full rounded-2xl border border-primary/15 bg-surface-tinted px-4 py-3 text-left text-sm font-medium text-primary transition-colors hover:bg-surface-tinted/80"
               >
                 {rebookLabel}
               </button>
@@ -463,7 +463,7 @@ export function MasterProfilePage({
                   ref={(el) => { if (el && window.innerWidth < 1024) (bookBtnRef as React.MutableRefObject<HTMLButtonElement | null>).current = el }}
                   data-testid="master-profile-book-btn"
                   className={cn(
-                    'w-full rounded-full py-3.5 text-[14px] font-bold text-white transition-all duration-300',
+                    'w-full rounded-full py-3.5 text-sm font-bold text-white transition-all duration-300',
                     'bg-primary shadow-[0_4px_16px_rgba(var(--raw-violet-rgb),0.2)]',
                     'hover:scale-[1.02] active:scale-[0.98]',
                     'disabled:cursor-not-allowed disabled:opacity-50',
@@ -476,7 +476,7 @@ export function MasterProfilePage({
                       ? `${selectedService.price.toLocaleString('ru-RU')} ₽ · Записаться`
                       : bookPrice ? `от ${bookPrice.toLocaleString('ru-RU')} ₽ · Записаться` : 'Записаться'}
                 </button>
-                <p className="mt-2 flex items-center justify-center gap-1.5 text-[12px] text-text-muted">
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-text-muted">
                   <ShieldCheck size={13} className="text-primary/60" />
                   {freeCancellationLabel(master.cancellationWindowHours)}
                 </p>
@@ -510,7 +510,7 @@ export function MasterProfilePage({
 
             {/* Mobile-only: Schedule */}
             <div className="mt-8 pb-4 lg:hidden">
-              <h2 className="font-display mb-4 text-[20px] font-semibold text-foreground">Расписание</h2>
+              <h2 className="font-display mb-4 text-xl font-semibold text-foreground">Расписание</h2>
               <div className="rounded-2xl border border-border-rest bg-card overflow-hidden">
                 {renderScheduleRows('mobile')}
               </div>

@@ -6,7 +6,7 @@ import { NotificationPreferencesCard } from '@/components/shared/NotificationPre
 export default function MasterNotificationsTab() {
   return (
     <div className="max-w-2xl space-y-4">
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Выберите, как получать уведомления о новых записях и сообщениях от клиентов.
       </p>
       <NotificationPreferencesCard />

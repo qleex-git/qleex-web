@@ -170,7 +170,7 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
                     const s = services.find((x) => x.id === id)
                     if (!s) return null
                     return (
-                      <span key={id} className="inline-flex items-center gap-1 rounded-full bg-surface-tinted px-2.5 py-1 text-[12px] font-medium">
+                      <span key={id} className="inline-flex items-center gap-1 rounded-full bg-surface-tinted px-2.5 py-1 text-xs font-medium">
                         {s.title}
                         <button
                           type="button"
@@ -201,7 +201,7 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
               )}
 
               {chosenServices.length > 1 && (
-                <p className="text-[12px] text-text-muted">Итого: {totalDuration} мин · {totalPrice.toLocaleString('ru-RU')} ₽</p>
+                <p className="text-xs text-text-muted">Итого: {totalDuration} мин · {totalPrice.toLocaleString('ru-RU')} ₽</p>
               )}
             </div>
           )}

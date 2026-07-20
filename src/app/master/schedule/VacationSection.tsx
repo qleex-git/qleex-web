@@ -41,7 +41,7 @@ function DatePicker({ value, onChange, min, placeholder = 'Выберите да
           type="button"
           disabled={disabled}
           className={cn(
-            'flex h-11 w-full items-center rounded-xl border bg-surface-base px-4 text-left text-[14px] transition-colors',
+            'flex h-11 w-full items-center rounded-xl border bg-surface-base px-4 text-left text-sm transition-colors',
             'hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none',
             value ? 'text-foreground font-medium' : 'text-muted-foreground/50',
             disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',

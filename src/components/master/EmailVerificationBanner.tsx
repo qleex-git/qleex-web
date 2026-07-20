@@ -22,12 +22,12 @@ export function EmailVerificationBanner() {
         <Mail size={18} className="text-amber-600" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] font-semibold text-amber-900">Добавьте email</p>
-        <p className="text-[12px] text-amber-700/70">Для уведомлений и восстановления доступа</p>
+        <p className="text-sm font-semibold text-amber-900">Добавьте email</p>
+        <p className="text-xs text-amber-700/70">Для уведомлений и восстановления доступа</p>
       </div>
       <Link
         href="/master/profile"
-        className="flex shrink-0 items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-[12px] font-bold text-white transition-colors hover:bg-amber-600"
+        className="flex shrink-0 items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-amber-600"
       >
         Добавить <ChevronRight size={12} />
       </Link>

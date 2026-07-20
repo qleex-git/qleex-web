@@ -34,29 +34,29 @@ export default function AuthError({
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-state-error/10">
         <AlertTriangle size={28} className="text-state-error" />
       </div>
-      <h2 className="font-display text-[18px] font-semibold text-foreground">
+      <h2 className="font-display text-lg font-semibold text-foreground">
         Не удалось войти
       </h2>
-      <p className="mt-1 max-w-sm text-[13px] text-text-muted">
+      <p className="mt-1 max-w-sm text-sm text-text-muted">
         Произошла ошибка в процессе авторизации. Попробуйте ещё раз; если
         повторится — вернитесь на главную и начните заново.
       </p>
       {error.digest && (
-        <p className="mt-2 rounded-lg bg-surface-tinted px-2.5 py-1 font-mono text-[10px] text-text-muted">
+        <p className="mt-2 rounded-lg bg-surface-tinted px-2.5 py-1 font-mono text-2xs text-text-muted">
           {error.digest}
         </p>
       )}
       <div className="mt-5 flex gap-2">
         <button
           onClick={reset}
-          className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-white hover:bg-primary/90"
+          className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
         >
           <RefreshCw size={14} />
           Попробовать снова
         </button>
         <Link
           href="/"
-          className="flex items-center gap-1.5 rounded-xl border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary hover:bg-surface-tinted"
+          className="flex items-center gap-1.5 rounded-xl border border-border-rest px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-tinted"
         >
           На главную
         </Link>

@@ -89,8 +89,8 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
       <div className="space-y-3 px-1">
         {activeCatalog.length === 0 && (
           <div className="text-center py-8">
-            <p className="text-[13px] text-muted-foreground">Каталог пуст</p>
-            <p className="text-[12px] text-muted-foreground mt-1">Сначала добавьте услуги во вкладке «Услуги»</p>
+            <p className="text-sm text-muted-foreground">Каталог пуст</p>
+            <p className="text-xs text-muted-foreground mt-1">Сначала добавьте услуги во вкладке «Услуги»</p>
           </div>
         )}
 
@@ -121,8 +121,8 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
                     {assigned && <Check size={12} className="text-white" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-semibold text-foreground truncate">{svc.title}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-sm font-semibold text-foreground truncate">{svc.title}</p>
+                    <p className="text-xs text-muted-foreground">
                       {svc.price.toLocaleString('ru-RU')} ₽ · {svc.durationMinutes} мин
                     </p>
                   </div>
@@ -141,11 +141,11 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
               {/* Override fields */}
               {expanded && assignment && (
                 <div className="border-t border-border-rest/60 px-4 py-3 bg-surface-tinted/30 space-y-2">
-                  <p className="text-[11px] font-medium text-muted-foreground">Переопределить для этого мастера (необязательно)</p>
+                  <p className="text-xs font-medium text-muted-foreground">Переопределить для этого мастера (необязательно)</p>
                   <div className="flex gap-3">
                     <div className="flex-1">
                       {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-                      <label htmlFor={`override-price-${svc.id}`} className="text-[10px] text-muted-foreground mb-1 block">Цена (₽)</label>
+                      <label htmlFor={`override-price-${svc.id}`} className="text-2xs text-muted-foreground mb-1 block">Цена (₽)</label>
                       <FormInput
                         id={`override-price-${svc.id}`}
                         type="number"
@@ -160,7 +160,7 @@ export function SalonMasterServicesSheet({ open, onOpenChange, master, onSave, i
                     </div>
                     <div className="flex-1">
                       {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-                      <label htmlFor={`override-duration-${svc.id}`} className="text-[10px] text-muted-foreground mb-1 block">Длит. (мин)</label>
+                      <label htmlFor={`override-duration-${svc.id}`} className="text-2xs text-muted-foreground mb-1 block">Длит. (мин)</label>
                       <FormInput
                         id={`override-duration-${svc.id}`}
                         type="number"

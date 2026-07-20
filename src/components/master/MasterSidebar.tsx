@@ -114,7 +114,7 @@ function renderNavLink(
       key={href}
       href={resolvedHref}
       className={cn(
-        'relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-150',
+        'relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150',
         active
           ? 'bg-primary text-white shadow-sm shadow-primary/20'
           : 'text-text-secondary hover:bg-surface-tinted hover:text-foreground',
@@ -124,7 +124,7 @@ function renderNavLink(
       {label}
       {badge != null && badge > 0 && (
         <span className={cn(
-          'ml-auto flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none',
+          'ml-auto flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-1 text-2xs font-bold leading-none',
           active ? 'bg-white/25 text-white' : 'bg-primary text-white',
         )}>
           {badge > 99 ? '99+' : badge}
@@ -174,7 +174,7 @@ export function MasterSidebar() {
         <span className="font-display text-lg font-bold bg-gradient-to-r from-[#7C3AED] to-[#D4AF37] bg-clip-text text-transparent">
           Qleex
         </span>
-        <span className="rounded-full bg-primary/8 px-2 py-0.5 text-[10px] font-bold text-primary">
+        <span className="rounded-full bg-primary/8 px-2 py-0.5 text-2xs font-bold text-primary">
           Master
         </span>
       </div>
@@ -193,13 +193,13 @@ export function MasterSidebar() {
             className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm shadow-primary/25"
           />
         ) : (
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-[11px] font-bold text-white shadow-sm shadow-primary/25">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 text-xs font-bold text-white shadow-sm shadow-primary/25">
             {initials}
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[12px] font-semibold text-foreground leading-tight">{displayName}</p>
-          <p className="truncate text-[10px] text-muted-foreground mt-0.5">{user?.phone ?? user?.email ?? ''}</p>
+          <p className="truncate text-xs font-semibold text-foreground leading-tight">{displayName}</p>
+          <p className="truncate text-2xs text-muted-foreground mt-0.5">{user?.phone ?? user?.email ?? ''}</p>
         </div>
       </div>
 
@@ -208,11 +208,11 @@ export function MasterSidebar() {
         type="button"
         onClick={() => window.dispatchEvent(new Event(COMMAND_PALETTE_EVENT))}
         aria-label="Быстрый переход"
-        className="mx-2 mb-2 flex items-center gap-2 rounded-xl border border-border-rest bg-surface-tinted/60 px-3 py-2 text-[12px] text-muted-foreground transition-colors hover:bg-surface-tinted"
+        className="mx-2 mb-2 flex items-center gap-2 rounded-xl border border-border-rest bg-surface-tinted/60 px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-surface-tinted"
       >
         <Search size={14} className="shrink-0" />
         <span className="flex-1 text-left">Поиск…</span>
-        <kbd className="rounded bg-card px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground ring-1 ring-border-rest">⌘K</kbd>
+        <kbd className="rounded bg-card px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground ring-1 ring-border-rest">⌘K</kbd>
       </button>
 
       {/* Main nav — grouped into labelled sections. No nested scroll: the items lay out fixed and
@@ -224,7 +224,7 @@ export function MasterSidebar() {
           return (
             <div key={group.section ?? '_top'} className="space-y-0.5">
               {group.section && (
-                <p className="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+                <p className="px-3 pt-1 pb-0.5 text-2xs font-semibold uppercase tracking-wide text-muted-foreground/70">
                   {group.section}
                 </p>
               )}
@@ -244,17 +244,17 @@ export function MasterSidebar() {
         <CrossDomainLink
           targetCtx="client"
           path="/masters"
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted hover:text-foreground"
         >
           <ArrowLeftRight size={16} className="shrink-0" />
           Клиентский режим
         </CrossDomainLink>
 
-        <ThemeToggle variant="sidebar" className="py-2 text-[13px]" />
+        <ThemeToggle variant="sidebar" className="py-2 text-sm" />
 
         <button
           onClick={() => { logout(); router.replace('/auth') }}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/10"
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-state-error transition-colors hover:bg-state-error/10"
         >
           <LogOut size={16} className="shrink-0" />
           Выйти

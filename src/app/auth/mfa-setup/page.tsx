@@ -129,7 +129,7 @@ export default function MfaSetupPage() {
           <ShieldCheck size={20} className="text-primary" />
           <h1 className="text-xl font-semibold text-foreground">Passkey</h1>
         </div>
-        <p className="mb-5 text-[14px] text-text-muted">
+        <p className="mb-5 text-sm text-text-muted">
           Passkey (Touch ID / Windows Hello / телефон) — фишинг-устойчивый вход без кода на почту.
         </p>
 
@@ -140,15 +140,15 @@ export default function MfaSetupPage() {
 
         <div className="mt-5 space-y-2">
           {creds === null ? (
-            <div className="text-[14px] text-text-muted">Загрузка…</div>
+            <div className="text-sm text-text-muted">Загрузка…</div>
           ) : creds.length === 0 ? (
-            <div className="text-[13px] text-text-muted">Пока нет passkey. Добавьте хотя бы один.</div>
+            <div className="text-sm text-text-muted">Пока нет passkey. Добавьте хотя бы один.</div>
           ) : (
             creds.map((c) => (
               <div key={c.id} className="flex items-center justify-between rounded-lg border border-border-rest px-3 py-2">
                 <div className="min-w-0">
-                  <div className="truncate text-[14px] font-medium text-foreground">{c.label || 'Passkey'}</div>
-                  <div className="text-[12px] text-text-muted">Добавлен {fmtDate(c.createdAt)}</div>
+                  <div className="truncate text-sm font-medium text-foreground">{c.label || 'Passkey'}</div>
+                  <div className="text-xs text-text-muted">Добавлен {fmtDate(c.createdAt)}</div>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => void remove(c.id)} disabled={busy} title="Удалить">
                   <Trash2 size={14} />
@@ -159,13 +159,13 @@ export default function MfaSetupPage() {
         </div>
 
         <div className="mt-6 border-t border-border-rest pt-5">
-          <div className="mb-2 text-[14px] font-medium text-foreground">Коды восстановления</div>
-          <p className="mb-3 text-[12px] text-text-muted">
+          <div className="mb-2 text-sm font-medium text-foreground">Коды восстановления</div>
+          <p className="mb-3 text-xs text-text-muted">
             На случай потери устройства. Сохраните в надёжном месте — показываются один раз.
           </p>
           {recoveryCodes ? (
             <div className="space-y-2">
-              <div className="rounded-lg bg-surface-tinted p-3 font-mono text-[13px] text-foreground">
+              <div className="rounded-lg bg-surface-tinted p-3 font-mono text-sm text-foreground">
                 {recoveryCodes.map((code) => <div key={code}>{code}</div>)}
               </div>
               <Button variant="outline" size="sm" className="w-full" onClick={() => void copyCodes(recoveryCodes)}>
@@ -180,7 +180,7 @@ export default function MfaSetupPage() {
         </div>
 
         <div className="mt-6 text-center">
-          <button onClick={() => router.replace('/dashboard')} className="text-[13px] text-text-muted underline hover:text-foreground">
+          <button onClick={() => router.replace('/dashboard')} className="text-sm text-text-muted underline hover:text-foreground">
             Готово
           </button>
         </div>

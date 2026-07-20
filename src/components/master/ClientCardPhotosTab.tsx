@@ -37,8 +37,8 @@ export function ClientCardPhotosTab({ clientId, bookingId }: ClientCardPhotosTab
       return (
         <div className="flex flex-col items-center py-10 text-center">
           <Camera size={32} className="mb-3 text-foreground/20" />
-          <p className="text-[14px] font-medium text-foreground/50">Нет фото визитов</p>
-          <p className="mt-1 text-[12px] text-foreground/30">Выберите конкретный визит чтобы добавить фото</p>
+          <p className="text-sm font-medium text-foreground/50">Нет фото визитов</p>
+          <p className="mt-1 text-xs text-foreground/30">Выберите конкретный визит чтобы добавить фото</p>
         </div>
       )
     }
@@ -115,7 +115,7 @@ function PhotoSlot({
 
   return (
     <div>
-      <p className="mb-1.5 text-[12px] font-semibold text-foreground/60">{label}</p>
+      <p className="mb-1.5 text-xs font-semibold text-foreground/60">{label}</p>
       {latestPhoto?.photoUrl ? (
         <div className="group relative overflow-hidden rounded-xl">
           {/* F101: 3:4 thumbnail in client card. */}
@@ -162,7 +162,7 @@ function PhotoSlot({
           ) : (
             <>
               <Camera size={24} className="mb-1.5 text-foreground/20" />
-              <span className="text-[12px] text-foreground/40">Добавить</span>
+              <span className="text-xs text-foreground/40">Добавить</span>
             </>
           )}
         </button>

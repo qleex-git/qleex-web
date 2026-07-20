@@ -122,7 +122,7 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
             className="absolute inset-0 flex items-center justify-center transition-transform duration-700 ease-out group-hover:scale-[1.06]"
             style={{ background: CARD_GRADIENTS[gradientIdx] }}
           >
-            <span className="select-none font-display text-[52px] font-bold text-white/15">
+            <span className="select-none font-display text-5xl font-bold text-white/15">
               {initials(master.displayName)}
             </span>
           </div>
@@ -137,22 +137,22 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
             <svg width="12" height="12" viewBox="0 0 14 14" className="shrink-0 fill-accent">
               <path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" />
             </svg>
-            <span className="text-[13px] font-bold text-white">{master.averageRating.toFixed(1)}</span>
-            <span className="text-[11px] text-white/60">({master.reviewCount})</span>
+            <span className="text-sm font-bold text-white">{master.averageRating.toFixed(1)}</span>
+            <span className="text-xs text-white/60">({master.reviewCount})</span>
           </div>
         )}
 
         {master.onVacation ? (
-          <div className="absolute left-3 top-3 z-10 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
+          <div className="absolute left-3 top-3 z-10 rounded-full bg-state-error/90 px-2.5 py-1 text-2xs font-bold text-white">
             В отпуске
           </div>
         ) : isNewMaster(master.createdAt, today) && (
-          <span className="absolute right-3 top-3 z-10 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">NEW</span>
+          <span className="absolute right-3 top-3 z-10 rounded-full bg-white/20 px-2.5 py-1 text-2xs font-bold text-white/90 backdrop-blur-sm">NEW</span>
         )}
 
         {/* Distance — bottom right */}
         {master.distanceKm != null && (
-          <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-lg">
+          <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-lg">
             <MapPin size={11} />
             {master.distanceKm < 1
               ? `${Math.round(master.distanceKm * 1000)} м`
@@ -172,44 +172,44 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
       {/* ═══ PLACARD ═══ */}
       <div className="flex flex-1 flex-col px-5 pb-5 pt-[18px]">
         {/* Name */}
-        <h3 className="font-display text-[17px] font-semibold leading-tight text-foreground">
+        <h3 className="font-display text-lg font-semibold leading-tight text-foreground">
           {master.displayName}
         </h3>
 
         {/* Specialty + City */}
         <div className="mt-2 flex items-center gap-2">
           {specialty && (
-            <span className="text-[13px] font-semibold text-primary">{specialty}</span>
+            <span className="text-sm font-semibold text-primary">{specialty}</span>
           )}
           {specialty && master.city && (
-            <span className="text-[8px] text-border-interactive">●</span>
+            <span className="text-2xs text-border-interactive">●</span>
           )}
-          <span className="text-[13px] text-text-muted">{master.city}</span>
+          <span className="text-sm text-text-muted">{master.city}</span>
           {experienceYears(master.workingSince) != null && (
             <>
-              <span className="text-[8px] text-border-interactive">●</span>
-              <span className="text-[13px] text-text-muted">опыт {experienceYears(master.workingSince)}</span>
+              <span className="text-2xs text-border-interactive">●</span>
+              <span className="text-sm text-text-muted">опыт {experienceYears(master.workingSince)}</span>
             </>
           )}
         </div>
 
         {/* Salon badge */}
         {master.salonName && (
-          <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-surface-tinted px-2.5 py-0.5 text-[11px] font-medium text-text-secondary">
+          <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-surface-tinted px-2.5 py-0.5 text-xs font-medium text-text-secondary">
             🏢 {master.salonName}
           </span>
         )}
 
         {/* Next slot */}
         {master.nextSlotAt && !master.onVacation && (
-          <div className="mt-3 flex items-center gap-1.5 text-[12px] font-semibold text-state-success">
+          <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-state-success">
             <Clock size={13} className="shrink-0" />
             <span suppressHydrationWarning>{formatNextSlot(master.nextSlotAt, today)}</span>
           </div>
         )}
 
         {isNewMaster(master.createdAt, today) && (
-          <span className="mt-2 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
+          <span className="mt-2 text-xs italic text-text-placeholder">Недавно на Qleex</span>
         )}
 
         {/* Spacer */}
@@ -219,14 +219,14 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
         <div className="mt-4 border-t border-border-rest" />
         <div className="flex items-center justify-between gap-3 pt-4">
           {minPrice ? (
-            <span className="font-display text-[16px] font-semibold text-foreground">
+            <span className="font-display text-base font-semibold text-foreground">
               от {minPrice.toLocaleString('ru-RU')} ₽
             </span>
           ) : (
             <span />
           )}
           <button
-            className="rounded-full bg-primary px-[22px] py-2.5 text-[13px] font-bold text-white transition-all duration-200 hover:bg-primary/90 hover:shadow-[0_4px_12px_rgba(var(--raw-violet-rgb),0.3)] active:scale-[0.97]"
+            className="rounded-full bg-primary px-[22px] py-2.5 text-sm font-bold text-white transition-all duration-200 hover:bg-primary/90 hover:shadow-[0_4px_12px_rgba(var(--raw-violet-rgb),0.3)] active:scale-[0.97]"
             onClick={(e) => { e.stopPropagation(); onBook?.() }}
           >
             Записаться

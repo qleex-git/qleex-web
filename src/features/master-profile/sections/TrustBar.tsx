@@ -93,13 +93,13 @@ export function TrustBar({ trust, avgResponseMinutes, chatResponseMinutes }: Tru
           className="flex min-w-[100px] flex-1 flex-col items-center gap-1 rounded-2xl bg-surface-tinted px-4 py-3.5"
         >
           <Icon size={16} className="text-primary/70" />
-          <span className="text-[16px] font-bold text-foreground">{value}</span>
-          <span className="text-[11px] text-text-muted">{label}</span>
+          <span className="text-base font-bold text-foreground">{value}</span>
+          <span className="text-xs text-text-muted">{label}</span>
         </div>
       ))}
       {isNew && cards.length === 0 && (
         <div className="flex flex-1 items-center justify-center rounded-2xl bg-surface-tinted px-4 py-3.5">
-          <span className="text-[13px] italic text-text-placeholder">Недавно на Qleex</span>
+          <span className="text-sm italic text-text-placeholder">Недавно на Qleex</span>
         </div>
       )}
     </div>

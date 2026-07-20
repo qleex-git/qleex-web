@@ -213,9 +213,9 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
       <div className="flex min-h-full items-center justify-center px-5 py-12">
         <div className="w-full max-w-sm">
           <div className="mb-8 text-center">
-            <h1 className="font-display text-[32px] font-bold tracking-tight text-foreground">Qleex</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">Qleex</h1>
             <div className="mt-2">
-              <span className="font-display inline-block rounded-md bg-foreground px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-background">
+              <span className="font-display inline-block rounded-md bg-foreground px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.18em] text-background">
                 Admin
               </span>
             </div>
@@ -226,25 +226,25 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
               <div className="space-y-5">
                 <div>
                   {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-                  <label htmlFor="admin-email-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Email</label>
+                  <label htmlFor="admin-email-input" className="mb-1.5 block text-sm font-medium text-foreground">Email</label>
                   <div className="flex items-center gap-2 rounded-lg border border-border-rest bg-card px-4 py-3">
                     <Mail size={16} className="shrink-0 text-text-muted" />
                     <input id="admin-email-input" type="email" inputMode="email" aria-label="Email" value={email} onChange={e => setEmail(e.target.value)}
                       placeholder="admin@qleex.com" data-testid="admin-email-input"
-                      className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                      className="flex-1 bg-transparent text-base text-foreground placeholder:text-text-placeholder outline-none" autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                     />
                   </div>
                 </div>
 
                 <div>
                   {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-                  <label htmlFor="admin-password-input" className="mb-1.5 block text-[13px] font-medium text-foreground">Пароль</label>
+                  <label htmlFor="admin-password-input" className="mb-1.5 block text-sm font-medium text-foreground">Пароль</label>
                   <div className="flex items-center gap-2 rounded-lg border border-border-rest bg-card px-4 py-3">
                     <Lock size={16} className="shrink-0 text-text-muted" />
                     <input id="admin-password-input" type="password" aria-label="Пароль" value={password} onChange={e => setPassword(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') submitCredentials() }} placeholder="••••••••"
                       data-testid="admin-password-input"
-                      className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-text-placeholder outline-none"
+                      className="flex-1 bg-transparent text-base text-foreground placeholder:text-text-placeholder outline-none"
                     />
                   </div>
                 </div>
@@ -263,7 +263,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                 />
 
                 <button onClick={submitCredentials} disabled={submitDisabled}
-                  className="w-full rounded-lg bg-foreground py-3 text-[15px] font-bold text-background hover:bg-foreground/90 disabled:opacity-40">
+                  className="w-full rounded-lg bg-foreground py-3 text-base font-bold text-background hover:bg-foreground/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Войти'}
                 </button>
               </div>
@@ -271,53 +271,53 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
 
             {step === 'otp' && (
               <div className="space-y-5">
-                <button onClick={() => { setStep('credentials'); setPreAuthToken(''); otp.reset() }} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
+                <button onClick={() => { setStep('credentials'); setPreAuthToken(''); otp.reset() }} className="flex items-center gap-1 text-sm text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
                 <div className="text-center">
-                  <h2 className="text-[18px] font-semibold text-foreground">Код подтверждения</h2>
-                  <p className="mt-1 text-[14px] text-text-muted">{email}</p>
+                  <h2 className="text-lg font-semibold text-foreground">Код подтверждения</h2>
+                  <p className="mt-1 text-sm text-text-muted">{email}</p>
                 </div>
                 <div className="flex justify-center gap-2" onPaste={otp.onPaste}>
                   {otp.values.map((v, i) => (
                     <input key={i} ref={el => { otp.refs.current[i] = el }} type="text" inputMode="numeric" maxLength={1} value={v} aria-label={`Цифра ${i + 1} кода подтверждения`}
                       onChange={e => otp.onChange(i, e.target.value)} onKeyDown={e => otp.onKeyDown(i, e)} autoFocus={i === 0} // eslint-disable-line jsx-a11y/no-autofocus
-                      className="h-12 w-10 rounded-lg border border-border-rest text-center text-[18px] font-bold text-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-foreground/20" />
+                      className="h-12 w-10 rounded-lg border border-border-rest text-center text-lg font-bold text-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-foreground/20" />
                   ))}
                 </div>
                 {loading && <div className="flex justify-center"><Loader2 size={18} className="animate-spin text-text-muted" /></div>}
-                <div className="text-center">{resendTimer.isActive ? <p className="text-[13px] text-text-placeholder">Повторно через {resendTimer.remaining} сек</p> : <button onClick={resend} className="text-[13px] text-text-muted underline hover:text-foreground">Отправить заново</button>}</div>
+                <div className="text-center">{resendTimer.isActive ? <p className="text-sm text-text-placeholder">Повторно через {resendTimer.remaining} сек</p> : <button onClick={resend} className="text-sm text-text-muted underline hover:text-foreground">Отправить заново</button>}</div>
               </div>
             )}
 
             {step === 'webauthn' && (
               <div className="space-y-5">
-                <button onClick={() => { setStep('credentials'); setPreAuthToken('') }} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
+                <button onClick={() => { setStep('credentials'); setPreAuthToken('') }} className="flex items-center gap-1 text-sm text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
                 <div className="text-center">
-                  <h2 className="text-[18px] font-semibold text-foreground">Вход по passkey</h2>
-                  <p className="mt-1 text-[14px] text-text-muted">{email}</p>
+                  <h2 className="text-lg font-semibold text-foreground">Вход по passkey</h2>
+                  <p className="mt-1 text-sm text-text-muted">{email}</p>
                 </div>
                 <button onClick={() => void doWebauthn()} disabled={loading}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-foreground py-3 text-[15px] font-bold text-background hover:bg-foreground/90 disabled:opacity-40">
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-foreground py-3 text-base font-bold text-background hover:bg-foreground/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="animate-spin" /> : <><KeyRound size={16} /> Подтвердить passkey</>}
                 </button>
                 <div className="text-center">
-                  <button onClick={() => setStep('recovery')} className="text-[13px] text-text-muted underline hover:text-foreground">Использовать код восстановления</button>
+                  <button onClick={() => setStep('recovery')} className="text-sm text-text-muted underline hover:text-foreground">Использовать код восстановления</button>
                 </div>
               </div>
             )}
 
             {step === 'recovery' && (
               <div className="space-y-5">
-                <button onClick={() => setStep('webauthn')} className="flex items-center gap-1 text-[13px] text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
+                <button onClick={() => setStep('webauthn')} className="flex items-center gap-1 text-sm text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
                 <div className="text-center">
-                  <h2 className="text-[18px] font-semibold text-foreground">Код восстановления</h2>
-                  <p className="mt-1 text-[14px] text-text-muted">Одноразовый код из списка, выданного при настройке passkey.</p>
+                  <h2 className="text-lg font-semibold text-foreground">Код восстановления</h2>
+                  <p className="mt-1 text-sm text-text-muted">Одноразовый код из списка, выданного при настройке passkey.</p>
                 </div>
                 <input type="text" aria-label="Код восстановления" value={recoveryCode} onChange={e => setRecoveryCode(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') void submitRecovery() }} placeholder="xxxx-xxxx-xxxx-xxxx" autoComplete="off"
-                  className="w-full rounded-lg border border-border-rest px-4 py-3 text-center text-[15px] tracking-wider text-foreground outline-none focus:border-foreground"
+                  className="w-full rounded-lg border border-border-rest px-4 py-3 text-center text-base tracking-wider text-foreground outline-none focus:border-foreground"
                 />
                 <button onClick={() => void submitRecovery()} disabled={loading || recoveryCode.trim().length === 0}
-                  className="w-full rounded-lg bg-foreground py-3 text-[15px] font-bold text-background hover:bg-foreground/90 disabled:opacity-40">
+                  className="w-full rounded-lg bg-foreground py-3 text-base font-bold text-background hover:bg-foreground/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Войти'}
                 </button>
               </div>
@@ -326,13 +326,13 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
             {step === 'role-check' && roleResult === 'denied' && (
               <div className="flex flex-col items-center text-center py-4 space-y-5">
                 <div className="flex h-14 w-14 items-center justify-center rounded-full bg-state-error/10"><ShieldX size={24} className="text-state-error" /></div>
-                <div><h2 className="text-[18px] font-semibold text-foreground">Доступ запрещён</h2><p className="mt-2 text-[14px] text-text-muted">Только для администраторов.</p></div>
-                <button onClick={doLogout} className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-rest py-2.5 text-[14px] font-medium text-text-secondary hover:bg-surface-tinted"><LogOut size={16} /> Выйти</button>
+                <div><h2 className="text-lg font-semibold text-foreground">Доступ запрещён</h2><p className="mt-2 text-sm text-text-muted">Только для администраторов.</p></div>
+                <button onClick={doLogout} className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-rest py-2.5 text-sm font-medium text-text-secondary hover:bg-surface-tinted"><LogOut size={16} /> Выйти</button>
               </div>
             )}
             {step === 'role-check' && roleResult === 'loading' && <div className="flex items-center justify-center py-8"><div className="h-6 w-6 animate-spin rounded-full border-2 border-border-rest border-t-foreground" /></div>}
           </div>
-          <p className="mt-6 text-center text-[11px] text-text-placeholder">Доступ только для администраторов</p>
+          <p className="mt-6 text-center text-xs text-text-placeholder">Доступ только для администраторов</p>
         </div>
       </div>
     </div>

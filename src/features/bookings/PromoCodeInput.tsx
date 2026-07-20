@@ -151,7 +151,7 @@ export function PromoCodeInput({
       <div data-testid="promo-suggested" className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
         <div className="flex items-center gap-2">
           <Tag size={14} className="text-primary shrink-0" />
-          <span className="text-[13px]">
+          <span className="text-sm">
             <span className="font-medium text-foreground">{renderState.code}</span>
             <span className="text-text-muted"> — скидка {renderState.discountRubles} ₽</span>
           </span>
@@ -159,7 +159,7 @@ export function PromoCodeInput({
         <button
           data-testid="promo-apply-suggested"
           onClick={handleApplySuggested}
-          className="shrink-0 rounded-lg border border-primary/30 bg-card px-3 py-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-primary/5"
+          className="shrink-0 rounded-lg border border-primary/30 bg-card px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/5"
         >
           Применить
         </button>
@@ -172,7 +172,7 @@ export function PromoCodeInput({
       <div data-testid="promo-applied" className="flex items-center justify-between rounded-xl border border-state-success/30 bg-state-success/5 px-4 py-3">
         <div className="flex items-center gap-2">
           <Check size={14} className="text-state-success shrink-0" />
-          <span className="text-[13px]">
+          <span className="text-sm">
             <span className="font-medium text-foreground">{renderState.code}</span>
             <span className="text-state-success"> — скидка {renderState.discountRubles} ₽</span>
           </span>
@@ -209,13 +209,13 @@ export function PromoCodeInput({
             }
           }}
           placeholder="Промокод"
-          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
         />
         <button
           data-testid="promo-apply-btn"
           onClick={handleManualSubmit}
           disabled={!inputValue.trim() || validatePromo.isPending}
-          className="shrink-0 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-40"
+          className="shrink-0 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-40"
         >
           {validatePromo.isPending ? (
             <Loader2 size={14} className="animate-spin" />
@@ -225,7 +225,7 @@ export function PromoCodeInput({
         </button>
       </div>
       {renderState.kind === 'manual' && renderState.error && (
-        <p data-testid="promo-error" className="text-[12px] text-state-error px-1">
+        <p data-testid="promo-error" className="text-xs text-state-error px-1">
           {renderState.error}
         </p>
       )}

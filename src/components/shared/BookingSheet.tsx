@@ -121,7 +121,7 @@ export function BookingSheet({
               <BookingStepDate {...dateStep} />
               {dateStep.date && (
                 <div ref={slotSectionRef} className="mt-6 border-t border-rest pt-5">
-                  <h3 className="mb-3 font-display text-[15px] font-semibold text-foreground">Выберите время</h3>
+                  <h3 className="mb-3 font-display text-base font-semibold text-foreground">Выберите время</h3>
                   <BookingStepSlot
                     {...slotStep}
                     onJoinWaitlist={canJoinWaitlist ? () => setWaitlistOpen(true) : undefined}

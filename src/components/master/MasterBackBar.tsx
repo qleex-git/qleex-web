@@ -41,7 +41,7 @@ export function MasterBackBar() {
         type="button"
         onClick={goBack}
         aria-label="Назад"
-        className="flex h-11 items-center gap-0.5 pl-2 pr-4 text-[15px] font-medium text-foreground transition-transform active:scale-[0.97]"
+        className="flex h-11 items-center gap-0.5 pl-2 pr-4 text-base font-medium text-foreground transition-transform active:scale-[0.97]"
       >
         <ArrowLeft size={20} aria-hidden />
         Назад

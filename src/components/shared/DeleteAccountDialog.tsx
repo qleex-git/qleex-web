@@ -85,7 +85,7 @@ export function DeleteAccountDialog({ trigger, withExitSurvey }: Props) {
                         type="button"
                         onClick={() => setReason((cur) => (cur === r ? null : r))}
                         className={cn(
-                          'rounded-full border px-3 py-1 text-[12px] transition-colors',
+                          'rounded-full border px-3 py-1 text-xs transition-colors',
                           reason === r
                             ? 'border-primary bg-primary/10 text-primary'
                             : 'border-border-rest text-foreground/70 hover:bg-surface-tinted',

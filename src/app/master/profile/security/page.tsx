@@ -8,7 +8,7 @@ import { AccountSecuritySections } from '@/components/profile/AccountSecuritySec
 export default function MasterSecurityTab() {
   return (
     <div className="max-w-2xl space-y-4">
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {isPhoneAuthEnabled()
           ? 'Вход в аккаунт — по коду на телефон или email. Здесь можно изменить контакты и управлять сеансами.'
           : 'Вход в аккаунт — по коду на email. Здесь можно изменить email и управлять сеансами.'}

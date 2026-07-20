@@ -87,17 +87,17 @@ export function ProfileSetupCard({ profile, source }: ProfileSetupCardProps) {
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Sparkles size={16} />
           </span>
-          <h2 className="font-display text-[17px] font-semibold text-foreground">Создайте профиль за пару минут</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground">Создайте профиль за пару минут</h2>
         </div>
-        <p className="mt-1.5 text-[13px] text-foreground/60">
+        <p className="mt-1.5 text-sm text-foreground/60">
           Шаг 1 — выберите город и тип. Дальше добавим услуги и расписание, и мы отправим профиль на проверку.
         </p>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <span className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-3 py-2.5 text-[13px] font-medium text-foreground">
+          <span className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-3 py-2.5 text-sm font-medium text-foreground">
             <User size={16} className="shrink-0 text-primary" /> Индивидуальный мастер
           </span>
-          <span className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-3 py-2.5 text-[13px] font-medium text-foreground">
+          <span className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-3 py-2.5 text-sm font-medium text-foreground">
             <Store size={16} className="shrink-0 text-primary" /> Салон
           </span>
         </div>
@@ -106,7 +106,7 @@ export function ProfileSetupCard({ profile, source }: ProfileSetupCardProps) {
           href="/master/onboarding"
           onClick={() => track('profile_setup_create_clicked', { source })}
           data-testid="profile-setup-create-cta"
-          className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary/90"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
         >
           Создать профиль <ArrowRight size={15} />
         </Link>
@@ -150,9 +150,9 @@ export function ProfileSetupCard({ profile, source }: ProfileSetupCardProps) {
           {submitted ? <CheckCircle2 size={16} /> : <Rocket size={16} />}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-[16px] font-semibold text-foreground">{headline}</h2>
+          <h2 className="font-display text-base font-semibold text-foreground">{headline}</h2>
         </div>
-        <span className="shrink-0 text-[13px] font-semibold text-foreground/50">{completeness}%</span>
+        <span className="shrink-0 text-sm font-semibold text-foreground/50">{completeness}%</span>
       </div>
 
       <div className="h-2 rounded-full bg-white/70 overflow-hidden">
@@ -166,12 +166,12 @@ export function ProfileSetupCard({ profile, source }: ProfileSetupCardProps) {
       {/* Journey copy: fill → review → publish. The submitted state is a green confirmation so the
           master clearly understands the profile is now on its way to the catalog. */}
       {submitted ? (
-        <p className="flex items-start gap-1.5 text-[12px] font-medium text-state-success">
+        <p className="flex items-start gap-1.5 text-xs font-medium text-state-success">
           <CheckCircle2 size={14} className="mt-0.5 shrink-0" />
           Профиль отправлен на проверку — опубликуем после одобрения, обычно за 1 рабочий день. Пока усильте профиль ниже, чтобы получать больше записей.
         </p>
       ) : (
-        <p className="text-[12px] font-medium text-primary">
+        <p className="text-xs font-medium text-primary">
           {goLiveReady
             ? 'Полный профиль заметнее в каталоге — это до 30% больше записей'
             : 'Заполните обязательное — мы проверим профиль и опубликуем его в каталоге, обычно за 1 рабочий день'}
@@ -180,7 +180,7 @@ export function ProfileSetupCard({ profile, source }: ProfileSetupCardProps) {
 
       {/* Required steps — the path to becoming bookable + reviewed. */}
       <div className="space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-foreground/40">
+        <p className="text-xs font-semibold uppercase tracking-wide text-foreground/40">
           Обязательно для публикации · {requiredDone}/{requiredItems.length}
         </p>
         {requiredItems.map((item) => (
@@ -195,7 +195,7 @@ export function ProfileSetupCard({ profile, source }: ProfileSetupCardProps) {
             href={nextAction.href}
             onClick={() => trackClick(nextAction.key)}
             data-testid="profile-setup-cta"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary/90"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
           >
             {nextAction.cta} <ArrowRight size={14} />
           </Link>

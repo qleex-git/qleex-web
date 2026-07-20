@@ -57,7 +57,7 @@ export function SalonAnalyticsPage() {
       {/* ═══ BLOCK 1: SUMMARY ═══ */}
       <div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
-          <h1 className="font-display text-[24px] font-semibold text-foreground">Аналитика салона</h1>
+          <h1 className="font-display text-2xl font-semibold text-foreground">Аналитика салона</h1>
           <DateRangePicker {...range} />
         </div>
 
@@ -89,17 +89,17 @@ export function SalonAnalyticsPage() {
             {/* Insight labels */}
             <div className="flex flex-wrap gap-2 mt-3">
               {topService && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
                   Топ-услуга: {topService}
                 </span>
               )}
               {peakDay && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                   Пиковый день: {DAY_NAMES[peakDay] ?? peakDay}
                 </span>
               )}
               {clientMix.data && clientMix.data.repeatRate != null && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2.5 py-1 text-[11px] font-semibold text-state-success">
+                <span className="inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2.5 py-1 text-xs font-semibold text-state-success">
                   <Repeat size={10} /> Повторные: {Math.round(clientMix.data.repeatRate)}%
                 </span>
               )}
@@ -113,7 +113,7 @@ export function SalonAnalyticsPage() {
         <Section title="Выручка и спрос">
           <div className="grid gap-4 lg:grid-cols-2">
             <div>
-              <p className="text-[12px] font-medium text-foreground/50 mb-2">Динамика записей</p>
+              <p className="text-xs font-medium text-foreground/50 mb-2">Динамика записей</p>
               <AnalyticsLineChart
                 data={d.bookingTimeline.map(p => ({ date: p.date, bookings: p.value }))}
                 xKey="date"
@@ -122,7 +122,7 @@ export function SalonAnalyticsPage() {
               />
             </div>
             <div>
-              <p className="text-[12px] font-medium text-foreground/50 mb-2">Динамика выручки</p>
+              <p className="text-xs font-medium text-foreground/50 mb-2">Динамика выручки</p>
               <AnalyticsLineChart
                 data={d.revenueTimeline.map(p => ({ date: p.date, revenue: p.value / 100 }))}
                 xKey="date"
@@ -135,7 +135,7 @@ export function SalonAnalyticsPage() {
           {peakTimes.data && (
             <div className="grid gap-4 lg:grid-cols-2 mt-4">
               <div>
-                <p className="text-[12px] font-medium text-foreground/50 mb-2">Пиковые часы</p>
+                <p className="text-xs font-medium text-foreground/50 mb-2">Пиковые часы</p>
                 <AnalyticsBarChart
                   data={peakTimes.data.peakHours.map(h => ({ hour: `${h.hour}:00`, count: h.count }))}
                   xKey="hour"
@@ -144,7 +144,7 @@ export function SalonAnalyticsPage() {
                 />
               </div>
               <div>
-                <p className="text-[12px] font-medium text-foreground/50 mb-2">Пиковые дни</p>
+                <p className="text-xs font-medium text-foreground/50 mb-2">Пиковые дни</p>
                 <AnalyticsBarChart
                   data={peakTimes.data.peakDays.map(pd => ({ day: DAY_NAMES[pd.day] ?? pd.day, count: pd.count }))}
                   xKey="day"
@@ -173,13 +173,13 @@ export function SalonAnalyticsPage() {
                   {m.avatarUrl ? (
                     <Image src={m.avatarUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
                   ) : (
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tinted text-xs font-semibold text-foreground/50">
                       {m.displayName.charAt(0)}
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-medium text-foreground truncate">{m.displayName}</p>
-                    <div className="flex items-center gap-2 text-[11px] text-foreground/50">
+                    <p className="text-sm font-medium text-foreground truncate">{m.displayName}</p>
+                    <div className="flex items-center gap-2 text-xs text-foreground/50">
                       <span>{m.totalBookings} записей</span>
                       <span>{formatKopecks(m.gmvKopecks)}</span>
                       {m.avgRating != null && <span>{m.avgRating.toFixed(1)} ★</span>}
@@ -187,7 +187,7 @@ export function SalonAnalyticsPage() {
                   </div>
                   {occ && (
                     <span className={cn(
-                      'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium',
+                      'shrink-0 rounded-full px-2 py-0.5 text-2xs font-medium',
                       WORKLOAD_META[occ.workloadState]?.className ?? '',
                     )}>
                       {occ.occupancyPercent != null ? `${Math.round(occ.occupancyPercent)}%` : '—'}
@@ -205,10 +205,10 @@ export function SalonAnalyticsPage() {
         <Section title="Загрузка">
           <div className="flex items-center gap-4 mb-4">
             <div className="text-center">
-              <p className="font-display text-[32px] font-bold text-foreground">
+              <p className="font-display text-3xl font-bold text-foreground">
                 {occupancy.data.salonOccupancyPercent != null ? `${Math.round(occupancy.data.salonOccupancyPercent)}%` : '—'}
               </p>
-              <p className="text-[12px] text-foreground/50">загрузка салона</p>
+              <p className="text-xs text-foreground/50">загрузка салона</p>
             </div>
             <BarChart3 size={24} className="text-foreground/20" />
           </div>
@@ -216,7 +216,7 @@ export function SalonAnalyticsPage() {
           <div className="space-y-1.5">
             {occupancy.data.masters.map(m => (
               <div key={m.salonMasterId} className="flex items-center gap-2">
-                <p className="w-24 text-[12px] text-foreground/60 truncate">{m.displayName}</p>
+                <p className="w-24 text-xs text-foreground/60 truncate">{m.displayName}</p>
                 <div className="flex-1 h-4 rounded-full bg-surface-tinted overflow-hidden">
                   <div
                     className={cn(
@@ -229,7 +229,7 @@ export function SalonAnalyticsPage() {
                   />
                 </div>
                 <span className={cn(
-                  'shrink-0 w-16 text-right rounded-full px-1.5 py-0.5 text-[10px] font-medium',
+                  'shrink-0 w-16 text-right rounded-full px-1.5 py-0.5 text-2xs font-medium',
                   WORKLOAD_META[m.workloadState]?.className ?? '',
                 )}>
                   {WORKLOAD_META[m.workloadState]?.label ?? '—'}
@@ -240,12 +240,12 @@ export function SalonAnalyticsPage() {
 
           {/* Actionable signals */}
           {occupancy.data.masters.some(m => m.workloadState === 'UNDERUTILIZED') && (
-            <p className="mt-3 text-[12px] text-amber-600">
+            <p className="mt-3 text-xs text-amber-600">
               Низкая загрузка: {occupancy.data.masters.filter(m => m.workloadState === 'UNDERUTILIZED').map(m => m.displayName).join(', ')}
             </p>
           )}
           {occupancy.data.masters.some(m => m.workloadState === 'HIGH_LOAD') && (
-            <p className="mt-1 text-[12px] text-red-600">
+            <p className="mt-1 text-xs text-red-600">
               Перегрузка: {occupancy.data.masters.filter(m => m.workloadState === 'HIGH_LOAD').map(m => m.displayName).join(', ')}
             </p>
           )}
@@ -258,7 +258,7 @@ export function SalonAnalyticsPage() {
           onClick={() => setDetailsOpen(o => !o)}
           className="flex w-full items-center justify-between p-4 text-left hover:bg-surface-tinted/30 transition-colors"
         >
-          <p className="font-display text-[16px] font-semibold text-foreground">Клиенты и услуги</p>
+          <p className="font-display text-base font-semibold text-foreground">Клиенты и услуги</p>
           <ChevronDown size={16} className={cn('text-foreground/40 transition-transform', detailsOpen && 'rotate-180')} />
         </button>
 
@@ -267,7 +267,7 @@ export function SalonAnalyticsPage() {
             {/* Client mix */}
             {clientMix.data && clientMix.data.totalClients > 0 && (
               <div>
-                <p className="text-[13px] font-medium text-foreground mb-2">Состав клиентов</p>
+                <p className="text-sm font-medium text-foreground mb-2">Состав клиентов</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <MixCard label="Новые" value={clientMix.data.newClients} total={clientMix.data.totalClients} color="bg-blue-500" />
                   <MixCard label="Возвращаются" value={clientMix.data.returningClients} total={clientMix.data.totalClients} color="bg-violet-500" />
@@ -278,15 +278,15 @@ export function SalonAnalyticsPage() {
             )}
 
             {clientMix.data && clientMix.data.totalClients === 0 && (
-              <p className="text-[13px] text-foreground/50">Лояльность клиентов — мало данных для анализа</p>
+              <p className="text-sm text-foreground/50">Лояльность клиентов — мало данных для анализа</p>
             )}
 
             {/* Service breakdown */}
             {services.data && services.data.services.length > 0 && (
               <div>
-                <p className="text-[13px] font-medium text-foreground mb-2">Услуги</p>
+                <p className="text-sm font-medium text-foreground mb-2">Услуги</p>
                 <div className="hidden sm:block overflow-x-auto">
-                  <table className="w-full text-left text-[12px]">
+                  <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-border-rest text-foreground/50">
                         <th className="pb-2 pr-3">Услуга</th>
@@ -312,8 +312,8 @@ export function SalonAnalyticsPage() {
                 <div className="sm:hidden space-y-2">
                   {services.data.services.map(s => (
                     <div key={s.serviceId} className="rounded-xl border border-border-rest bg-card p-3">
-                      <p className="text-[12px] font-medium text-foreground truncate">{s.name}</p>
-                      <div className="flex items-center gap-3 mt-1 text-[11px] text-foreground/60">
+                      <p className="text-xs font-medium text-foreground truncate">{s.name}</p>
+                      <div className="flex items-center gap-3 mt-1 text-xs text-foreground/60">
                         <span>{formatKopecks(s.revenueKopecks)}</span>
                         <span>{s.completionRate != null ? `${Math.round(s.completionRate)}%` : '—'}</span>
                       </div>
@@ -326,19 +326,19 @@ export function SalonAnalyticsPage() {
             {/* Fee breakdown — hidden in Offline Settlement Mode. */}
             {d && showCommissionUi() && (
               <div>
-                <p className="text-[13px] font-medium text-foreground mb-2">Финансы</p>
+                <p className="text-sm font-medium text-foreground mb-2">Финансы</p>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-xl bg-surface-tinted p-3 text-center">
-                    <p className="text-[11px] text-foreground/50">GMV</p>
-                    <p className="text-[14px] font-semibold text-foreground">{formatKopecks(d.gmvKopecks)}</p>
+                    <p className="text-xs text-foreground/50">GMV</p>
+                    <p className="text-sm font-semibold text-foreground">{formatKopecks(d.gmvKopecks)}</p>
                   </div>
                   <div className="rounded-xl bg-surface-tinted p-3 text-center">
-                    <p className="text-[11px] text-foreground/50">Комиссия</p>
-                    <p className="text-[14px] font-semibold text-foreground/50">{formatKopecks(d.platformFeeKopecks)}</p>
+                    <p className="text-xs text-foreground/50">Комиссия</p>
+                    <p className="text-sm font-semibold text-foreground/50">{formatKopecks(d.platformFeeKopecks)}</p>
                   </div>
                   <div className="rounded-xl bg-surface-tinted p-3 text-center">
-                    <p className="text-[11px] text-foreground/50">К выплате</p>
-                    <p className="text-[14px] font-semibold text-accent">{formatKopecks(d.gmvKopecks - d.platformFeeKopecks)}</p>
+                    <p className="text-xs text-foreground/50">К выплате</p>
+                    <p className="text-sm font-semibold text-accent">{formatKopecks(d.gmvKopecks - d.platformFeeKopecks)}</p>
                   </div>
                 </div>
               </div>
@@ -356,10 +356,10 @@ function MixCard({ label, value, total, color }: { label: string; value: number;
     <div className="rounded-xl border border-border-rest bg-card p-3">
       <div className="flex items-center gap-1.5 mb-1">
         <div className={cn('h-2 w-2 rounded-full', color)} />
-        <p className="text-[11px] text-foreground/50">{label}</p>
+        <p className="text-xs text-foreground/50">{label}</p>
       </div>
-      <p className="text-[16px] font-bold text-foreground">{value}</p>
-      <p className="text-[10px] text-foreground/40">{pct}%</p>
+      <p className="text-base font-bold text-foreground">{value}</p>
+      <p className="text-2xs text-foreground/40">{pct}%</p>
     </div>
   )
 }

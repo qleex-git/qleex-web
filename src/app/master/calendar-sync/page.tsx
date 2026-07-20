@@ -116,8 +116,8 @@ export default function CalendarSyncPage() {
                 <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
                   {PROVIDER_LABEL[a.provider]}
                   {a.piiLocality === 'RU_RESIDENT'
-                    ? <span className="inline-flex items-center gap-0.5 text-[11px] text-emerald-600"><ShieldCheck size={11} /> РФ</span>
-                    : <span className="inline-flex items-center gap-0.5 text-[11px] text-amber-600"><ShieldAlert size={11} /> «Занято»</span>}
+                    ? <span className="inline-flex items-center gap-0.5 text-xs text-emerald-600"><ShieldCheck size={11} /> РФ</span>
+                    : <span className="inline-flex items-center gap-0.5 text-xs text-amber-600"><ShieldAlert size={11} /> «Занято»</span>}
                 </p>
                 <p className="truncate text-xs text-text-muted">
                   {a.status === 'ERROR'
@@ -184,7 +184,7 @@ export default function CalendarSyncPage() {
           <input id="cs-secret" aria-label="Пароль приложения" type="password" value={form.secret} onChange={(e) => setForm({ ...form, secret: e.target.value })}
             autoComplete="off"
             className="mt-1 w-full rounded-xl border border-border-rest bg-card px-3 py-2 text-sm" data-testid="secret" />
-          <span className="mt-1 block text-[11px] font-normal text-text-muted">
+          <span className="mt-1 block text-xs font-normal text-text-muted">
             Создайте отдельный пароль приложения в настройках {selectedProvider?.label ?? 'календаря'} — не основной пароль.
           </span>
         </label>

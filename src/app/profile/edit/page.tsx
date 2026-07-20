@@ -93,7 +93,7 @@ export default function ProfileEditPage() {
         >
           <ArrowLeft size={18} />
         </Button>
-        <h1 className="font-display text-[20px] font-semibold text-foreground">
+        <h1 className="font-display text-xl font-semibold text-foreground">
           Редактировать профиль
         </h1>
       </div>

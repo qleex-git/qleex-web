@@ -85,9 +85,9 @@ function dateLabel(ymd: string): string {
 /* ── Styles ───────────────────────────────────────────────────────── */
 
 const chipClass =
-  'inline-flex shrink-0 items-center gap-1 rounded-full border border-border-interactive bg-card px-3 py-1.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted hover:text-foreground'
+  'inline-flex shrink-0 items-center gap-1 rounded-full border border-border-interactive bg-card px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted hover:text-foreground'
 
-const toggleBase = 'shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-all duration-200'
+const toggleBase = 'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-200'
 const toggleOn = 'border-border-focus bg-surface-tinted text-primary'
 const toggleOff = 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted'
 
@@ -193,7 +193,7 @@ export function CatalogResultsToolbar({
     >
       {/* Row 1 — count + sort */}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] text-text-secondary" aria-live="polite">
+        <p className="text-sm text-text-secondary" aria-live="polite">
           <span className="font-semibold text-foreground">{count}</span> {pluralMasters(count)}
         </p>
 
@@ -203,7 +203,7 @@ export function CatalogResultsToolbar({
             aria-label="Сортировка"
             value={currentSort}
             onChange={(e) => filters.handleFilterChange({ sort: e.target.value as MasterSort })}
-            className="appearance-none rounded-full border border-border-interactive bg-card py-2 pl-8 pr-8 text-[13px] font-medium text-foreground outline-none transition-colors hover:border-border-focus focus:border-border-focus"
+            className="appearance-none rounded-full border border-border-interactive bg-card py-2 pl-8 pr-8 text-sm font-medium text-foreground outline-none transition-colors hover:border-border-focus focus:border-border-focus"
           >
             {sortOptions.map((o) => (
               <option key={o.value} value={o.value}>
@@ -255,7 +255,7 @@ export function CatalogResultsToolbar({
           <button
             type="button"
             onClick={filters.handleFilterReset}
-            className="shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium text-text-muted transition-colors hover:text-primary hover:underline"
+            className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-text-muted transition-colors hover:text-primary hover:underline"
           >
             Сбросить
           </button>

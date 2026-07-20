@@ -120,11 +120,11 @@ export function HomeMasterCard({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent" />
 
         {master.onVacation ? (
-          <div className="pointer-events-none z-10 absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
+          <div className="pointer-events-none z-10 absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-2xs font-bold text-white">
             В отпуске
           </div>
         ) : newBadge && (
-          <span className="pointer-events-none z-10 absolute right-3 top-3 rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">NEW</span>
+          <span className="pointer-events-none z-10 absolute right-3 top-3 rounded-full bg-black/30 px-2.5 py-1 text-2xs font-bold text-white/95 backdrop-blur-sm">NEW</span>
         )}
       </div>
 
@@ -157,7 +157,7 @@ export function HomeMasterCard({
         )}
 
         {newBadge && (
-          <span className="mt-1 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
+          <span className="mt-1 text-xs italic text-text-placeholder">Недавно на Qleex</span>
         )}
 
         <div className="flex-1" />

@@ -119,7 +119,7 @@ export function BottomNavShell({
               {(moreSections ?? [{ label: '', items: moreItems ?? [] }]).map((section) => (
                 <div key={section.label || '_'} className="space-y-1">
                   {section.label && (
-                    <p className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+                    <p className="px-3 pt-2 pb-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
                       {section.label}
                     </p>
                   )}

@@ -129,7 +129,7 @@ export function HowItWorksSection() {
                 >
                   {step.title}
                 </h3>
-                <p className="mx-auto mt-2 max-w-[220px] text-[13px] leading-relaxed text-text-secondary">
+                <p className="mx-auto mt-2 max-w-[220px] text-sm leading-relaxed text-text-secondary">
                   {step.desc}
                 </p>
               </div>

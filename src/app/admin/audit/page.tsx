@@ -64,7 +64,7 @@ function ActorCell({ event }: { event: AuditEvent }) {
   return (
     <div className="flex flex-col">
       <span className="font-medium text-foreground truncate max-w-40">{event.actorName ?? '—'}</span>
-      <span className="font-mono text-[10px] text-text-muted">
+      <span className="font-mono text-2xs text-text-muted">
         {event.actorRole ? `${event.actorRole} · ` : ''}{event.actorId.slice(0, 8)}…
       </span>
     </div>
@@ -78,7 +78,7 @@ function ActionCell({ action, title }: { action: string; title?: string | null }
       <span className={`h-2 w-2 shrink-0 rounded-full ${SEVERITY_DOT[severity]}`} aria-hidden />
       <div className="flex min-w-0 flex-col">
         <span className="font-medium text-sm line-clamp-1">{title || humanizeAction(action)}</span>
-        <span className={`inline-flex w-fit items-center rounded px-1.5 py-px text-[10px] font-medium ${CATEGORY_BADGE[category]}`}>
+        <span className={`inline-flex w-fit items-center rounded px-1.5 py-px text-2xs font-medium ${CATEGORY_BADGE[category]}`}>
           {CATEGORY_LABEL[category]}
         </span>
       </div>

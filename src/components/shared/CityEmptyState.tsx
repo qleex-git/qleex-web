@@ -3,6 +3,7 @@
 import { MapPin, Search } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { useEffect } from 'react'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 type EmptyReason = 'no_supply' | 'no_filter_results'
 
@@ -13,6 +14,15 @@ interface CityEmptyStateProps {
   onBrowseAll?: () => void
 }
 
+// Shared icon/title/description overrides — CityEmptyState's 64px circle +
+// tighter copy sizing doesn't match EmptyState's default/compact scale, so
+// the container/title/description classes are fully overridden here rather
+// than merged (see EmptyState's `iconClassName`/`titleClassName`/
+// `descriptionClassName` escape hatches).
+const ICON_WRAPPER_CLASS = 'mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted'
+const TITLE_CLASS = 'font-display text-lg font-semibold text-foreground'
+const DESCRIPTION_CLASS = 'mt-2 max-w-xs text-sm text-text-secondary'
+
 export function CityEmptyState({ reason, cityName, cityId, onBrowseAll }: CityEmptyStateProps) {
   useEffect(() => {
     if (reason === 'no_supply' && cityId) {
@@ -22,37 +32,39 @@ export function CityEmptyState({ reason, cityName, cityId, onBrowseAll }: CityEm
 
   if (reason === 'no_filter_results') {
     return (
-      <div data-testid="empty-filter-results" className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
-          <Search size={24} className="text-primary" />
-        </div>
-        <p className="font-display text-lg font-semibold text-foreground">Ничего не найдено</p>
-        <p className="mt-2 max-w-xs text-sm text-text-secondary">
-          Попробуйте изменить фильтры или поисковый запрос
-        </p>
-      </div>
+      <EmptyState
+        data-testid="empty-filter-results"
+        className="justify-center py-16"
+        icon={<Search size={24} className="text-primary" />}
+        iconClassName={ICON_WRAPPER_CLASS}
+        title="Ничего не найдено"
+        titleClassName={TITLE_CLASS}
+        description="Попробуйте изменить фильтры или поисковый запрос"
+        descriptionClassName={DESCRIPTION_CLASS}
+      />
     )
   }
 
   return (
-    <div data-testid="empty-no-supply" className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
-        <MapPin size={24} className="text-primary" />
-      </div>
-      <p className="font-display text-lg font-semibold text-foreground">
-        В городе {cityName} пока нет мастеров
-      </p>
-      <p className="mt-2 max-w-xs text-sm text-text-secondary">
-        Совсем скоро здесь появятся лучшие специалисты
-      </p>
-      {onBrowseAll && (
-        <button
-          className="mt-5 rounded-full border border-border-interactive px-6 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted"
-          onClick={onBrowseAll}
-        >
-          Посмотреть все города
-        </button>
-      )}
-    </div>
+    <EmptyState
+      data-testid="empty-no-supply"
+      className="justify-center py-16"
+      icon={<MapPin size={24} className="text-primary" />}
+      iconClassName={ICON_WRAPPER_CLASS}
+      title={`В городе ${cityName} пока нет мастеров`}
+      titleClassName={TITLE_CLASS}
+      description="Совсем скоро здесь появятся лучшие специалисты"
+      descriptionClassName={DESCRIPTION_CLASS}
+      actions={
+        onBrowseAll && (
+          <button
+            className="mt-5 rounded-full border border-border-interactive px-6 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted"
+            onClick={onBrowseAll}
+          >
+            Посмотреть все города
+          </button>
+        )
+      }
+    />
   )
 }

@@ -324,11 +324,11 @@ function ItemsSection() {
     <div className="rounded-2xl border border-border-rest bg-card p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-[16px] font-semibold text-foreground">Материалы</h2>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">{items.length} позиций</p>
+          <h2 className="text-base font-semibold text-foreground">Материалы</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{items.length} позиций</p>
         </div>
         <button data-testid="master-inventory-add-btn" onClick={openAdd}
-          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]">
+          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]">
           <Plus size={16} /> Добавить
         </button>
       </div>
@@ -336,7 +336,7 @@ function ItemsSection() {
       {showForm && (
         <div data-testid="master-inventory-form" className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-[15px] font-semibold text-foreground">{editing ? 'Редактировать материал' : 'Новый материал'}</h3>
+            <h3 className="font-display text-base font-semibold text-foreground">{editing ? 'Редактировать материал' : 'Новый материал'}</h3>
             <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <X size={18} />
             </button>
@@ -354,7 +354,7 @@ function ItemsSection() {
               <Field label="Стоимость за единицу" error={errors.costRub?.message} required>
                 <div className="relative">
                   <FormInput data-testid="master-inventory-cost-input" {...register('costRub', { valueAsNumber: true })} type="number" inputMode="decimal" step="0.01" min={0} placeholder="150" error={!!errors.costRub} className="pr-14" />
-                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">₽</span>
+                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₽</span>
                 </div>
               </Field>
               <Field label="Остаток" error={errors.stockUnits?.message} required>
@@ -366,11 +366,11 @@ function ItemsSection() {
             </div>
             <div className="flex gap-2 pt-1">
               <button data-testid="master-inventory-save-btn" type="submit" disabled={saving}
-                className="flex-1 rounded-full bg-primary py-2.5 text-[14px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50">
+                className="flex-1 rounded-full bg-primary py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50">
                 {saving ? 'Сохраняем...' : 'Сохранить'}
               </button>
               <button type="button" onClick={closeForm}
-                className="rounded-full border border-border-rest px-5 py-2.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted">
+                className="rounded-full border border-border-rest px-5 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted">
                 Отмена
               </button>
             </div>
@@ -385,7 +385,7 @@ function ItemsSection() {
       ) : isError ? (
         // Most likely a flag-drift 404 (FE on / BE off during a deploy window) or a 5xx —
         // surface it instead of an infinite shimmer.
-        <p className="rounded-2xl border border-state-error/20 bg-state-error/5 px-4 py-3 text-[13px] text-state-error">
+        <p className="rounded-2xl border border-state-error/20 bg-state-error/5 px-4 py-3 text-sm text-state-error">
           Не удалось загрузить материалы. Обновите страницу.
         </p>
       ) : items.length === 0 ? (
@@ -400,14 +400,14 @@ function ItemsSection() {
               className="flex items-center gap-3 rounded-2xl border border-border-rest bg-card p-4">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="font-display text-[14px] font-semibold text-foreground truncate">{it.name}</p>
+                  <p className="font-display text-sm font-semibold text-foreground truncate">{it.name}</p>
                   {it.lowStock && (
-                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
+                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-2xs font-medium text-amber-700">
                       <AlertTriangle className="!w-3 !h-3" /> Мало
                     </span>
                   )}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-foreground/50">
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-foreground/50">
                   <span>{fmtRub(it.unitCostKopecks)} ₽ / {it.unit}</span>
                   <span>Остаток: {fmtUnits(it.stockMilliunits)} {it.unit}</span>
                 </div>
@@ -469,8 +469,8 @@ function ServicesBomSection() {
   return (
     <div className="rounded-2xl border border-border-rest bg-card p-4 sm:p-6 space-y-4">
       <div>
-        <h2 className="text-[16px] font-semibold text-foreground">Состав услуг</h2>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">Какие материалы и сколько списывается за услугу</p>
+        <h2 className="text-base font-semibold text-foreground">Состав услуг</h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">Какие материалы и сколько списывается за услугу</p>
       </div>
 
       {isLoading ? (
@@ -486,8 +486,8 @@ function ServicesBomSection() {
             <div key={s.id} className="rounded-2xl border border-border-rest">
               <button type="button" onClick={() => setExpanded(expanded === s.id ? null : s.id)}
                 className="flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-surface-tinted/40">
-                <span className="font-display text-[14px] font-semibold text-foreground truncate">{s.title}</span>
-                <span className="shrink-0 text-[12px] font-medium text-primary">{expanded === s.id ? 'Свернуть' : 'Состав'}</span>
+                <span className="font-display text-sm font-semibold text-foreground truncate">{s.title}</span>
+                <span className="shrink-0 text-xs font-medium text-primary">{expanded === s.id ? 'Свернуть' : 'Состав'}</span>
               </button>
               {expanded === s.id && <ServiceBomEditor service={s} items={items} />}
             </div>
@@ -556,7 +556,7 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
   if (isError && lines === null) {
     return (
       <div className="border-t border-border-rest p-4">
-        <p className="text-[12px] text-state-error">Не удалось загрузить состав. Обновите страницу перед изменением — иначе сохранение перезапишет материалы.</p>
+        <p className="text-xs text-state-error">Не удалось загрузить состав. Обновите страницу перед изменением — иначе сохранение перезапишет материалы.</p>
       </div>
     )
   }
@@ -564,18 +564,18 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
   return (
     <div className="border-t border-border-rest p-4 space-y-3">
       {current.length === 0 && (
-        <p className="text-[12px] text-foreground/40">Материалы не заданы — себестоимость этой услуги будет нулевой.</p>
+        <p className="text-xs text-foreground/40">Материалы не заданы — себестоимость этой услуги будет нулевой.</p>
       )}
 
       {current.map((l) => (
         <div key={l.inventoryItemId} className="flex items-center gap-2">
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-medium text-foreground truncate">{l.name}</p>
+            <p className="text-sm font-medium text-foreground truncate">{l.name}</p>
           </div>
           <div className="relative w-28 shrink-0">
             <FormInput type="number" inputMode="decimal" step="0.001" min={0} value={l.qty}
               onChange={(e) => setQty(l.inventoryItemId, e.target.value)} className="pr-12 h-11" />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">{l.unit}</span>
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{l.unit}</span>
           </div>
           <button type="button" onClick={() => removeLine(l.inventoryItemId)} aria-label="Убрать"
             className="flex size-11 shrink-0 items-center justify-center rounded-lg text-state-error/60 hover:bg-state-error/10 hover:text-state-error">
@@ -601,11 +601,11 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
           </button>
         </div>
       ) : items.length === 0 ? (
-        <p className="text-[12px] text-foreground/40">Сначала добавьте материалы выше.</p>
+        <p className="text-xs text-foreground/40">Сначала добавьте материалы выше.</p>
       ) : null}
 
       <button type="button" onClick={handleSave} disabled={save.isPending}
-        className="w-full rounded-full bg-primary py-2 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50">
+        className="w-full rounded-full bg-primary py-2 text-sm font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50">
         {save.isPending ? 'Сохраняем...' : 'Сохранить состав'}
       </button>
     </div>

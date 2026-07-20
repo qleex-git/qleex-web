@@ -94,10 +94,10 @@ export function SaveStudioSuggestion({
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold text-foreground">
+        <p className="text-sm font-semibold text-foreground">
           {saved ? 'Студия сохранена' : 'Сохранить студию'}
         </p>
-        <p className="truncate text-[12px] text-text-muted">
+        <p className="truncate text-xs text-text-muted">
           {saved
             ? 'Найдёте её в «Мои адреса» → Другие'
             : `${masterDisplayName} — быстрый повторный выбор в каталоге`}

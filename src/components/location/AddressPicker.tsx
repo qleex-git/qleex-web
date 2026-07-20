@@ -222,8 +222,8 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
         // A5 — tile host unreachable: keep the picker usable in search-only mode
         // (DaData suggestions still give coordinates), don't blank the flow.
         <div className="flex h-[120px] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border-rest bg-surface-tinted/50 px-4 text-center">
-          <p className="text-[13px] font-medium text-foreground">Карта временно недоступна</p>
-          <p className="text-[12px] text-muted-foreground">Выберите адрес из подсказок выше — он сохранится с координатами.</p>
+          <p className="text-sm font-medium text-foreground">Карта временно недоступна</p>
+          <p className="text-xs text-muted-foreground">Выберите адрес из подсказок выше — он сохранится с координатами.</p>
         </div>
       ) : (
         <div className="relative overflow-hidden rounded-xl border border-border-rest">
@@ -250,7 +250,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
           >
             {isRequesting ? <Loader2 size={18} className="animate-spin text-primary" /> : <Crosshair size={18} className="text-primary" />}
           </button>
-          <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-foreground/80 px-3 py-1 text-[12px] font-medium text-background">
+          <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-foreground/80 px-3 py-1 text-xs font-medium text-background">
             {ui.zoomTooFar ? 'Приблизьте карту, чтобы выбрать дом' : ui.reverseBusy ? 'Определяем адрес…' : 'Двигайте карту, чтобы выбрать точку'}
           </div>
         </div>
@@ -260,7 +260,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
         // A4 — новостройки: the pin is valid but the geocoder has no address.
         // Let the user name the place; the dropped coords stay routable.
         <div className="space-y-1">
-          <p className="text-[12px] text-amber-600">Адрес не найден в справочнике — назовите это место, точку на карте мы сохраним.</p>
+          <p className="text-xs text-amber-600">Адрес не найден в справочнике — назовите это место, точку на карте мы сохраним.</p>
           <input
             type="text"
             // Remount on a new no-address point so the uncontrolled value doesn't
@@ -271,27 +271,27 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
             onChange={(e) => setManualName(e.target.value)}
             placeholder="Например, ЖК «Звёздный», корпус 3, вход со двора"
             maxLength={200}
-            className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-[14px] outline-none focus:border-primary"
+            className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-sm outline-none focus:border-primary"
           />
         </div>
       )}
       {ui.reverseFailed && !hasPoint && (
-        <p className="text-[12px] text-amber-600">Не удалось определить адрес по точке — поставьте точку на карте.</p>
+        <p className="text-xs text-amber-600">Не удалось определить адрес по точке — поставьте точку на карте.</p>
       )}
       {!hasPoint && (preview.address?.length ?? 0) > 0 && (
-        <p className="text-[12px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Поставьте точку на карте (двигайте карту или нажмите на дом), чтобы подтвердить адрес.
         </p>
       )}
       {hasPoint && preview.precision === 'AREA' && (
-        <p className="text-[12px] text-amber-600">
+        <p className="text-xs text-amber-600">
           Это примерная точка (улица без дома). Перетащите точку на нужный дом, чтобы мастер не искал вас.
         </p>
       )}
 
       {showAccessNotes && numberedEntrances.length > 0 && (
         <div className="space-y-1.5">
-          <span className="text-[12px] font-medium text-text-muted">Подъезды рядом — нажмите, чтобы подставить:</span>
+          <span className="text-xs font-medium text-text-muted">Подъезды рядом — нажмите, чтобы подставить:</span>
           <div className="flex flex-wrap gap-1.5">
             {numberedEntrances.map((e, i) => (
               <button
@@ -300,7 +300,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
                 onClick={() => setAccessNotes((prev) => ({ ...prev, entrance: e.ref }))}
                 aria-pressed={accessNotes.entrance === e.ref}
                 className={cn(
-                  'rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors',
+                  'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
                   accessNotes.entrance === e.ref
                     ? 'border-primary bg-primary/5 text-primary'
                     : 'border-border-rest bg-card text-foreground hover:bg-surface-tinted',
@@ -320,7 +320,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
       {showSaved && (
         <div>
           {/* A2 — optional nickname so saved addresses read «Дача» not «ул. …». */}
-          <span className="mb-1 block text-[12px] font-medium text-text-muted">Название (необязательно)</span>
+          <span className="mb-1 block text-xs font-medium text-text-muted">Название (необязательно)</span>
           <input
             type="text"
             aria-label="Название адреса"
@@ -328,7 +328,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Например, Дача"
             maxLength={100}
-            className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-[14px] outline-none focus:border-primary"
+            className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-sm outline-none focus:border-primary"
           />
         </div>
       )}
@@ -349,7 +349,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-xl border border-border-rest px-4 py-3 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+            className="rounded-xl border border-border-rest px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted"
           >
             Отмена
           </button>
@@ -363,7 +363,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
           // client saved addresses both require coordinates (backend rejects coord-less).
           disabled={!preview.address || ui.reverseBusy || !hasPoint}
           className={cn(
-            'inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold transition-colors',
+            'inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors',
             'bg-primary text-white hover:bg-primary/90 active:scale-[0.99]',
             'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary',
           )}

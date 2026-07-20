@@ -45,7 +45,7 @@ export function CalendarTimeGrid({
         return (
           <div key={hour} className="absolute left-0 right-0" style={{ top: `${top}px` }}>
             {/* Time label */}
-            <span className="absolute -top-2 left-0 w-10 text-right text-[10px] font-semibold tabular-nums text-text-muted sm:w-12 sm:text-[11px]">
+            <span className="absolute -top-2 left-0 w-10 text-right text-2xs font-semibold tabular-nums text-text-muted sm:w-12 sm:text-xs">
               {String(hour).padStart(2, '0')}:00
             </span>
             {/* Hour line */}
@@ -74,13 +74,13 @@ export function CalendarTimeGrid({
               )}
             >
               <span className={cn(
-                'text-[10px] font-semibold uppercase',
+                'text-2xs font-semibold uppercase',
                 h.isToday ? 'text-primary' : 'text-text-muted',
               )}>
                 {h.day}
               </span>
               <span className={cn(
-                'flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold',
+                'flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold',
                 h.isToday
                   ? 'bg-primary text-white'
                   : 'text-foreground',

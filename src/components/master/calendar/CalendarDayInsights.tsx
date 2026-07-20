@@ -113,7 +113,7 @@ export function CalendarDayInsights({ date, bookings, schedule, minGapMinutes = 
                 <span className="text-text-muted">· {fmtMinute(w.startMinute)}–{fmtMinute(w.endMinute)}</span>
               </>
             )
-            const cls = 'inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-1 text-[12px] text-foreground'
+            const cls = 'inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-1 text-xs text-foreground'
             if (!onFillGap) {
               return <span key={w.startMinute} className={cls}>{label}</span>
             }
@@ -144,11 +144,11 @@ function NowCard({ block, now }: { block: CalendarBlock; now: Date }) {
   const remainingMin = Math.max(0, Math.round((block.endsAt.getTime() - now.getTime()) / 60_000))
   return (
     <div className="min-w-[160px] flex-1 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2">
-      <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
+      <div className="flex items-center gap-1 text-2xs font-semibold uppercase tracking-wide text-primary">
         <Radio size={11} className="animate-pulse" /> Сейчас
       </div>
-      <p className="mt-0.5 truncate text-[13px] font-semibold text-foreground">{block.serviceTitle}</p>
-      <p className="text-[11px] text-text-muted">{block.clientName ?? 'Клиент'} · ещё {remainingMin} мин</p>
+      <p className="mt-0.5 truncate text-sm font-semibold text-foreground">{block.serviceTitle}</p>
+      <p className="text-xs text-text-muted">{block.clientName ?? 'Клиент'} · ещё {remainingMin} мин</p>
       <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-primary/15">
         <div className="h-full rounded-full bg-primary transition-[width] duration-1000" style={{ width: `${pct}%` }} />
       </div>
@@ -160,9 +160,9 @@ function NextCard({ block, now }: { block: CalendarBlock; now: Date }) {
   const inMin = Math.max(0, Math.round((block.startsAt.getTime() - now.getTime()) / 60_000))
   return (
     <div className="min-w-[160px] flex-1 rounded-xl border border-border-rest bg-card px-3 py-2">
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-text-muted">Далее</div>
-      <p className="mt-0.5 truncate text-[13px] font-semibold text-foreground">{block.serviceTitle}</p>
-      <p className="text-[11px] text-text-muted">
+      <div className="text-2xs font-semibold uppercase tracking-wide text-text-muted">Далее</div>
+      <p className="mt-0.5 truncate text-sm font-semibold text-foreground">{block.serviceTitle}</p>
+      <p className="text-xs text-text-muted">
         {block.clientName ?? 'Клиент'} · {inMin < 1 ? 'скоро' : `через ${fmtDuration(inMin)}`}
       </p>
     </div>

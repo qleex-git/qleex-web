@@ -334,7 +334,7 @@ export function ChatSheet({ bookingId: bookingIdProp, title, open, onOpenChange,
               const showDay = !prev || !sameDay(prev.createdAt, msg.createdAt)
               const separator = showDay ? (
                 <div key={`day-${msg.id}`} className="my-2 flex justify-center">
-                  <span className="rounded-full bg-surface-tinted px-2.5 py-0.5 text-[11px] text-text-muted">{dayLabel(msg.createdAt)}</span>
+                  <span className="rounded-full bg-surface-tinted px-2.5 py-0.5 text-xs text-text-muted">{dayLabel(msg.createdAt)}</span>
                 </div>
               ) : null
 

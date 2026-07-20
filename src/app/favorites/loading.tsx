@@ -6,7 +6,7 @@ import { MasterCardSkeleton } from '@/components/shared/MasterCard'
 export default function Loading() {
   return (
     <div className="mx-auto max-w-7xl px-5 pt-8 pb-8 sm:px-8">
-      <h1 className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+      <h1 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
         Избранное
       </h1>
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

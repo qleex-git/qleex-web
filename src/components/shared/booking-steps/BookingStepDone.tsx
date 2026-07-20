@@ -126,21 +126,21 @@ export function BookingStepDone({ masterId, className, onClose, onGoToBookings, 
         <div className="mb-6 w-full space-y-3">
           <dl className="space-y-2.5 rounded-2xl border border-border-rest bg-card p-4 text-left">
             <div className="flex items-start justify-between gap-3">
-              <dt className="text-[13px] text-text-secondary">Услуга</dt>
-              <dd className="text-right text-[13px] font-medium text-foreground">{appointment.serviceTitle}</dd>
+              <dt className="text-sm text-text-secondary">Услуга</dt>
+              <dd className="text-right text-sm font-medium text-foreground">{appointment.serviceTitle}</dd>
             </div>
             <div className="flex items-start justify-between gap-3">
-              <dt className="text-[13px] text-text-secondary">Дата</dt>
-              <dd className="text-right text-[13px] font-medium text-foreground">{appointment.slotDate}</dd>
+              <dt className="text-sm text-text-secondary">Дата</dt>
+              <dd className="text-right text-sm font-medium text-foreground">{appointment.slotDate}</dd>
             </div>
             <div className="flex items-start justify-between gap-3">
-              <dt className="text-[13px] text-text-secondary">Время</dt>
-              <dd className="text-right text-[13px] font-medium text-foreground">{appointment.slotTime}</dd>
+              <dt className="text-sm text-text-secondary">Время</dt>
+              <dd className="text-right text-sm font-medium text-foreground">{appointment.slotTime}</dd>
             </div>
             {appointment.address && (
               <div className="flex items-start justify-between gap-3">
-                <dt className="text-[13px] text-text-secondary">Адрес</dt>
-                <dd className="text-right text-[13px] font-medium text-foreground">{appointment.address}</dd>
+                <dt className="text-sm text-text-secondary">Адрес</dt>
+                <dd className="text-right text-sm font-medium text-foreground">{appointment.address}</dd>
               </div>
             )}
           </dl>

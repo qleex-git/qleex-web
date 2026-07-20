@@ -18,7 +18,7 @@ export default function NotificationSettingsPage() {
         <Button variant="ghost" size="icon" onClick={() => router.back()} className="shrink-0">
           <ArrowLeft size={18} />
         </Button>
-        <h1 className="font-display text-[20px] font-semibold text-foreground">Уведомления</h1>
+        <h1 className="font-display text-xl font-semibold text-foreground">Уведомления</h1>
       </div>
 
       <p className="mb-4 text-sm text-text-muted">

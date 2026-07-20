@@ -41,7 +41,7 @@ function pluralReviews(n: number): string {
 export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll }: ReviewsSectionProps) {
   return (
     <section className="py-6 sm:py-8">
-      <h2 className="font-display text-[20px] font-semibold text-foreground sm:text-[22px]">
+      <h2 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
         Отзывы
       </h2>
 
@@ -49,7 +49,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
       {averageRating != null && reviewCount > 0 && (
         <div className="mt-5 flex items-center gap-5 rounded-2xl border border-border-rest bg-card p-5">
           {/* Big number */}
-          <span className="font-display text-[42px] font-bold leading-none text-foreground">
+          <span className="font-display text-5xl font-bold leading-none text-foreground">
             {averageRating.toFixed(1)}
           </span>
 
@@ -65,7 +65,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
                 </svg>
               ))}
             </div>
-            <p className="mt-1 text-[13px] text-text-muted">
+            <p className="mt-1 text-sm text-text-muted">
               {reviewCount} {pluralReviews(reviewCount)}
             </p>
           </div>
@@ -80,8 +80,8 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
               {/* Header — name, date, stars */}
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[14px] font-medium text-foreground">{review.clientName}</p>
-                  <p className="mt-0.5 text-[12px] text-text-muted">{formatReviewDate(review.createdAt)}</p>
+                  <p className="text-sm font-medium text-foreground">{review.clientName}</p>
+                  <p className="mt-0.5 text-xs text-text-muted">{formatReviewDate(review.createdAt)}</p>
                 </div>
                 <div className="flex items-center gap-0.5 shrink-0">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -97,7 +97,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
 
               {/* Review text */}
               {review.text && (
-                <p className="mt-3 text-[14px] leading-relaxed text-text-deep">
+                <p className="mt-3 text-sm leading-relaxed text-text-deep">
                   {review.text}
                 </p>
               )}
@@ -105,10 +105,10 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
               {/* Master reply — a handwritten note tucked inside */}
               {review.masterReply && (
                 <div className="mt-3 rounded-xl bg-surface-tinted p-4">
-                  <p className="mb-1 text-[11px] font-medium text-text-muted">
+                  <p className="mb-1 text-xs font-medium text-text-muted">
                     Ответ мастера · {formatReviewDate(review.masterReply.createdAt)}
                   </p>
-                  <p className="text-[13px] leading-relaxed text-text-deep">
+                  <p className="text-sm leading-relaxed text-text-deep">
                     {review.masterReply.text}
                   </p>
                 </div>
@@ -120,7 +120,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
           {onShowAll && reviewCount > reviews.length && (
             <button
               onClick={onShowAll}
-              className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-border-interactive py-3.5 text-[14px] font-medium text-primary transition-colors hover:border-border-focus hover:bg-surface-tinted"
+              className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-border-interactive py-3.5 text-sm font-medium text-primary transition-colors hover:border-border-focus hover:bg-surface-tinted"
             >
               Все отзывы ({reviewCount})
               <ChevronRight size={16} />
@@ -128,7 +128,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
           )}
         </div>
       ) : (
-        <p className="mt-6 text-center text-[14px] text-text-muted">
+        <p className="mt-6 text-center text-sm text-text-muted">
           Пока нет отзывов
         </p>
       )}

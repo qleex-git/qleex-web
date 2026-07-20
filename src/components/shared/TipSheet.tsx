@@ -173,7 +173,7 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
       >
         Пропустить
       </button>
-      <p className="text-center text-[11px] text-text-muted">
+      <p className="text-center text-xs text-text-muted">
         Чаевые полностью добровольны
       </p>
     </div>

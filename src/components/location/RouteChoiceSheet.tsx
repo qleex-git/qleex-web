@@ -209,7 +209,7 @@ export function RouteChoiceSheet({
       <div className="space-y-4 py-2">
         {/* FROM */}
         <fieldset>
-          <legend className="mb-1.5 text-[12px] font-medium text-text-muted">Откуда</legend>
+          <legend className="mb-1.5 text-xs font-medium text-text-muted">Откуда</legend>
           <div className="grid grid-cols-1 gap-1.5">
             {fromOptions.map((opt) => {
               const Icon = opt.icon
@@ -221,7 +221,7 @@ export function RouteChoiceSheet({
                   onClick={() => setFrom(opt.id)}
                   aria-pressed={selected}
                   className={cn(
-                    'flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-[13px] transition-colors',
+                    'flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-sm transition-colors',
                     selected
                       ? 'border-primary bg-primary/5 text-foreground'
                       : 'border-border-rest bg-card text-foreground hover:bg-surface-tinted',
@@ -237,7 +237,7 @@ export function RouteChoiceSheet({
 
         {/* MODE */}
         <fieldset>
-          <legend className="mb-1.5 text-[12px] font-medium text-text-muted">Как ехать</legend>
+          <legend className="mb-1.5 text-xs font-medium text-text-muted">Как ехать</legend>
           {/* 4 columns fits only marginally on 320 px. Bumping py-2 → py-2.5
               plus min-h-[44px] to guarantee HIG tap-target height; gap reduced
               at narrow widths to claw back the space. */}
@@ -252,7 +252,7 @@ export function RouteChoiceSheet({
                   onClick={() => setMode(m.id)}
                   aria-pressed={selected}
                   className={cn(
-                    'flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2.5 text-[11px] font-medium transition-colors min-h-[44px]',
+                    'flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2.5 text-xs font-medium transition-colors min-h-[44px]',
                     selected
                       ? 'border-primary bg-primary/5 text-primary'
                       : 'border-border-rest bg-card text-foreground hover:bg-surface-tinted',
@@ -268,9 +268,9 @@ export function RouteChoiceSheet({
 
         {/* PROVIDER */}
         <fieldset>
-          <legend className="mb-1.5 text-[12px] font-medium text-text-muted">Открыть в</legend>
+          <legend className="mb-1.5 text-xs font-medium text-text-muted">Открыть в</legend>
           {visible.length === 0 ? (
-            <p className="rounded-xl bg-surface-tinted px-3 py-2 text-[12px] text-text-muted">
+            <p className="rounded-xl bg-surface-tinted px-3 py-2 text-xs text-text-muted">
               Нет подходящего приложения для выбранного способа. Попробуйте другой режим.
             </p>
           ) : (
@@ -281,16 +281,16 @@ export function RouteChoiceSheet({
                   onClick={() => openProvider(provider, false)}
                   className="flex w-full items-center gap-3 rounded-xl border border-border-rest bg-card px-4 py-3 text-left transition-colors hover:bg-surface-tinted active:scale-[0.99]"
                 >
-                  <span className="text-[20px]" aria-hidden="true">
+                  <span className="text-xl" aria-hidden="true">
                     {provider.emoji ?? '🧭'}
                   </span>
-                  <span className="flex-1 text-[14px] font-medium text-foreground">{provider.label}</span>
+                  <span className="flex-1 text-sm font-medium text-foreground">{provider.label}</span>
                   <Navigation2 size={14} className="text-text-muted" aria-hidden="true" />
                 </button>
               ))}
               <button
                 onClick={() => visible[0] && openProvider(visible[0], true)}
-                className="mt-1 w-full text-[12px] text-text-muted underline underline-offset-2"
+                className="mt-1 w-full text-xs text-text-muted underline underline-offset-2"
               >
                 Всегда использовать {visible[0]?.label}
               </button>

@@ -112,7 +112,7 @@ export function CityListBody({ selected, onSelect, cities, listMaxHeightClass = 
       {/* Recently picked cities — one-tap re-selection, only without search. */}
       {recentCities.length > 0 && (
         <div className="px-2 pb-1">
-          <p className="px-3 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-widest text-text-muted">
+          <p className="px-3 pb-1 pt-1 text-2xs font-semibold uppercase tracking-widest text-text-muted">
             Недавние
           </p>
           <div className="space-y-0.5">
@@ -149,7 +149,7 @@ export function CityListBody({ selected, onSelect, cities, listMaxHeightClass = 
               return (
                 <div key={city.id}>
                   {showDivider && (
-                    <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-widest text-text-muted">
+                    <p className="px-3 pb-1 pt-3 text-2xs font-semibold uppercase tracking-widest text-text-muted">
                       Все города
                     </p>
                   )}

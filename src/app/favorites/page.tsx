@@ -95,7 +95,7 @@ export default function FavoritesPage() {
           style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
         />
 
-        <h1 className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+        <h1 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
           Избранное
         </h1>
 
@@ -118,12 +118,12 @@ export default function FavoritesPage() {
               <p className="font-display text-lg font-semibold text-foreground">
                 Пока пусто
               </p>
-              <p className="mt-2 max-w-xs text-[14px] text-text-muted">
+              <p className="mt-2 max-w-xs text-sm text-text-muted">
                 Сохраняйте мастеров, чтобы быстро записываться снова
               </p>
               <Link
                 href="/masters"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
               >
                 <Search size={16} />
                 Найти мастера
@@ -132,7 +132,7 @@ export default function FavoritesPage() {
 
             {recentMasters.length > 0 && (
               <div className="mt-10">
-                <h2 className="text-[13px] font-medium text-text-muted">
+                <h2 className="text-sm font-medium text-text-muted">
                   Мастера, к которым вы записывались
                 </h2>
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -169,7 +169,7 @@ export default function FavoritesPage() {
               <button
                 onClick={() => { setSortBy('added'); track('favorites_sort_changed', { sortBy: 'added' }) }}
                 className={cn(
-                  'flex min-h-[var(--tap)] flex-1 items-center justify-center rounded-lg py-2 text-[13px] font-medium transition-all duration-200 active:scale-[0.98]',
+                  'flex min-h-[var(--tap)] flex-1 items-center justify-center rounded-lg py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98]',
                   sortBy === 'added'
                     ? 'bg-surface-tinted text-primary shadow-sm'
                     : 'text-text-muted hover:text-foreground',
@@ -180,7 +180,7 @@ export default function FavoritesPage() {
               <button
                 onClick={() => { setSortBy('visited'); track('favorites_sort_changed', { sortBy: 'visited' }) }}
                 className={cn(
-                  'flex min-h-[var(--tap)] flex-1 items-center justify-center rounded-lg py-2 text-[13px] font-medium transition-all duration-200 active:scale-[0.98]',
+                  'flex min-h-[var(--tap)] flex-1 items-center justify-center rounded-lg py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98]',
                   sortBy === 'visited'
                     ? 'bg-surface-tinted text-primary shadow-sm'
                     : 'text-text-muted hover:text-foreground',

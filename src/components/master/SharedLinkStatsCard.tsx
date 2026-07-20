@@ -25,10 +25,10 @@ export function SharedLinkStatsCard({ sharedBookings }: { sharedBookings?: numbe
         <Link2 size={18} />
       </div>
       <div>
-        <p className="text-[15px] font-semibold text-foreground">
+        <p className="text-base font-semibold text-foreground">
           {sharedBookings} {plural(sharedBookings)} с вашей ссылки
         </p>
-        <p className="text-[12px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Эти клиенты записались по ссылке, которой вы поделились. Делитесь чаще — записей будет больше.
         </p>
       </div>

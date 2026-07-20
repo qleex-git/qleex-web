@@ -66,8 +66,8 @@ function IndividualAnalyticsPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <TrendingUp size={32} className="mb-3 text-foreground/20" />
-        <p className="text-[16px] font-medium text-foreground/50">Нет данных за выбранный период</p>
-        <p className="mt-1 text-[13px] text-foreground/30">Данные появятся после первых записей</p>
+        <p className="text-base font-medium text-foreground/50">Нет данных за выбранный период</p>
+        <p className="mt-1 text-sm text-foreground/30">Данные появятся после первых записей</p>
       </div>
     )
   }
@@ -80,7 +80,7 @@ function IndividualAnalyticsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-[24px] font-bold text-foreground">Аналитика</h1>
+        <h1 className="font-display text-2xl font-bold text-foreground">Аналитика</h1>
         <DateRangePicker {...range} />
       </div>
 
@@ -137,18 +137,18 @@ function IndividualAnalyticsPage() {
           {/* Desktop: full table. Mobile: stacked cards (mirrors SalonAnalyticsPage) — a 9-col
               table forces long horizontal scroll on a 320px screen otherwise. */}
           <div className="hidden overflow-x-auto sm:block">
-            <table className="w-full text-[13px]">
+            <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border-rest">
-                  <th className="pb-3 text-left text-[12px] font-semibold text-foreground/50">Услуга</th>
-                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Записи</th>
-                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Завершено</th>
-                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Отменено</th>
-                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Completion</th>
-                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Выручка</th>
-                  {showMargin && <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Себестоимость</th>}
-                  {showMargin && <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Маржа</th>}
-                  <th className="pb-3 text-right text-[12px] font-semibold text-foreground/50">Рейтинг</th>
+                  <th className="pb-3 text-left text-xs font-semibold text-foreground/50">Услуга</th>
+                  <th className="pb-3 text-right text-xs font-semibold text-foreground/50">Записи</th>
+                  <th className="pb-3 text-right text-xs font-semibold text-foreground/50">Завершено</th>
+                  <th className="pb-3 text-right text-xs font-semibold text-foreground/50">Отменено</th>
+                  <th className="pb-3 text-right text-xs font-semibold text-foreground/50">Completion</th>
+                  <th className="pb-3 text-right text-xs font-semibold text-foreground/50">Выручка</th>
+                  {showMargin && <th className="pb-3 text-right text-xs font-semibold text-foreground/50">Себестоимость</th>}
+                  {showMargin && <th className="pb-3 text-right text-xs font-semibold text-foreground/50">Маржа</th>}
+                  <th className="pb-3 text-right text-xs font-semibold text-foreground/50">Рейтинг</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-rest">
@@ -190,14 +190,14 @@ function IndividualAnalyticsPage() {
             {services.services.map(s => (
               <div key={s.serviceId} className="rounded-xl border border-border-rest p-3">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{s.name}</p>
+                  <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{s.name}</p>
                   {s.avgRating != null && (
-                    <span className="flex shrink-0 items-center gap-1 text-[12px] text-foreground/70">
+                    <span className="flex shrink-0 items-center gap-1 text-xs text-foreground/70">
                       <Star size={11} className="fill-accent text-accent" />{s.avgRating.toFixed(1)}
                     </span>
                   )}
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-foreground/60">
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground/60">
                   <span>{s.bookings} записей</span>
                   <span className="text-state-success">{s.completed} заверш.</span>
                   <span className="text-state-error">{s.cancelled} отмен.</span>
@@ -210,7 +210,7 @@ function IndividualAnalyticsPage() {
                     </span>
                   )}
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                   <span className="font-medium text-foreground">{Math.round(s.revenueKopecks / 100).toLocaleString('ru-RU')} ₽</span>
                   {showMargin && <span className="text-foreground/60">Себест. {Math.round(s.materialCostKopecks / 100).toLocaleString('ru-RU')} ₽</span>}
                   {showMargin && <span className={cn('font-medium', s.marginKopecks < 0 ? 'text-state-error' : 'text-foreground')}>Маржа {Math.round(s.marginKopecks / 100).toLocaleString('ru-RU')} ₽</span>}

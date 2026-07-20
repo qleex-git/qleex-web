@@ -121,14 +121,14 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
       {/* ═══ NOTES ═══ */}
       <div>
         {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-        <label htmlFor="client-note-notes" className="text-[11px] font-semibold text-foreground/50 uppercase tracking-wide mb-1 block">
+        <label htmlFor="client-note-notes" className="text-xs font-semibold text-foreground/50 uppercase tracking-wide mb-1 block">
           Заметки
         </label>
         <textarea
           id="client-note-notes"
           aria-label="Заметки"
           data-testid="notes-textarea"
-          className="w-full rounded-lg border border-border-rest bg-card px-3 py-2 text-[13px] resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 min-h-[120px]"
+          className="w-full rounded-lg border border-border-rest bg-card px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 min-h-[120px]"
           rows={5}
           maxLength={2000}
           placeholder="Предпочтения, особенности, история..."
@@ -138,7 +138,7 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
         />
         <div className="flex items-center justify-between">
           <SaveStatus state={noteSaveState} />
-          <p className="text-[10px] text-foreground/30">{noteValue.length} / 2000</p>
+          <p className="text-2xs text-foreground/30">{noteValue.length} / 2000</p>
         </div>
       </div>
 
@@ -146,13 +146,13 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
       <div>
         <div className="flex items-center justify-between mb-1">
           {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-          <label htmlFor="client-note-formula" className="text-[11px] font-semibold text-foreground/50 uppercase tracking-wide">
+          <label htmlFor="client-note-formula" className="text-xs font-semibold text-foreground/50 uppercase tracking-wide">
             Формула / Рецептура
           </label>
           {formulaValue && (
             <button
               onClick={handleCopyFormula}
-              className="flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 transition-colors"
+              className="flex items-center gap-1 text-2xs text-primary hover:text-primary/80 transition-colors"
             >
               {copied ? <Check size={10} /> : <Copy size={10} />}
               {copied ? 'Скопировано' : 'Копировать'}
@@ -163,7 +163,7 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
           id="client-note-formula"
           aria-label="Формула / Рецептура"
           data-testid="formula-textarea"
-          className="w-full rounded-lg border border-border-rest bg-card px-3 py-2 text-[13px] resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 min-h-[80px] font-mono"
+          className="w-full rounded-lg border border-border-rest bg-card px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 min-h-[80px] font-mono"
           rows={3}
           maxLength={5000}
           placeholder="Состав окрашивания, рецептура, особенности ухода..."
@@ -174,7 +174,7 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
         <div className="flex items-center justify-between">
           <SaveStatus state={formulaSaveState} />
           {note?.formulaUpdatedAt && (
-            <p className="text-[10px] text-foreground/30">
+            <p className="text-2xs text-foreground/30">
               Обновлено: {new Date(note.formulaUpdatedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
             </p>
           )}
@@ -187,7 +187,7 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
 function SaveStatus({ state }: { state: SaveState }) {
   return (
     <p className={cn(
-      'text-[10px]',
+      'text-2xs',
       state === 'saving' && 'text-foreground/40',
       state === 'saved' && 'text-state-success',
       state === 'error' && 'text-state-error',

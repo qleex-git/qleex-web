@@ -208,9 +208,9 @@ export default function SalonMasterDetailPage() {
     }
     return (
       <div className="py-16 text-center">
-        <p className="text-[15px] font-medium text-foreground">Мастер не найден</p>
-        <p className="mt-1 text-[13px] text-muted-foreground">Возможно, он удалён или у вас нет доступа.</p>
-        <Link href="/master/salon" className="mt-4 inline-block text-[13px] font-medium text-primary hover:underline">← К салону</Link>
+        <p className="text-base font-medium text-foreground">Мастер не найден</p>
+        <p className="mt-1 text-sm text-muted-foreground">Возможно, он удалён или у вас нет доступа.</p>
+        <Link href="/master/salon" className="mt-4 inline-block text-sm font-medium text-primary hover:underline">← К салону</Link>
       </div>
     )
   }
@@ -229,20 +229,20 @@ export default function SalonMasterDetailPage() {
           {master.avatarUrl ? (
             <Image src={master.avatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover shrink-0" />
           ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-tinted text-[14px] font-semibold text-foreground/50">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-tinted text-sm font-semibold text-foreground/50">
               {master.displayName.charAt(0)}
             </div>
           )}
           <div className="min-w-0">
-            <h1 className="font-display text-[20px] font-semibold text-foreground truncate">{master.displayName}</h1>
+            <h1 className="font-display text-xl font-semibold text-foreground truncate">{master.displayName}</h1>
             <div className="flex items-center gap-2">
               {master.onVacation && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-semibold text-accent">
                   <Palmtree size={10} /> В отпуске
                 </span>
               )}
               {master.bufferMinutes > 0 && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-foreground/40">
+                <span className="inline-flex items-center gap-1 text-xs text-foreground/40">
                   <Clock size={10} /> буфер {master.bufferMinutes} мин
                 </span>
               )}
@@ -264,17 +264,17 @@ export default function SalonMasterDetailPage() {
           <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <Star size={16} className="text-accent" />
-              <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
+              <p className="text-sm font-medium text-foreground/70">Рейтинг</p>
             </div>
             {stats.avgRating != null ? (
               <>
-                <p className="mt-1.5 flex items-center gap-1 font-display text-[26px] font-bold text-foreground">
+                <p className="mt-1.5 flex items-center gap-1 font-display text-2xl font-bold text-foreground">
                   {stats.avgRating.toFixed(1)} <Star size={16} className="fill-accent text-accent" />
                 </p>
-                <p className="text-[13px] text-foreground/50">{stats.reviewCount} отзывов</p>
+                <p className="text-sm text-foreground/50">{stats.reviewCount} отзывов</p>
               </>
             ) : (
-              <p className="mt-2 text-[13px] text-foreground/50">Пока нет отзывов</p>
+              <p className="mt-2 text-sm text-foreground/50">Пока нет отзывов</p>
             )}
           </div>
         </div>
@@ -284,12 +284,12 @@ export default function SalonMasterDetailPage() {
       {stats && (
         <section className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-[16px] font-semibold text-foreground">Динамика</h2>
+            <h2 className="font-display text-base font-semibold text-foreground">Динамика</h2>
             <div className="flex gap-1">
-              <button onClick={() => setChartMode('revenue')} className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${chartMode === 'revenue' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
+              <button onClick={() => setChartMode('revenue')} className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${chartMode === 'revenue' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
                 Выручка
               </button>
-              <button onClick={() => setChartMode('bookings')} className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${chartMode === 'bookings' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
+              <button onClick={() => setChartMode('bookings')} className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${chartMode === 'bookings' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'}`}>
                 Записи
               </button>
             </div>
@@ -358,20 +358,20 @@ export default function SalonMasterDetailPage() {
       {/* ═══ SERVICES ═══ */}
       <section className="rounded-2xl border border-border-rest bg-card p-5">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-display text-[16px] font-semibold text-foreground">Услуги</h2>
+          <h2 className="font-display text-base font-semibold text-foreground">Услуги</h2>
           <button
             onClick={() => setShowServicesSheet(true)}
-            className="text-[13px] font-medium text-primary hover:underline"
+            className="text-sm font-medium text-primary hover:underline"
           >
             Редактировать
           </button>
         </div>
         {master.services.length === 0 ? (
-          <p className="text-[13px] text-foreground/50">Нет услуг</p>
+          <p className="text-sm text-foreground/50">Нет услуг</p>
         ) : (
           <div className="space-y-2">
             {master.services.map((s, i) => (
-              <div key={s.id ?? i} className="flex items-center justify-between text-[13px]">
+              <div key={s.id ?? i} className="flex items-center justify-between text-sm">
                 <span className="min-w-0 flex-1 truncate text-foreground">{s.name}</span>
                 <span className="shrink-0 text-foreground/50">{s.price.toLocaleString('ru-RU')} ₽ · {s.durationMinutes} мин</span>
               </div>

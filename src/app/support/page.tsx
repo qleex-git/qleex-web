@@ -36,16 +36,16 @@ export default function SupportDashboardPage() {
         <div className="rounded-2xl border border-border-rest bg-card p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
           <div className="flex items-center gap-2 mb-2">
             <CalendarDays size={16} className="text-accent" />
-            <span className="text-[13px] text-text-muted">Ожидают подтверждения</span>
+            <span className="text-sm text-text-muted">Ожидают подтверждения</span>
           </div>
-          {isLoading ? <div className="h-8 w-12 rounded-lg motion-shimmer" /> : <p className="font-display text-[28px] font-bold text-foreground">{pending.length}</p>}
+          {isLoading ? <div className="h-8 w-12 rounded-lg motion-shimmer" /> : <p className="font-display text-3xl font-bold text-foreground">{pending.length}</p>}
         </div>
         <div className="rounded-2xl border border-border-rest bg-card p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
           <div className="flex items-center gap-2 mb-2">
             <CalendarDays size={16} className="text-state-success" />
-            <span className="text-[13px] text-text-muted">Подтверждённых</span>
+            <span className="text-sm text-text-muted">Подтверждённых</span>
           </div>
-          {isLoading ? <div className="h-8 w-12 rounded-lg motion-shimmer" /> : <p className="font-display text-[28px] font-bold text-foreground">{confirmed.length}</p>}
+          {isLoading ? <div className="h-8 w-12 rounded-lg motion-shimmer" /> : <p className="font-display text-3xl font-bold text-foreground">{confirmed.length}</p>}
         </div>
       </div>
 
@@ -62,8 +62,8 @@ export default function SupportDashboardPage() {
                 <Icon size={18} className="text-primary" />
               </div>
               <div>
-                <p className="text-[14px] font-medium text-foreground">{title}</p>
-                <p className="text-[12px] text-text-muted">{sub}</p>
+                <p className="text-sm font-medium text-foreground">{title}</p>
+                <p className="text-xs text-text-muted">{sub}</p>
               </div>
             </div>
           </Link>
@@ -73,7 +73,7 @@ export default function SupportDashboardPage() {
       {/* Pending bookings */}
       {pending.length > 0 && (
         <div>
-          <h2 className="font-display text-[18px] font-semibold text-foreground mb-4">Требуют внимания</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground mb-4">Требуют внимания</h2>
           <DataSurface
             items={pending.slice(0, 5)}
             density="compact"
@@ -88,11 +88,11 @@ export default function SupportDashboardPage() {
             )}
             renderTable={() => (
               <div className="rounded-2xl border border-border-rest overflow-hidden">
-                <table className="w-full text-[13px]">
+                <table className="w-full text-sm">
                   <thead className="bg-surface-tinted">
                     <tr>
                       {['Мастер', 'Услуга', 'Дата записи'].map((h) => (
-                        <th key={h} className="px-5 py-3 text-left text-[12px] font-medium text-text-muted">{h}</th>
+                        <th key={h} className="px-5 py-3 text-left text-xs font-medium text-text-muted">{h}</th>
                       ))}
                     </tr>
                   </thead>

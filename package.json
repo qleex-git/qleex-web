@@ -18,6 +18,7 @@
     "gen:api": "openapi-typescript src/openapi.json -o src/types/api-generated.ts",
     "check:api-sync": "npm run gen:api && git diff --exit-code src/openapi.json src/types/api-generated.ts",
     "check:api-changelog": "node scripts/check-api-changelog.mjs",
+    "check:tokens": "node scripts/check-design-tokens.mjs",
     "size": "size-limit",
     "prepare": "husky"
   },

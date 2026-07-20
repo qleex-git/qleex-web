@@ -109,15 +109,15 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
   if (activeServices.length === 0) {
     return (
       <section className="py-6">
-        <h2 className="font-display text-[20px] font-semibold text-foreground">Услуги</h2>
-        <p className="mt-4 text-center text-[14px] text-text-muted">Нет доступных услуг</p>
+        <h2 className="font-display text-xl font-semibold text-foreground">Услуги</h2>
+        <p className="mt-4 text-center text-sm text-text-muted">Нет доступных услуг</p>
       </section>
     )
   }
 
   return (
     <section className="py-6 sm:py-8">
-      <h2 className="font-display text-[20px] font-semibold text-foreground sm:text-[22px]">
+      <h2 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
         Услуги
       </h2>
 
@@ -131,7 +131,7 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
               <p
                 data-testid="service-category-label"
                 className={cn(
-                  'text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted',
+                  'text-xs font-semibold uppercase tracking-[0.08em] text-text-muted',
                   gi > 0 && 'pt-3',
                 )}
               >
@@ -173,7 +173,7 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
                         </div>
                       )}
                       <h3 className={cn(
-                        'font-display text-[15px] font-semibold leading-snug',
+                        'font-display text-base font-semibold leading-snug',
                         isSelected ? 'text-primary' : 'text-foreground',
                       )}>
                         {service.title}
@@ -181,14 +181,14 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
                     </div>
                     {service.description && (
                       <p className={cn(
-                        'mt-1 line-clamp-2 text-[13px] leading-relaxed text-text-secondary',
+                        'mt-1 line-clamp-2 text-sm leading-relaxed text-text-secondary',
                         isSelected && 'ml-7',
                       )}>
                         {service.description}
                       </p>
                     )}
                     <div className={cn(
-                      'mt-2 flex items-center gap-1.5 text-[12px] text-text-muted',
+                      'mt-2 flex items-center gap-1.5 text-xs text-text-muted',
                       isSelected && 'ml-7',
                     )}>
                       <Clock size={12} className="shrink-0" />
@@ -201,7 +201,7 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
                         {service.variants!.map(v => (
                           <span
                             key={v.id}
-                            className="rounded-lg bg-surface-tinted px-2 py-1 text-[11px] text-text-deep"
+                            className="rounded-lg bg-surface-tinted px-2 py-1 text-xs text-text-deep"
                           >
                             {v.name} · {v.price.toLocaleString('ru-RU')} ₽ · {formatDuration(v.durationMinutes)}
                           </span>
@@ -213,7 +213,7 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
                   {/* Right — price */}
                   <div className="shrink-0 pt-0.5">
                     <span className={cn(
-                      'font-display text-[16px] font-bold',
+                      'font-display text-base font-bold',
                       isSelected ? 'text-primary' : 'text-primary',
                     )}>
                       {service.price > 0
@@ -238,7 +238,7 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
                         />
                       ))}
                       {servicePhotos.length > MAX_SERVICE_THUMBS && (
-                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-surface-tinted text-[12px] font-semibold text-text-muted">
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-surface-tinted text-xs font-semibold text-text-muted">
                           +{servicePhotos.length - MAX_SERVICE_THUMBS}
                         </div>
                       )}
@@ -250,7 +250,7 @@ export function ServicesSection({ services, selectedServiceId, onSelectService, 
                     <button
                       type="button"
                       onClick={() => onBookService(service.id)}
-                      className="mt-1 w-full rounded-xl bg-primary px-4 py-2.5 text-center text-[14px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.99]"
+                      className="mt-1 w-full rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.99]"
                     >
                       Записаться
                     </button>

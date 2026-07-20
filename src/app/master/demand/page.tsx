@@ -54,7 +54,7 @@ function DemandContent() {
   if (isLoading) return <div className="h-64 w-full rounded-2xl motion-shimmer" />
   if (isError || !data) {
     return (
-      <p className="rounded-2xl border border-state-error/20 bg-state-error/5 px-4 py-3 text-[13px] text-state-error">
+      <p className="rounded-2xl border border-state-error/20 bg-state-error/5 px-4 py-3 text-sm text-state-error">
         Не удалось загрузить карту спроса. Обновите страницу.
       </p>
     )
@@ -71,7 +71,7 @@ function DemandContent() {
 
   return (
     <div className="space-y-4">
-      <div data-testid="master-demand-insight" className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-[13px]">
+      <div data-testid="master-demand-insight" className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm">
         {data.peakDayOfWeek != null && (
           <p className="flex items-center gap-1.5 font-medium text-foreground">
             <TrendingUp size={15} className="text-primary" /> Пик записей — <b>{DOW_FULL[data.peakDayOfWeek]}</b>
@@ -87,10 +87,10 @@ function DemandContent() {
       <div className="overflow-x-auto rounded-2xl border border-border-rest bg-card p-3">
         <div data-testid="master-demand-grid" className="inline-grid gap-1" style={{ gridTemplateColumns: `auto repeat(${hours.length}, 28px)` }}>
           <div />
-          {hours.map((h) => <div key={h} className="text-center text-[10px] text-muted-foreground">{h}</div>)}
+          {hours.map((h) => <div key={h} className="text-center text-2xs text-muted-foreground">{h}</div>)}
           {[1, 2, 3, 4, 5, 6, 7].map((d) => (
             <Fragment key={d}>
-              <div className="pr-2 text-right text-[11px] font-medium leading-7 text-foreground/70">{DOW[d]}</div>
+              <div className="pr-2 text-right text-xs font-medium leading-7 text-foreground/70">{DOW[d]}</div>
               {hours.map((h) => {
                 const c = countMap.get(`${d}-${h}`) ?? 0
                 return <div key={h} title={`${DOW_FULL[d]} ${hh(h)} — ${c}`} className={cn('h-7 rounded', cellClass(c, max))} />
@@ -100,7 +100,7 @@ function DemandContent() {
         </div>
       </div>
 
-      <p className="px-1 text-[12px] text-foreground/50">За последние {data.windowDays} дней · {data.totalBookings} записей. Темнее — выше спрос.</p>
+      <p className="px-1 text-xs text-foreground/50">За последние {data.windowDays} дней · {data.totalBookings} записей. Темнее — выше спрос.</p>
     </div>
   )
 }

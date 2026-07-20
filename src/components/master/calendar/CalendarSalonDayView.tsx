@@ -240,7 +240,7 @@ export function CalendarSalonDayView({
   if (visibleColumns.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center py-20 text-center">
-        <p className="text-[13px] text-muted-foreground">Нет видимых мастеров</p>
+        <p className="text-sm text-muted-foreground">Нет видимых мастеров</p>
       </div>
     )
   }
@@ -298,7 +298,7 @@ export function CalendarSalonDayView({
               const top = (hour - gridConfig.startHour) * HOUR_HEIGHT_PX
               return (
                 <div key={hour} className="absolute left-0 right-0" style={{ top: `${top}px` }}>
-                  <span className="absolute -top-2 left-0 w-10 text-right text-[10px] font-medium text-muted-foreground sm:w-12 sm:text-[11px]">
+                  <span className="absolute -top-2 left-0 w-10 text-right text-2xs font-medium text-muted-foreground sm:w-12 sm:text-xs">
                     {String(hour).padStart(2, '0')}:00
                   </span>
                   <div className="absolute left-11 right-0 h-px bg-border-rest/30 sm:left-[52px]" />

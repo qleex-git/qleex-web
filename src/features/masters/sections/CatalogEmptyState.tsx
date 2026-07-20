@@ -3,6 +3,7 @@
 import { MapPin, Search } from 'lucide-react'
 import { CategoryIcon, getCategoryLabel, suggestCategories } from '@/lib/categories'
 import type { ServiceCategory } from '@/types/api'
+import { EmptyState } from '@/components/shared/EmptyState'
 
 /* ── Styles ───────────────────────────────────────────────────────── */
 
@@ -10,14 +11,23 @@ import type { ServiceCategory } from '@/types/api'
 // touch larger for the empty-state's breathing room). Theme tokens only —
 // dark-safe, no bg-foreground / text-white pairing.
 const SUGGESTION_CHIP_CLASS =
-  'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border-interactive bg-card px-3.5 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted hover:text-foreground active:scale-[0.97]'
+  'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border-interactive bg-card px-3.5 py-2 text-sm font-medium text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted hover:text-foreground active:scale-[0.97]'
 
 // Funnel button styles (primary = filled violet; outline = subtle). Extracted so the
 // «Сообщить» CTA can flip between primary (no_supply) and secondary (no_results).
 const PRIMARY_BTN =
-  'rounded-full bg-primary px-7 py-3 text-[14px] font-bold text-white transition-all duration-300 hover:bg-primary/90 hover:shadow-[var(--shadow-glow-violet)] active:scale-[0.97]'
+  'rounded-full bg-primary px-7 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-primary/90 hover:shadow-[var(--shadow-glow-violet)] active:scale-[0.97]'
 const OUTLINE_BTN =
-  'rounded-full border border-border-interactive px-7 py-3 text-[14px] font-medium text-text-secondary transition-all duration-300 hover:border-border-focus hover:bg-surface-tinted hover:text-text-deep active:scale-[0.97]'
+  'rounded-full border border-border-interactive px-7 py-3 text-sm font-medium text-text-secondary transition-all duration-300 hover:border-border-focus hover:bg-surface-tinted hover:text-text-deep active:scale-[0.97]'
+
+// EmptyState overrides — the catalog's "floating gallery spotlight" treatment
+// (glow rings, 4s float animation, 2xl heading) doesn't fit EmptyState's
+// default/compact scale, so title/description classes are fully replaced
+// rather than merged (see EmptyState's `titleClassName`/`descriptionClassName`
+// escape hatches). The icon itself is wrapped in the glow rings via
+// `iconClassName` + `decoration` below rather than the plain default chip.
+const TITLE_CLASS = 'mt-8 font-display text-2xl font-semibold leading-tight text-foreground'
+const DESCRIPTION_CLASS = 'mt-3 max-w-xs text-base leading-relaxed text-text-secondary'
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -73,49 +83,41 @@ export function CatalogEmptyState({
       : 'Попробуйте изменить фильтры или поисковый запрос'
 
   return (
-    <div className="relative mx-auto flex max-w-md flex-col items-center px-5 py-24 text-center sm:py-32">
-      {/* ── Atmospheric orbs — warm gallery spotlights ── */}
-      <div
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-[65%] -translate-y-[55%] rounded-full opacity-[0.08] blur-[60px]"
-        style={{ background: 'var(--raw-violet)' }}
-      />
-      <div
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[160px] w-[160px] -translate-x-[30%] -translate-y-[45%] rounded-full opacity-[0.06] blur-[50px]"
-        style={{ background: 'var(--raw-gold)' }}
-      />
-
-      {/* ── Floating icon — suspended in anticipation ── */}
-      <div className="relative">
-        {/* Outer ring glow */}
-        <div
-          className="absolute -inset-3 rounded-full opacity-[0.12] blur-xl"
-          style={{ background: 'var(--gradient-brand)' }}
-        />
-
-        {/* Icon circle */}
-        <div
-          className="relative flex h-20 w-20 items-center justify-center rounded-full bg-surface-tinted"
-          style={{
-            animation: 'float 4s ease-in-out infinite',
-            boxShadow: '0 4px 24px rgba(var(--raw-violet-rgb), 0.08)',
-          }}
-        >
-          <Icon size={30} className="text-primary" strokeWidth={1.5} />
-        </div>
-      </div>
-
-      {/* ── Copy — warm, not apologetic ── */}
-      <h3 className="mt-8 font-display text-[22px] font-semibold leading-tight text-foreground">
-        {title}
-      </h3>
-      <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-text-secondary">
-        {subtitle}
-      </p>
-
+    <EmptyState
+      className="mx-auto max-w-md px-5 py-24 sm:py-32"
+      icon={
+        <>
+          {/* Outer ring glow */}
+          <div
+            className="absolute -inset-3 rounded-full opacity-[0.12] blur-xl"
+            style={{ background: 'var(--gradient-brand)' }}
+          />
+          <Icon size={30} className="relative text-primary" strokeWidth={1.5} />
+        </>
+      }
+      iconClassName="relative flex h-20 w-20 items-center justify-center rounded-full bg-surface-tinted animate-[float_4s_ease-in-out_infinite] shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.08)]"
+      title={title}
+      titleClassName={TITLE_CLASS}
+      description={subtitle}
+      descriptionClassName={DESCRIPTION_CLASS}
+      decoration={
+        <>
+          {/* ── Atmospheric orbs — warm gallery spotlights ── */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-[65%] -translate-y-[55%] rounded-full opacity-[0.08] blur-[60px]"
+            style={{ background: 'var(--raw-violet)' }}
+          />
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[160px] w-[160px] -translate-x-[30%] -translate-y-[45%] rounded-full opacity-[0.06] blur-[50px]"
+            style={{ background: 'var(--raw-gold)' }}
+          />
+        </>
+      }
+    >
       {/* ── Search recovery — tappable category suggestions (no_results) ── */}
       {suggestions.length > 0 && (
         <div data-testid="empty-suggestions" className="mt-8 w-full">
-          <p className="text-[13px] font-medium text-text-muted">
+          <p className="text-sm font-medium text-text-muted">
             Возможно, вам подойдёт
           </p>
           <div
@@ -140,13 +142,6 @@ export function CatalogEmptyState({
         </div>
       )}
 
-      {/* ── Action funnel ──────────────────────────────────────────────────────
-          The demand-capture «Сообщить» CTA is offered in BOTH states: a zero-supply
-          expansion city reached via a category/search link still has
-          hasActiveFilters=true, so gating notify on !hasActiveFilters hid the whole
-          funnel from exactly the users it targets (audit #4). In `no_results` reset
-          stays the primary action and notify is a secondary demand signal; in
-          `no_supply` notify is primary. */}
       {(onReset || onNotify || onBrowseAllCities) && (
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           {onReset && (
@@ -170,7 +165,6 @@ export function CatalogEmptyState({
           )}
         </div>
       )}
-
-    </div>
+    </EmptyState>
   )
 }

@@ -198,12 +198,12 @@ export function CatalogMapView({
     return (
       <div className={cn('flex flex-col items-center justify-center rounded-2xl border border-border-rest bg-surface-tinted/50 text-center', bare ? 'h-full min-h-[60vh]' : 'h-[60vh]')}>
         <MapPin size={32} className="mb-3 text-muted-foreground/40" />
-        <p className="text-[14px] font-medium text-foreground">
+        <p className="text-sm font-medium text-foreground">
           {masters.length === 0
             ? 'В этом районе пока нет мастеров'
             : 'Мастера в этом городе пока не указали адрес'}
         </p>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           {masters.length === 0
             ? 'Попробуйте расширить поиск или сбросить фильтры'
             : `${masters.length} ${masters.length === 1 ? 'мастер' : 'мастеров'} без указания адреса`}
@@ -288,7 +288,7 @@ export function CatalogMapView({
               key={r}
               onClick={() => onRadiusChange(r)}
               className={cn(
-                'rounded-full px-3 py-1.5 text-[12px] font-semibold shadow-md transition-all',
+                'rounded-full px-3 py-1.5 text-xs font-semibold shadow-md transition-all',
                 (radiusKm ?? 10) === r
                   ? 'bg-primary text-white'
                   : 'bg-card text-foreground border border-border-rest hover:bg-surface-tinted',
@@ -323,7 +323,7 @@ export function CatalogMapView({
                 e.stopPropagation()
                 handleClusterExpand(cluster.center.lat, cluster.center.lng, cluster.expansionZoom)
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary bg-white text-[13px] font-bold text-primary shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary bg-white text-sm font-bold text-primary shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {cluster.count}
             </button>
@@ -461,7 +461,7 @@ export function CatalogMapView({
           </div>
 
           {noGeoCount > 0 && (
-            <p className="mt-4 text-center text-[12px] text-muted-foreground">
+            <p className="mt-4 text-center text-xs text-muted-foreground">
               Ещё {noGeoCount} {noGeoCount === 1 ? 'мастер' : 'мастеров'} без указания адреса
             </p>
           )}
@@ -506,15 +506,15 @@ export function CatalogMapView({
                 // F101: 64×64 thumbnail in popup card; explicit dims for AVIF/WebP delivery.
                 <Image src={selectedMaster.avatarUrl} alt="" width={64} height={64} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-[14px] font-bold text-primary/60">
+                <div className="flex h-full w-full items-center justify-center text-sm font-bold text-primary/60">
                   {selectedMaster.displayName.split(' ').map(w => w[0]).slice(0, 2).join('')}
                 </div>
               )}
             </div>
             {/* Info */}
             <div className="flex-1 text-left">
-              <p className="text-[14px] font-semibold text-foreground">{selectedMaster.displayName}</p>
-              <div className="mt-0.5 flex items-center gap-2 text-[12px] text-muted-foreground">
+              <p className="text-sm font-semibold text-foreground">{selectedMaster.displayName}</p>
+              <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                 {selectedMaster.averageRating != null && (
                   <span className="flex items-center gap-0.5">
                     <span className="text-accent">★</span> {selectedMaster.averageRating.toFixed(1)}
@@ -529,7 +529,7 @@ export function CatalogMapView({
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-[12px] font-semibold text-foreground">
+              <p className="mt-0.5 text-xs font-semibold text-foreground">
                 {(() => {
                   const min = selectedMaster.services.filter(s => s.active).reduce((a, s) => Math.min(a, s.price), Infinity)
                   return isFinite(min) ? `от ${min.toLocaleString('ru-RU')} ₽` : ''
@@ -545,7 +545,7 @@ export function CatalogMapView({
       )}
 
       {noGeoCount > 0 && !selectedMaster && (
-        <div className="absolute inset-x-3 bottom-[calc(0.75rem+var(--sai-bottom))] z-10 rounded-xl bg-white/90 px-3 py-2 text-center text-[12px] text-muted-foreground shadow-sm backdrop-blur">
+        <div className="absolute inset-x-3 bottom-[calc(0.75rem+var(--sai-bottom))] z-10 rounded-xl bg-white/90 px-3 py-2 text-center text-xs text-muted-foreground shadow-sm backdrop-blur">
           Ещё {noGeoCount} {noGeoCount === 1 ? 'мастер' : 'мастеров'} без указания адреса
         </div>
       )}

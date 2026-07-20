@@ -98,10 +98,10 @@ function SummaryChip({
         <Icon size={14} />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-medium text-text-muted leading-none">{label}</p>
-        <p className="text-[14px] font-bold text-foreground leading-tight mt-0.5">
+        <p className="text-2xs font-medium text-text-muted leading-none">{label}</p>
+        <p className="text-sm font-bold text-foreground leading-tight mt-0.5">
           {value}
-          {sublabel && <span className="text-[11px] font-normal text-text-muted ml-1">{sublabel}</span>}
+          {sublabel && <span className="text-xs font-normal text-text-muted ml-1">{sublabel}</span>}
         </p>
       </div>
     </div>

@@ -27,7 +27,7 @@ export default function ProfileAboutPage() {
         <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Назад" className="shrink-0">
           <ArrowLeft size={18} />
         </Button>
-        <h1 className="font-display text-[20px] font-semibold text-foreground">О приложении</h1>
+        <h1 className="font-display text-xl font-semibold text-foreground">О приложении</h1>
       </div>
 
       {/* ═══ Version ═══ */}
@@ -59,7 +59,7 @@ export default function ProfileAboutPage() {
         </ul>
       </section>
 
-      <p className="mt-6 px-1 text-[11px] text-text-placeholder">
+      <p className="mt-6 px-1 text-xs text-text-placeholder">
         © {new Date().getFullYear()} Qleex
       </p>
     </div>

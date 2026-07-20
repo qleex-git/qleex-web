@@ -24,7 +24,7 @@ function ActionCell({ action }: { action: string }) {
     <div className="flex items-center gap-2">
       <span className={`h-2 w-2 shrink-0 rounded-full ${SEVERITY_DOT[severity]}`} aria-hidden />
       <span className="font-medium">{humanizeAction(action)}</span>
-      <span className={`hidden sm:inline-flex items-center rounded px-1.5 py-px text-[10px] font-medium ${CATEGORY_BADGE[category]}`}>
+      <span className={`hidden sm:inline-flex items-center rounded px-1.5 py-px text-2xs font-medium ${CATEGORY_BADGE[category]}`}>
         {categoryLabel}
       </span>
     </div>

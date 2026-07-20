@@ -102,7 +102,7 @@ export function AvatarUpload({
 
   return (
     <div className={cn('space-y-1.5', className)}>
-      {label && <p className="text-[13px] font-medium text-foreground">{label}</p>}
+      {label && <p className="text-sm font-medium text-foreground">{label}</p>}
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -155,15 +155,15 @@ export function AvatarUpload({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={isUploading}
-            className="text-[13px] font-medium text-primary hover:text-primary/80 transition-colors disabled:opacity-50"
+            className="text-sm font-medium text-primary hover:text-primary/80 transition-colors disabled:opacity-50"
           >
             {displayUrl ? 'Заменить фото' : 'Загрузить фото'}
           </button>
-          <p className="text-[11px] text-muted-foreground mt-0.5">JPEG, PNG, WebP · до 20 МБ</p>
+          <p className="text-xs text-muted-foreground mt-0.5">JPEG, PNG, WebP · до 20 МБ</p>
         </div>
       </div>
 
-      {displayError && <p className="text-[11px] text-destructive">{displayError}</p>}
+      {displayError && <p className="text-xs text-destructive">{displayError}</p>}
 
       <input ref={inputRef} type="file" accept="image/*" aria-label="Загрузить фото профиля" className="hidden" onChange={handleChange} />
 

@@ -17,7 +17,7 @@ export function FooterSection() {
             <GradientText className="text-3xl font-semibold">
               Qleex
             </GradientText>
-            <p className="mt-3 max-w-[220px] text-[13px] leading-relaxed text-text-secondary">
+            <p className="mt-3 max-w-[220px] text-sm leading-relaxed text-text-secondary">
               Платформа для записи к лучшим бьюти-мастерам. Быстро, удобно, без звонков.
             </p>
 
@@ -45,7 +45,7 @@ export function FooterSection() {
                 { label: 'Помощь', href: '/help' },
               ].map(link => (
                 <li key={link.label}>
-                  <Link href={link.href} className="text-[13px] text-text-secondary transition-colors hover:text-primary">{link.label}</Link>
+                  <Link href={link.href} className="text-sm text-text-secondary transition-colors hover:text-primary">{link.label}</Link>
                 </li>
               ))}
             </ul>
@@ -59,17 +59,17 @@ export function FooterSection() {
                 {/* Public crawlable landing — how it works + how to register.
                     Both "learn" and "join" route through the explainer so a
                     prospective master never lands on a bare /auth form. */}
-                <Link href="/business" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
+                <Link href="/business" className="text-sm text-text-secondary transition-colors hover:text-primary">
                   Как стать мастером
                 </Link>
               </li>
               <li>
-                <CrossDomainLink targetCtx="master" path="/dashboard" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
+                <CrossDomainLink targetCtx="master" path="/dashboard" className="text-sm text-text-secondary transition-colors hover:text-primary">
                   Кабинет мастера
                 </CrossDomainLink>
               </li>
               <li>
-                <CrossDomainLink targetCtx="master" path="/help" className="text-[13px] text-text-secondary transition-colors hover:text-primary">
+                <CrossDomainLink targetCtx="master" path="/help" className="text-sm text-text-secondary transition-colors hover:text-primary">
                   Помощь
                 </CrossDomainLink>
               </li>
@@ -85,7 +85,7 @@ export function FooterSection() {
                 { label: 'Справочный центр', href: '/help-center' },
               ].map(link => (
                 <li key={link.label}>
-                  <Link href={link.href} className="text-[13px] text-text-secondary transition-colors hover:text-primary">{link.label}</Link>
+                  <Link href={link.href} className="text-sm text-text-secondary transition-colors hover:text-primary">{link.label}</Link>
                 </li>
               ))}
             </ul>
@@ -100,14 +100,14 @@ export function FooterSection() {
                   <rect x="1.5" y="3" width="11" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
                   <path d="M1.5 4.5L7 8l5.5-3.5" stroke="currentColor" strokeWidth="1.2" />
                 </svg>
-                <a href="mailto:hello@qleex.com" className="text-[13px] text-text-secondary transition-colors hover:text-primary">hello@qleex.com</a>
+                <a href="mailto:hello@qleex.com" className="text-sm text-text-secondary transition-colors hover:text-primary">hello@qleex.com</a>
               </li>
               <li className="flex items-center gap-2 text-primary">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="shrink-0">
                   <path d="M7 1L1.5 4v6L7 13l5.5-3V4L7 1z" stroke="currentColor" strokeWidth="1.2" />
                   <circle cx="7" cy="7" r="2" stroke="currentColor" strokeWidth="1.2" />
                 </svg>
-                <a href="https://t.me/QleexBot" target="_blank" rel="noopener noreferrer" className="text-[13px] text-text-secondary transition-colors hover:text-primary">Telegram-бот</a>
+                <a href="https://t.me/QleexBot" target="_blank" rel="noopener noreferrer" className="text-sm text-text-secondary transition-colors hover:text-primary">Telegram-бот</a>
               </li>
             </ul>
 

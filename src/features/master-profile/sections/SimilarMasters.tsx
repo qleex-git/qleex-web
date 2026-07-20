@@ -25,7 +25,7 @@ export function SimilarMasters({ currentMasterId, city }: SimilarMastersProps) {
     <section className="overflow-hidden pb-16 pt-8 sm:pb-20">
       {/* Header */}
       <div className="mx-auto flex max-w-4xl items-center gap-4 px-5 sm:px-8 lg:px-0">
-        <h2 className="shrink-0 font-display text-[20px] font-semibold text-foreground sm:text-[22px]">
+        <h2 className="shrink-0 font-display text-xl font-semibold text-foreground sm:text-2xl">
           Похожие мастера
         </h2>
         <div

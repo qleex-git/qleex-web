@@ -52,12 +52,12 @@ export function ProfileTypeSelector({ value, onChange }: ProfileTypeSelectorProp
             </div>
             <div>
               <p className={cn(
-                'text-[14px] font-semibold',
+                'text-sm font-semibold',
                 selected ? 'text-primary' : 'text-foreground',
               )}>
                 {title}
               </p>
-              <p className="text-[12px] text-muted-foreground mt-0.5">{subtitle}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
             </div>
           </button>
         )

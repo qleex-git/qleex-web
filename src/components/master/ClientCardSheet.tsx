@@ -235,14 +235,14 @@ function ClientCardAlertField({ clientId }: { clientId: string }) {
   return (
     <div data-testid="client-card-alert">
       {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-      <label htmlFor="client-card-alert-input" className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-state-error/80">
+      <label htmlFor="client-card-alert-input" className="mb-1 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-state-error/80">
         <AlertTriangle size={11} /> Предупреждение
       </label>
       <textarea
         id="client-card-alert-input"
         aria-label="Предупреждение"
         data-testid="alert-textarea"
-        className="min-h-[56px] w-full resize-none rounded-lg border border-state-error/20 bg-state-error/5 px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-state-error/30"
+        className="min-h-[56px] w-full resize-none rounded-lg border border-state-error/20 bg-state-error/5 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-state-error/30"
         rows={2}
         maxLength={500}
         placeholder="Аллергия, противопоказания, важные заметки..."
@@ -277,7 +277,7 @@ function IssuePackageSection({ clientId }: { clientId: string }) {
 
   return (
     <div data-testid="client-card-issue-package" className="rounded-2xl border border-border-rest bg-card p-3 space-y-2">
-      <p className="text-[13px] font-semibold text-foreground">Выдать абонемент</p>
+      <p className="text-sm font-semibold text-foreground">Выдать абонемент</p>
       <div className="flex gap-2">
         <select
           aria-label="Абонемент"
@@ -297,7 +297,7 @@ function IssuePackageSection({ clientId }: { clientId: string }) {
             onSuccess: () => { setSelected(''); toast.success('Абонемент выдан') },
             onError: () => toast.error('Не удалось выдать абонемент'),
           })}
-          className="shrink-0 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+          className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
         >
           Выдать
         </button>

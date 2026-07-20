@@ -74,7 +74,7 @@ export function LocationCard({
     return (
       <div
         className={cn(
-          'flex items-center gap-2 rounded-2xl border border-border-rest bg-surface-tinted/50 p-3 text-[13px] text-text-muted',
+          'flex items-center gap-2 rounded-2xl border border-border-rest bg-surface-tinted/50 p-3 text-sm text-text-muted',
           className,
         )}
       >
@@ -120,7 +120,7 @@ export function LocationCard({
           role="status"
           aria-live="polite"
           className={cn(
-            'mb-3 flex items-start gap-2 rounded-xl border border-state-warning/30 bg-state-warning/10 px-3 py-2 text-[12px] text-state-warning',
+            'mb-3 flex items-start gap-2 rounded-xl border border-state-warning/30 bg-state-warning/10 px-3 py-2 text-xs text-state-warning',
           )}
         >
           <AlertTriangle size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -131,14 +131,14 @@ export function LocationCard({
       <div className="flex items-start gap-2">
         <MapPin size={16} className="mt-0.5 shrink-0 text-text-muted" />
         <div className="min-w-0 flex-1">
-          <p className={cn('break-words font-medium text-foreground', compact ? 'text-[13px]' : 'text-[14px]')}>
+          <p className={cn('break-words font-medium text-foreground', compact ? 'text-sm' : 'text-sm')}>
             {displayText}
           </p>
           {location.shortAddress && !displayText.includes(location.shortAddress) && (
-            <p className="mt-0.5 text-[12px] text-text-muted">{location.shortAddress}</p>
+            <p className="mt-0.5 text-xs text-text-muted">{location.shortAddress}</p>
           )}
           {location.landmarkFallback && location.precisionLevel !== 'AREA' && (
-            <p className="mt-0.5 text-[11px] text-text-muted">{location.landmarkFallback}</p>
+            <p className="mt-0.5 text-xs text-text-muted">{location.landmarkFallback}</p>
           )}
           {/* NONE precision means "no map point" — not "no address". When an
               address IS shown above, the «Адрес не указан» chip is both wrong
@@ -172,7 +172,7 @@ export function LocationCard({
           onClick={handleCopy}
           className={cn(
             'inline-flex min-h-[var(--tap)] items-center gap-1.5 rounded-full border border-border-interactive bg-card font-medium text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted',
-            compact ? 'px-3 py-1.5 text-[12px]' : 'px-4 py-2 text-[13px]',
+            compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm',
           )}
           aria-label="Скопировать адрес"
         >

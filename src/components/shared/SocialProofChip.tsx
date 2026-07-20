@@ -50,7 +50,7 @@ export function SocialProofChip({ lastActiveAt, favoritesCount, bookingsLast30d,
       return (
         <span
           data-testid="social-proof-active"
-          className="inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2 py-0.5 text-[11px] font-medium text-state-success"
+          className="inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2 py-0.5 text-xs font-medium text-state-success"
         >
           <Activity size={11} className="shrink-0" />
           {label}
@@ -63,7 +63,7 @@ export function SocialProofChip({ lastActiveAt, favoritesCount, bookingsLast30d,
     return (
       <span
         data-testid="social-proof-demand"
-        className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+        className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
       >
         <CalendarCheck size={11} className="shrink-0" />
         {bookingsLast30d} {pluralRecords(bookingsLast30d)} за месяц
@@ -75,7 +75,7 @@ export function SocialProofChip({ lastActiveAt, favoritesCount, bookingsLast30d,
     return (
       <span
         data-testid="social-proof-popular"
-        className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+        className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
       >
         <Heart size={11} className="shrink-0" />
         В избранном у {favoritesCount}{pluralPeople(favoritesCount)}
@@ -90,7 +90,7 @@ export function SocialProofChip({ lastActiveAt, favoritesCount, bookingsLast30d,
     return (
       <span
         data-testid="social-proof-fast"
-        className="inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2 py-0.5 text-[11px] font-medium text-state-success"
+        className="inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2 py-0.5 text-xs font-medium text-state-success"
       >
         <Zap size={11} className="shrink-0" />
         Обычно отвечает {formatResponseBucket(responseMin)}

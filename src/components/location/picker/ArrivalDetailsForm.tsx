@@ -39,7 +39,7 @@ export function ArrivalDetailsForm({
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
       >
-        <span className="text-[13px] font-medium text-foreground">
+        <span className="text-sm font-medium text-foreground">
           {hasAny ? 'Детали прибытия' : 'Добавить детали прибытия'}
         </span>
         <ChevronDown size={14} className={cn('text-text-muted transition-transform', open && 'rotate-180')} />
@@ -111,7 +111,7 @@ function LabeledInput({
   const id = useId()
   return (
     <label htmlFor={id} className="block">
-      <span className="mb-1 block text-[11px] font-medium text-text-muted">{label}</span>
+      <span className="mb-1 block text-xs font-medium text-text-muted">{label}</span>
       <input
         id={id}
         aria-label={label}
@@ -120,7 +120,7 @@ function LabeledInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-border-rest bg-card px-3 py-2 text-[13px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary/20"
+        className="w-full rounded-lg border border-border-rest bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/20"
       />
     </label>
   )
@@ -142,7 +142,7 @@ function LabeledTextarea({
   const id = useId()
   return (
     <label htmlFor={id} className="block">
-      <span className="mb-1 block text-[11px] font-medium text-text-muted">{label}</span>
+      <span className="mb-1 block text-xs font-medium text-text-muted">{label}</span>
       <textarea
         id={id}
         aria-label={label}
@@ -151,10 +151,10 @@ function LabeledTextarea({
         placeholder={placeholder}
         maxLength={maxLength}
         rows={2}
-        className="w-full resize-none rounded-lg border border-border-rest bg-card px-3 py-2 text-[13px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary/20"
+        className="w-full resize-none rounded-lg border border-border-rest bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/20"
       />
       {maxLength != null && (
-        <span className="mt-0.5 block text-right text-[10px] text-text-muted">
+        <span className="mt-0.5 block text-right text-2xs text-text-muted">
           {value.length} / {maxLength}
         </span>
       )}

@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { isPhoneAuthEnabled, isMagicLinkEnabled } from '@/lib/features'
 import { IDENTIFIER_DISCLOSURE, LEGAL_URLS } from '@/lib/legalCopy'
 import type { HostContext } from '@/lib/routes'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 
 // Lazy PhoneInput — see main AuthIdentifierStep for rationale.
 const PhoneInput = dynamic(
@@ -187,17 +188,17 @@ export function AuthIdentifierStep({
                   ? 'border-state-error focus:border-state-error'
                   : 'border-border-interactive focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]',
               )}
+              {...fieldErrorProps(!!emailForm.formState.errors.email, 'auth-email-error')}
               {...emailForm.register('email')}
             />
-            {emailForm.formState.errors.email && (
-              <div
-                ref={emailErrorRef}
-                className="mt-2 text-sm leading-snug text-state-error"
-              >
-                {emailForm.formState.errors.email.message} — проверьте формат,
-                например <span className="font-medium">name@example.com</span>
-              </div>
-            )}
+            <FormError id="auth-email-error" className="mt-2 leading-snug">
+              {emailForm.formState.errors.email && (
+                <span ref={emailErrorRef}>
+                  {emailForm.formState.errors.email.message} — проверьте формат,
+                  например <span className="font-medium">name@example.com</span>
+                </span>
+              )}
+            </FormError>
           </form>
         )}
 

@@ -62,30 +62,30 @@ export function CalendarSalonColumnHeaders({ columns, minColumnWidth }: Calendar
               className="h-6 w-6 rounded-full object-cover"
             />
           ) : (
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-2xs font-bold text-primary">
               {col.displayName.charAt(0)}
             </div>
           )}
           <div className="flex flex-col items-start">
             <span className={cn(
-              'text-[11px] font-semibold leading-tight truncate max-w-[80px]',
+              'text-xs font-semibold leading-tight truncate max-w-[80px]',
               col.isUnassigned ? 'text-amber-700' : 'text-foreground',
             )}>
               {col.isUnassigned ? 'Нераспред.' : col.displayName.split(' ')[0]}
             </span>
             <div className="flex items-center gap-1">
               {col.bookingCount > 0 && (
-                <span className="text-[11px] text-muted-foreground">{col.bookingCount} зап.</span>
+                <span className="text-xs text-muted-foreground">{col.bookingCount} зап.</span>
               )}
               {col.workloadPercent != null && (
-                <span className={cn('text-[11px] font-semibold', workloadColor(col.workloadPercent))}
+                <span className={cn('text-xs font-semibold', workloadColor(col.workloadPercent))}
                   data-testid="workload-percent"
                 >
                   {col.workloadPercent}%
                 </span>
               )}
               {col.workloadPercent == null && !col.isUnassigned && (
-                <span className="text-[11px] text-muted-foreground">—</span>
+                <span className="text-xs text-muted-foreground">—</span>
               )}
             </div>
             {/* Mini progress bar — desktop only */}

@@ -21,7 +21,7 @@ export function CalendarStatusLegend() {
       {LEGEND_STATUSES.map(({ status, dot }) => (
         <div key={status} className="flex items-center gap-1.5 whitespace-nowrap">
           <span className={cn('h-2 w-2 rounded-full shrink-0', dot)} />
-          <span className="text-[10px] font-medium text-text-muted">{getBookingStatusMeta(status).shortLabel}</span>
+          <span className="text-2xs font-medium text-text-muted">{getBookingStatusMeta(status).shortLabel}</span>
         </div>
       ))}
     </div>

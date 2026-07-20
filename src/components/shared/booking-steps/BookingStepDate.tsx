@@ -173,8 +173,8 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
             <Zap size={17} aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[12px] font-medium text-primary">Ближайшее свободное</span>
-            <span className="block truncate text-[14px] font-semibold text-foreground">{nextSlotInfo.label}</span>
+            <span className="block text-xs font-medium text-primary">Ближайшее свободное</span>
+            <span className="block truncate text-sm font-semibold text-foreground">{nextSlotInfo.label}</span>
           </span>
           <ChevronRight size={18} className="shrink-0 text-primary" aria-hidden />
         </button>
@@ -184,7 +184,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
           reflects the combined duration. */}
       {comboServices.length > 0 && (
         <div className="space-y-2" data-testid="combo-services">
-          <p className="text-[13px] font-medium text-foreground">Добавить к записи</p>
+          <p className="text-sm font-medium text-foreground">Добавить к записи</p>
           <div className="flex flex-wrap gap-2">
             {comboServices.map((s) => {
               const isSelected = selectedComboIds.includes(s.id)
@@ -195,7 +195,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
                   aria-pressed={isSelected}
                   onClick={() => onToggleCombo(s.id)}
                   className={cn(
-                    'rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors',
+                    'rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
                     isSelected
                       ? 'border-primary bg-primary text-white'
                       : 'border-border-rest bg-card text-text-secondary hover:bg-surface-tinted',
@@ -219,7 +219,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
         >
           <ChevronLeft size={18} />
         </button>
-        <h3 className="font-display text-[17px] font-semibold text-foreground">
+        <h3 className="font-display text-lg font-semibold text-foreground">
           {MONTH_NAMES[viewMonth]} {viewYear}
         </h3>
         <button
@@ -239,7 +239,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
         {/* Day-of-week headers */}
         <div className="grid grid-cols-7 gap-1 min-w-[308px]">
           {DAY_LABELS.map(d => (
-            <div key={d} className="py-1 text-center text-[12px] font-medium text-text-muted">
+            <div key={d} className="py-1 text-center text-xs font-medium text-text-muted">
               {d}
             </div>
           ))}
@@ -270,7 +270,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
                       : undefined
                 }
                 className={cn(
-                  'relative flex h-11 items-center justify-center rounded-xl text-[14px] font-medium transition-all duration-200',
+                  'relative flex h-11 items-center justify-center rounded-xl text-sm font-medium transition-all duration-200',
                   isSelected && 'bg-primary text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.3)]',
                   !isSelected && isToday && inMonth && !isClosed && !isFullyBooked && 'border border-primary/30 text-primary',
                   !isSelected && !isToday && inMonth && !isPast && !isClosed && !isFullyBooked && 'text-foreground hover:bg-surface-tinted',
@@ -294,7 +294,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-4 pt-1 text-[11px] text-text-muted">
+      <div className="flex items-center justify-center gap-4 pt-1 text-xs text-text-muted">
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-primary" />
           Сегодня

@@ -58,11 +58,11 @@ export function CalendarMobileWeekView({
               )}
               style={{ width: `${dayWidth}px`, minWidth: `${dayWidth}px` }}
             >
-              <span className="text-[10px] font-medium text-muted-foreground uppercase">
+              <span className="text-2xs font-medium text-muted-foreground uppercase">
                 {format(day.date, 'EE', { locale: ru })}
               </span>
               <span className={cn(
-                'text-[11px] font-bold',
+                'text-xs font-bold',
                 day.isToday ? 'text-primary' : 'text-foreground',
               )}>
                 {format(day.date, 'd')}
@@ -83,7 +83,7 @@ export function CalendarMobileWeekView({
             const top = (hour - gridConfig.startHour) * HOUR_HEIGHT_PX
             return (
               <div key={hour} className="absolute left-0 right-0" style={{ top: `${top}px` }}>
-                <span className="absolute -top-2 left-0 w-10 text-right text-[10px] font-medium text-muted-foreground">
+                <span className="absolute -top-2 left-0 w-10 text-right text-2xs font-medium text-muted-foreground">
                   {String(hour).padStart(2, '0')}:00
                 </span>
                 <div className="absolute left-11 right-0 h-px bg-border-rest/30" />

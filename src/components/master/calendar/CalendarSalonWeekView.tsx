@@ -202,11 +202,11 @@ function DesktopWeekView({
             >
               {/* Day name + date */}
               <div className="flex items-center justify-center gap-1 py-1 border-b border-border-rest/10">
-                <span className="text-[10px] font-medium text-muted-foreground uppercase">
+                <span className="text-2xs font-medium text-muted-foreground uppercase">
                   {format(day.date, 'EE', { locale: ru })}
                 </span>
                 <span className={cn(
-                  'text-[11px] font-bold',
+                  'text-xs font-bold',
                   day.isToday ? 'text-primary' : 'text-foreground',
                 )}>
                   {format(day.date, 'd')}
@@ -230,12 +230,12 @@ function DesktopWeekView({
                     ) : mc.avatarUrl ? (
                       <Image src={mc.avatarUrl} alt="" width={16} height={16} className="h-4 w-4 rounded-full object-cover" />
                     ) : (
-                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary/10 text-[8px] font-bold text-primary">
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary/10 text-2xs font-bold text-primary">
                         {mc.displayName.charAt(0)}
                       </span>
                     )}
                     <span className={cn(
-                      'text-[11px] font-medium truncate max-w-[50px]',
+                      'text-xs font-medium truncate max-w-[50px]',
                       mc.isUnassigned ? 'text-amber-700' : 'text-foreground/70',
                     )}>
                       {mc.isUnassigned ? 'Нр' : mc.displayName.split(' ')[0]}
@@ -259,7 +259,7 @@ function DesktopWeekView({
             const top = (hour - gridConfig.startHour) * HOUR_HEIGHT_PX
             return (
               <div key={hour} className="absolute left-0 right-0" style={{ top: `${top}px` }}>
-                <span className="absolute -top-2 left-0 w-[52px] text-right pr-1 text-[10px] font-medium text-muted-foreground">
+                <span className="absolute -top-2 left-0 w-[52px] text-right pr-1 text-2xs font-medium text-muted-foreground">
                   {String(hour).padStart(2, '0')}:00
                 </span>
                 <div className="absolute left-[52px] right-0 h-px bg-border-rest/30" />

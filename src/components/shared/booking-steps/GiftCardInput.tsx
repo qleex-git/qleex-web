@@ -54,11 +54,11 @@ export function GiftCardInput({
     return (
       <div data-testid="gift-card-applied" className="flex items-center justify-between rounded-xl border border-state-success/30 bg-state-success/5 px-4 py-3">
         <div>
-          <span className="flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+          <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
             <Gift size={14} className="text-state-success" />
             Сертификат применён
           </span>
-          <p className="mt-0.5 text-[12px] text-text-muted">
+          <p className="mt-0.5 text-xs text-text-muted">
             Будет списано до {deduction} ₽
           </p>
         </div>
@@ -85,18 +85,18 @@ export function GiftCardInput({
           onChange={(e) => { setCode(e.target.value); setError(null) }}
           placeholder="Код сертификата"
           disabled={disabled || checking}
-          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 disabled:opacity-50"
+          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 disabled:opacity-50"
         />
         <button
           data-testid="gift-card-apply-btn"
           onClick={handleCheck}
           disabled={!code.trim() || checking || disabled}
-          className="shrink-0 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-40"
+          className="shrink-0 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-40"
         >
           {checking ? <Loader2 size={14} className="animate-spin" /> : 'Применить'}
         </button>
       </div>
-      {error && <p className="text-[12px] text-state-error px-1">{error}</p>}
+      {error && <p className="text-xs text-state-error px-1">{error}</p>}
     </div>
   )
 }

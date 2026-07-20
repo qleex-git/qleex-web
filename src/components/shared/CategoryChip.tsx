@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
  */
 export function categoryChipClass(active: boolean, className?: string): string {
   return cn(
-    'whitespace-nowrap rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
+    'whitespace-nowrap rounded-full border px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
     active
       ? 'border-border-focus bg-surface-tinted text-primary'
       : 'border-border-interactive bg-card text-text-deep hover:border-border-focus hover:bg-surface-tinted hover:shadow-sm',

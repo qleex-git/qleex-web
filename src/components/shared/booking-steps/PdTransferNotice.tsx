@@ -16,7 +16,7 @@ export function PdTransferNotice({ testId }: { testId?: string }) {
   return (
     <p
       data-testid={testId}
-      className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-text-muted"
+      className="flex items-start gap-1.5 px-1 text-xs leading-relaxed text-text-muted"
     >
       <ShieldCheck size={12} className="mt-0.5 shrink-0 text-primary" />
       <span>Подтверждая запись, вы соглашаетесь передать имя и телефон мастеру для оказания услуги.</span>

@@ -498,11 +498,11 @@ export default function MasterOnboardingPage() {
         {/* Brand + progress */}
         <div className="mb-6 flex items-center gap-2">
           <GradientText className="text-lg font-bold">Qleex</GradientText>
-          <span className="rounded-full bg-primary/8 px-2 py-0.5 text-[10px] font-bold text-primary">Master</span>
+          <span className="rounded-full bg-primary/8 px-2 py-0.5 text-2xs font-bold text-primary">Master</span>
         </div>
         {step < 7 && (
           <div className="mb-6">
-            <div className="mb-2 flex items-center justify-between text-[12px] text-foreground/50">
+            <div className="mb-2 flex items-center justify-between text-xs text-foreground/50">
               <span>Шаг {step + 1} из {TOTAL_STEPS}</span>
               {step > 0 && (
                 <button onClick={() => go(step - 1, 'back')} className="flex items-center gap-1 hover:text-foreground">
@@ -528,7 +528,7 @@ export default function MasterOnboardingPage() {
         {step === 1 && (
           <Section title="Ваш профиль" subtitle="Минимум, чтобы вас могли найти. Остальное — позже">
             <Field label="Имя / название">
-              <input aria-label="Имя или название" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Например, Анна Иванова" maxLength={100} className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-[15px] outline-none focus:border-primary" />
+              <input aria-label="Имя или название" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Например, Анна Иванова" maxLength={100} className="w-full rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-base outline-none focus:border-primary" />
             </Field>
             <Field label="Город">
               <CityAutocomplete
@@ -565,7 +565,7 @@ export default function MasterOnboardingPage() {
                           ? prev
                           : [...prev, opt.value]
                     ))}
-                    className={`rounded-full border px-3.5 py-2 text-[14px] transition-colors ${on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted'}`}
+                    className={`rounded-full border px-3.5 py-2 text-sm transition-colors ${on ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/70 hover:bg-surface-tinted'}`}
                   >
                     {on && <Check size={13} className="mr-1 inline" />}{opt.label}
                   </button>
@@ -583,12 +583,12 @@ export default function MasterOnboardingPage() {
         {step === 3 && (
           <Section title="Ваши услуги" subtitle="Отметьте нужные и поправьте цену. Остальное добавите позже">
             {templateServices.length === 0 && !hasOther ? (
-              <p className="text-[14px] text-foreground/50">Выберите категорию на прошлом шаге, чтобы увидеть шаблоны — или пропустите и добавьте услуги позже.</p>
+              <p className="text-sm text-foreground/50">Выберите категорию на прошлом шаге, чтобы увидеть шаблоны — или пропустите и добавьте услуги позже.</p>
             ) : (
               <div className="space-y-4">
                 {templateServices.map((g) => (
                   <div key={g.category}>
-                    <p className="mb-1.5 text-[12px] font-medium uppercase tracking-wide text-foreground/40">{CATEGORY_OPTIONS.find((o) => o.value === g.category)?.label}</p>
+                    <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-foreground/40">{CATEGORY_OPTIONS.find((o) => o.value === g.category)?.label}</p>
                     <div className="space-y-2">
                       {g.items.map((t) => {
                         const s = services[t.title] ?? { selected: false, price: t.suggestedPrice, durationMinutes: t.durationMinutes }
@@ -597,11 +597,11 @@ export default function MasterOnboardingPage() {
                             <button aria-label={`Выбрать услугу ${t.title}`} onClick={() => setServices((p) => ({ ...p, [t.title]: { ...s, selected: !s.selected } }))} className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${s.selected ? 'border-primary bg-primary text-white' : 'border-border-rest'}`}>
                               {s.selected && <Check size={13} />}
                             </button>
-                            <span className="flex-1 text-[14px] text-foreground">{t.title}</span>
-                            <input aria-label="Длительность в минутах" type="number" value={s.durationMinutes} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } }))} className="w-14 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-[13px] outline-none focus:border-primary" />
-                            <span className="text-[12px] text-foreground/40">мин</span>
-                            <input aria-label="Цена в рублях" type="number" value={s.price} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, price: Math.max(0, +e.target.value || 0) } }))} className="w-20 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-[13px] outline-none focus:border-primary" />
-                            <span className="text-[12px] text-foreground/40">₽</span>
+                            <span className="flex-1 text-sm text-foreground">{t.title}</span>
+                            <input aria-label="Длительность в минутах" type="number" value={s.durationMinutes} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } }))} className="w-14 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-sm outline-none focus:border-primary" />
+                            <span className="text-xs text-foreground/40">мин</span>
+                            <input aria-label="Цена в рублях" type="number" value={s.price} onChange={(e) => setServices((p) => ({ ...p, [t.title]: { ...s, price: Math.max(0, +e.target.value || 0) } }))} className="w-20 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-sm outline-none focus:border-primary" />
+                            <span className="text-xs text-foreground/40">₽</span>
                           </div>
                         )
                       })}
@@ -611,7 +611,7 @@ export default function MasterOnboardingPage() {
                 {/* «Другое» — шаблонов нет, мастер вписывает свои услуги (имя свободным текстом). */}
                 {hasOther && (
                   <div>
-                    <p className="mb-1.5 text-[12px] font-medium uppercase tracking-wide text-foreground/40">Другое</p>
+                    <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-foreground/40">Другое</p>
                     <div className="space-y-2">
                       {customServices.map((c, i) => (
                         <div key={i} className="flex flex-wrap items-center gap-3 rounded-xl border border-border-rest p-3 sm:flex-nowrap">
@@ -621,19 +621,19 @@ export default function MasterOnboardingPage() {
                             onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, title: e.target.value } : row)))}
                             placeholder="Название услуги"
                             maxLength={200}
-                            className="min-w-0 flex-1 rounded-lg border border-border-rest bg-card px-2 py-2 text-[14px] outline-none focus:border-primary"
+                            className="min-w-0 flex-1 rounded-lg border border-border-rest bg-card px-2 py-2 text-sm outline-none focus:border-primary"
                           />
-                          <input aria-label="Длительность в минутах" type="number" value={c.durationMinutes} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } : row)))} className="w-14 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-[13px] outline-none focus:border-primary" />
-                          <span className="text-[12px] text-foreground/40">мин</span>
-                          <input aria-label="Цена в рублях" type="number" value={c.price} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, price: Math.max(0, +e.target.value || 0) } : row)))} className="w-20 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-[13px] outline-none focus:border-primary" />
-                          <span className="text-[12px] text-foreground/40">₽</span>
+                          <input aria-label="Длительность в минутах" type="number" value={c.durationMinutes} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, durationMinutes: Math.max(1, Math.min(1440, +e.target.value || 0)) } : row)))} className="w-14 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-sm outline-none focus:border-primary" />
+                          <span className="text-xs text-foreground/40">мин</span>
+                          <input aria-label="Цена в рублях" type="number" value={c.price} onChange={(e) => setCustomServices((p) => p.map((row, j) => (j === i ? { ...row, price: Math.max(0, +e.target.value || 0) } : row)))} className="w-20 rounded-lg border border-border-rest bg-card px-2 py-2 text-right text-sm outline-none focus:border-primary" />
+                          <span className="text-xs text-foreground/40">₽</span>
                         </div>
                       ))}
                       {(customServices.at(-1)?.title.trim().length ?? 0) > 0 && (
                         <button
                           type="button"
                           onClick={() => setCustomServices((p) => [...p, { title: '', price: 0, durationMinutes: 60 }])}
-                          className="text-[13px] font-medium text-primary hover:underline"
+                          className="text-sm font-medium text-primary hover:underline"
                         >
                           + Добавить ещё услугу
                         </button>
@@ -655,7 +655,7 @@ export default function MasterOnboardingPage() {
           <Section title="Когда вы работаете?" subtitle="Выберите типовой график — детально настроите позже">
             <div className="space-y-2">
               {SCHEDULE_PRESETS.map((p, i) => (
-                <button key={p.label} onClick={() => setSelectedPreset(i)} className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-[14px] ${selectedPreset === i ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/80 hover:bg-surface-tinted'}`}>
+                <button key={p.label} onClick={() => setSelectedPreset(i)} className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-sm ${selectedPreset === i ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/80 hover:bg-surface-tinted'}`}>
                   <span className={`flex size-5 items-center justify-center rounded-full border ${selectedPreset === i ? 'border-primary bg-primary text-white' : 'border-border-rest'}`}>{selectedPreset === i && <Check size={12} />}</span>
                   {p.label}
                 </button>
@@ -733,7 +733,7 @@ export default function MasterOnboardingPage() {
                 disabled={busy}
               />
             )}
-            <p className="text-[12px] text-foreground/40">{photos.length} из {MAX_ONBOARDING_PHOTOS} — больше фото можно добавить в портфолио после регистрации.</p>
+            <p className="text-xs text-foreground/40">{photos.length} из {MAX_ONBOARDING_PHOTOS} — больше фото можно добавить в портфолио после регистрации.</p>
             <div className="flex gap-2">
               <GhostButton onClick={() => finish('skip')}>{photos.length > 0 ? 'Готово' : 'Пропустить'}</GhostButton>
               {photos.length > 0 && (
@@ -752,38 +752,38 @@ export default function MasterOnboardingPage() {
           <div className="space-y-5 text-center">
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-state-success/10 text-state-success"><Check size={28} /></div>
             <div>
-              <h1 className="font-display text-[24px] font-semibold text-foreground">Профиль готов! 🎉</h1>
-              <p className="mt-1 text-[14px] text-foreground/50">Мы проверим его и опубликуем в каталоге — обычно в течение 1 рабочего дня. После публикации клиенты смогут вас найти и записаться.</p>
+              <h1 className="font-display text-2xl font-semibold text-foreground">Профиль готов! 🎉</h1>
+              <p className="mt-1 text-sm text-foreground/50">Мы проверим его и опубликуем в каталоге — обычно в течение 1 рабочего дня. После публикации клиенты смогут вас найти и записаться.</p>
             </div>
             <div className="rounded-2xl border border-border-rest bg-card p-4 text-left">
-              <p className="mb-2 text-[13px] font-medium text-foreground/70">Что улучшит профиль:</p>
-              <ul className="space-y-1.5 text-[14px] text-foreground/60">
+              <p className="mb-2 text-sm font-medium text-foreground/70">Что улучшит профиль:</p>
+              <ul className="space-y-1.5 text-sm text-foreground/60">
                 <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Добавьте фото работ</li>
                 <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Заполните описание и услуги</li>
                 <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Поделитесь ссылкой на запись</li>
               </ul>
             </div>
             <div className="flex flex-col gap-2">
-              <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Перейти в кабинет</Link>
-              <Link href="/portfolio" className="flex items-center justify-center gap-2 rounded-xl border border-border-rest px-4 py-3 text-[15px] font-medium text-foreground/80 hover:bg-surface-tinted"><Share2 size={16} /> Добавить фото работ</Link>
+              <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-base font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Перейти в кабинет</Link>
+              <Link href="/portfolio" className="flex items-center justify-center gap-2 rounded-xl border border-border-rest px-4 py-3 text-base font-medium text-foreground/80 hover:bg-surface-tinted"><Share2 size={16} /> Добавить фото работ</Link>
             </div>
           </div>
         ) : (
           <div className="space-y-5 text-center">
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Rocket size={28} /></div>
             <div>
-              <h1 className="font-display text-[24px] font-semibold text-foreground">Почти готово</h1>
-              <p className="mt-1 text-[14px] text-foreground/50">Добавьте услуги и расписание, чтобы вас опубликовали. Сейчас профиль сохранён как черновик — закончите настройку в кабинете, и мы отправим его на проверку.</p>
+              <h1 className="font-display text-2xl font-semibold text-foreground">Почти готово</h1>
+              <p className="mt-1 text-sm text-foreground/50">Добавьте услуги и расписание, чтобы вас опубликовали. Сейчас профиль сохранён как черновик — закончите настройку в кабинете, и мы отправим его на проверку.</p>
             </div>
             <div className="rounded-2xl border border-border-rest bg-card p-4 text-left">
-              <p className="mb-2 text-[13px] font-medium text-foreground/70">Что нужно для публикации:</p>
-              <ul className="space-y-1.5 text-[14px] text-foreground/60">
+              <p className="mb-2 text-sm font-medium text-foreground/70">Что нужно для публикации:</p>
+              <ul className="space-y-1.5 text-sm text-foreground/60">
                 <li className="flex items-center gap-2"><Check size={14} className="text-foreground/30" /> Услуги</li>
                 <li className="flex items-center gap-2"><Check size={14} className="text-foreground/30" /> Расписание</li>
                 <li className="flex items-center gap-2"><Check size={14} className="text-foreground/30" /> Адрес или зона выезда</li>
               </ul>
             </div>
-            <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Закончить в кабинете</Link>
+            <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-base font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Закончить в кабинете</Link>
           </div>
         ))}
 
@@ -792,17 +792,17 @@ export default function MasterOnboardingPage() {
           <div className="space-y-5 text-center">
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><MapPin size={28} /></div>
             <div>
-              <h1 className="font-display text-[24px] font-semibold text-foreground">Ваш город скоро появится 🌍</h1>
-              <p className="mt-1 text-[14px] text-foreground/50">
+              <h1 className="font-display text-2xl font-semibold text-foreground">Ваш город скоро появится 🌍</h1>
+              <p className="mt-1 text-sm text-foreground/50">
                 {city ? `Qleex пока не работает в городе «${city}».` : 'Qleex пока не работает в вашем городе.'} Мы сохранили вашу заявку и добавим ваш профиль в каталог, как только запустим город — и напишем вам на почту.
               </p>
             </div>
             <div className="rounded-2xl border border-border-rest bg-card p-4 text-left">
-              <p className="text-[13px] text-foreground/60">
+              <p className="text-sm text-foreground/60">
                 Хотите ускорить запуск? Расскажите о Qleex знакомым мастерам из вашего города — чем больше заявок, тем быстрее мы откроемся.
               </p>
             </div>
-            <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Перейти в кабинет</Link>
+            <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-base font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Перейти в кабинет</Link>
           </div>
         )}
       </div>
@@ -814,21 +814,21 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-display text-[22px] font-semibold text-foreground">{title}</h1>
-        {subtitle && <p className="mt-1 text-[14px] text-foreground/50">{subtitle}</p>}
+        <h1 className="font-display text-2xl font-semibold text-foreground">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-foreground/50">{subtitle}</p>}
       </div>
       {children}
     </div>
   )
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="space-y-1.5"><span className="block text-[13px] font-medium text-foreground/70">{label}</span>{children}</div>
+  return <div className="space-y-1.5"><span className="block text-sm font-medium text-foreground/70">{label}</span>{children}</div>
 }
 function PrimaryButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   // `w-full` makes a lone button span the row (steps 0/1); `flex-1` keeps the
   // two-button rows (with GhostButton) an even 50/50 split (flex-basis 0% wins).
-  return <button onClick={onClick} disabled={disabled} className="flex w-full flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-semibold text-white shadow-sm shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60 disabled:active:scale-100">{children}</button>
+  return <button onClick={onClick} disabled={disabled} className="flex w-full flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-base font-semibold text-white shadow-sm shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-60 disabled:active:scale-100">{children}</button>
 }
 function GhostButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return <button onClick={onClick} className="flex flex-1 items-center justify-center rounded-xl border border-border-rest px-4 py-3 text-[15px] font-medium text-foreground/70 hover:bg-surface-tinted">{children}</button>
+  return <button onClick={onClick} className="flex flex-1 items-center justify-center rounded-xl border border-border-rest px-4 py-3 text-base font-medium text-foreground/70 hover:bg-surface-tinted">{children}</button>
 }

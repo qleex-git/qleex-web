@@ -50,6 +50,20 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--q-border-rest)",
           "--border-radius": "var(--radius)",
+          // Phase 2 — per-type tints keyed off the semantic state tokens so
+          // success/error/warning/info toasts read on-brand in light & dark.
+          "--success-bg": "color-mix(in srgb, var(--q-state-success) 12%, var(--q-surface-card))",
+          "--success-text": "var(--popover-foreground)",
+          "--success-border": "color-mix(in srgb, var(--q-state-success) 32%, var(--q-border-rest))",
+          "--error-bg": "color-mix(in srgb, var(--q-state-error) 12%, var(--q-surface-card))",
+          "--error-text": "var(--popover-foreground)",
+          "--error-border": "color-mix(in srgb, var(--q-state-error) 32%, var(--q-border-rest))",
+          "--warning-bg": "color-mix(in srgb, var(--q-state-warning) 12%, var(--q-surface-card))",
+          "--warning-text": "var(--popover-foreground)",
+          "--warning-border": "color-mix(in srgb, var(--q-state-warning) 32%, var(--q-border-rest))",
+          "--info-bg": "color-mix(in srgb, var(--q-state-info) 12%, var(--q-surface-card))",
+          "--info-text": "var(--popover-foreground)",
+          "--info-border": "color-mix(in srgb, var(--q-state-info) 32%, var(--q-border-rest))",
         } as React.CSSProperties
       }
       {...props}

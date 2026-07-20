@@ -34,17 +34,17 @@ export function PendingProfileDeletionBanner({ scheduledAt, entityLabel, restore
     <div data-testid="pending-deletion-banner" className="rounded-2xl border border-state-error/20 bg-state-error/5 p-4 space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <AlertTriangle size={16} className="text-state-error shrink-0" />
-        <p className="text-[14px] font-medium text-state-error">
+        <p className="text-sm font-medium text-state-error">
           Удаление {entityLabel} запланировано на {dateStr}
         </p>
       </div>
-      <p className="text-[12px] text-foreground/50">
+      <p className="text-xs text-foreground/50">
         Все данные будут удалены безвозвратно. Вы можете отменить удаление до указанной даты.
       </p>
       <button
         onClick={() => restore.mutate()}
         disabled={restore.isPending}
-        className="rounded-full border border-state-error/30 px-4 py-2.5 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50"
+        className="rounded-full border border-state-error/30 px-4 py-2.5 text-sm font-medium text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50"
       >
         {restore.isPending ? 'Восстановление...' : 'Отменить удаление'}
       </button>

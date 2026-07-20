@@ -54,8 +54,8 @@ export function ShareProfileCard({ slug, source }: { slug?: string | null; sourc
     <div className="rounded-2xl border border-border-rest bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[14px] font-semibold text-foreground">Поделитесь профилем</p>
-          <p className="mt-0.5 text-[12px] text-muted-foreground">
+          <p className="text-sm font-semibold text-foreground">Поделитесь профилем</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Отправьте ссылку клиентам — записи приходят прямо из неё
           </p>
         </div>
@@ -70,7 +70,7 @@ export function ShareProfileCard({ slug, source }: { slug?: string | null; sourc
       <div className="mt-3 flex items-center gap-2 overflow-hidden">
         {/* Show the SAME url that's copied/shared (with ?source=shared) so a master who copies the
             visible text manually still gets their bookings attributed. */}
-        <code className="flex-1 truncate rounded-xl bg-surface-tinted px-3 py-2 text-[12px] text-foreground/80">
+        <code className="flex-1 truncate rounded-xl bg-surface-tinted px-3 py-2 text-xs text-foreground/80">
           {shareUrl.replace(/^https?:\/\//, '')}
         </code>
         <button type="button" onClick={copy} aria-label="Скопировать ссылку"
@@ -82,12 +82,12 @@ export function ShareProfileCard({ slug, source }: { slug?: string | null; sourc
       <div className="mt-2 flex gap-2">
         <a href={tg} target="_blank" rel="noopener noreferrer"
           onClick={() => track('share_tapped', { source, method: 'telegram', slug })}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border-rest py-2 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted">
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border-rest py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-tinted">
           <Send size={14} /> Telegram
         </a>
         <a href={wa} target="_blank" rel="noopener noreferrer"
           onClick={() => track('share_tapped', { source, method: 'whatsapp', slug })}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border-rest py-2 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted">
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border-rest py-2 text-xs font-medium text-foreground transition-colors hover:bg-surface-tinted">
           <MessageCircle size={14} /> WhatsApp
         </a>
       </div>

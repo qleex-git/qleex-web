@@ -42,7 +42,7 @@ function ProviderLink({ href, label }: { href: string; label: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex min-h-[var(--tap)] items-center justify-between gap-2 rounded-xl border border-border-rest bg-card px-3 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+      className="inline-flex min-h-[var(--tap)] items-center justify-between gap-2 rounded-xl border border-border-rest bg-card px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted"
     >
       <span>{label}</span>
       <ExternalLink size={14} className="shrink-0 text-text-muted" aria-hidden="true" />

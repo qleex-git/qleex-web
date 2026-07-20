@@ -104,7 +104,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
           <div className="absolute inset-0" style={{ background: GRADIENTS[gradientIdx] }}>
             <div className="flex h-full flex-col items-center justify-center gap-2 text-white/75">
               <Camera size={26} className="opacity-70" />
-              <span className="text-[12px] font-medium">Фото скоро появятся</span>
+              <span className="text-xs font-medium">Фото скоро появятся</span>
             </div>
           </div>
         )}
@@ -118,16 +118,16 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
         </div>
 
         {master.onVacation ? (
-          <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
+          <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-2xs font-bold text-white">
             В отпуске
           </div>
         ) : isNewMaster(master.createdAt, today) && (
-          <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur-md">NEW</span>
+          <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-2xs font-bold uppercase tracking-wide text-white backdrop-blur-md">NEW</span>
         )}
 
         {/* Distance badge — bottom-left on image */}
         {formatDistance(master.distanceKm) && (
-          <div data-testid="master-distance" className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+          <div data-testid="master-distance" className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md">
             <MapPin size={11} />
             {formatDistance(master.distanceKm)}
           </div>
@@ -178,7 +178,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
                 <span className="min-w-0 truncate">{master.city}</span>
                 {experienceYears(master.workingSince) && (
                   <>
-                    <span className="shrink-0 text-[8px] text-border-interactive">●</span>
+                    <span className="shrink-0 text-2xs text-border-interactive">●</span>
                     <span className="shrink-0">{experienceYears(master.workingSince)}</span>
                   </>
                 )}
@@ -188,7 +188,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
                 Rendered as a sub-line (no second MapPin) so it doesn't read as a
                 duplicate of the city row above; suppressed if it equals the city. */}
             {master.landmark && master.landmark !== master.city && (
-              <p className="mt-0.5 truncate pl-[15px] text-[11px] text-text-muted">{master.landmark}</p>
+              <p className="mt-0.5 truncate pl-[15px] text-xs text-text-muted">{master.landmark}</p>
             )}
           </div>
         </div>
@@ -202,12 +202,12 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
         {activeServices.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
             {activeServices.slice(0, 3).map((s) => (
-              <span key={s.id} className="rounded-full border border-border-rest bg-surface-tinted px-2 py-0.5 text-[11px] text-text-secondary">
+              <span key={s.id} className="rounded-full border border-border-rest bg-surface-tinted px-2 py-0.5 text-xs text-text-secondary">
                 {s.title}
               </span>
             ))}
             {activeServices.length > 3 && (
-              <span className="rounded-full border border-border-rest bg-surface-tinted px-2 py-0.5 text-[11px] text-text-secondary">
+              <span className="rounded-full border border-border-rest bg-surface-tinted px-2 py-0.5 text-xs text-text-secondary">
                 +{activeServices.length - 3}
               </span>
             )}
@@ -233,7 +233,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
                 <span
                   key={badge}
                   data-testid={`badge-${badge}`}
-                  className="rounded-full bg-surface-tinted px-2 py-0.5 text-[11px] font-medium text-primary"
+                  className="rounded-full bg-surface-tinted px-2 py-0.5 text-xs font-medium text-primary"
                 >
                   {/* Wave 11a — `visibleBadges` is filtered above by
                       `BADGE_CONFIG[b]` truthiness, so the entry exists. */}
@@ -246,7 +246,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
 
         {/* Featured badge */}
         {featured && (
-          <span className="mt-2 inline-block rounded-full bg-gold/10 px-2 py-0.5 text-[11px] font-bold text-gold">Рекомендуем</span>
+          <span className="mt-2 inline-block rounded-full bg-gold/10 px-2 py-0.5 text-xs font-bold text-gold">Рекомендуем</span>
         )}
 
         {/* Bookable slot chips (availability mode) — clicking a time opens the
@@ -268,7 +268,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
               return (
                 <button
                   key={iso}
-                  className="rounded-lg border border-border-focus bg-surface-tinted px-2.5 py-1 text-[12px] font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
+                  className="rounded-lg border border-border-focus bg-surface-tinted px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
                   onClick={(e) => { e.stopPropagation(); goToSlot() }}
                   // Stop Enter/Space from also triggering the card's keydown
                   // handler (which would navigate to the bare profile and clobber
@@ -304,7 +304,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
         </div>
 
         {isNewMaster(master.createdAt, today) && (
-          <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+          <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
             <Sparkles size={11} className="shrink-0" />
             Недавно на Qleex
           </span>

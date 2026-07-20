@@ -140,7 +140,7 @@ function BookingsPageInner() {
         />
 
         {/* ═══ HEADING ═══ */}
-        <h1 data-testid="bookings-heading" className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+        <h1 data-testid="bookings-heading" className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
           Мои записи
         </h1>
 
@@ -152,7 +152,7 @@ function BookingsPageInner() {
               data-testid={tab.value === 'upcoming' ? 'bookings-upcoming-tab' : 'bookings-history-tab'}
               onClick={() => handleTabChange(tab.value)}
               className={cn(
-                'flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[14px] font-medium transition-all',
+                'flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium transition-all',
                 'min-h-[var(--tap)] rounded-full px-5 py-2.5 lg:min-h-0 lg:rounded-none lg:px-6 lg:py-3',
                 activeTab === tab.value
                   ? 'bg-primary text-white lg:bg-transparent lg:text-primary lg:border-b-2 lg:border-primary lg:-mb-px'
@@ -162,7 +162,7 @@ function BookingsPageInner() {
               {tab.label}
               {tab.count > 0 && (
                 <span className={cn(
-                  'rounded-full px-1.5 py-0.5 text-[11px] font-semibold',
+                  'rounded-full px-1.5 py-0.5 text-xs font-semibold',
                   activeTab === tab.value
                     ? 'bg-white/20 text-white lg:bg-primary/10 lg:text-primary'
                     : 'bg-primary/10 text-primary',
@@ -184,7 +184,7 @@ function BookingsPageInner() {
               value={masterQuery}
               onChange={(e) => setMasterQuery(e.target.value)}
               placeholder="Поиск по мастеру"
-              className="w-full rounded-xl border border-border-rest bg-card py-2.5 pl-9 pr-9 text-[13px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+              className="w-full rounded-xl border border-border-rest bg-card py-2.5 pl-9 pr-9 text-sm text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
             />
             {masterQuery && (
               <button
@@ -222,7 +222,7 @@ function BookingsPageInner() {
                     ? 'Нет предстоящих записей'
                     : 'История пуста'}
               </p>
-              <p className="mt-2 max-w-xs text-[14px] text-text-muted">
+              <p className="mt-2 max-w-xs text-sm text-text-muted">
                 {masterQuery
                   ? 'Попробуйте другой запрос'
                   : activeTab === 'upcoming'
@@ -232,7 +232,7 @@ function BookingsPageInner() {
               {activeTab === 'upcoming' && !masterQuery && (
                 <Link
                   href="/masters"
-                  className="mt-6 rounded-full bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
+                  className="mt-6 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
                 >
                   Найти мастера
                 </Link>

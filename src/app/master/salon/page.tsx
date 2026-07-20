@@ -49,13 +49,13 @@ export default function SalonPage() {
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-tinted mb-4">
           <Building2 size={28} className="text-muted-foreground" />
         </div>
-        <h2 className="text-[18px] font-semibold text-foreground">Эта страница для владельцев салонов</h2>
-        <p className="mt-2 text-[14px] text-muted-foreground max-w-sm">
+        <h2 className="text-lg font-semibold text-foreground">Эта страница для владельцев салонов</h2>
+        <p className="mt-2 text-sm text-muted-foreground max-w-sm">
           Чтобы управлять салоном, смените тип профиля в настройках
         </p>
         <Link
           href="/master/profile"
-          className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-primary/90 transition-colors"
+          className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
         >
           Перейти в профиль
         </Link>
@@ -125,8 +125,8 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
           <Building2 size={22} className="text-primary" />
         </div>
         <div>
-          <h1 className="font-display text-[22px] font-bold text-foreground">{salon.name}</h1>
-          <p className="text-[13px] text-muted-foreground">{salon.masterCount} мастер(ов)</p>
+          <h1 className="font-display text-2xl font-bold text-foreground">{salon.name}</h1>
+          <p className="text-sm text-muted-foreground">{salon.masterCount} мастер(ов)</p>
         </div>
       </div>
 
@@ -137,7 +137,7 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
             key={key}
             onClick={() => setTab(key)}
             className={cn(
-              'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-medium transition-all',
+              'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium transition-all',
               tab === key
                 ? 'bg-card text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground',
@@ -154,9 +154,9 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
         <div className="space-y-5">
           {/* Public link */}
           <div className="rounded-2xl border border-border-rest bg-card p-4">
-            <p className="text-[12px] font-medium text-muted-foreground mb-2">Публичная ссылка</p>
+            <p className="text-xs font-medium text-muted-foreground mb-2">Публичная ссылка</p>
             <div className="flex items-center gap-2">
-              <code className="flex-1 truncate rounded-xl bg-surface-tinted px-3 py-2 text-[13px] text-muted-foreground">{salonUrl}</code>
+              <code className="flex-1 truncate rounded-xl bg-surface-tinted px-3 py-2 text-sm text-muted-foreground">{salonUrl}</code>
               <button
                 onClick={handleCopy}
                 aria-label="Скопировать ссылку"
@@ -267,7 +267,7 @@ function SalonMastersTab() {
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-tinted mb-3">
             <Users size={24} className="text-muted-foreground/50" />
           </div>
-          <p className="text-[14px] text-muted-foreground">Добавьте мастеров, которые работают в вашем салоне</p>
+          <p className="text-sm text-muted-foreground">Добавьте мастеров, которые работают в вашем салоне</p>
         </div>
       )}
 
@@ -291,7 +291,7 @@ function SalonMastersTab() {
 
       <button
         onClick={openCreate}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-rest py-4 text-[13px] font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:bg-surface-tinted/50 hover:text-foreground"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-rest py-4 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:bg-surface-tinted/50 hover:text-foreground"
       >
         <Plus size={16} /> Добавить мастера
       </button>

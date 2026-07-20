@@ -153,9 +153,9 @@ export function BookingCard({
                 />
               )}
             </div>
-            <p data-testid="booking-card-service" className="text-[13px] text-text-secondary truncate">{booking.serviceTitle}</p>
+            <p data-testid="booking-card-service" className="text-sm text-text-secondary truncate">{booking.serviceTitle}</p>
             {userRole === 'MASTER' && booking.client?.signals && booking.client.signals.length > 0 && (
-              <p data-testid="booking-card-signal" className="text-[11px] text-text-muted truncate">
+              <p data-testid="booking-card-signal" className="text-xs text-text-muted truncate">
                 {booking.client.signals.includes('trusted_regular') && 'Постоянный клиент'}
                 {booking.client.signals.includes('returning_client') && !booking.client.signals.includes('trusted_regular') && 'Уже был у вас'}
                 {booking.client.signals.includes('frequent_no_show') && `${booking.client.recentNoShowCount} неявок`}
@@ -167,7 +167,7 @@ export function BookingCard({
 
         <div className="flex flex-col items-end gap-1.5 shrink-0">
           {locked && (
-            <span role="status" className="text-[11px] text-text-muted animate-pulse">
+            <span role="status" className="text-xs text-text-muted animate-pulse">
               Синхронизация
             </span>
           )}
@@ -175,12 +175,12 @@ export function BookingCard({
             {statusMeta.label}
           </span>
           {booking.status === 'CANCELLED' && booking.lateCancellation && (
-            <span className="rounded-full bg-state-error/10 px-2 py-0.5 text-[11px] font-medium text-state-error">
+            <span className="rounded-full bg-state-error/10 px-2 py-0.5 text-xs font-medium text-state-error">
               Поздняя отмена
             </span>
           )}
           {isPaymentsEnabled() && booking.paymentStatus && PAYMENT_STATUS_META[booking.paymentStatus] && (
-            <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium', {
+            <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', {
               'bg-surface-gold text-text-gold': PAYMENT_STATUS_META[booking.paymentStatus]!.variant === 'secondary',
               'bg-state-success/10 text-state-success': PAYMENT_STATUS_META[booking.paymentStatus]!.variant === 'default',
               'bg-state-error/10 text-state-error': PAYMENT_STATUS_META[booking.paymentStatus]!.variant === 'destructive',
@@ -190,7 +190,7 @@ export function BookingCard({
             </span>
           )}
           {(booking.unreadChatCount ?? 0) > 0 && (
-            <span data-testid="chat-unread-dot" className="flex items-center gap-1 text-[11px] text-primary">
+            <span data-testid="chat-unread-dot" className="flex items-center gap-1 text-xs text-primary">
               <MessageCircle size={12} />
               <span>{booking.unreadChatCount}</span>
             </span>
@@ -199,7 +199,7 @@ export function BookingCard({
       </div>
 
       {/* ═══ DATE / TIME ═══ */}
-      <div className="flex items-center gap-5 text-[13px]">
+      <div className="flex items-center gap-5 text-sm">
         <span className="flex items-center gap-1.5 font-medium text-foreground">
           <CalendarDays size={14} className="text-text-muted" />
           {date}
@@ -212,7 +212,7 @@ export function BookingCard({
 
       {/* ═══ SERVICE PRICE + DURATION ═══ */}
       {booking.service && booking.service.price > 0 && (
-        <div className="flex items-center gap-3 text-[13px]">
+        <div className="flex items-center gap-3 text-sm">
           <span className="font-semibold text-foreground">{booking.service.price.toLocaleString('ru-RU')} ₽</span>
           {booking.service.durationMinutes > 0 && (
             <span className="text-text-muted">{formatDuration(booking.service.durationMinutes)}</span>
@@ -224,7 +224,7 @@ export function BookingCard({
       {/* Offline Settlement Mode: the message carries deposit / free-deadline
           language that is meaningless without payments — gate it on the flag. */}
       {isPaymentsEnabled() && booking.cancellation?.message && (booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
-        <p data-testid="booking-card-cancel-info" className="text-[12px] text-text-muted">
+        <p data-testid="booking-card-cancel-info" className="text-xs text-text-muted">
           {booking.cancellation.message}
         </p>
       )}
@@ -237,7 +237,7 @@ export function BookingCard({
       {canCancel && onCancel && (
         <button
           data-testid="booking-card-cancel-btn"
-          className="w-full rounded-full border border-state-error/20 py-2.5 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/5"
+          className="w-full rounded-full border border-state-error/20 py-2.5 text-sm font-medium text-state-error transition-colors hover:bg-state-error/5"
           onClick={(e) => { e.stopPropagation(); onCancel(booking.id) }}
           disabled={locked}
         >
@@ -251,7 +251,7 @@ export function BookingCard({
         booking.paymentStatus === 'PENDING' &&
         booking.depositConfirmationUrl && (
           <button
-            className="w-full rounded-full bg-primary py-2.5 text-[13px] font-bold text-white transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full rounded-full bg-primary py-2.5 text-sm font-bold text-white transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]"
             disabled={payState === 'redirecting'}
             onClick={(e) => { e.stopPropagation(); redirectToPayment(booking) }}
           >
@@ -263,7 +263,7 @@ export function BookingCard({
         <>
           <button
             ref={reviewBtnRef}
-            className="w-full rounded-full border border-border-interactive py-2.5 text-[13px] font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted"
+            className="w-full rounded-full border border-border-interactive py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted"
             onClick={(e) => { e.stopPropagation(); setReviewOpen(true) }}
           >
             Оставить отзыв
@@ -287,7 +287,7 @@ export function BookingCard({
 
       {/* ═══ RECEIPT ═══ */}
       {isPaymentsEnabled() && booking.receipt && (
-        <div data-testid="booking-card-receipt" className="flex items-center gap-2 rounded-xl bg-surface-tinted px-3 py-2.5 text-[12px] text-text-secondary">
+        <div data-testid="booking-card-receipt" className="flex items-center gap-2 rounded-xl bg-surface-tinted px-3 py-2.5 text-xs text-text-secondary">
           <CreditCard size={13} className="shrink-0 text-text-muted" />
           <span className="font-medium">{booking.receipt.total.toLocaleString('ru-RU')} ₽</span>
           {booking.receipt.cardLast4 && (
@@ -298,7 +298,7 @@ export function BookingCard({
 
       {/* ═══ REVIEW ═══ */}
       {userRole === 'CLIENT' && booking.review && (
-        <div data-testid="booking-card-review" className="flex items-center gap-2 text-[12px] text-text-secondary">
+        <div data-testid="booking-card-review" className="flex items-center gap-2 text-xs text-text-secondary">
           <div className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map((s) => (
               <Star key={s} size={11} className={cn(s <= booking.review!.rating ? 'fill-accent text-accent' : 'text-border-rest')} />

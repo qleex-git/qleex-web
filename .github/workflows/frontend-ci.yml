@@ -83,6 +83,9 @@ jobs:
       - name: Check API changelog updated
         run: npm run check:api-changelog
 
+      - name: Design-token guardrail (no arbitrary text sizes / raw tokens / hex)
+        run: npm run check:tokens
+
       - name: TypeScript type check (incl. bridge coverage)
         run: npx tsc --noEmit
 

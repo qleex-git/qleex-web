@@ -130,14 +130,14 @@ export function MasterWaitlistSheet({ open, onOpenChange, date, dateLabel }: Mas
                   </div>
                   {e.status === 'OFFERED' ? (
                     <span
-                      className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700"
+                      className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700"
                       data-testid="master-waitlist-offered"
                     >
                       <Clock size={11} />
                       {expiry ? `до ${expiry}` : 'предложено'}
                     </span>
                   ) : (
-                    <span className="shrink-0 rounded-full bg-surface-tinted px-2 py-1 text-[11px] font-medium text-text-secondary">
+                    <span className="shrink-0 rounded-full bg-surface-tinted px-2 py-1 text-xs font-medium text-text-secondary">
                       ждёт
                     </span>
                   )}

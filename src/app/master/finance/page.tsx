@@ -88,7 +88,7 @@ export default function MasterFinancePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-[24px] font-bold text-foreground">Финансы</h1>
+          <h1 className="font-display text-2xl font-bold text-foreground">Финансы</h1>
           <p className="text-sm text-text-muted">Доходы, расходы и чистая прибыль за период</p>
         </div>
         <DateRangePicker {...range} />
@@ -234,7 +234,7 @@ function TrendSection() {
           )
         })}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-text-muted">
+      <div className="mt-1 flex justify-between text-2xs text-text-muted">
         <span>{first ? monthLabel(first.month) : ''}</span>
         <span className="font-medium text-foreground">{last ? formatKopecks(last.netProfitKopecks) : ''}</span>
       </div>

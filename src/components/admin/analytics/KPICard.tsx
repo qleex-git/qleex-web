@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 
 interface KPICardProps {
   title: string
@@ -18,7 +19,7 @@ export function KPICard({ title, value, delta, icon, className, deltaUnit = '%',
   const good = invertColor ? (delta != null && delta < 0) : (delta != null && delta > 0)
   const bad = invertColor ? (delta != null && delta > 0) : (delta != null && delta < 0)
   return (
-    <div className={cn('rounded-2xl border bg-card p-4', className)}>
+    <Card variant="flat" className={cn('gap-0 p-4', className)}>
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-text-muted">{title}</p>
         {icon && <div className="text-text-muted">{icon}</div>}
@@ -35,6 +36,6 @@ export function KPICard({ title, value, delta, icon, className, deltaUnit = '%',
           {delta.toFixed(1)}{deltaUnit}
         </p>
       )}
-    </div>
+    </Card>
   )
 }

@@ -20,7 +20,7 @@ export function CalendarMoveNotifyToggle({ checked, onChange }: CalendarMoveNoti
       {checked
         ? <Bell size={14} className="text-primary" aria-hidden />
         : <BellOff size={14} className="text-text-muted" aria-hidden />}
-      <span className="hidden text-[12px] font-medium text-text-muted sm:inline">Уведомлять</span>
+      <span className="hidden text-xs font-medium text-text-muted sm:inline">Уведомлять</span>
       <Switch
         checked={checked}
         onCheckedChange={onChange}

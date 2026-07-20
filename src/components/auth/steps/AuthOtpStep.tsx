@@ -3,6 +3,7 @@
 import type { UseFormReturn } from 'react-hook-form'
 import { ChevronLeft } from 'lucide-react'
 import { ResendCodeButton } from './ResendCodeButton'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 
 type OtpForm = { code: string }
 
@@ -48,6 +49,7 @@ export function AuthOtpStep({ identifier, otpForm, loading, onSubmit, onBack, on
               aria-label="Код подтверждения"
               autoFocus // eslint-disable-line jsx-a11y/no-autofocus
               className="peer h-16 w-full rounded-2xl border border-border-interactive bg-surface-base text-center font-mono text-3xl font-semibold tracking-[0.5em] text-foreground outline-none transition-all placeholder:text-border-interactive placeholder:tracking-[0.35em] focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]"
+              {...fieldErrorProps(!!otpForm.formState.errors.code, 'auth-otp-error')}
               {...otpForm.register('code')}
             />
             {/* Subtle gold accent underline on focus — via CSS sibling */}
@@ -57,11 +59,9 @@ export function AuthOtpStep({ identifier, otpForm, loading, onSubmit, onBack, on
             />
           </div>
 
-          {otpForm.formState.errors.code && (
-            <p className="text-center text-xs text-state-error">
-              {otpForm.formState.errors.code.message}
-            </p>
-          )}
+          <FormError id="auth-otp-error" className="justify-center text-center text-xs">
+            {otpForm.formState.errors.code?.message}
+          </FormError>
 
           <button
             data-testid="auth-submit-btn"

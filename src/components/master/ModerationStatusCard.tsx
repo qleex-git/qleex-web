@@ -34,7 +34,7 @@ export function ModerationStatusCard({ profile }: { profile: MasterProfile }) {
         <span className="flex size-8 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
           <Clock size={16} />
         </span>
-        <h2 className="font-display text-[17px] font-semibold text-amber-900">Профиль на проверке</h2>
+        <h2 className="font-display text-lg font-semibold text-amber-900">Профиль на проверке</h2>
       </div>
 
       {/* Status timeline — Submitted → Under review → Live in catalog. */}
@@ -46,20 +46,20 @@ export function ModerationStatusCard({ profile }: { profile: MasterProfile }) {
 
       {/* What they can do meanwhile — operational, not motivational. */}
       <div className="mt-4 rounded-xl border border-amber-200/70 bg-white/70 p-3">
-        <p className="text-[12px] font-semibold text-amber-900">Пока идёт проверка:</p>
+        <p className="text-xs font-semibold text-amber-900">Пока идёт проверка:</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <MeanwhileLink href="/master/services" label="Проверить услуги и цены" />
           <MeanwhileLink href="/master/portfolio" label="Загрузить портфолио" />
           <button
             type="button"
             onClick={() => setPreviewOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-rest bg-card px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-rest bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-tinted"
           >
             <Eye size={13} /> Как вас видят клиенты
             <ChevronDown size={12} className={cn('transition-transform', previewOpen && 'rotate-180')} />
           </button>
         </div>
-        <p className="mt-2 text-[11px] text-amber-700/80">
+        <p className="mt-2 text-xs text-amber-700/80">
           Ссылку и QR-код можно будет отправлять клиентам после публикации.
         </p>
         {previewOpen && (
@@ -94,8 +94,8 @@ function TimelineStep({
         {state === 'done' ? <Check size={12} /> : state === 'active' ? <Clock size={12} /> : <Circle size={8} />}
       </span>
       <div>
-        <p className={cn('text-[13px] font-medium', state === 'todo' ? 'text-foreground/50' : 'text-foreground')}>{title}</p>
-        {sub && <p className="text-[12px] text-foreground/50">{sub}</p>}
+        <p className={cn('text-sm font-medium', state === 'todo' ? 'text-foreground/50' : 'text-foreground')}>{title}</p>
+        {sub && <p className="text-xs text-foreground/50">{sub}</p>}
       </div>
     </li>
   )
@@ -105,7 +105,7 @@ function MeanwhileLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex items-center rounded-lg border border-border-rest bg-card px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+      className="inline-flex items-center rounded-lg border border-border-rest bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-tinted"
     >
       {label}
     </Link>

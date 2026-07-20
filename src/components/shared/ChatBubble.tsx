@@ -116,7 +116,7 @@ export function ChatBubble({ message, isMe, senderName, time, status = 'sent', o
         )}
         {message && <p className="whitespace-pre-wrap break-words">{message}</p>}
         <div className="flex items-center justify-end gap-1.5 mt-0.5">
-          <span className="text-[10px] opacity-60">{time}</span>
+          <span className="text-2xs opacity-60">{time}</span>
           {status === 'pending' && (
             <Loader2 className="size-3 animate-spin" data-testid="bubble-pending" />
           )}

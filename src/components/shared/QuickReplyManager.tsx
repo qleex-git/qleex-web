@@ -50,7 +50,7 @@ export function QuickReplyManager({ open, onOpenChange }: QuickReplyManagerProps
               <li key={qr.id} className="flex items-center gap-2 py-2">
                 <span className="min-w-0 flex-1 truncate text-sm text-text">{qr.text}</span>
                 {qr.isDefault ? (
-                  <span className="shrink-0 rounded-full bg-surface-tinted px-2 py-0.5 text-[10px] text-text-muted">по умолчанию</span>
+                  <span className="shrink-0 rounded-full bg-surface-tinted px-2 py-0.5 text-2xs text-text-muted">по умолчанию</span>
                 ) : (
                   <button
                     type="button"

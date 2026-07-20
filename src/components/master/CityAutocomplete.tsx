@@ -263,7 +263,7 @@ export function CityAutocomplete({
         onKeyDown={handleKeyDown}
         onFocus={() => setOpen(true)}
         className={cn(
-          'w-full rounded-xl border bg-card px-3.5 py-2.5 pr-10 text-[15px] text-foreground outline-none transition-colors focus:border-primary',
+          'w-full rounded-xl border bg-card px-3.5 py-2.5 pr-10 text-base text-foreground outline-none transition-colors focus:border-primary',
           error ? 'border-state-error' : 'border-border-rest',
         )}
       />
@@ -286,23 +286,23 @@ export function CityAutocomplete({
                   e.preventDefault()
                   exitManual()
                 }}
-                className="flex w-full items-center gap-2 border-b border-border-rest/60 px-3.5 py-2 text-[13px] font-medium text-foreground/60 hover:bg-surface-tinted"
+                className="flex w-full items-center gap-2 border-b border-border-rest/60 px-3.5 py-2 text-sm font-medium text-foreground/60 hover:bg-surface-tinted"
               >
                 <ArrowLeft size={14} /> Назад к списку городов
               </button>
-              <p className="px-3.5 pb-1 pt-2 text-[11px] text-foreground/40">
+              <p className="px-3.5 pb-1 pt-2 text-xs text-foreground/40">
                 Города пока нет на Qleex — выберите его, и мы добавим ваш профиль, когда запустим город.
               </p>
               {daLoading && daSuggestions.length === 0 && (
-                <div className="flex items-center gap-2 px-3.5 py-2 text-[13px] text-foreground/40">
+                <div className="flex items-center gap-2 px-3.5 py-2 text-sm text-foreground/40">
                   <Loader2 size={14} className="animate-spin" /> Ищем город…
                 </div>
               )}
               {!daLoading && query.trim().length >= 2 && daSuggestions.length === 0 && (
-                <div className="px-3.5 py-2 text-[13px] text-foreground/40">Город не найден — проверьте написание.</div>
+                <div className="px-3.5 py-2 text-sm text-foreground/40">Город не найден — проверьте написание.</div>
               )}
               {query.trim().length < 2 && !daLoading && (
-                <div className="px-3.5 py-2 text-[13px] text-foreground/40">Начните вводить название города.</div>
+                <div className="px-3.5 py-2 text-sm text-foreground/40">Начните вводить название города.</div>
               )}
               {daSuggestions.map((c, i) => (
                 <div
@@ -317,7 +317,7 @@ export function CityAutocomplete({
                     selectPending(c.name, c.fiasId)
                   }}
                   className={cn(
-                    'flex cursor-pointer items-center gap-2 px-3.5 py-2 text-[14px] text-foreground',
+                    'flex cursor-pointer items-center gap-2 px-3.5 py-2 text-sm text-foreground',
                     i === highlighted ? 'bg-primary/10' : 'hover:bg-surface-tinted',
                   )}
                 >
@@ -341,18 +341,18 @@ export function CityAutocomplete({
                     selectSupported(c)
                   }}
                   className={cn(
-                    'flex cursor-pointer items-center gap-2 px-3.5 py-2 text-[14px] text-foreground',
+                    'flex cursor-pointer items-center gap-2 px-3.5 py-2 text-sm text-foreground',
                     i === highlighted ? 'bg-primary/10' : 'hover:bg-surface-tinted',
                   )}
                 >
                   <MapPin size={14} className="shrink-0 text-foreground/30" />
                   <span className="flex-1">{c.name}</span>
-                  {c.region && <span className="text-[12px] text-foreground/40">{c.region}</span>}
+                  {c.region && <span className="text-xs text-foreground/40">{c.region}</span>}
                   {c.isPopular && <Star size={12} className="shrink-0 text-amber-400" fill="currentColor" />}
                 </div>
               ))}
               {suggestions.length === 0 && (
-                <div className="px-3.5 py-2 text-[13px] text-foreground/40">Город не найден в списке.</div>
+                <div className="px-3.5 py-2 text-sm text-foreground/40">Город не найден в списке.</div>
               )}
               <button
                 type="button"
@@ -360,7 +360,7 @@ export function CityAutocomplete({
                   e.preventDefault()
                   enterManual()
                 }}
-                className="mt-1 flex w-full items-center gap-2 border-t border-border-rest/60 px-3.5 py-2 text-[13px] font-medium text-primary hover:bg-primary/5"
+                className="mt-1 flex w-full items-center gap-2 border-t border-border-rest/60 px-3.5 py-2 text-sm font-medium text-primary hover:bg-primary/5"
               >
                 <Plus size={14} /> Моего города нет в списке
               </button>

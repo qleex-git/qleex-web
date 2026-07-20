@@ -238,7 +238,7 @@ export function RescheduleSheet({ booking, onSuccess }: RescheduleSheetProps) {
                   >
                     <span>{formatSlotTime(s.startsAt)}</span>
                     {isCurrent && (
-                      <span className="block text-[10px] text-text-muted">Текущая</span>
+                      <span className="block text-2xs text-text-muted">Текущая</span>
                     )}
                   </Button>
                 )

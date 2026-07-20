@@ -263,7 +263,7 @@ function FeatureCard({
   return (
     <div className="relative rounded-2xl border border-border-default bg-card p-6">
       {badge && (
-        <span className="absolute right-4 top-4 rounded-full bg-surface-tinted px-2.5 py-1 text-[11px] font-semibold text-text-muted">
+        <span className="absolute right-4 top-4 rounded-full bg-surface-tinted px-2.5 py-1 text-xs font-semibold text-text-muted">
           {badge}
         </span>
       )}

@@ -32,7 +32,7 @@ export default function DevicesPage() {
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="font-display text-[20px] font-semibold text-foreground">Доверенные устройства</h1>
+        <h1 className="font-display text-xl font-semibold text-foreground">Доверенные устройства</h1>
       </div>
 
       <p className="text-sm text-text-muted mb-4">

@@ -68,7 +68,7 @@ export function MasterBreakdownTable({ rows }: Props) {
   if (rows.length === 0) {
     return (
       <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-rest py-8">
-        <p className="text-[14px] text-foreground/50">Нет данных по мастерам</p>
+        <p className="text-sm text-foreground/50">Нет данных по мастерам</p>
       </div>
     )
   }
@@ -81,11 +81,11 @@ export function MasterBreakdownTable({ rows }: Props) {
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-border-rest bg-surface-tinted/50">
-                <th className="px-4 py-3 text-[12px] font-semibold text-foreground/60 uppercase tracking-wide">Мастер</th>
+                <th className="px-4 py-3 text-xs font-semibold text-foreground/60 uppercase tracking-wide">Мастер</th>
                 {columns.map(col => (
                   <th
                     key={col.key}
-                    className="px-3 py-3 text-[12px] font-semibold text-foreground/60 uppercase tracking-wide cursor-pointer select-none hover:text-foreground transition-colors"
+                    className="px-3 py-3 text-xs font-semibold text-foreground/60 uppercase tracking-wide cursor-pointer select-none hover:text-foreground transition-colors"
                     onClick={() => handleSort(col.key)}
                   >
                     <span className="inline-flex items-center gap-1">
@@ -118,28 +118,28 @@ export function MasterBreakdownTable({ rows }: Props) {
                         {row.avatarUrl ? (
                           <Image src={row.avatarUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
                         ) : (
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tinted text-xs font-semibold text-foreground/50">
                             {row.displayName.charAt(0)}
                           </div>
                         )}
                         <div>
-                          <p className="text-[13px] font-medium text-foreground">{row.displayName}</p>
-                          {!hasActivity && <p className="text-[11px] text-foreground/40">Нет записей</p>}
+                          <p className="text-sm font-medium text-foreground">{row.displayName}</p>
+                          {!hasActivity && <p className="text-xs text-foreground/40">Нет записей</p>}
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-3 text-[13px] text-foreground">{row.totalBookings}</td>
-                    <td className="px-3 py-3 text-[13px] text-foreground">{formatMoney(row.gmvKopecks)}</td>
-                    <td className="px-3 py-3 text-[13px] text-foreground">{formatRate(row.completionRate)}</td>
-                    <td className="px-3 py-3 text-[13px] text-foreground">
+                    <td className="px-3 py-3 text-sm text-foreground">{row.totalBookings}</td>
+                    <td className="px-3 py-3 text-sm text-foreground">{formatMoney(row.gmvKopecks)}</td>
+                    <td className="px-3 py-3 text-sm text-foreground">{formatRate(row.completionRate)}</td>
+                    <td className="px-3 py-3 text-sm text-foreground">
                       {row.avgRating != null ? (
                         <span className="inline-flex items-center gap-0.5">
                           {formatRating(row.avgRating)} <Star size={11} className="fill-accent text-accent" />
-                          <span className="ml-1 text-[11px] text-foreground/40">({row.reviewCount})</span>
+                          <span className="ml-1 text-xs text-foreground/40">({row.reviewCount})</span>
                         </span>
                       ) : '—'}
                     </td>
-                    <td className="px-3 py-3 text-[13px] text-foreground">{row.uniqueClients}</td>
+                    <td className="px-3 py-3 text-sm text-foreground">{row.uniqueClients}</td>
                   </tr>
                 )
               })}
@@ -151,11 +151,11 @@ export function MasterBreakdownTable({ rows }: Props) {
       {/* Mobile cards */}
       <div className="md:hidden space-y-2" data-testid="master-breakdown-cards">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[12px] font-medium text-foreground/50 uppercase tracking-wide">По мастерам</p>
+          <p className="text-xs font-medium text-foreground/50 uppercase tracking-wide">По мастерам</p>
           <select
             value={sortKey}
             onChange={e => { setSortKey(e.target.value as SortKey); setSortDesc(true) }}
-            className="rounded-lg border border-border-rest bg-card px-2 py-1 text-[12px] text-foreground"
+            className="rounded-lg border border-border-rest bg-card px-2 py-1 text-xs text-foreground"
           >
             {columns.map(col => (
               <option key={col.key} value={col.key}>{col.shortLabel}</option>
@@ -181,11 +181,11 @@ export function MasterBreakdownTable({ rows }: Props) {
                 {row.avatarUrl ? (
                   <Image src={row.avatarUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
                 ) : (
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-tinted text-xs font-semibold text-foreground/50">
                     {row.displayName.charAt(0)}
                   </div>
                 )}
-                <p className="text-[14px] font-semibold text-foreground">{row.displayName}</p>
+                <p className="text-sm font-semibold text-foreground">{row.displayName}</p>
               </div>
               <div className="grid grid-cols-2 gap-y-2 gap-x-4">
                 <MiniStat label="Записи" value={String(row.totalBookings)} />
@@ -204,8 +204,8 @@ export function MasterBreakdownTable({ rows }: Props) {
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[11px] text-foreground/50">{label}</p>
-      <p className="text-[13px] font-semibold text-foreground">{value}</p>
+      <p className="text-xs text-foreground/50">{label}</p>
+      <p className="text-sm font-semibold text-foreground">{value}</p>
     </div>
   )
 }

@@ -34,25 +34,25 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
             className="h-10 w-10 rounded-full object-cover"
           />
         ) : (
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-[14px] font-semibold text-primary">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
             {master.displayName.charAt(0).toUpperCase()}
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <Link href={`/master/salon/${master.id}`} className="text-[15px] font-semibold text-foreground truncate hover:text-primary transition-colors block">
+          <Link href={`/master/salon/${master.id}`} className="text-base font-semibold text-foreground truncate hover:text-primary transition-colors block">
             {master.displayName}
           </Link>
           <div className="flex items-center gap-1.5 flex-wrap">
             {master.onVacation && (
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-accent">
+              <span className="inline-flex items-center gap-0.5 text-xs font-medium text-accent">
                 <Palmtree size={10} /> В отпуске
               </span>
             )}
             {master.bufferMinutes > 0 && (
-              <span className="text-[11px] text-foreground/40">буфер {master.bufferMinutes} мин</span>
+              <span className="text-xs text-foreground/40">буфер {master.bufferMinutes} мин</span>
             )}
             {master.bio && !master.onVacation && master.bufferMinutes === 0 && (
-              <p className="text-[12px] text-muted-foreground line-clamp-1">{master.bio}</p>
+              <p className="text-xs text-muted-foreground line-clamp-1">{master.bio}</p>
             )}
           </div>
         </div>
@@ -70,7 +70,7 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
         <button
           onClick={onEditSchedule}
           className={cn(
-            'flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-[12px] font-medium transition-colors',
+            'flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-medium transition-colors',
             activeDays > 0
               ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
               : 'bg-surface-tinted text-muted-foreground hover:bg-surface-tinted/80',
@@ -82,7 +82,7 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
         <button
           onClick={onEditServices}
           className={cn(
-            'flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-[12px] font-medium transition-colors',
+            'flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-medium transition-colors',
             serviceCount > 0
               ? 'bg-blue-50 text-blue-700 hover:bg-blue-100'
               : 'bg-surface-tinted text-muted-foreground hover:bg-surface-tinted/80',

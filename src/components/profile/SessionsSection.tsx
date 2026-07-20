@@ -70,18 +70,18 @@ export function SessionsSection() {
                 <Smartphone size={16} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="truncate text-[13px] font-medium text-foreground">
+                <p className="truncate text-sm font-medium text-foreground">
                   {deviceLabel}
                   {s.current && (
                     <span
                       data-testid="session-current-chip"
-                      className="ml-2 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary align-middle"
+                      className="ml-2 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary align-middle"
                     >
                       Текущая
                     </span>
                   )}
                 </p>
-                <p className="truncate text-[11px] text-text-muted">{ago} · {ip}</p>
+                <p className="truncate text-xs text-text-muted">{ago} · {ip}</p>
               </div>
               {!s.current && (
                 <Button
@@ -101,7 +101,7 @@ export function SessionsSection() {
           )
         })}
       </ul>
-      <p className="mt-3 text-[11px] text-text-muted">
+      <p className="mt-3 text-xs text-text-muted">
         После завершения сеанс полностью пропадёт в течение 15 минут (на других устройствах).
       </p>
       {hasOther && (

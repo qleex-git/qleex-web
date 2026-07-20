@@ -56,13 +56,13 @@ export function PromoSlotCard() {
           <Megaphone size={18} />
         </div>
         <div>
-          <p className="text-[14px] font-semibold text-foreground">{promo.title}</p>
-          <p className="mt-0.5 text-[12px] text-muted-foreground">{promo.body}</p>
+          <p className="text-sm font-semibold text-foreground">{promo.title}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{promo.body}</p>
           {promo.cta && promo.href && (
             <Link
               href={promo.href}
               onClick={() => track('promo_slot_clicked', { id: promo.id })}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-[12px] font-semibold text-white transition-opacity hover:opacity-90"
+              className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
             >
               {promo.cta}
             </Link>

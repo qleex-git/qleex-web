@@ -1,11 +1,12 @@
 import { StarRating } from '@/components/shared/StarRating'
 import { ReviewPhotoStrip } from '@/components/shared/ReviewPhotoStrip'
 import { formatDateLong } from '@/lib/format'
+import { Card } from '@/components/ui/card'
 import type { Review } from '@/types/api'
 
 export function ReviewCard({ review }: { review: Review }) {
   return (
-    <div className="rounded-2xl border border-rest bg-card p-5 space-y-3">
+    <Card variant="flat" className="gap-3 p-5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <StarRating value={review.rating} size="sm" readonly />
@@ -28,10 +29,10 @@ export function ReviewCard({ review }: { review: Review }) {
           <p className="text-xs text-text-muted mb-1.5">Ответ мастера</p>
           <p className="text-sm text-text-deep leading-relaxed">{review.masterReply}</p>
           {review.masterReplyAt && (
-            <p className="text-[10px] text-text-muted mt-2">{formatDateLong(review.masterReplyAt)}</p>
+            <p className="text-2xs text-text-muted mt-2">{formatDateLong(review.masterReplyAt)}</p>
           )}
         </div>
       )}
-    </div>
+    </Card>
   )
 }

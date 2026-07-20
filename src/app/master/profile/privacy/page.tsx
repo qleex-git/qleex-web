@@ -21,8 +21,8 @@ export default function MasterPrivacyTab() {
               <Shield size={18} className="text-primary" />
             </div>
             <div>
-              <p className="text-[14px] font-medium text-foreground">Согласия и приватность</p>
-              <p className="text-[12px] text-muted-foreground">Аналитика, маркетинг, обработка данных</p>
+              <p className="text-sm font-medium text-foreground">Согласия и приватность</p>
+              <p className="text-xs text-muted-foreground">Аналитика, маркетинг, обработка данных</p>
             </div>
           </div>
           <ChevronRight size={16} className="text-muted-foreground" />
@@ -36,8 +36,8 @@ export default function MasterPrivacyTab() {
               <HelpCircle size={18} className="text-primary" />
             </div>
             <div>
-              <p className="text-[14px] font-medium text-foreground">Помощь</p>
-              <p className="text-[12px] text-muted-foreground">Обращения в поддержку</p>
+              <p className="text-sm font-medium text-foreground">Помощь</p>
+              <p className="text-xs text-muted-foreground">Обращения в поддержку</p>
             </div>
           </div>
           <ChevronRight size={16} className="text-muted-foreground" />
@@ -54,7 +54,7 @@ export default function MasterPrivacyTab() {
           trigger={
             <button
               data-testid="delete-account-trigger"
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-state-error/20 py-3 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-state-error/20 py-3 text-sm font-medium text-state-error transition-colors hover:bg-state-error/5"
             >
               <Trash2 size={16} /> Удалить аккаунт
             </button>

@@ -161,7 +161,7 @@ export function TopBar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
 
         {/* Logo — matches HomeTopBar */}
-        <Link href="/" className="text-2xl font-semibold sm:text-[28px]">
+        <Link href="/" className="text-2xl font-semibold sm:text-3xl">
           <GradientText>Qleex</GradientText>
         </Link>
 
@@ -194,7 +194,7 @@ export function TopBar() {
                 <CalendarDays size={16} className="shrink-0" />
                 <span>Мои записи</span>
                 {activeCount > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-none text-white">
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold leading-none text-white">
                     {activeCount}
                   </span>
                 )}
@@ -373,7 +373,7 @@ export function TopBar() {
                       </span>
                       <div className="flex flex-col">
                         <span className="text-sm">Кабинет мастера</span>
-                        <span className="text-[11px] text-text-muted font-normal">Войти как мастер</span>
+                        <span className="text-xs text-text-muted font-normal">Войти как мастер</span>
                       </div>
                     </CrossDomainLink>
                   )}

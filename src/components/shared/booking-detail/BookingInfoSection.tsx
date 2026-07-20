@@ -37,7 +37,7 @@ export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProp
                 if (!cfg) return null
                 const Icon = cfg.icon
                 return (
-                  <Badge key={badge} className={cn('rounded-md text-[10px] px-1.5 py-0 font-semibold flex items-center gap-0.5', cfg.className)}>
+                  <Badge key={badge} className={cn('rounded-md text-2xs px-1.5 py-0 font-semibold flex items-center gap-0.5', cfg.className)}>
                     <Icon size={10} />
                     {cfg.label}
                   </Badge>
@@ -148,7 +148,7 @@ export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProp
         {(booking.client?.segment || (booking.client?.tags && booking.client.tags.length > 0)) && (
           <div data-testid="crm-badges" className="flex flex-wrap gap-1">
             {booking.client?.segment && SEGMENT_META[booking.client.segment as ClientSegment] && (
-              <Badge data-testid="crm-segment" className={cn('text-[10px] px-1.5 py-0 rounded-md', SEGMENT_META[booking.client.segment as ClientSegment].className)}>
+              <Badge data-testid="crm-segment" className={cn('text-2xs px-1.5 py-0 rounded-md', SEGMENT_META[booking.client.segment as ClientSegment].className)}>
                 {SEGMENT_META[booking.client.segment as ClientSegment].label}
               </Badge>
             )}
@@ -156,7 +156,7 @@ export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProp
               <Badge
                 key={tag.id}
                 data-testid="crm-tag"
-                className="text-[10px] px-1.5 py-0 rounded-md"
+                className="text-2xs px-1.5 py-0 rounded-md"
                 style={tag.color ? { backgroundColor: `${tag.color}20`, color: tag.color, borderColor: `${tag.color}40` } : undefined}
               >
                 {tag.name}

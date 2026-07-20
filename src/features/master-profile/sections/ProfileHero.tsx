@@ -77,7 +77,7 @@ export function ProfileHero({
       {/* Vacation banner */}
       {onVacation && (
         <div className="mx-auto mt-3 max-w-5xl px-5 sm:px-8 lg:px-6">
-          <div className="rounded-xl bg-state-error/10 px-4 py-2.5 text-center text-[12px] font-bold text-state-error">
+          <div className="rounded-xl bg-state-error/10 px-4 py-2.5 text-center text-xs font-bold text-state-error">
             Мастер в отпуске
           </div>
         </div>
@@ -110,13 +110,13 @@ export function ProfileHero({
           {/* Info */}
           <div className="flex-1 min-w-0 pt-1">
             {/* Name */}
-            <h1 className="font-display text-[22px] font-bold leading-tight text-foreground sm:text-[26px]">
+            <h1 className="font-display text-2xl font-bold leading-tight text-foreground sm:text-2xl">
               {displayName}
             </h1>
 
             {/* Specialty */}
             {specialty && (
-              <p className="mt-1 text-[14px] font-medium text-primary">{specialty}</p>
+              <p className="mt-1 text-sm font-medium text-primary">{specialty}</p>
             )}
 
             {/* Rating */}
@@ -125,8 +125,8 @@ export function ProfileHero({
                 <svg width="14" height="14" viewBox="0 0 14 14" className="fill-accent shrink-0">
                   <path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" />
                 </svg>
-                <span className="text-[15px] font-bold text-foreground">{averageRating.toFixed(1)}</span>
-                <span className="text-[13px] text-text-muted">({reviewCount})</span>
+                <span className="text-base font-bold text-foreground">{averageRating.toFixed(1)}</span>
+                <span className="text-sm text-text-muted">({reviewCount})</span>
               </div>
             )}
 
@@ -134,7 +134,7 @@ export function ProfileHero({
             {visibleBadges.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {visibleBadges.map(badge => (
-                  <span key={badge} className="inline-flex items-center gap-1 rounded-full bg-primary/8 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                  <span key={badge} className="inline-flex items-center gap-1 rounded-full bg-primary/8 px-2.5 py-1 text-xs font-semibold text-primary">
                     <Sparkles size={10} />
                     {BADGE_LABELS[badge]}
                   </span>
@@ -145,7 +145,7 @@ export function ProfileHero({
         </div>
 
         {/* ── Meta row ── */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-text-secondary">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-text-secondary">
           {(address || city) && (
             <span className="flex items-center gap-1.5 font-medium">
               <MapPin size={13} className="shrink-0 text-primary" />
@@ -179,7 +179,7 @@ export function ProfileHero({
               className="flex items-center gap-1 text-text-muted transition-colors hover:text-primary"
             >
               <Instagram size={13} />
-              <span className="text-[12px]">@{socialInstagram}</span>
+              <span className="text-xs">@{socialInstagram}</span>
             </a>
           )}
           {socialTiktok && (
@@ -190,7 +190,7 @@ export function ProfileHero({
               className="flex items-center gap-1 text-text-muted transition-colors hover:text-primary"
             >
               <Music2 size={13} />
-              <span className="text-[12px]">@{socialTiktok}</span>
+              <span className="text-xs">@{socialTiktok}</span>
             </a>
           )}
         </div>
@@ -199,7 +199,7 @@ export function ProfileHero({
         {hasBio && (
           <div className="mt-4">
             <p className={cn(
-              'text-[14px] leading-relaxed text-text-deep',
+              'text-sm leading-relaxed text-text-deep',
               !bioExpanded && 'line-clamp-3',
             )}>
               {bio}
@@ -207,7 +207,7 @@ export function ProfileHero({
             {bio!.length > 140 && !bioExpanded && (
               <button
                 onClick={() => setBioExpanded(true)}
-                className="mt-1 flex items-center gap-0.5 text-[13px] font-medium text-primary transition-colors hover:text-primary/80"
+                className="mt-1 flex items-center gap-0.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
               >
                 Подробнее
                 <ChevronDown size={14} />

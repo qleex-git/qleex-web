@@ -106,7 +106,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
       }}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-        <Link href="/" className="text-2xl font-semibold sm:text-[28px]">
+        <Link href="/" className="text-2xl font-semibold sm:text-3xl">
           <GradientText>Qleex</GradientText>
         </Link>
 
@@ -227,7 +227,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
                       </span>
                       <div className="flex flex-col">
                         <span className="text-sm">Кабинет мастера</span>
-                        <span className="text-[11px] text-text-muted font-normal">Войти как мастер</span>
+                        <span className="text-xs text-text-muted font-normal">Войти как мастер</span>
                       </div>
                     </CrossDomainLink>
                   )}

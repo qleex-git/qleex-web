@@ -22,8 +22,8 @@ export function PersonIdentity({
   return (
     <div className={cn('min-w-0', className)}>
       <div className="flex flex-wrap items-baseline gap-x-2">
-        <span className="truncate text-[14px] font-medium text-foreground">{name ?? ident}</span>
-        {name && <span className="truncate text-[13px] text-text-muted">{ident}</span>}
+        <span className="truncate text-sm font-medium text-foreground">{name ?? ident}</span>
+        {name && <span className="truncate text-sm text-text-muted">{ident}</span>}
       </div>
       {showId && <p className="truncate text-xs text-text-muted font-mono">{user.id.slice(0, 8)}…</p>}
     </div>

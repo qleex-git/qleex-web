@@ -54,7 +54,7 @@ function MetadataView({ metadata }: { metadata: string }) {
                 <code className="text-xs">{JSON.stringify(v)}</code>
               ) : typeof v === 'string' && ISO_DATETIME.test(v) ? (
                 <span>
-                  {toMoscowTime(v)} <span className="text-text-muted font-mono text-[11px]">{v}</span>
+                  {toMoscowTime(v)} <span className="text-text-muted font-mono text-xs">{v}</span>
                 </span>
               ) : (
                 String(v)
@@ -105,7 +105,7 @@ export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onN
       </div>
       <div>
         <p className="text-sm font-medium">{event.title || humanizeAction(event.action)}</p>
-        <code className="text-[11px] font-mono text-text-muted">{event.action}</code>
+        <code className="text-xs font-mono text-text-muted">{event.action}</code>
       </div>
 
       {highlights.length > 0 && (
@@ -125,7 +125,7 @@ export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onN
                   <Link
                     href={`/admin/audit?refKey=${encodeURIComponent(r.key)}&refId=${encodeURIComponent(r.id)}`}
                     onClick={onNavigate}
-                    className="text-[11px] font-mono text-text-muted hover:underline break-all"
+                    className="text-xs font-mono text-text-muted hover:underline break-all"
                     title="Показать все события с этим объектом"
                   >
                     {r.id}
@@ -144,7 +144,7 @@ export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onN
             {event.actorName && <p className="text-sm font-medium">{event.actorName}</p>}
             <div className="flex items-center gap-2">
               {event.actorRole && (
-                <span className="rounded bg-surface-tinted px-1.5 py-0.5 text-[10px] font-medium text-text-muted">{event.actorRole}</span>
+                <span className="rounded bg-surface-tinted px-1.5 py-0.5 text-2xs font-medium text-text-muted">{event.actorRole}</span>
               )}
               <Link href={`/admin/audit?actorId=${encodeURIComponent(event.actorId)}`} onClick={onNavigate} className="text-xs font-mono text-text-muted hover:underline break-all">
                 {event.actorId}
@@ -220,8 +220,8 @@ export function AuditEventDetail({ event, onNavigate }: { event: AuditEvent; onN
         {rel && <p className="text-xs text-text-muted">{rel}</p>}
         {event.requestId && (
           <div className="flex items-center gap-2 mt-1.5">
-            <span className="text-[10px] text-text-muted">request</span>
-            <code className="text-[10px] font-mono text-text-muted break-all">{event.requestId}</code>
+            <span className="text-2xs text-text-muted">request</span>
+            <code className="text-2xs font-mono text-text-muted break-all">{event.requestId}</code>
             <CopyIdButton id={event.requestId} />
           </div>
         )}

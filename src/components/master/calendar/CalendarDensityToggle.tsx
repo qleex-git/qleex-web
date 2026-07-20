@@ -33,7 +33,7 @@ export function CalendarDensityToggle({ value, onChange }: CalendarDensityToggle
             title={opt.title}
             aria-label={opt.title}
             className={cn(
-              'h-6 w-6 rounded-full text-[11px] font-bold transition-colors',
+              'h-6 w-6 rounded-full text-xs font-bold transition-colors',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
               active ? 'bg-card text-primary shadow-sm' : 'text-text-muted hover:text-foreground',
             )}

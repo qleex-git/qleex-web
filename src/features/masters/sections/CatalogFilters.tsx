@@ -71,7 +71,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
 
       {/* ── Sort — radio pills (vertical) ── */}
       <div>
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">
           Сортировка
         </p>
         <div className="-mx-1 flex flex-col gap-0.5">
@@ -80,7 +80,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
               key={opt.value}
               onClick={() => onChange({ sort: opt.value })}
               className={cn(
-                'flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200',
+                'flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200',
                 currentSort === opt.value
                   ? 'bg-primary text-white'
                   : 'text-text-secondary hover:bg-surface-tinted hover:text-foreground',
@@ -98,7 +98,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
 
       {/* ── Category — toggle pills (wrap, matching homepage chip pattern) ── */}
       <div>
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">
           Категория
         </p>
         <div className="flex flex-wrap gap-2">
@@ -120,7 +120,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
       {/* ── Specialization — sub-skills of the selected category (single-select) ── */}
       {filters.category && SPECIALIZATIONS_BY_CATEGORY[filters.category]?.length > 0 && (
         <div>
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">
             Специализация
           </p>
           <div className="flex flex-wrap gap-2">
@@ -145,12 +145,12 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
 
       {/* ── Price range ── */}
       <div>
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">
           Цена
         </p>
         <div className="flex items-center gap-3">
           <div className="flex-1">
-            <label htmlFor="catalog-price-min" className="mb-1 block text-[11px] text-text-muted">
+            <label htmlFor="catalog-price-min" className="mb-1 block text-xs text-text-muted">
               от
               <input
                 id="catalog-price-min"
@@ -160,13 +160,13 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
                 placeholder="0"
                 value={filters.priceMin ?? ''}
                 onChange={(e) => onChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
-                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
               />
             </label>
           </div>
           <span className="mt-5 text-text-muted">—</span>
           <div className="flex-1">
-            <label htmlFor="catalog-price-max" className="mb-1 block text-[11px] text-text-muted">
+            <label htmlFor="catalog-price-max" className="mb-1 block text-xs text-text-muted">
               до
               <input
                 id="catalog-price-max"
@@ -176,11 +176,11 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
                 placeholder="∞"
                 value={filters.priceMax ?? ''}
                 onChange={(e) => onChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
-                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
               />
             </label>
           </div>
-          <span className="mt-5 text-[13px] text-text-muted">₽</span>
+          <span className="mt-5 text-sm text-text-muted">₽</span>
         </div>
       </div>
 
@@ -189,7 +189,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
 
       {/* ── Quick toggles ── */}
       <div>
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">
           Фильтры
         </p>
         <div className="flex flex-wrap gap-2">
@@ -197,7 +197,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
           <button
             onClick={() => onChange({ minRating: filters.minRating ? undefined : 4 })}
             className={cn(
-              'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
+              'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
               filters.minRating
                 ? 'border-border-gold bg-surface-gold text-text-gold'
                 : 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
@@ -213,7 +213,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
           <button
             onClick={() => onChange({ availableToday: filters.availableToday ? undefined : true })}
             className={cn(
-              'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
+              'rounded-full border px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
               filters.availableToday
                 ? 'border-border-focus bg-surface-tinted text-primary'
                 : 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
@@ -227,7 +227,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
             <button
               onClick={onNearbyToggle}
               className={cn(
-                'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
+                'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
                 filters.latitude
                   ? 'border-border-focus bg-surface-tinted text-primary'
                   : 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
@@ -244,7 +244,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
       {hasActiveFilters(filters) && (
         <button
           onClick={onReset}
-          className="text-[13px] font-medium text-text-muted transition-colors hover:text-primary hover:underline"
+          className="text-sm font-medium text-text-muted transition-colors hover:text-primary hover:underline"
         >
           Сбросить фильтры
         </button>

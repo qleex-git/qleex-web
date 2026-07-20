@@ -223,8 +223,8 @@ export default function MasterCalendarPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <AlertCircle size={32} className="text-state-error mb-3" />
-        <p className="text-[14px] text-foreground font-semibold">Не удалось загрузить записи</p>
-        <p className="mt-1 text-[13px] text-text-muted">Попробуйте обновить страницу</p>
+        <p className="text-sm text-foreground font-semibold">Не удалось загрузить записи</p>
+        <p className="mt-1 text-sm text-text-muted">Попробуйте обновить страницу</p>
       </div>
     )
   }
@@ -234,11 +234,11 @@ export default function MasterCalendarPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <Users size={32} className="text-text-muted mb-3" />
-        <p className="text-[14px] text-foreground font-semibold">Добавьте мастеров в салон</p>
-        <p className="mt-1 text-[13px] text-text-muted">Календарь салона станет доступен после добавления мастеров</p>
+        <p className="text-sm text-foreground font-semibold">Добавьте мастеров в салон</p>
+        <p className="mt-1 text-sm text-text-muted">Календарь салона станет доступен после добавления мастеров</p>
         <Link
           href="/master/salon"
-          className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-primary/90 transition-colors"
+          className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
         >
           Управление салоном
         </Link>
@@ -251,11 +251,11 @@ export default function MasterCalendarPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <CalendarDays size={32} className="text-text-muted mb-3" />
-        <p className="text-[14px] text-foreground font-semibold">Расписание не настроено</p>
-        <p className="mt-1 text-[13px] text-text-muted">Укажите рабочие дни и часы</p>
+        <p className="text-sm text-foreground font-semibold">Расписание не настроено</p>
+        <p className="mt-1 text-sm text-text-muted">Укажите рабочие дни и часы</p>
         <Link
           href="/master/schedule"
-          className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-primary/90 transition-colors"
+          className="mt-4 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
         >
           Настроить расписание
         </Link>
@@ -282,7 +282,7 @@ export default function MasterCalendarPage() {
             onClick={openNewBooking}
             data-testid="new-booking-btn"
             aria-label="Новая запись"
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary/90"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
           >
             <Plus size={15} /> Новая запись
           </button>
@@ -297,11 +297,11 @@ export default function MasterCalendarPage() {
               onClick={() => setWaitlistOpen(true)}
               data-testid="waitlist-btn"
               aria-label="Очередь ожидания"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-3 py-1.5 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-3 py-1.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted"
             >
               <ListOrdered size={14} /> Очередь
               {waitlistCount > 0 && (
-                <span className="ml-0.5 rounded-full bg-primary px-1.5 text-[11px] font-semibold text-white" data-testid="waitlist-count">
+                <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-white" data-testid="waitlist-count">
                   {waitlistCount}
                 </span>
               )}
@@ -438,7 +438,7 @@ function CalendarSkeleton() {
   return (
     <div className="flex flex-col items-center justify-center py-20">
       <Loader2 size={24} className="animate-spin text-text-muted" />
-      <p className="mt-2 text-[13px] text-text-muted">Загружаем календарь...</p>
+      <p className="mt-2 text-sm text-text-muted">Загружаем календарь...</p>
     </div>
   )
 }

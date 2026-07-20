@@ -66,7 +66,7 @@ export function ChatInboxRow({ row, archivedView, onOpen, onAction }: ChatInboxR
               {preview}
             </span>
             {hasUnread && (
-              <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-white">
+              <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-white">
                 {row.unreadCount > 99 ? '99+' : row.unreadCount}
               </span>
             )}

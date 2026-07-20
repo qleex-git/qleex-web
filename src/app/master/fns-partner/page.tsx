@@ -111,7 +111,7 @@ export default function FnsPartnerPage() {
         >
           <ArrowLeft size={18} />
         </Button>
-        <h1 className="font-display text-[20px] font-semibold text-foreground">
+        <h1 className="font-display text-xl font-semibold text-foreground">
           Подключение «Мой налог»
         </h1>
       </div>
@@ -252,7 +252,7 @@ function StatusCard({
             </p>
           )}
           {!status.partnerCertConfigured && (
-            <p className="mt-2 rounded-md bg-surface-tinted px-2 py-1.5 text-[11px] text-text-muted">
+            <p className="mt-2 rounded-md bg-surface-tinted px-2 py-1.5 text-xs text-text-muted">
               ⚙️ Подключение к ФНС находится в стадии активации (Платформа
               ожидает сертификат от ФНС России — типовой срок 1-2 месяца).
               Заявка сохраняется и автоматически уйдёт в ФНС после активации.

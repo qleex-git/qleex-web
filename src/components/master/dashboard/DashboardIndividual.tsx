@@ -112,15 +112,15 @@ export function DashboardIndividual() {
       {/* ═══ HEADER ═══ */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 data-testid="master-dashboard-heading" className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+          <h1 data-testid="master-dashboard-heading" className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
             Дашборд
           </h1>
-          <p suppressHydrationWarning className="mt-0.5 text-[13px] text-foreground/50">
+          <p suppressHydrationWarning className="mt-0.5 text-sm text-foreground/50">
             {todayDate?.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }) ?? '\u00A0'}
           </p>
           {myProfile != null && (
             myProfile.innVerified ? (
-              <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2.5 py-1 text-[12px] font-medium text-state-success">
+              <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-state-success/10 px-2.5 py-1 text-xs font-medium text-state-success">
                 <BadgeCheck size={13} /> Профиль подтверждён
               </span>
             ) : (
@@ -184,8 +184,8 @@ export function DashboardIndividual() {
             <Clock size={18} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold text-foreground">Ждут подтверждения ({pendingCount})</p>
-            <p className="text-[13px] text-foreground/50">Подтвердите новые записи</p>
+            <p className="text-sm font-semibold text-foreground">Ждут подтверждения ({pendingCount})</p>
+            <p className="text-sm text-foreground/50">Подтвердите новые записи</p>
           </div>
           <ChevronRight size={18} className="shrink-0 text-foreground/40" />
         </Link>
@@ -196,9 +196,9 @@ export function DashboardIndividual() {
           bottom of the page to the top of the content stack; earnings/stats now sit below. */}
       <section>
         <div className="flex items-center gap-2">
-          <h2 className="font-display text-[18px] font-semibold text-foreground">Сегодня</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground">Сегодня</h2>
           {todayBookings.length > 0 && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
               {todayBookings.length}
             </span>
           )}
@@ -207,7 +207,7 @@ export function DashboardIndividual() {
         {!isLoading && todayBookings.length === 0 && (
           <div className="mt-3 flex flex-col items-center rounded-2xl border border-dashed border-border-rest py-8">
             <CalendarDays size={24} className="mb-2 text-foreground/30" />
-            <p className="text-[14px] text-foreground/50">Записей на сегодня нет</p>
+            <p className="text-sm text-foreground/50">Записей на сегодня нет</p>
           </div>
         )}
         {todayBookings.length > 0 && (
@@ -233,7 +233,7 @@ export function DashboardIndividual() {
       {/* ═══ UPCOMING — near-term work, follows «Сегодня» ═══ */}
       {upcoming.length > 0 && (
         <section>
-          <h2 className="font-display text-[18px] font-semibold text-foreground">Ближайшие</h2>
+          <h2 className="font-display text-lg font-semibold text-foreground">Ближайшие</h2>
           <div className="mt-3 space-y-2">
             {upcoming.map((b, i) => (
               <BookingCard key={b.id} booking={b} userRole="MASTER" index={i} />
@@ -256,17 +256,17 @@ export function DashboardIndividual() {
         <div className="rounded-2xl border border-border-rest bg-card p-4">
           <div className="flex items-center gap-2">
             <Star size={16} className="text-accent" />
-            <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
+            <p className="text-sm font-medium text-foreground/70">Рейтинг</p>
           </div>
           {stats?.averageRating != null ? (
             <>
-              <p className="mt-1.5 flex items-center gap-1 font-display text-[26px] font-bold text-foreground">
+              <p className="mt-1.5 flex items-center gap-1 font-display text-2xl font-bold text-foreground">
                 {stats.averageRating.toFixed(1)} <Star size={16} className="fill-accent text-accent" />
               </p>
-              <p className="text-[13px] text-foreground/50">{stats.reviewCount} отзывов</p>
+              <p className="text-sm text-foreground/50">{stats.reviewCount} отзывов</p>
             </>
           ) : (
-            <p className="mt-2 text-[13px] text-foreground/50">Пока нет отзывов</p>
+            <p className="mt-2 text-sm text-foreground/50">Пока нет отзывов</p>
           )}
         </div>
       </div>
@@ -313,7 +313,7 @@ function EarningsSection() {
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-accent">
           <TrendingUp size={16} />
         </div>
-        <h2 className="font-display text-[16px] font-semibold text-foreground">Заработок</h2>
+        <h2 className="font-display text-base font-semibold text-foreground">Заработок</h2>
       </div>
 
       <PeriodSelector value={period} onChange={handlePeriodChange} />
@@ -347,7 +347,7 @@ function EarningsSection() {
           )
         }
         if (!earnings) {
-          return <p className="text-[14px] text-foreground/50">Нет данных</p>
+          return <p className="text-sm text-foreground/50">Нет данных</p>
         }
         return (
           <div className={gridClass}>
@@ -359,7 +359,7 @@ function EarningsSection() {
       })()}
 
       {earnings && earnings.bookingsCount > 0 && (
-        <p className="text-[12px] text-foreground/50">
+        <p className="text-xs text-foreground/50">
           {earnings.bookingsCount} {earnings.bookingsCount === 1 ? 'запись' : earnings.bookingsCount < 5 ? 'записи' : 'записей'}
         </p>
       )}
@@ -367,7 +367,7 @@ function EarningsSection() {
       {dailyLoading ? (
         <div className="h-[200px] rounded-xl motion-shimmer" />
       ) : dailyError ? (
-        <p className="py-4 text-center text-[14px] text-foreground/50">Не удалось загрузить график</p>
+        <p className="py-4 text-center text-sm text-foreground/50">Не удалось загрузить график</p>
       ) : daily ? (
         <EarningsChart data={daily} />
       ) : null}
@@ -376,7 +376,7 @@ function EarningsSection() {
         onClick={() => exportMutation.mutate({ from, to })}
         disabled={exportMutation.isPending}
         data-testid="earnings-export-btn"
-        className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-2.5 text-[13px] font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted disabled:opacity-50"
       >
         {exportMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
         {exportMutation.isPending ? 'Экспорт...' : 'Экспорт'}
@@ -390,9 +390,9 @@ function EarningsSection() {
 function EarningStat({ label, value, muted, accent }: { label: string; value: number; muted?: boolean; accent?: boolean }) {
   return (
     <div className="text-center">
-      <p className="text-[13px] font-medium text-foreground/60">{label}</p>
+      <p className="text-sm font-medium text-foreground/60">{label}</p>
       <p className={cn(
-        'mt-0.5 font-display text-[18px] font-bold',
+        'mt-0.5 font-display text-lg font-bold',
         accent ? 'text-accent' : muted ? 'text-foreground/40' : 'text-foreground',
       )}>
         {value.toLocaleString('ru-RU')} ₽
@@ -419,12 +419,12 @@ function MasterBookingCard({
     <div data-testid={`master-booking-${booking.id}`} className="rounded-2xl border border-border-rest bg-card p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p data-testid="master-booking-service" className="font-display text-[15px] font-semibold text-foreground">{booking.serviceTitle}</p>
-          <p className="text-[13px] text-text-secondary">{startTime} – {endTime}</p>
+          <p data-testid="master-booking-service" className="font-display text-base font-semibold text-foreground">{booking.serviceTitle}</p>
+          <p className="text-sm text-text-secondary">{startTime} – {endTime}</p>
         </div>
         <span
           data-testid="master-booking-status"
-          className={cn('shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium', meta.colorClass)}
+          className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-medium', meta.colorClass)}
         >
           {meta.shortLabel}
         </span>
@@ -436,7 +436,7 @@ function MasterBookingCard({
               data-testid="master-booking-confirm-btn"
               onClick={onConfirm}
               disabled={confirming}
-              className="flex-1 rounded-full bg-primary py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+              className="flex-1 rounded-full bg-primary py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
             >
               Подтвердить
             </button>
@@ -446,7 +446,7 @@ function MasterBookingCard({
               data-testid="master-booking-arrive-btn"
               onClick={onArrive}
               disabled={arriving}
-              className="flex-1 rounded-full bg-primary py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+              className="flex-1 rounded-full bg-primary py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
             >
               Пришёл
             </button>
@@ -456,7 +456,7 @@ function MasterBookingCard({
               data-testid="master-booking-noshow-btn"
               onClick={onNoShow}
               disabled={noShowing}
-              className="flex-1 rounded-full border border-border-rest py-2.5 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50"
+              className="flex-1 rounded-full border border-border-rest py-2.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50"
             >
               Неявка
             </button>
@@ -466,7 +466,7 @@ function MasterBookingCard({
               data-testid="master-booking-complete-btn"
               onClick={onComplete}
               disabled={completing}
-              className="flex-1 rounded-full bg-foreground py-2.5 text-[13px] font-bold text-background transition-all hover:bg-foreground/90 disabled:opacity-50"
+              className="flex-1 rounded-full bg-foreground py-2.5 text-sm font-bold text-background transition-all hover:bg-foreground/90 disabled:opacity-50"
             >
               Завершить
             </button>

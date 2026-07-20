@@ -25,14 +25,14 @@ export function ExceptionCalendar({
                 key={dateStr}
                 onClick={() => onToggleDayOff(dateStr)}
                 className={cn(
-                  'flex flex-col items-center rounded-xl p-1 sm:p-1.5 text-[11px] sm:text-xs transition-colors border',
+                  'flex flex-col items-center rounded-xl p-1 sm:p-1.5 text-xs sm:text-xs transition-colors border',
                   isDayOff && 'bg-state-error/10 border-state-error/30 line-through text-foreground/40',
                   !isDayOff && 'border-transparent hover:bg-surface-tinted',
                 )}
                 title={isDayOff ? 'Выходной' : 'Рабочий день'}
               >
                 <span className="font-medium">{formatDate(dateStr)}</span>
-                <span className="hidden sm:inline text-[10px] text-muted-foreground">{formatWeekday(dateStr)}</span>
+                <span className="hidden sm:inline text-2xs text-muted-foreground">{formatWeekday(dateStr)}</span>
               </button>
             )
           })}

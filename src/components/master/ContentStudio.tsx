@@ -52,8 +52,8 @@ export function ContentStudio() {
           <Sparkles size={18} />
         </span>
         <div>
-          <h2 className="font-display text-[16px] font-semibold text-foreground">Контент для соцсетей</h2>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
+          <h2 className="font-display text-base font-semibold text-foreground">Контент для соцсетей</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
             Готовые посты со ссылкой на запись — выберите стиль и опубликуйте где угодно
           </p>
         </div>
@@ -63,7 +63,7 @@ export function ContentStudio() {
         {services.length > 0 && (
           <div className="flex-1">
             {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-            <label htmlFor="content-service" className="mb-1 block text-[13px] font-medium text-foreground">
+            <label htmlFor="content-service" className="mb-1 block text-sm font-medium text-foreground">
               Услуга <span className="text-muted-foreground">(необязательно)</span>
             </label>
             <select
@@ -92,7 +92,7 @@ export function ContentStudio() {
       {result && (
         <div className="space-y-3" data-testid="content-results">
           {!bookingUrl && (
-            <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[12px] text-amber-700">
+            <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
               <Info size={14} className="mt-0.5 shrink-0" /> Создайте короткую ссылку (vanity URL) в профиле — тогда она автоматически подставится в пост.
             </p>
           )}
@@ -102,7 +102,7 @@ export function ContentStudio() {
           {bookingUrl && (
             <div className="flex flex-col items-center gap-2 rounded-2xl border border-border-rest bg-surface-tinted/40 p-4">
               <StyledQr data={sharedUrl ?? bookingUrl} size={140} />
-              <span className="text-[12px] text-muted-foreground">QR на запись — для сторис или визитки</span>
+              <span className="text-xs text-muted-foreground">QR на запись — для сторис или визитки</span>
             </div>
           )}
         </div>
@@ -127,12 +127,12 @@ function VariantCard({ variant, bookingUrl }: { variant: ContentVariant; booking
   return (
     <div data-testid="content-variant" className="flex flex-col rounded-2xl border border-border-rest bg-card p-4">
       <div className="mb-2 flex items-center justify-between">
-        <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', accent)}>{variant.label}</span>
-        <button type="button" data-testid="content-copy-btn" onClick={copy} className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:text-primary/80">
+        <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', accent)}>{variant.label}</span>
+        <button type="button" data-testid="content-copy-btn" onClick={copy} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/80">
           {copied ? <Check size={14} /> : <Copy size={14} />} Копировать
         </button>
       </div>
-      <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-foreground">{text}</p>
+      <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{text}</p>
     </div>
   )
 }

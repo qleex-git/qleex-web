@@ -31,7 +31,7 @@ export default function MasterProfileLayout({ children }: { children: React.Reac
       {user && <PendingDeletionBanner user={user} />}
 
       <div className="sticky top-0 z-10 -mx-5 bg-surface-base/95 px-5 pb-3 pt-1 backdrop-blur sm:-mx-8 sm:px-8 md:mx-0 md:px-0">
-        <h1 className="font-display text-[24px] font-bold text-foreground">Мой профиль</h1>
+        <h1 className="font-display text-2xl font-bold text-foreground">Мой профиль</h1>
         <nav className="mt-3 flex gap-1 overflow-x-auto rounded-xl bg-surface-tinted p-1 scrollbar-none">
           {TABS.map((tab) => {
             const href = resolve(tab.short)

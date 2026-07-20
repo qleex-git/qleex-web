@@ -93,7 +93,7 @@ export default function PackagesPage() {
         title="Пакеты услуг"
         description="Предложите клиентам выгодные пакеты"
         actions={
-          <button onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90">
+          <button onClick={openAdd} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90">
             <Plus size={16} /> Создать пакет
           </button>
         }
@@ -111,7 +111,7 @@ export default function PackagesPage() {
             <select
               value={serviceId}
               onChange={e => setServiceId(e.target.value)}
-              className="h-11 w-full appearance-none rounded-xl border border-border-rest bg-surface-base pl-4 pr-10 text-[14px] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="h-11 w-full appearance-none rounded-xl border border-border-rest bg-surface-base pl-4 pr-10 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             >
               <option value="">Выберите услугу</option>
               {services.map(s => <option key={s.id} value={s.id}>{s.title} — {s.price} ₽</option>)}
@@ -130,22 +130,22 @@ export default function PackagesPage() {
             <Field label="Цена" required>
               <div className="relative">
                 <FormInput type="number" value={price} onChange={e => setPrice(e.target.value)} min={1} placeholder="5000" className="pr-12" />
-                <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">₽</span>
+                <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">₽</span>
               </div>
             </Field>
             <Field label="Срок" required>
               <div className="relative">
                 <FormInput type="number" value={validDays} onChange={e => setValidDays(e.target.value)} min={7} max={365} className="pr-12" />
-                <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">дн</span>
+                <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">дн</span>
               </div>
             </Field>
           </div>
           <div className="flex gap-2 pt-1">
             <button onClick={handleSave} disabled={create.isPending || update.isPending}
-              className="flex-1 rounded-full bg-primary py-2.5 text-[14px] font-bold text-white disabled:opacity-50">
+              className="flex-1 rounded-full bg-primary py-2.5 text-sm font-bold text-white disabled:opacity-50">
               {create.isPending || update.isPending ? 'Сохраняем...' : editing ? 'Сохранить' : 'Создать'}
             </button>
-            <button onClick={closeForm} className="rounded-full border border-border-rest px-5 py-2.5 text-[14px] font-medium text-foreground/60">
+            <button onClick={closeForm} className="rounded-full border border-border-rest px-5 py-2.5 text-sm font-medium text-foreground/60">
               Отмена
             </button>
           </div>
@@ -165,15 +165,15 @@ export default function PackagesPage() {
             <div key={pkg.id} className="flex items-center justify-between rounded-2xl border border-border-rest bg-card p-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="text-[14px] font-semibold text-foreground truncate">{pkg.name}</p>
-                  <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-medium', pkg.active ? 'bg-state-success/10 text-state-success' : 'bg-muted text-foreground/40')}>
+                  <p className="text-sm font-semibold text-foreground truncate">{pkg.name}</p>
+                  <span className={cn('rounded-full px-2 py-0.5 text-2xs font-medium', pkg.active ? 'bg-state-success/10 text-state-success' : 'bg-muted text-foreground/40')}>
                     {pkg.active ? 'Активен' : 'Неактивен'}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[12px] text-foreground/50">
+                <p className="mt-0.5 text-xs text-foreground/50">
                   {pkg.serviceTitle} · {pkg.sessionsTotal} сеансов · {pkg.validDays} дней · <strong className="text-primary">{pkg.price} ₽</strong>
                 </p>
-                {pkg.description && <p className="mt-0.5 text-[12px] text-foreground/40 line-clamp-1">{pkg.description}</p>}
+                {pkg.description && <p className="mt-0.5 text-xs text-foreground/40 line-clamp-1">{pkg.description}</p>}
               </div>
               <div className="flex gap-1 shrink-0 ml-3">
                 <button onClick={() => openEdit(pkg)} className="flex size-11 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground">

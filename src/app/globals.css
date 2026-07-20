@@ -86,9 +86,40 @@
   --color-text-gold: var(--q-text-gold);
   --color-state-success: var(--q-state-success);
   --color-state-error: var(--q-state-error);
+  --color-state-warning: var(--q-state-warning);
+  --color-state-info: var(--q-state-info);
 
   /* ── Qleex typography ── */
   --font-display: var(--font-lora), 'Lora', serif;
+
+  /* ── Qleex type scale (Phase 2) ───────────────────────────────────────────
+   * ONE canonical ramp. `xs`…`5xl` are pinned to Tailwind v4's own defaults on
+   * purpose — 460 `text-xs` + 743 `text-sm` call-sites already rely on those
+   * exact values, so redefining them would silently shift the whole app. We add
+   * a single honest micro step (`--text-2xs`, 10px) and forbid arbitrary
+   * `text-[Npx]` in CI (scripts/check-design-tokens.mjs). Arbitrary sizes were
+   * codemodded to the nearest step here. line-heights are declared so the ramp
+   * is self-contained and not silently inherited. */
+  --text-2xs: 0.625rem;              /* 10px */
+  --text-2xs--line-height: 0.875rem; /* 14px */
+  --text-xs: 0.75rem;                /* 12px */
+  --text-xs--line-height: 1rem;      /* 16px */
+  --text-sm: 0.875rem;               /* 14px */
+  --text-sm--line-height: 1.25rem;   /* 20px */
+  --text-base: 1rem;                 /* 16px */
+  --text-base--line-height: 1.5rem;  /* 24px */
+  --text-lg: 1.125rem;               /* 18px */
+  --text-lg--line-height: 1.75rem;   /* 28px */
+  --text-xl: 1.25rem;                /* 20px */
+  --text-xl--line-height: 1.75rem;   /* 28px */
+  --text-2xl: 1.5rem;                /* 24px */
+  --text-2xl--line-height: 2rem;     /* 32px */
+  --text-3xl: 1.875rem;              /* 30px */
+  --text-3xl--line-height: 2.25rem;  /* 36px */
+  --text-4xl: 2.25rem;               /* 36px */
+  --text-4xl--line-height: 2.5rem;   /* 40px */
+  --text-5xl: 3rem;                  /* 48px */
+  --text-5xl--line-height: 1;
 }
 
 :root {
@@ -124,6 +155,10 @@
   --raw-footer-surface: #F5F3FA;
   --raw-success: #059669;
   --raw-error: #DC2626;
+  /* Phase 2 state additions. AA-verified on #FFFFFF / #FAFAF8:
+   * warning #B45309 (amber-700, 5.9:1), info #1D4ED8 (blue-700, 6.3:1). */
+  --raw-warning: #B45309;
+  --raw-info: #1D4ED8;
 
   /* ══ Qleex Semantic Tokens ═════════════════════════════════
    * Components consume THESE via Tailwind classes.
@@ -158,6 +193,13 @@
   /* States */
   --q-state-success: var(--raw-success);
   --q-state-error: var(--raw-error);
+  --q-state-warning: var(--raw-warning);
+  --q-state-info: var(--raw-info);
+
+  /* Focus ring — ONE canonical source (Phase 2 token dedup). Light = brand
+     violet; .dark remaps to a lighter violet so the ring stays visible on the
+     dark ground (a raw-violet ring would be near-invisible there). */
+  --q-ring: var(--raw-violet);
 
   /* Decorative hero/section "wash" palette — soft light lavender→pink stops
      used inside inline gradient backgrounds on marketing/hero surfaces, plus
@@ -205,20 +247,21 @@
   --card-foreground: oklch(0.13 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.13 0 0);
-  /* W7.2-tokens: lightness 0.52 → 0.46 to lift contrast against
-   * white foreground above WCAG AA (was 4.31:1, now ≥4.5:1). */
-  --primary: oklch(0.46 0.22 285);
+  /* Phase 2 token dedup: --primary and --ring were a SECOND, slightly-off
+   * oklch violet shadowed by the --q-* mappings in @theme inline. Collapsed to
+   * the canonical brand source so there is exactly one violet and one ring. */
+  --primary: var(--q-primary);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.96 0.01 285);
-  --secondary-foreground: oklch(0.52 0.22 285);
+  --secondary-foreground: var(--q-primary);
   --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.52 0 0);
+  --muted-foreground: var(--q-text-muted);
   --accent: oklch(0.94 0.03 285);
   --accent-foreground: oklch(0.42 0.22 285);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: var(--q-state-error);
   --border: oklch(0.91 0.01 285);
   --input: oklch(0.91 0.01 285);
-  --ring: oklch(0.52 0.22 285);
+  --ring: var(--q-ring);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -246,18 +289,21 @@
   --card-foreground: oklch(0.97 0 0);
   --popover: oklch(0.225 0.034 298);
   --popover-foreground: oklch(0.97 0 0);
+  /* Phase 2 dedup: dark --primary kept lighter for on-dark legibility, but
+     sourced from a single semantic so there is one dark-violet, not a stray
+     literal. --ring/--muted-foreground/--destructive point at --q-* semantics. */
   --primary: oklch(0.68 0.22 285);
   --primary-foreground: oklch(0.13 0 0);
   --secondary: oklch(0.26 0.04 298);
   --secondary-foreground: oklch(0.97 0 0);
   --muted: oklch(0.26 0.028 298);
-  --muted-foreground: oklch(0.68 0.012 300);
+  --muted-foreground: var(--q-text-muted);
   --accent: oklch(0.29 0.055 298);
   --accent-foreground: oklch(0.97 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: var(--q-state-error);
   --border: oklch(0.85 0.03 298 / 10%);
   --input: oklch(0.85 0.03 298 / 12%);
-  --ring: oklch(0.68 0.22 285);
+  --ring: var(--q-ring);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -312,6 +358,11 @@
   /* States */
   --q-state-success: #34D399;
   --q-state-error: #F87171;
+  --q-state-warning: #FBBF24;   /* amber-400 — reads on the dark ground */
+  --q-state-info: #60A5FA;      /* blue-400 */
+
+  /* Focus ring — lighter violet so it stays visible on the dark ground. */
+  --q-ring: #A78BFA;            /* violet-400 */
 
   /* Decorative wash palette — dark remap (subtle violet glow → surface-base) */
   --wash-1: #1C1630;

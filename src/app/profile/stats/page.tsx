@@ -40,7 +40,7 @@ export default function ProfileStatsPage() {
           </div>
 
           <h2 className="text-lg font-semibold text-foreground">Пока здесь пусто</h2>
-          <p className="mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-text-secondary">
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-text-secondary">
             После первой записи здесь появится ваша статистика — визиты, расходы, любимые мастера и услуги
           </p>
 
@@ -55,7 +55,7 @@ export default function ProfileStatsPage() {
               <div key={c.label} className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border-rest bg-surface-tinted/30 px-4 py-5">
                 <c.icon size={20} className="text-text-placeholder" />
                 <span className="text-xl font-bold text-text-placeholder">{c.value}</span>
-                <span className="text-[12px] text-text-placeholder">{c.label}</span>
+                <span className="text-xs text-text-placeholder">{c.label}</span>
               </div>
             ))}
           </div>
@@ -93,9 +93,9 @@ export default function ProfileStatsPage() {
           <div key={c.label} className="rounded-2xl border border-border-rest bg-card p-4 transition-shadow hover:shadow-sm">
             <div className="flex items-center gap-2">
               <c.icon size={16} className={c.color} />
-              <span className="text-[12px] font-medium text-text-muted">{c.label}</span>
+              <span className="text-xs font-medium text-text-muted">{c.label}</span>
             </div>
-            <div className="mt-2 text-[22px] font-bold text-foreground leading-tight">
+            <div className="mt-2 text-2xl font-bold text-foreground leading-tight">
               {c.value}
             </div>
           </div>

@@ -25,7 +25,7 @@ export function MasterBehavioralBadges({ badges }: { badges?: string[] }) {
       {known.map(({ key, meta: { icon: Icon, label } }) => (
         <span
           key={key}
-          className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-[12px] font-medium text-primary"
+          className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary"
         >
           <Icon size={13} /> {label}
         </span>

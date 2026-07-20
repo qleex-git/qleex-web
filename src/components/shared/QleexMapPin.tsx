@@ -12,7 +12,7 @@ export function PricePillPin({ label, isSelected = false, isHovered = false }: P
     <div className="flex flex-col items-center">
       <div
         className={cn(
-          'rounded-full px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap transition-all duration-150',
+          'rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-150',
           'shadow-md border',
           isSelected
             ? 'bg-primary text-white border-primary shadow-lg scale-110'

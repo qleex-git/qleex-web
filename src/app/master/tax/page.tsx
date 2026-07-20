@@ -36,7 +36,7 @@ function TaxContent() {
   }
   if (isError || !data) {
     return (
-      <p className="rounded-2xl border border-state-error/20 bg-state-error/5 px-4 py-3 text-[13px] text-state-error">
+      <p className="rounded-2xl border border-state-error/20 bg-state-error/5 px-4 py-3 text-sm text-state-error">
         Не удалось загрузить налоговую копилку. Обновите страницу.
       </p>
     )
@@ -47,7 +47,7 @@ function TaxContent() {
       {data.npdEnabled ? <ReserveCard data={data} /> : <OnboardingCard />}
       {data.npdEnabled && <CeilingCard data={data} />}
       <SettingsCard data={data} />
-      <p className="flex items-start gap-2 px-1 text-[12px] text-foreground/50">
+      <p className="flex items-start gap-2 px-1 text-xs text-foreground/50">
         <Info size={14} className="mt-0.5 shrink-0" />
         Оценка по записям на платформе. Точная сумма — в приложении «Мой налог»; там же платёж до 28-го числа.
       </p>
@@ -58,20 +58,20 @@ function TaxContent() {
 function ReserveCard({ data }: { data: TaxReserve }) {
   return (
     <div data-testid="master-tax-reserve" className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
-      <div className="flex items-center gap-2 text-[13px] font-medium text-primary">
+      <div className="flex items-center gap-2 text-sm font-medium text-primary">
         <PiggyBank size={16} /> Отложите на налог
       </div>
-      <p className="mt-2 font-display text-[32px] font-bold leading-none text-foreground">
+      <p className="mt-2 font-display text-3xl font-bold leading-none text-foreground">
         {fmtRub(data.currentMonthReserveRubles)} ₽
       </p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-foreground/60">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/60">
         <span className="inline-flex items-center gap-1">
           <CalendarClock size={14} /> до {format(parseISO(data.nextPaymentDeadline), 'd MMMM', { locale: ru })}
         </span>
         <span className="inline-flex items-center gap-1">
           <TrendingUp size={14} /> доход за месяц: {fmtRub(data.currentMonthIncomeRubles)} ₽
         </span>
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[12px] font-medium text-primary">
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
           НПД {data.effectiveRatePercent}%
         </span>
       </div>
@@ -83,7 +83,7 @@ function CeilingCard({ data }: { data: TaxReserve }) {
   const over = data.overCeiling
   return (
     <div data-testid="master-tax-ceiling" className="rounded-2xl border border-border-rest bg-card p-4 sm:p-5 space-y-2">
-      <div className="flex items-center justify-between text-[13px]">
+      <div className="flex items-center justify-between text-sm">
         <span className="font-medium text-foreground">Годовой доход (лимит НПД)</span>
         <span className={over ? 'font-semibold text-state-error' : 'text-foreground/60'}>
           {fmtRub(data.ytdIncomeRubles)} / {fmtRub(data.annualCeilingRubles)} ₽
@@ -96,11 +96,11 @@ function CeilingCard({ data }: { data: TaxReserve }) {
         />
       </div>
       {over ? (
-        <p className="flex items-center gap-1.5 text-[12px] text-state-error">
+        <p className="flex items-center gap-1.5 text-xs text-state-error">
           <AlertTriangle size={13} /> Лимит 2,4 млн ₽ превышен — статус НПД может быть утрачен.
         </p>
       ) : data.ceilingUsedPercent >= 80 ? (
-        <p className="text-[12px] text-amber-700">Близко к лимиту 2,4 млн ₽ — следите за доходом.</p>
+        <p className="text-xs text-amber-700">Близко к лимиту 2,4 млн ₽ — следите за доходом.</p>
       ) : null}
     </div>
   )
@@ -110,8 +110,8 @@ function OnboardingCard() {
   return (
     <div data-testid="master-tax-onboarding" className="rounded-2xl border border-border-rest bg-card p-5 text-center">
       <PiggyBank size={28} className="mx-auto text-primary/40" />
-      <p className="mt-3 font-display text-[15px] font-semibold text-foreground">Вы самозанятый?</p>
-      <p className="mx-auto mt-1 max-w-sm text-[13px] text-muted-foreground">
+      <p className="mt-3 font-display text-base font-semibold text-foreground">Вы самозанятый?</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
         Включите налоговую копилку — будем показывать, сколько отложить на НПД с дохода по записям.
       </p>
     </div>
@@ -126,8 +126,8 @@ function SettingsCard({ data }: { data: TaxReserve }) {
     <div className="rounded-2xl border border-border-rest bg-card p-4 sm:p-5 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[14px] font-semibold text-foreground">Я самозанятый (НПД)</p>
-          <p className="mt-0.5 text-[12px] text-muted-foreground">Включает расчёт налоговой копилки</p>
+          <p className="text-sm font-semibold text-foreground">Я самозанятый (НПД)</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Включает расчёт налоговой копилки</p>
         </div>
         <button
           type="button"
@@ -156,13 +156,13 @@ function SettingsCard({ data }: { data: TaxReserve }) {
                   placeholder={String(data.deductionRemainingRubles)}
                   className="pr-8"
                 />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">₽</span>
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₽</span>
               </div>
               <button
                 type="button"
                 disabled={update.isPending || deduction === '' || Number(deduction) < 0 || Number(deduction) > 10000}
                 onClick={() => { update.mutate({ deductionRemainingRubles: Math.round(Number(deduction)) }); setDeduction('') }}
-                className="rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
+                className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50"
               >
                 Сохранить
               </button>

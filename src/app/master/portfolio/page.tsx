@@ -156,7 +156,7 @@ export default function MasterPortfolioPage() {
       {/* Upload area */}
       {canAdd && (
         <div className="rounded-2xl border border-border-rest bg-card p-5 space-y-3">
-          <h2 className="text-[14px] font-medium text-foreground">Добавить фото работ</h2>
+          <h2 className="text-sm font-medium text-foreground">Добавить фото работ</h2>
           <ImageUpload
             multiple
             maxFiles={MAX_PHOTOS - photos.length}
@@ -167,7 +167,7 @@ export default function MasterPortfolioPage() {
             disabled={add.isPending || batch != null}
           />
           {batch != null && (
-            <p className="text-[13px] text-muted-foreground" aria-live="polite">
+            <p className="text-sm text-muted-foreground" aria-live="polite">
               Загрузка {batch.done} из {batch.total}…
             </p>
           )}
@@ -187,12 +187,12 @@ export default function MasterPortfolioPage() {
             <ImageIcon size={24} className="text-primary" />
           </div>
           <p className="font-display text-lg font-semibold text-foreground">Нет фото</p>
-          <p className="mt-1.5 text-[14px] text-muted-foreground">Добавьте первое фото в портфолио</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">Добавьте первое фото в портфолио</p>
         </div>
       ) : (
         <>
           {canReorder && (
-            <p className="text-[12px] text-muted-foreground">Перетащите фото за уголок, чтобы изменить порядок — первое видят клиенты в каталоге.</p>
+            <p className="text-xs text-muted-foreground">Перетащите фото за уголок, чтобы изменить порядок — первое видят клиенты в каталоге.</p>
           )}
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={photos.map((p) => p.id)} strategy={rectSortingStrategy}>
@@ -258,7 +258,7 @@ function SortablePhoto({ photo, priority, showHandle, services, onLinkService, o
       />
       {photo.moderationStatus === 'REJECTED' && (
         <div className="absolute inset-0 bg-state-error/20 flex items-end p-1.5 pointer-events-none">
-          <span className="flex items-center gap-1 rounded-lg bg-state-error/90 px-2 py-0.5 text-[10px] font-medium text-white">
+          <span className="flex items-center gap-1 rounded-lg bg-state-error/90 px-2 py-0.5 text-2xs font-medium text-white">
             <ShieldX size={10} /> Отклонено
           </span>
         </div>
@@ -296,7 +296,7 @@ function SortablePhoto({ photo, priority, showHandle, services, onLinkService, o
           // Stop @dnd-kit's PointerSensor from capturing the tap and starting a
           // drag instead of opening the native picker (documented dnd-kit pattern).
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute inset-x-1.5 bottom-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-lg border-0 bg-black/60 px-2 py-1 text-[11px] text-white backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+          className="absolute inset-x-1.5 bottom-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-lg border-0 bg-black/60 px-2 py-1 text-xs text-white backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
         >
           <option value="">Без услуги</option>
           {services.map((s) => (

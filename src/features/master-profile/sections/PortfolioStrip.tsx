@@ -55,9 +55,9 @@ export function PortfolioStrip({ photos, masterName, masterId }: PortfolioStripP
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Camera size={15} className="text-primary" />
-            <span className="text-[13px] font-semibold text-foreground">Примеры работ</span>
+            <span className="text-sm font-semibold text-foreground">Примеры работ</span>
           </div>
-          <span className="text-[12px] text-text-muted">{photos.length} фото</span>
+          <span className="text-xs text-text-muted">{photos.length} фото</span>
         </div>
 
         {/* Horizontal scroll strip */}

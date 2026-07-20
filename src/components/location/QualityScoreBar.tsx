@@ -42,8 +42,8 @@ export function QualityScoreBar({ score, hideSuggestions = false, className }: Q
     <div className={cn('rounded-xl border border-border-rest bg-card p-3', className)}>
       <div className="flex items-center gap-2">
         <Sparkles size={14} className={cn('shrink-0', textColour)} />
-        <span className="text-[13px] font-medium text-foreground">Качество адреса</span>
-        <span className={cn('ml-auto text-[13px] font-semibold', textColour)}>{pct}/100</span>
+        <span className="text-sm font-medium text-foreground">Качество адреса</span>
+        <span className={cn('ml-auto text-sm font-semibold', textColour)}>{pct}/100</span>
       </div>
       <div
         className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-tinted"
@@ -63,7 +63,7 @@ export function QualityScoreBar({ score, hideSuggestions = false, className }: Q
           {score.suggestions.slice(0, 3).map((s) => (
             <li
               key={s.code}
-              className="flex items-start gap-2 text-[12px] text-text-muted"
+              className="flex items-start gap-2 text-xs text-text-muted"
             >
               <ArrowUp size={11} className="mt-0.5 shrink-0 text-primary" />
               <span className="flex-1">{s.message}</span>

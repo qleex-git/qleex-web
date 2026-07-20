@@ -111,17 +111,17 @@ export function MapThumbnail({
           {precisionLevel === 'GENERALIZED' ? (
             <>
               <div className="h-12 w-12 rounded-full bg-primary/15" />
-              <span className="text-[11px]">Примерный район</span>
+              <span className="text-xs">Примерный район</span>
             </>
           ) : precisionLevel === 'AREA' ? (
             <>
               <MapPin size={20} className="opacity-50" />
-              <span className="text-[11px]">Район на карте</span>
+              <span className="text-xs">Район на карте</span>
             </>
           ) : (
             <>
               <SinglePin />
-              <span className="text-[11px]">Открыть карту</span>
+              <span className="text-xs">Открыть карту</span>
             </>
           )}
         </div>

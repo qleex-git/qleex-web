@@ -77,7 +77,7 @@ export function SalonMasterFilterBar({
         type="button"
         onClick={toggleAll}
         className={cn(
-          'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors',
+          'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
           isAllSelected
             ? 'bg-primary text-white'
             : 'bg-surface-tinted text-foreground hover:bg-surface-tinted/80',
@@ -93,7 +93,7 @@ export function SalonMasterFilterBar({
           type="button"
           onClick={() => toggleId(UNASSIGNED_KEY)}
           className={cn(
-            'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors',
+            'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
             isActive(UNASSIGNED_KEY)
               ? 'bg-amber-500 text-white'
               : 'bg-amber-50 text-amber-700 hover:bg-amber-100',
@@ -102,7 +102,7 @@ export function SalonMasterFilterBar({
           <Inbox size={14} />
           <span>Нераспределённые</span>
           {unassignedCount > 0 && (
-            <span className="ml-0.5 rounded-full bg-white/20 px-1.5 text-[10px]">{unassignedCount}</span>
+            <span className="ml-0.5 rounded-full bg-white/20 px-1.5 text-2xs">{unassignedCount}</span>
           )}
         </button>
       )}
@@ -114,7 +114,7 @@ export function SalonMasterFilterBar({
           type="button"
           onClick={() => toggleId(m.id)}
           className={cn(
-            'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors',
+            'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
             isActive(m.id)
               ? 'bg-primary text-white'
               : 'bg-surface-tinted text-foreground hover:bg-surface-tinted/80',
@@ -129,20 +129,20 @@ export function SalonMasterFilterBar({
               className="h-4 w-4 rounded-full object-cover"
             />
           ) : (
-            <div className="flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-[8px] font-bold">
+            <div className="flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-2xs font-bold">
               {m.displayName.charAt(0)}
             </div>
           )}
           <span>{m.displayName.split(' ')[0]}</span>
           {m.bookingCount > 0 && (
-            <span className="ml-0.5 text-[10px] opacity-70">({m.bookingCount})</span>
+            <span className="ml-0.5 text-2xs opacity-70">({m.bookingCount})</span>
           )}
         </button>
       ))}
 
       {/* Active count when filtered */}
       {!isAllSelected && (
-        <span className="shrink-0 text-[11px] text-muted-foreground">
+        <span className="shrink-0 text-xs text-muted-foreground">
           {selectedCount} из {allKeys.length}
         </span>
       )}

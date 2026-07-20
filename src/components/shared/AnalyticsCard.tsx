@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import type { ReactNode } from 'react'
 
 interface AnalyticsCardProps {
@@ -18,7 +19,7 @@ interface AnalyticsCardProps {
  */
 export function AnalyticsCard({ title, subtitle, children, className }: AnalyticsCardProps) {
   return (
-    <div className={cn('rounded-2xl border bg-card p-5', className)}>
+    <Card variant="flat" className={cn('gap-0 p-5', className)}>
       {title && (
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-text-muted">{title}</h3>
@@ -26,6 +27,6 @@ export function AnalyticsCard({ title, subtitle, children, className }: Analytic
         </div>
       )}
       {children}
-    </div>
+    </Card>
   )
 }

@@ -100,7 +100,7 @@ export function SalonClientsPage() {
         actions={
           <div className="flex gap-1.5">
             <button onClick={handleExport} disabled={exporting} data-testid="export-btn"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
               <Download size={14} /> {exporting ? 'Экспорт...' : 'CSV'}
             </button>
             <button onClick={() => setTagsOpen(true)} data-testid="tags-btn" aria-label="Теги"
@@ -117,7 +117,7 @@ export function SalonClientsPage() {
           data-testid="staff-filter"
           value={staffFilter}
           onChange={(e) => setStaffFilter(e.target.value)}
-          className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+          className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
         >
           <option value="">Все мастера</option>
           {salonMasters.map((m) => (
@@ -135,7 +135,7 @@ export function SalonClientsPage() {
           placeholder="Поиск..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-border-rest bg-card py-2.5 pl-9 pr-4 text-[14px] text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+          className="w-full rounded-xl border border-border-rest bg-card py-2.5 pl-9 pr-4 text-sm text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
         />
       </div>
 
@@ -148,7 +148,7 @@ export function SalonClientsPage() {
               data-testid="segment-filter"
               onClick={() => { setSegment(f.value as ClientSegment | ''); updateUrl({ segment: f.value }) }}
               className={cn(
-                'shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-all',
+                'shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all',
                 segment === f.value
                   ? 'bg-primary text-white'
                   : 'border border-border-rest bg-card text-text-secondary hover:bg-surface-tinted',
@@ -166,7 +166,7 @@ export function SalonClientsPage() {
         data-testid="sort-select"
         value={sort}
         onChange={(e) => { setSort(e.target.value as ClientSort); updateUrl({ sort: e.target.value }) }}
-        className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-[14px] text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+        className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
       >
         {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -174,13 +174,13 @@ export function SalonClientsPage() {
       {/* Birthdays */}
       {birthdays && birthdays.length > 0 && (
         <div data-testid="birthday-widget" className="rounded-2xl border border-border-rest bg-card px-4 py-3 space-y-1.5">
-          <button className="flex items-center gap-1.5 w-full text-[14px] font-medium text-foreground" onClick={() => setBdayOpen(!bdayOpen)}>
+          <button className="flex items-center gap-1.5 w-full text-sm font-medium text-foreground" onClick={() => setBdayOpen(!bdayOpen)}>
             <Cake size={14} className="text-pink-500" />
             Дни рождения ({birthdays.length})
             {bdayOpen ? <ChevronUp size={14} className="ml-auto text-muted-foreground" /> : <ChevronDown size={14} className="ml-auto text-muted-foreground" />}
           </button>
           {bdayOpen && birthdays.map((b) => (
-            <p key={b.clientId} className="text-[12px] text-muted-foreground pl-6">
+            <p key={b.clientId} className="text-xs text-muted-foreground pl-6">
               {b.name ?? 'Клиент'} — {new Date(b.birthday).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}
               {b.daysUntil === 0 ? ' (сегодня!)' : ` (через ${b.daysUntil} дн)`}
             </p>
@@ -208,7 +208,7 @@ export function SalonClientsPage() {
 
       {hasNextPage && (
         <button data-testid="load-more" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}
-          className="w-full rounded-full border border-border-interactive py-2.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
+          className="w-full rounded-full border border-border-interactive py-2.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted disabled:opacity-50">
           {isFetchingNextPage ? 'Загрузка...' : 'Загрузить ещё'}
         </button>
       )}
@@ -248,7 +248,7 @@ function SalonClientCard({ client, onSelect }: { client: MasterClient; onSelect:
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <p data-testid="client-name" className="font-display text-[14px] font-semibold text-foreground truncate">{client.name ?? 'Клиент'}</p>
+            <p data-testid="client-name" className="font-display text-sm font-semibold text-foreground truncate">{client.name ?? 'Клиент'}</p>
             {client.internalRating != null && (
               <span data-testid="client-rating" className="flex items-center gap-0.5 shrink-0">
                 {[1, 2, 3, 4, 5].map((s) => (
@@ -258,36 +258,36 @@ function SalonClientCard({ client, onSelect }: { client: MasterClient; onSelect:
             )}
           </div>
           {lastMaster && (
-            <p className="flex items-center gap-0.5 text-[11px] text-foreground/40 mt-0.5">
+            <p className="flex items-center gap-0.5 text-xs text-foreground/40 mt-0.5">
               <User size={10} /> {lastMaster}
             </p>
           )}
         </div>
         {client.alert && (
-          <span className="shrink-0 rounded-full bg-state-error/10 px-2 py-0.5 text-[10px] font-medium text-state-error">!</span>
+          <span className="shrink-0 rounded-full bg-state-error/10 px-2 py-0.5 text-2xs font-medium text-state-error">!</span>
         )}
       </div>
 
       <div className="flex flex-wrap gap-1">
         {segmentMeta && (
-          <span data-testid="client-segment" className={cn('rounded-full px-2 py-0.5 text-[10px] font-medium', segmentMeta.className)}>
+          <span data-testid="client-segment" className={cn('rounded-full px-2 py-0.5 text-2xs font-medium', segmentMeta.className)}>
             {segmentMeta.label}
           </span>
         )}
         {client.tags.slice(0, 3).map((tag) => (
-          <span key={tag.id} data-testid="client-tag" className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+          <span key={tag.id} data-testid="client-tag" className="rounded-full px-2 py-0.5 text-2xs font-medium"
             style={tag.color ? { backgroundColor: `${tag.color}20`, color: tag.color, borderColor: `${tag.color}40` } : undefined}>
             {tag.name}
           </span>
         ))}
         {client.tags.length > 3 && (
-          <span className="rounded-full bg-surface-tinted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+          <span className="rounded-full bg-surface-tinted px-2 py-0.5 text-2xs font-medium text-muted-foreground">
             +{client.tags.length - 3}
           </span>
         )}
       </div>
 
-      <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <span>{client.totalVisits} {client.totalVisits === 1 ? 'визит' : 'визитов'}</span>
         <span>{formatRubles(client.totalSpendRubles)}</span>
         {client.lastVisitAt && (
@@ -299,7 +299,7 @@ function SalonClientCard({ client, onSelect }: { client: MasterClient; onSelect:
       </div>
 
       {client.overdueByDays != null && client.overdueByDays > 0 && (
-        <p className="text-[10px] font-medium text-state-error">
+        <p className="text-2xs font-medium text-state-error">
           Просрочка {client.overdueByDays} дн
         </p>
       )}

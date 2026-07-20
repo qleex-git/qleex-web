@@ -78,7 +78,7 @@ function PayoutsContent() {
         ) : payouts.length === 0 ? (
           <div className="flex flex-col items-center py-10 text-center">
             <Wallet size={28} className="mb-2 text-foreground/20" />
-            <p className="text-[14px] text-foreground/50">Выплат пока нет</p>
+            <p className="text-sm text-foreground/50">Выплат пока нет</p>
           </div>
         ) : (
           <>
@@ -88,18 +88,18 @@ function PayoutsContent() {
                 return (
                   <div key={p.id} className="flex items-center justify-between rounded-xl border border-border-rest bg-card p-3">
                     <div className="min-w-0">
-                      <p className="text-[14px] font-semibold text-foreground">
+                      <p className="text-sm font-semibold text-foreground">
                         {formatKopecks(p.netAmountKopecks)}
                       </p>
-                      <p className="text-[12px] text-foreground/50">
+                      <p className="text-xs text-foreground/50">
                         Брутто {formatKopecks(p.grossAmountKopecks)} · Комиссия {formatKopecks(p.platformFeeKopecks)}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-medium', meta.color)}>
+                      <span className={cn('rounded-full px-2.5 py-1 text-xs font-medium', meta.color)}>
                         {meta.label}
                       </span>
-                      <span className="text-[12px] text-foreground/40">{formatDateShort(p.createdAt)}</span>
+                      <span className="text-xs text-foreground/40">{formatDateShort(p.createdAt)}</span>
                     </div>
                   </div>
                 )
@@ -111,15 +111,15 @@ function PayoutsContent() {
                 <button
                   disabled={page === 0}
                   onClick={() => setFilter('page', Math.max(0, page - 1))}
-                  className="rounded-lg border border-border-rest px-3 py-1.5 text-[13px] font-medium text-foreground disabled:opacity-30"
+                  className="rounded-lg border border-border-rest px-3 py-1.5 text-sm font-medium text-foreground disabled:opacity-30"
                 >
                   Назад
                 </button>
-                <span className="text-[13px] text-foreground/50">{page + 1} / {totalPages}</span>
+                <span className="text-sm text-foreground/50">{page + 1} / {totalPages}</span>
                 <button
                   disabled={page + 1 >= totalPages}
                   onClick={() => setFilter('page', page + 1)}
-                  className="rounded-lg border border-border-rest px-3 py-1.5 text-[13px] font-medium text-foreground disabled:opacity-30"
+                  className="rounded-lg border border-border-rest px-3 py-1.5 text-sm font-medium text-foreground disabled:opacity-30"
                 >
                   Далее
                 </button>
@@ -148,9 +148,9 @@ function SummaryCard({ label, value, icon, color }: { label: string; value: stri
     <div className="rounded-2xl border border-border-rest bg-card p-4">
       <div className="flex items-center gap-2">
         <span className={color}>{icon}</span>
-        <p className="text-[13px] font-medium text-foreground/70">{label}</p>
+        <p className="text-sm font-medium text-foreground/70">{label}</p>
       </div>
-      <p className="mt-1.5 text-[20px] font-bold text-foreground">{value}</p>
+      <p className="mt-1.5 text-xl font-bold text-foreground">{value}</p>
     </div>
   )
 }
@@ -212,7 +212,7 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
       {settings && (
         <div className="mb-4 flex items-center gap-3 rounded-xl bg-surface-tinted px-4 py-3">
           <Check size={16} className="text-state-success shrink-0" />
-          <div className="text-[13px]">
+          <div className="text-sm">
             <span className="font-medium text-foreground">
               {settings.method === 'CARD' && `Карта ****${settings.maskedCard ?? ''}`}
               {settings.method === 'BANK_ACCOUNT' && `Счёт ****${settings.maskedAccount ?? ''}`}
@@ -237,7 +237,7 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
               type="button"
               onClick={() => handleMethodChange(opt.value as typeof method)}
               className={cn(
-                'flex-1 rounded-xl border px-3 py-2.5 text-[13px] font-medium transition-colors',
+                'flex-1 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors',
                 method === opt.value
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-border-rest text-foreground/60 hover:bg-surface-tinted',
@@ -293,11 +293,11 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
           onChange={e => setIsSelfEmployed(e.target.checked)}
           className="h-4 w-4 rounded border-border-rest accent-primary"
         />
-        <span className="text-[13px] text-foreground">Я самозанятый</span>
+        <span className="text-sm text-foreground">Я самозанятый</span>
       </label>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl bg-state-error/10 px-3 py-2.5 text-[13px] text-state-error">
+        <div className="flex items-center gap-2 rounded-xl bg-state-error/10 px-3 py-2.5 text-sm text-state-error">
           <AlertCircle size={14} className="shrink-0" />
           {error}
         </div>
@@ -306,7 +306,7 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
       <button
         onClick={handleSubmit}
         disabled={update.isPending}
-        className="w-full rounded-xl bg-primary py-3 text-[14px] font-bold text-white transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50"
+        className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-white transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50"
       >
         {update.isPending ? <Loader2 size={16} className="mx-auto animate-spin" /> : 'Сохранить реквизиты'}
       </button>

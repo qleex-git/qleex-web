@@ -71,7 +71,7 @@ export function MapPopupCard({ master, onBook, onNavigate }: MapPopupCardProps) 
       <div className="space-y-2 p-3.5">
         {/* Rating */}
         {master.averageRating != null && master.reviewCount > 0 && (
-          <div className="flex items-center gap-1 text-[12px]">
+          <div className="flex items-center gap-1 text-xs">
             <Star size={12} className="fill-amber-400 text-amber-400" />
             <span className="font-semibold text-foreground">{master.averageRating.toFixed(1)}</span>
             <span className="text-muted-foreground">({master.reviewCount})</span>
@@ -82,20 +82,20 @@ export function MapPopupCard({ master, onBook, onNavigate }: MapPopupCardProps) 
         <button
           type="button"
           onClick={() => onNavigate(master.id)}
-          className="block text-left text-[14px] font-semibold text-foreground leading-tight hover:text-primary transition-colors"
+          className="block text-left text-sm font-semibold text-foreground leading-tight hover:text-primary transition-colors"
         >
           {master.displayName}
         </button>
 
         {/* Services */}
         {topServices.length > 0 && (
-          <p className="text-[12px] text-muted-foreground truncate">
+          <p className="text-xs text-muted-foreground truncate">
             {topServices.join(', ')}
           </p>
         )}
 
         {/* Price + Distance + Availability */}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           {hasPrice && (
             <span className="font-semibold text-foreground">
               от {minPrice.toLocaleString('ru-RU')}&nbsp;₽
@@ -120,7 +120,7 @@ export function MapPopupCard({ master, onBook, onNavigate }: MapPopupCardProps) 
             onBook(master.id)
           }}
           className={cn(
-            'mt-1 w-full rounded-full bg-primary py-2.5 text-[13px] font-bold text-white',
+            'mt-1 w-full rounded-full bg-primary py-2.5 text-sm font-bold text-white',
             'transition-all hover:bg-primary/90 active:scale-[0.98]',
           )}
         >

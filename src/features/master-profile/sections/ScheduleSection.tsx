@@ -54,12 +54,12 @@ export function ScheduleSection({ schedule }: ScheduleSectionProps) {
 
   return (
     <section className="py-6 sm:py-8">
-      <h2 className="font-display text-[20px] font-semibold text-foreground sm:text-[22px]">
+      <h2 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
         Расписание
       </h2>
 
       {schedule.length === 0 ? (
-        <p className="mt-6 text-center text-[14px] text-text-muted">
+        <p className="mt-6 text-center text-sm text-text-muted">
           Расписание не указано
         </p>
       ) : (
@@ -83,7 +83,7 @@ export function ScheduleSection({ schedule }: ScheduleSectionProps) {
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
-                      'text-[14px] font-medium',
+                      'text-sm font-medium',
                       isToday && !isDayOff && 'text-primary',
                       isToday && isDayOff && 'text-text-muted',
                       !isToday && !isDayOff && 'text-foreground',
@@ -94,7 +94,7 @@ export function ScheduleSection({ schedule }: ScheduleSectionProps) {
                   </span>
                   {isToday && (
                     <span className={cn(
-                      'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                      'rounded-full px-2 py-0.5 text-2xs font-semibold',
                       isDayOff
                         ? 'bg-text-muted/10 text-text-muted'
                         : 'bg-primary/10 text-primary',
@@ -107,14 +107,14 @@ export function ScheduleSection({ schedule }: ScheduleSectionProps) {
                 {entry ? (
                   <span
                     className={cn(
-                      'text-[14px]',
+                      'text-sm',
                       isToday ? 'font-medium text-foreground' : 'text-text-secondary',
                     )}
                   >
                     {trimSeconds(entry.startTime)} – {trimSeconds(entry.endTime)}
                   </span>
                 ) : (
-                  <span className="text-[13px] italic text-text-placeholder">
+                  <span className="text-sm italic text-text-placeholder">
                     Выходной
                   </span>
                 )}

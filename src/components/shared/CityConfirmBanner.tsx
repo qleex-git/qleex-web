@@ -110,7 +110,7 @@ export function CityConfirmBanner() {
             <MapPin size={18} className="text-primary" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-semibold leading-snug text-foreground">
+            <p className="text-base font-semibold leading-snug text-foreground">
               Ваш город — {selectedCity.name}?
             </p>
             <p className="mt-0.5 text-xs text-text-muted">

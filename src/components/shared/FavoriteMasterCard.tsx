@@ -140,16 +140,16 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
         </div>
 
         {master.onVacation ? (
-          <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-[10px] font-bold text-white">
+          <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-2xs font-bold text-white">
             В отпуске
           </div>
         ) : isNewMaster(master.createdAt, now) && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-sm">NEW</span>
+          <span className="absolute left-3 top-3 rounded-full bg-white/20 px-2.5 py-1 text-2xs font-bold text-white/90 backdrop-blur-sm">NEW</span>
         )}
 
         {/* Distance badge — bottom-left on image */}
         {formatDistance(master.distanceKm) && (
-          <div data-testid="master-distance" className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+          <div data-testid="master-distance" className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md">
             <MapPin size={11} />
             {formatDistance(master.distanceKm)}
           </div>
@@ -191,12 +191,12 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
         {activeServices.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
             {activeServices.slice(0, 3).map((s) => (
-              <span key={s.id} className="rounded-full border border-border-rest bg-surface-tinted px-2 py-0.5 text-[11px] text-text-secondary">
+              <span key={s.id} className="rounded-full border border-border-rest bg-surface-tinted px-2 py-0.5 text-xs text-text-secondary">
                 {s.title}
               </span>
             ))}
             {activeServices.length > 3 && (
-              <span className="rounded-full border border-border-rest bg-surface-tinted px-2 py-0.5 text-[11px] text-text-secondary">
+              <span className="rounded-full border border-border-rest bg-surface-tinted px-2 py-0.5 text-xs text-text-secondary">
                 +{activeServices.length - 3}
               </span>
             )}
@@ -221,7 +221,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
                 <span
                   key={badge}
                   data-testid={`badge-${badge}`}
-                  className="rounded-full bg-surface-tinted px-2 py-0.5 text-[11px] font-medium text-primary"
+                  className="rounded-full bg-surface-tinted px-2 py-0.5 text-xs font-medium text-primary"
                 >
                   {/* Wave 11a — `visibleBadges` is BADGE_CONFIG-filtered above. */}
                   {BADGE_CONFIG[badge]!.label}
@@ -233,7 +233,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
 
         {/* Featured badge */}
         {master.featured && (
-          <span className="mt-2 inline-block rounded-full bg-gold/10 px-2 py-0.5 text-[11px] font-bold text-gold">Рекомендуем</span>
+          <span className="mt-2 inline-block rounded-full bg-gold/10 px-2 py-0.5 text-xs font-bold text-gold">Рекомендуем</span>
         )}
 
         {/* Next slot */}
@@ -245,7 +245,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
         )}
 
         {isNewMaster(master.createdAt, now) && (
-          <span className="mt-2 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
+          <span className="mt-2 text-xs italic text-text-placeholder">Недавно на Qleex</span>
         )}
 
         {/* ── Visit info (favorites-only) ── */}
@@ -258,7 +258,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
               </p>
             )}
             {card.completedBookingsCount > 0 && (
-              <p data-testid="visit-count" className="text-[11px] text-text-muted mt-0.5">
+              <p data-testid="visit-count" className="text-xs text-text-muted mt-0.5">
                 Вы были {card.completedBookingsCount} {pluralize(card.completedBookingsCount, 'раз', 'раза', 'раз')}
               </p>
             )}

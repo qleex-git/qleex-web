@@ -22,6 +22,31 @@ interface EmptyStateProps {
   className?: string
   page?: string
   'data-testid'?: string
+  /**
+   * Full override for the icon-container classes (default computes them from
+   * `size`). Escape hatch for callers whose icon chip doesn't fit the
+   * default/compact scale (e.g. CityEmptyState's 64px circle).
+   */
+  iconClassName?: string
+  /** Full override for the title `<p>` classes. */
+  titleClassName?: string
+  /** Full override for the description `<p>` classes. */
+  descriptionClassName?: string
+  /**
+   * Decorative content rendered before the icon (e.g. absolutely-positioned
+   * ambient glow orbs) — purely presentational, ignored by a11y tree.
+   */
+  decoration?: React.ReactNode
+  /**
+   * Extra content rendered between the description and the action row
+   * (e.g. CatalogEmptyState's "did you mean" suggestion chips).
+   */
+  children?: React.ReactNode
+  /**
+   * Fully custom action row — takes over from `primaryAction`/`secondaryAction`
+   * for callers whose funnel doesn't fit the two-button dark/ghost pattern.
+   */
+  actions?: React.ReactNode
 }
 
 export function EmptyState({
@@ -34,6 +59,12 @@ export function EmptyState({
   className,
   page,
   'data-testid': testId,
+  iconClassName,
+  titleClassName,
+  descriptionClassName,
+  decoration,
+  children,
+  actions,
 }: EmptyStateProps) {
   const viewedRef = useRef(false)
 
@@ -77,19 +108,21 @@ export function EmptyState({
     <div
       data-testid={testId}
       className={cn(
-        'flex flex-col items-center text-center',
+        'relative flex flex-col items-center text-center',
         size === 'default' ? 'py-12' : 'py-6',
         className,
       )}
     >
-      <div className={cn(
+      {decoration}
+
+      <div className={iconClassName ?? cn(
         'flex items-center justify-center rounded-2xl bg-surface-tinted',
         size === 'default' ? 'h-12 w-12' : 'h-10 w-10',
       )}>
         {icon}
       </div>
 
-      <p className={cn(
+      <p className={titleClassName ?? cn(
         'font-display font-semibold mt-3',
         size === 'default' ? 'text-base' : 'text-sm',
       )}>
@@ -97,7 +130,7 @@ export function EmptyState({
       </p>
 
       {description && (
-        <p className={cn(
+        <p className={descriptionClassName ?? cn(
           'text-text-secondary mt-1 max-w-xs',
           size === 'default' ? 'text-sm' : 'text-xs',
         )}>
@@ -105,12 +138,14 @@ export function EmptyState({
         </p>
       )}
 
-      {(primaryAction || secondaryAction) && (
+      {children}
+
+      {actions ?? ((primaryAction || secondaryAction) && (
         <div className="flex gap-2 mt-4">
           {primaryAction && renderAction(primaryAction, 'dark')}
           {secondaryAction && renderAction(secondaryAction, 'ghost')}
         </div>
-      )}
+      ))}
     </div>
   )
 }

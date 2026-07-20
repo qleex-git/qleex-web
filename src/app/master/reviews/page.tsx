@@ -51,7 +51,7 @@ export default function MasterReviewsPage() {
             <Star size={28} className="text-primary" />
           </div>
           <p className="font-display text-lg font-semibold text-foreground">Пока нет отзывов</p>
-          <p className="mt-2 text-[14px] text-muted-foreground">Отзывы появятся после завершённых записей</p>
+          <p className="mt-2 text-sm text-muted-foreground">Отзывы появятся после завершённых записей</p>
         </div>
       )}
 
@@ -76,7 +76,7 @@ export default function MasterReviewsPage() {
           </div>
 
           {shownReviews.length === 0 ? (
-            <p className="py-8 text-center text-[14px] text-muted-foreground">Нет отзывов в этом фильтре</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">Нет отзывов в этом фильтре</p>
           ) : (
             <div className="space-y-3">
               {shownReviews.map((review) => <MasterReviewCard key={review.id} review={review} />)}
@@ -94,20 +94,20 @@ function ReviewSummaryHeader({ summary }: { summary: ReviewSummary }) {
     <div data-testid="master-reviews-summary" className="rounded-2xl border border-border-rest bg-card p-4 sm:p-5">
       <div className="flex items-center gap-5">
         <div className="shrink-0 text-center">
-          <p className="font-display text-[34px] font-bold leading-none text-foreground">{avg != null ? avg.toFixed(1) : '—'}</p>
+          <p className="font-display text-4xl font-bold leading-none text-foreground">{avg != null ? avg.toFixed(1) : '—'}</p>
           <div className="mt-1.5 flex justify-center gap-0.5">
             {[1, 2, 3, 4, 5].map((s) => (
               <Star key={s} size={12} className={cn('shrink-0', s <= Math.round(avg ?? 0) ? 'fill-amber-400 text-amber-400' : 'text-border-rest')} />
             ))}
           </div>
-          <p className="mt-1 text-[12px] text-muted-foreground">{summary.totalCount} отз.</p>
+          <p className="mt-1 text-xs text-muted-foreground">{summary.totalCount} отз.</p>
         </div>
         <div className="flex-1 space-y-1">
           {[5, 4, 3, 2, 1].map((star) => {
             const c = summary.distribution.find((d) => d.rating === star)?.count ?? 0
             const pct = summary.totalCount > 0 ? Math.round((c * 100) / summary.totalCount) : 0
             return (
-              <div key={star} className="flex items-center gap-2 text-[11px]">
+              <div key={star} className="flex items-center gap-2 text-xs">
                 <span className="w-2 text-right text-muted-foreground">{star}</span>
                 <Star size={9} className="shrink-0 fill-amber-400 text-amber-400" />
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-tinted">
@@ -120,7 +120,7 @@ function ReviewSummaryHeader({ summary }: { summary: ReviewSummary }) {
         </div>
       </div>
       {summary.replyRate != null && (
-        <p className="mt-3 border-t border-border-rest pt-2.5 text-[12px] text-foreground/60">
+        <p className="mt-3 border-t border-border-rest pt-2.5 text-xs text-foreground/60">
           Вы ответили на {Math.round(summary.replyRate * 100)}% отзывов
         </p>
       )}
@@ -135,7 +135,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors',
+        'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
         active ? 'bg-primary text-white' : 'bg-surface-tinted text-muted-foreground hover:bg-border-rest/40',
       )}

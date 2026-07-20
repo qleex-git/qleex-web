@@ -431,7 +431,7 @@ export function CalendarDayView({
               >
                 <span
                   className={cn(
-                    'absolute -top-2.5 left-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white shadow-sm whitespace-nowrap',
+                    'absolute -top-2.5 left-1 rounded-full px-1.5 py-0.5 text-2xs font-semibold leading-none text-white shadow-sm whitespace-nowrap',
                     candidateConflict ? 'bg-state-error' : 'bg-emerald-600',
                   )}
                 >

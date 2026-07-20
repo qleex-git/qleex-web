@@ -114,7 +114,7 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onApplyToA
               {/* Bulk-apply: copy THIS row's hours to all days / weekdays. Only on
                   enabled rows, and only when the parent wired the handlers. */}
               {day.enabled && onApplyToAll && (
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-14 text-[12px]">
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-14 text-xs">
                   <span className="text-muted-foreground">Скопировать:</span>
                   <button
                     type="button"
@@ -146,7 +146,7 @@ export function ScheduleWeeklyEditor({ schedule, onToggle, onSetTime, onApplyToA
 
       {/* Inline validation hint — explains WHY Save is disabled. */}
       {!validation.valid && (
-        <p data-testid="schedule-validation-error" className="text-[13px] text-state-error">
+        <p data-testid="schedule-validation-error" className="text-sm text-state-error">
           {validation.error}
         </p>
       )}

@@ -112,17 +112,17 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
               )}
             >
               {isInternalNote && (
-                <span className="text-[10px] font-semibold uppercase text-amber-600 mb-1 block">Внутренняя заметка</span>
+                <span className="text-2xs font-semibold uppercase text-amber-600 mb-1 block">Внутренняя заметка</span>
               )}
               {!isAuthor && !isInternalNote && (
-                <Badge variant="outline" className="mb-1 text-[10px]">
+                <Badge variant="outline" className="mb-1 text-2xs">
                   {ROLE_LABEL[reply.authorRole] ?? reply.authorRole}
                   {reply.authorName && ` · ${reply.authorName}`}
                 </Badge>
               )}
               <p className="text-sm whitespace-pre-wrap">{reply.message}</p>
               <p className={cn(
-                'text-[10px] mt-1',
+                'text-2xs mt-1',
                 isAuthor && !isInternalNote ? 'text-primary-foreground/60' : 'text-text-muted',
               )}>
                 {new Date(reply.createdAt).toLocaleString('ru-RU', {

@@ -60,14 +60,14 @@ export function MasterProfileLifecycleSection() {
 
       {!hasDeletionPending && blockedByAdmin && (
         <div data-testid="lifecycle-blocked" className="rounded-2xl border border-state-error/20 bg-state-error/5 p-4">
-          <p className="text-[14px] font-medium text-state-error">Профиль заблокирован администрацией</p>
-          <p className="mt-0.5 text-[12px] text-foreground/60">
+          <p className="text-sm font-medium text-state-error">Профиль заблокирован администрацией</p>
+          <p className="mt-0.5 text-xs text-foreground/60">
             Профиль скрыт из каталога, новые записи недоступны. Снять блокировку может только поддержка —
             самостоятельное возобновление недоступно.
           </p>
           <a
             href={SUPPORT_BLOCKED_MAILTO}
-            className="mt-3 inline-flex items-center rounded-full border border-state-error/30 px-4 py-2 text-[13px] font-medium text-state-error transition-colors hover:bg-state-error/10"
+            className="mt-3 inline-flex items-center rounded-full border border-state-error/30 px-4 py-2 text-sm font-medium text-state-error transition-colors hover:bg-state-error/10"
           >
             Написать в поддержку
           </a>
@@ -77,10 +77,10 @@ export function MasterProfileLifecycleSection() {
       {!hasDeletionPending && !blockedByAdmin && (
         <div className="rounded-2xl border border-border-rest bg-card p-4 flex items-center justify-between">
           <div>
-            <p className="text-[14px] font-medium text-foreground">
+            <p className="text-sm font-medium text-foreground">
               {active ? 'Профиль активен' : 'Профиль приостановлен'}
             </p>
-            <p className="text-[12px] text-foreground/50">
+            <p className="text-xs text-foreground/50">
               {active
                 ? 'Профиль виден в каталоге, слоты доступны для записи'
                 : 'Профиль скрыт из каталога, новые записи недоступны'}
@@ -90,7 +90,7 @@ export function MasterProfileLifecycleSection() {
             data-testid="lifecycle-toggle"
             onClick={() => (active ? deactivate.mutate() : activate.mutate())}
             disabled={deactivate.isPending || activate.isPending}
-            className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-50 ${
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 ${
               active
                 ? 'border border-border-rest text-foreground/60 hover:bg-surface-tinted'
                 : 'bg-primary text-white hover:bg-primary/90'
@@ -104,7 +104,7 @@ export function MasterProfileLifecycleSection() {
       {!hasDeletionPending && (
         <DeleteProfileDialog
           trigger={
-            <button className="flex w-full items-center justify-center gap-2 rounded-xl border border-state-error/20 py-3 text-[13px] font-medium text-state-error/60 transition-colors hover:bg-state-error/5">
+            <button className="flex w-full items-center justify-center gap-2 rounded-xl border border-state-error/20 py-3 text-sm font-medium text-state-error/60 transition-colors hover:bg-state-error/5">
               Удалить профиль мастера
             </button>
           }

@@ -175,7 +175,7 @@ export default function MasterSignupPage() {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-2 text-[11px] text-text-placeholder">
+                    <p className="mt-2 text-xs text-text-placeholder">
                       Регулируется: {form.legalCite}
                     </p>
                   </div>

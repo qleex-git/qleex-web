@@ -52,13 +52,13 @@ export function CalendarDateNav({ date, view, onDateChange }: CalendarDateNavPro
             <div className="text-left">
               {weekday && (
                 <p className={cn(
-                  'text-[11px] font-semibold capitalize leading-none',
+                  'text-xs font-semibold capitalize leading-none',
                   isToday ? 'text-primary' : 'text-text-muted',
                 )}>
                   {isToday ? 'Сегодня' : weekday}
                 </p>
               )}
-              <p className="text-[15px] font-bold text-foreground leading-tight capitalize mt-0.5">
+              <p className="text-base font-bold text-foreground leading-tight capitalize mt-0.5">
                 {label}
               </p>
             </div>
@@ -87,7 +87,7 @@ export function CalendarDateNav({ date, view, onDateChange }: CalendarDateNavPro
       {!isToday && (
         <button
           onClick={() => onDateChange(today ?? new Date())}
-          className="ml-1 rounded-lg bg-primary/8 px-3 py-1.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/15"
+          className="ml-1 rounded-lg bg-primary/8 px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary/15"
         >
           Сегодня
         </button>

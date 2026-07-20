@@ -132,7 +132,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
           <button
             key={p.key}
             onClick={() => handlePreset(p.key)}
-            className={`rounded-full px-3 py-2.5 text-[13px] font-medium transition-colors ${
+            className={`rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${
               preset === p.key
                 ? 'bg-foreground text-background'
                 : 'text-foreground/50 hover:bg-surface-tinted hover:text-foreground'
@@ -150,7 +150,7 @@ export function PeriodSelector({ value, onChange }: PeriodSelectorProps) {
         >
           <ChevronLeft size={16} />
         </button>
-        <span className="text-[13px] font-medium text-foreground/60 capitalize">{value.label}</span>
+        <span className="text-sm font-medium text-foreground/60 capitalize">{value.label}</span>
         <button
           onClick={handleNext}
           disabled={offset >= 0}

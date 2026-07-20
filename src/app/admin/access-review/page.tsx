@@ -58,12 +58,12 @@ export default function AccessReviewPage() {
       />
 
       {isLoading ? (
-        <div className="text-[14px] text-text-muted">Загрузка…</div>
+        <div className="text-sm text-text-muted">Загрузка…</div>
       ) : (rows?.length ?? 0) === 0 ? (
-        <div className="text-[14px] text-text-muted">Нет сотрудников.</div>
+        <div className="text-sm text-text-muted">Нет сотрудников.</div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border-rest">
-          <table className="w-full text-left text-[13px]">
+          <table className="w-full text-left text-sm">
             <thead className="bg-surface-tinted text-text-muted">
               <tr>
                 <th className="px-3 py-2 font-medium">Email</th>

@@ -265,7 +265,7 @@ export default function MasterProfilePage() {
           <CrossDomainLink
             targetCtx="client"
             path={`/masters/${publicSlug}`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-card px-3 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted"
           >
             <ExternalLink size={15} /> Открыть профиль
           </CrossDomainLink>
@@ -326,7 +326,7 @@ export default function MasterProfilePage() {
               <select
                 {...register('city')}
                 className={cn(
-                  'h-11 w-full appearance-none rounded-xl border bg-surface-base pl-4 pr-10 text-[14px] text-foreground outline-none transition-colors',
+                  'h-11 w-full appearance-none rounded-xl border bg-surface-base pl-4 pr-10 text-sm text-foreground outline-none transition-colors',
                   'focus:border-primary focus:ring-2 focus:ring-primary/10',
                   errors.city ? 'border-state-error' : 'border-border-rest',
                 )}
@@ -387,7 +387,7 @@ export default function MasterProfilePage() {
               step={1}
               placeholder="0"
               {...register('serviceRadiusKm', { valueAsNumber: true })}
-              className="w-32 rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-[15px] outline-none focus:border-primary"
+              className="w-32 rounded-xl border border-border-rest bg-card px-3.5 py-2.5 text-base outline-none focus:border-primary"
             />
           </Field>
         </Section>
@@ -399,12 +399,12 @@ export default function MasterProfilePage() {
           <Field label="Специализация" hint="Формируется автоматически из категорий ваших услуг">
             {derivedSpecializations.length > 0 ? (
               <div className="space-y-2">
-                <p className="text-[13px] text-muted-foreground">Клиенты найдут вас по:</p>
+                <p className="text-sm text-muted-foreground">Клиенты найдут вас по:</p>
                 <div className="flex flex-wrap gap-2">
                   {derivedSpecializations.map((opt) => (
                     <span
                       key={opt.key}
-                      className="rounded-full border border-border-rest bg-surface-tinted px-3 py-1.5 text-[13px] text-foreground/70"
+                      className="rounded-full border border-border-rest bg-surface-tinted px-3 py-1.5 text-sm text-foreground/70"
                     >
                       {opt.label}
                     </span>
@@ -412,7 +412,7 @@ export default function MasterProfilePage() {
                 </div>
               </div>
             ) : (
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Добавьте услуги — и клиенты смогут найти вас по специализации.{' '}
                 <Link href="/master/services" className="font-medium text-primary hover:underline">
                   Добавить услуги →
@@ -427,7 +427,7 @@ export default function MasterProfilePage() {
               <select
                 {...register('workingSince', { setValueAs: (v) => (v === '' || v == null ? undefined : Number(v)) })}
                 className={cn(
-                  'h-11 w-full appearance-none rounded-xl border bg-surface-base pl-4 pr-10 text-[14px] text-foreground outline-none transition-colors',
+                  'h-11 w-full appearance-none rounded-xl border bg-surface-base pl-4 pr-10 text-sm text-foreground outline-none transition-colors',
                   'focus:border-primary focus:ring-2 focus:ring-primary/10',
                   errors.workingSince ? 'border-state-error' : 'border-border-rest',
                 )}
@@ -461,7 +461,7 @@ export default function MasterProfilePage() {
             </Field>
             <Field label="VK" error={errors.socialVk?.message}>
               <div className="relative">
-                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-bold text-muted-foreground">VK</div>
+                <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">VK</div>
                 <FormInput {...register('socialVk')} placeholder="username или id" className="pl-10" />
               </div>
             </Field>
@@ -498,7 +498,7 @@ export default function MasterProfilePage() {
                 error={!!errors.cancellationWindowHours}
                 className="pr-20"
               />
-              <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">часов</span>
+              <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">часов</span>
             </div>
           </Field>
 
@@ -512,7 +512,7 @@ export default function MasterProfilePage() {
                   error={!!errors.minAdvanceMinutes}
                   className="pr-16"
                 />
-                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">мин</span>
+                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">мин</span>
               </div>
             </Field>
             <Field label="Макс. горизонт записи" error={errors.maxAdvanceDays?.message} hint="На сколько дней вперёд доступна запись">
@@ -524,7 +524,7 @@ export default function MasterProfilePage() {
                   error={!!errors.maxAdvanceDays}
                   className="pr-18"
                 />
-                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">дней</span>
+                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">дней</span>
               </div>
             </Field>
           </div>
@@ -567,7 +567,7 @@ export default function MasterProfilePage() {
       {showSaveBar && (
         <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-h)+var(--sai-bottom))] z-40 border-t border-border-rest bg-white/95 backdrop-blur-sm md:bottom-0 md:left-[208px]">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
-            <p className="hidden text-[13px] text-muted-foreground sm:block">
+            <p className="hidden text-sm text-muted-foreground sm:block">
               {profile ? 'Есть несохранённые изменения' : 'Заполните профиль и сохраните'}
             </p>
             <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
@@ -576,7 +576,7 @@ export default function MasterProfilePage() {
                   type="button"
                   onClick={() => reset()}
                   disabled={save.isPending}
-                  className="rounded-xl border border-border-rest px-4 py-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
+                  className="rounded-xl border border-border-rest px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
                 >
                   Отменить
                 </button>
@@ -585,7 +585,7 @@ export default function MasterProfilePage() {
                 type="submit"
                 form={FORM_ID}
                 disabled={saveDisabled}
-                className="rounded-xl bg-primary px-6 py-2.5 text-[14px] font-bold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {save.isPending ? 'Сохраняем...' : profile ? 'Сохранить изменения' : 'Создать профиль'}
               </button>

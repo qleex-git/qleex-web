@@ -27,7 +27,7 @@ function addDays(base: Date, n: number): Date {
 }
 
 const chipBase =
-  'rounded-full border px-3.5 py-2 text-[13px] font-medium transition-all duration-200'
+  'rounded-full border px-3.5 py-2 text-sm font-medium transition-all duration-200'
 const chipOn = 'border-border-focus bg-surface-tinted text-primary'
 const chipOff = 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted'
 
@@ -51,7 +51,7 @@ export function CatalogDateFilter({ date, timesOfDay, onDateChange, onTimesOfDay
 
   return (
     <div>
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">
         Когда
       </p>
       <div className="flex flex-wrap gap-2">

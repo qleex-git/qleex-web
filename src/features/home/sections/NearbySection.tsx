@@ -78,9 +78,9 @@ export function NearbySection() {
     <section className="px-4 py-6 sm:px-6">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h2 className="text-[20px] font-bold text-foreground">Рядом с вами</h2>
+          <h2 className="text-xl font-bold text-foreground">Рядом с вами</h2>
           {origin.source === 'home' && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border-rest bg-card px-2 py-0.5 text-[11px] font-medium text-text-muted">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border-rest bg-card px-2 py-0.5 text-xs font-medium text-text-muted">
               <Home size={11} aria-hidden="true" /> От дома
             </span>
           )}
@@ -90,7 +90,7 @@ export function NearbySection() {
           // ?latitude/?longitude (the old ?near param was consumed nowhere, so
           // DISTANCE sort had no origin and degraded to default ordering).
           href={`/masters?sort=DISTANCE&latitude=${origin.lat.toFixed(4)}&longitude=${origin.lng.toFixed(4)}&radiusKm=10`}
-          className="inline-flex items-center gap-0.5 text-[13px] font-medium text-primary"
+          className="inline-flex items-center gap-0.5 text-sm font-medium text-primary"
         >
           Все рядом
           <ChevronRight size={14} />

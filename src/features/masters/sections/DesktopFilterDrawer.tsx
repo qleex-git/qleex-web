@@ -87,8 +87,8 @@ export function DesktopFilterDrawer({
 
           <div className="relative flex items-end justify-between px-10 pb-6 pt-7">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted">Каталог мастеров</p>
-              <h2 className="mt-1 font-display text-[26px] font-semibold leading-none text-foreground">Фильтры</h2>
+              <p className="text-2xs font-bold uppercase tracking-[0.2em] text-text-muted">Каталог мастеров</p>
+              <h2 className="mt-1 font-display text-2xl font-semibold leading-none text-foreground">Фильтры</h2>
             </div>
             <button
               onClick={onClose}
@@ -118,14 +118,14 @@ export function DesktopFilterDrawer({
 
           <div className="relative grid grid-cols-[200px_1fr_240px] gap-8 px-10 py-7">
             <div>
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Сортировка</p>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">Сортировка</p>
               <div className="flex flex-col gap-0.5">
                 {sortOptions.map((opt) => (
                   <button
                     key={opt.value}
                     onClick={() => onFilterChange({ sort: opt.value })}
                     className={cn(
-                      'flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200',
+                      'flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200',
                       currentSort === opt.value
                         ? 'bg-primary text-white'
                         : 'text-text-secondary hover:bg-surface-tinted hover:text-foreground',
@@ -139,7 +139,7 @@ export function DesktopFilterDrawer({
             </div>
 
             <div>
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Категория</p>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">Категория</p>
               <div className="flex flex-wrap gap-2">
                 {CATEGORY_OPTIONS.map((cat) => {
                   const isActive = filters.category === cat.value
@@ -158,10 +158,10 @@ export function DesktopFilterDrawer({
 
             <div className="space-y-5">
               <div>
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Цена</p>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">Цена</p>
                 <div className="flex items-center gap-2">
                   <div className="flex-1">
-                    <label htmlFor="desktop-filter-price-min" className="mb-1 block text-[11px] text-text-muted">
+                    <label htmlFor="desktop-filter-price-min" className="mb-1 block text-xs text-text-muted">
                       от
                       <input
                         id="desktop-filter-price-min"
@@ -169,13 +169,13 @@ export function DesktopFilterDrawer({
                         aria-label="Минимальная цена"
                         value={filters.priceMin ?? ''}
                         onChange={(e) => onFilterChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
-                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
                       />
                     </label>
                   </div>
                   <span className="mt-5 text-text-muted">—</span>
                   <div className="flex-1">
-                    <label htmlFor="desktop-filter-price-max" className="mb-1 block text-[11px] text-text-muted">
+                    <label htmlFor="desktop-filter-price-max" className="mb-1 block text-xs text-text-muted">
                       до
                       <input
                         id="desktop-filter-price-max"
@@ -183,20 +183,20 @@ export function DesktopFilterDrawer({
                         aria-label="Максимальная цена"
                         value={filters.priceMax ?? ''}
                         onChange={(e) => onFilterChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
-                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-[14px] font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
                       />
                     </label>
                   </div>
-                  <span className="mt-5 text-[13px] text-text-muted">₽</span>
+                  <span className="mt-5 text-sm text-text-muted">₽</span>
                 </div>
               </div>
               <div className="border-t border-border-rest pt-4">
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Быстрые фильтры</p>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">Быстрые фильтры</p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => onFilterChange({ minRating: filters.minRating ? undefined : 4 })}
                     className={cn(
-                      'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
+                      'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
                       filters.minRating
                         ? 'border-border-gold bg-surface-gold text-text-gold'
                         : 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
@@ -208,7 +208,7 @@ export function DesktopFilterDrawer({
                   <button
                     onClick={() => onFilterChange({ availableToday: filters.availableToday ? undefined : true })}
                     className={cn(
-                      'rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
+                      'rounded-full border px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
                       filters.availableToday
                         ? 'border-border-focus bg-surface-tinted text-primary'
                         : 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
@@ -220,7 +220,7 @@ export function DesktopFilterDrawer({
                     <button
                       onClick={onNearbyToggle}
                       className={cn(
-                        'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200',
+                        'flex items-center gap-1.5 rounded-full border px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
                         nearbyActive
                           ? 'border-border-focus bg-surface-tinted text-primary'
                           : 'border-border-interactive bg-card text-text-secondary hover:border-border-focus hover:bg-surface-tinted',
@@ -238,14 +238,14 @@ export function DesktopFilterDrawer({
           <div className="flex items-center justify-between border-t px-10 py-5" style={{ borderColor: 'rgba(var(--raw-violet-rgb), 0.06)' }}>
             <button
               onClick={() => { onFilterReset(); onClose() }}
-              className="text-[13px] font-medium text-text-muted transition-colors hover:text-primary hover:underline"
+              className="text-sm font-medium text-text-muted transition-colors hover:text-primary hover:underline"
             >
               Сбросить фильтры
             </button>
             <button
               onClick={onClose}
               className={cn(
-                'group relative overflow-hidden rounded-2xl px-10 py-3.5 text-[15px] font-bold text-white',
+                'group relative overflow-hidden rounded-2xl px-10 py-3.5 text-base font-bold text-white',
                 'transition-all duration-300',
                 'hover:shadow-[0_8px_32px_rgba(var(--raw-violet-rgb),0.35)]',
                 'active:scale-[0.98]',

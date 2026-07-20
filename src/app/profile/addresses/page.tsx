@@ -272,7 +272,7 @@ function AddressRow({
 
 function PrivacyCopy() {
   return (
-    <p className="mt-8 text-[12px] leading-relaxed text-text-muted">
+    <p className="mt-8 text-xs leading-relaxed text-text-muted">
       Сохраняем только сам адрес — без квартиры, подъезда и других деталей.
       Адреса хранятся только в вашем аккаунте, вы можете удалить их в любой момент.
       Мы не передаём их третьим лицам, не показываем мастерам и не используем для рекламы.

@@ -46,7 +46,7 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
           {masters.length > 0 && (
             <Link
               href={`/masters?sort=NEWEST&city=${selectedCitySlug}`}
-              className="hidden md:inline-flex text-[13px] font-medium text-primary hover:underline"
+              className="hidden md:inline-flex text-sm font-medium text-primary hover:underline"
             >
               Все мастера →
             </Link>
@@ -62,7 +62,7 @@ export function NewMastersSection({ masters: mastersProp, mastersLoading: master
         <div className="mt-4 md:hidden text-center">
           <Link
             href={`/masters?sort=NEWEST&city=${selectedCitySlug}`}
-            className="text-[13px] font-medium text-primary hover:underline"
+            className="text-sm font-medium text-primary hover:underline"
           >
             Все мастера →
           </Link>
@@ -97,7 +97,7 @@ function NewMasterCard({ master: m, index: i }: { master: MasterProfileSummary; 
         ) : (
           <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105" style={{ background: MASTER_GRADIENTS[i % MASTER_GRADIENTS.length] }} />
         )}
-        <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">NEW</span>
+        <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-black/30 px-2.5 py-1 text-2xs font-bold text-white/95 backdrop-blur-sm">NEW</span>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
@@ -106,7 +106,7 @@ function NewMasterCard({ master: m, index: i }: { master: MasterProfileSummary; 
             {spec && <p className="mt-0.5 text-xs font-medium text-primary">{spec}</p>}
             <p className="mt-1 text-xs text-text-muted">{m.city}</p>
           </div>
-          <span className="mt-1 shrink-0 text-[11px] italic text-text-placeholder">Недавно на Qleex</span>
+          <span className="mt-1 shrink-0 text-xs italic text-text-placeholder">Недавно на Qleex</span>
         </div>
       </div>
     </Link>

@@ -60,7 +60,7 @@ export default function AdminStaffPage() {
             key={key}
             onClick={() => setTab(key)}
             className={cn(
-              'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-[14px] font-medium',
+              'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium',
               tab === key ? 'bg-card text-foreground shadow-sm' : 'text-text-muted hover:text-foreground',
             )}
           >
@@ -107,7 +107,7 @@ function PendingGrantsSection() {
   if (!grants || grants.length === 0) return null
   return (
     <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
-      <div className="text-[14px] font-medium text-foreground">
+      <div className="text-sm font-medium text-foreground">
         Запросы на повышение — нужно одобрение второго SUPER_ADMIN
       </div>
       {grants.map((g: StaffRoleGrant) => (
@@ -222,9 +222,9 @@ function FieldDialog({ open, onOpenChange, title, description, label, type, plac
           {/* htmlFor/id gives the real screen-reader association; the lint rule is a known false
               positive on the custom <Input> wrapper (rest of the codebase disables it the same way). */}
           {/* eslint-disable-next-line jsx-a11y/label-has-for */}
-          <label htmlFor="field-dialog-input" className="text-[13px] font-medium text-foreground">{label}</label>
+          <label htmlFor="field-dialog-input" className="text-sm font-medium text-foreground">{label}</label>
           <Input id="field-dialog-input" type={type} value={value} placeholder={placeholder} onChange={(e) => setValue(e.target.value)} />
-          {err && <p className="text-[12px] text-state-error">{err}</p>}
+          {err && <p className="text-xs text-state-error">{err}</p>}
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => setValue('')}>Отмена</AlertDialogCancel>
@@ -311,7 +311,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-border-rest p-4">
-        <div className="mb-3 text-[14px] font-medium text-foreground">
+        <div className="mb-3 text-sm font-medium text-foreground">
           Пригласить {role === 'ADMIN' ? 'администратора' : 'саппорта'}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -327,7 +327,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
             <Send size={15} className="mr-1.5" /> Пригласить
           </Button>
         </div>
-        <p className="mt-2 text-[12px] text-text-muted">
+        <p className="mt-2 text-xs text-text-muted">
           На почту придёт ссылка подтверждения и временный пароль (меняется при первом входе).
         </p>
       </div>
@@ -346,9 +346,9 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
       {isError ? (
         <QueryErrorCard onRetry={refetch} />
       ) : isLoading ? (
-        <div className="text-[14px] text-text-muted">Загрузка…</div>
+        <div className="text-sm text-text-muted">Загрузка…</div>
       ) : rows.length === 0 ? (
-        <div className="text-[14px] text-text-muted">{q ? 'Ничего не найдено.' : `Пока нет ${role === 'ADMIN' ? 'администраторов' : 'саппортов'}.`}</div>
+        <div className="text-sm text-text-muted">{q ? 'Ничего не найдено.' : `Пока нет ${role === 'ADMIN' ? 'администраторов' : 'саппортов'}.`}</div>
       ) : (
         <div className="divide-y divide-border-rest rounded-xl border border-border-rest">
           {rows.map((s) => (
@@ -427,13 +427,13 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
     <div className="flex flex-wrap items-center justify-between gap-3 p-3">
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="truncate text-[14px] font-medium text-foreground">{s.name || '—'}</span>
-          <span className="truncate text-[13px] text-text-muted">{s.email}</span>
+          <span className="truncate text-sm font-medium text-foreground">{s.name || '—'}</span>
+          <span className="truncate text-sm text-text-muted">{s.email}</span>
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <UserStatusBadge status={s.status} />
           {s.invitePending && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-700">Не подтверждён</span>
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">Не подтверждён</span>
           )}
         </div>
       </div>
@@ -545,9 +545,9 @@ function AccountsTab({ accountRole: role, actorId }: { accountRole: 'CLIENT' | '
       </div>
 
       {isLoading ? (
-        <div className="text-[14px] text-text-muted">Загрузка…</div>
+        <div className="text-sm text-text-muted">Загрузка…</div>
       ) : rows.length === 0 ? (
-        <div className="text-[14px] text-text-muted">{q ? 'Ничего не найдено на этой странице.' : `Нет ${ROLE_LABEL[role]} на этой странице.`}</div>
+        <div className="text-sm text-text-muted">{q ? 'Ничего не найдено на этой странице.' : `Нет ${ROLE_LABEL[role]} на этой странице.`}</div>
       ) : (
         <div className="divide-y divide-border-rest rounded-xl border border-border-rest">
           {rows.map((u) => (
@@ -571,7 +571,7 @@ function AccountsTab({ accountRole: role, actorId }: { accountRole: 'CLIENT' | '
         <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
           ← Назад
         </Button>
-        <span className="text-[13px] text-text-muted">Стр. {page + 1}</span>
+        <span className="text-sm text-text-muted">Стр. {page + 1}</span>
         <Button variant="outline" size="sm" disabled={allRows.length < ADMIN_PAGE_SIZE} onClick={() => setPage((p) => p + 1)}>
           Вперёд →
         </Button>

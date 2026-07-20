@@ -64,7 +64,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
         </div>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
-        <span className="text-[10px] text-text-muted">
+        <span className="text-2xs text-text-muted">
           {formatRelativeTime(notification.createdAt)}
         </span>
         {isUnread && (

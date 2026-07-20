@@ -27,7 +27,7 @@ export default function ProfileSecurityPage() {
         <Button variant="ghost" size="icon" onClick={() => router.back()} aria-label="Назад" className="shrink-0">
           <ArrowLeft size={18} />
         </Button>
-        <h1 className="font-display text-[20px] font-semibold text-foreground">{isPhoneAuthEnabled() ? 'Email и телефон' : 'Email'}</h1>
+        <h1 className="font-display text-xl font-semibold text-foreground">{isPhoneAuthEnabled() ? 'Email и телефон' : 'Email'}</h1>
       </div>
       <AccountSecuritySections />
     </div>

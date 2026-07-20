@@ -69,7 +69,7 @@ export function TimeBlockSheet({
         {/* Existing blocks for this date */}
         {existingBlocks.length > 0 && (
           <div className="space-y-2">
-            <p className="text-[13px] font-semibold text-foreground">Заблокировано</p>
+            <p className="text-sm font-semibold text-foreground">Заблокировано</p>
             {existingBlocks.map((block) => (
               <div key={block.id} className="flex items-center gap-3 rounded-xl border border-amber-400/30 bg-amber-50/60 px-3 py-2.5">
                 <Clock size={14} className="shrink-0 text-amber-600/70" />
@@ -97,7 +97,7 @@ export function TimeBlockSheet({
         {/* Add new block */}
         <div className="space-y-3">
           {existingBlocks.length > 0 && (
-            <p className="text-[13px] font-semibold text-foreground">Добавить ещё</p>
+            <p className="text-sm font-semibold text-foreground">Добавить ещё</p>
           )}
           {existingBlocks.length === 0 && (
             <p className="text-sm text-muted-foreground">Заблокируйте время, когда вы недоступны</p>
@@ -105,14 +105,14 @@ export function TimeBlockSheet({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               {/* eslint-disable-next-line jsx-a11y/label-has-for -- TimeInput forwards id to native input; rule cannot traverse custom components */}
-              <label htmlFor="time-block-start" className="text-[13px] font-semibold text-foreground block">
+              <label htmlFor="time-block-start" className="text-sm font-semibold text-foreground block">
                 Начало
                 <TimeInput id="time-block-start" value={startTime} onChange={setStartTime} aria-label="Время начала" />
               </label>
             </div>
             <div className="space-y-1.5">
               {/* eslint-disable-next-line jsx-a11y/label-has-for -- TimeInput forwards id to native input; rule cannot traverse custom components */}
-              <label htmlFor="time-block-end" className="text-[13px] font-semibold text-foreground block">
+              <label htmlFor="time-block-end" className="text-sm font-semibold text-foreground block">
                 Конец
                 <TimeInput id="time-block-end" value={endTime} onChange={setEndTime} aria-label="Время окончания" />
               </label>
@@ -120,7 +120,7 @@ export function TimeBlockSheet({
           </div>
           <div className="space-y-1.5">
             {/* eslint-disable-next-line jsx-a11y/label-has-for -- shadcn Input forwards id to native input; rule cannot traverse custom components */}
-            <label htmlFor="time-block-reason" className="text-[13px] font-semibold text-foreground block">
+            <label htmlFor="time-block-reason" className="text-sm font-semibold text-foreground block">
               Причина <span className="text-muted-foreground/60 font-normal">(необязательно)</span>
               <Input
                 id="time-block-reason"

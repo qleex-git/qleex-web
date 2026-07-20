@@ -65,7 +65,7 @@ export function MobileDataCard({
       <div className="flex items-start justify-between gap-2">
         <span className="font-medium text-sm leading-tight truncate">{title}</span>
         {status && (
-          <Badge variant={status.variant} className="shrink-0 text-[10px]">
+          <Badge variant={status.variant} className="shrink-0 text-2xs">
             {status.label}
           </Badge>
         )}

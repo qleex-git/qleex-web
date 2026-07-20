@@ -37,8 +37,8 @@ export default function MasterPayrollPage() {
     return (
       <div className="flex flex-col items-center py-20 text-center">
         <Users size={32} className="mb-3 text-foreground/20" />
-        <p className="text-[16px] font-medium text-foreground/50">Раздел для владельцев салона</p>
-        <p className="mt-1 text-[13px] text-foreground/30">Здесь начисляется ЗП мастерам салона</p>
+        <p className="text-base font-medium text-foreground/50">Раздел для владельцев салона</p>
+        <p className="mt-1 text-sm text-foreground/30">Здесь начисляется ЗП мастерам салона</p>
       </div>
     )
   }
@@ -47,7 +47,7 @@ export default function MasterPayrollPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-[24px] font-bold text-foreground">Команда · ЗП</h1>
+          <h1 className="font-display text-2xl font-bold text-foreground">Команда · ЗП</h1>
           <p className="text-sm text-text-muted">Схемы оплаты и расчётные ведомости по мастерам</p>
         </div>
         <DateRangePicker {...range} />

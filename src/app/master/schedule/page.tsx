@@ -305,7 +305,7 @@ export default function MasterSchedulePage() {
 
   return (
     <div className="space-y-8">
-      <p className="rounded-xl border border-border-rest bg-surface-tinted px-4 py-2.5 text-[13px] text-foreground/70">
+      <p className="rounded-xl border border-border-rest bg-surface-tinted px-4 py-2.5 text-sm text-foreground/70">
         Включите рабочие дни и часы, затем сохраните — так у клиентов откроется запись к вам.
       </p>
 

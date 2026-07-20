@@ -55,7 +55,7 @@ const GLASS = {
 } as const
 
 const INPUT_STYLE = { background: GLASS.inputBg, border: `1px solid ${GLASS.hairline}` }
-const BTN = 'w-full rounded-full py-3.5 text-[15px] font-bold text-white transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed'
+const BTN = 'w-full rounded-full py-3.5 text-base font-bold text-white transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed'
 const BTN_STYLE = { background: 'var(--raw-violet)', boxShadow: '0 4px 20px rgba(var(--raw-violet-rgb), 0.35)' }
 
 /* ── Component ────────────────────────────────────────────────────── */
@@ -424,7 +424,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             onChange={e => handlers.onChange(i, e.target.value)}
             onKeyDown={e => handlers.onKeyDown(i, e)}
             autoFocus={i === 0} // eslint-disable-line jsx-a11y/no-autofocus
-            className="h-14 w-11 rounded-xl text-center text-[20px] font-bold text-white outline-none transition-all focus:ring-2 focus:ring-[var(--raw-violet)]/50"
+            className="h-14 w-11 rounded-xl text-center text-xl font-bold text-white outline-none transition-all focus:ring-2 focus:ring-[var(--raw-violet)]/50"
             style={INPUT_STYLE}
           />
         ))}
@@ -455,12 +455,12 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
               <div className="space-y-6">
                 {/* Logo — wordmark + Master pill UNDER it (matches Admin layout) */}
                 <div className="text-center">
-                  <span className="font-display block text-[30px] font-bold text-white">Qleex</span>
+                  <span className="font-display block text-3xl font-bold text-white">Qleex</span>
                   <div className="mt-2">
-                    <span className="inline-block rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+                    <span className="inline-block rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wider"
                       style={{ background: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)', color: 'var(--raw-dark)' }}>Master</span>
                   </div>
-                  <p className="mt-2 text-[14px] text-white/40">Портал для мастеров красоты</p>
+                  <p className="mt-2 text-sm text-white/40">Портал для мастеров красоты</p>
                 </div>
 
                 {/* Mode tabs — hidden when phone-auth is off (email-only UX) */}
@@ -474,7 +474,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                         key={tab.key}
                         onClick={() => setMode(tab.key)}
                         className={cn(
-                          'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-semibold transition-all',
+                          'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all',
                           mode === tab.key
                             ? 'bg-white/10 text-white shadow-sm'
                             : 'text-white/35 hover:text-white/50',
@@ -491,7 +491,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                 {mode === 'phone' && phoneAuthOn && (
                   <div>
                     {/* eslint-disable-next-line jsx-a11y/label-has-for, jsx-a11y/label-has-associated-control */}
-                    <label className="mb-2 block text-[13px] font-medium text-white/50">Номер телефона</label>
+                    <label className="mb-2 block text-sm font-medium text-white/50">Номер телефона</label>
                     <PhoneInput
                       onChange={setFullPhone}
                       onReady={setPhoneReady}
@@ -506,7 +506,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                 {(mode === 'email' || !phoneAuthOn) && (
                   <div>
                     {/* eslint-disable-next-line jsx-a11y/label-has-for, jsx-a11y/label-has-associated-control */}
-                    <label className="mb-2 block text-[13px] font-medium text-white/50">Email</label>
+                    <label className="mb-2 block text-sm font-medium text-white/50">Email</label>
                     <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={INPUT_STYLE}>
                       <Mail size={16} className="shrink-0 text-white/30" />
                       <input
@@ -515,7 +515,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                         onChange={e => setEmail(e.target.value)}
                         aria-label="Email"
                         placeholder="your@email.com"
-                        className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/20 outline-none"
+                        className="flex-1 bg-transparent text-base text-white placeholder:text-white/20 outline-none"
                         autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                         onKeyDown={e => { if (e.key === 'Enter') handleRequestOtp() }}
                       />
@@ -555,13 +555,13 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                     type="button"
                     onClick={goToMagicLink}
                     disabled={loading}
-                    className="w-full rounded-full border border-white/10 py-3 text-[14px] font-medium text-white/55 transition-colors hover:border-white/20 hover:text-white/75 disabled:opacity-40"
+                    className="w-full rounded-full border border-white/10 py-3 text-sm font-medium text-white/55 transition-colors hover:border-white/20 hover:text-white/75 disabled:opacity-40"
                   >
                     Войти по ссылке на email
                   </button>
                 )}
 
-                <p className="text-center text-[13px] text-white/25">
+                <p className="text-center text-sm text-white/25">
                   Вы клиент?{' '}
                   <Link href="/" className="text-white/40 underline underline-offset-2 hover:text-white/60">Перейти на qleex.com</Link>
                 </p>
@@ -574,12 +574,12 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                 {/* Reset the MAGIC_LINK_REQUEST-bound token: the identifier step mints
                     an EMAIL_OTP_REQUEST token, and a stale action-bound token leaks
                     across steps and would be rejected by the backend action-binding. */}
-                <button onClick={() => { captcha.setVisibleToken(null); setStep('identifier') }} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                <button onClick={() => { captcha.setVisibleToken(null); setStep('identifier') }} className="flex items-center gap-1 text-sm text-white/40 hover:text-white/60">
                   <ChevronLeft size={16} /> Назад
                 </button>
                 <div className="text-center">
-                  <h2 className="font-display text-[20px] font-semibold text-white">Вход по ссылке</h2>
-                  <p className="mt-1.5 text-[14px] text-white/40">Пришлём ссылку для входа в один клик. Код не нужен.</p>
+                  <h2 className="font-display text-xl font-semibold text-white">Вход по ссылке</h2>
+                  <p className="mt-1.5 text-sm text-white/40">Пришлём ссылку для входа в один клик. Код не нужен.</p>
                 </div>
 
                 <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={INPUT_STYLE}>
@@ -591,7 +591,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                     onKeyDown={e => { if (e.key === 'Enter') handleRequestMagicLink() }}
                     aria-label="Email"
                     placeholder="your@email.com"
-                    className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/20 outline-none"
+                    className="flex-1 bg-transparent text-base text-white placeholder:text-white/20 outline-none"
                     autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                   />
                 </div>
@@ -620,20 +620,20 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             {/* ═══ MAGIC-LINK SENT ═══ */}
             {step === 'magic-link-sent' && (
               <div className="space-y-6">
-                <button onClick={() => { captcha.setVisibleToken(null); setStep('identifier') }} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                <button onClick={() => { captcha.setVisibleToken(null); setStep('identifier') }} className="flex items-center gap-1 text-sm text-white/40 hover:text-white/60">
                   <ChevronLeft size={16} /> Назад
                 </button>
                 <div className="flex flex-col items-center gap-4 py-4 text-center">
                   <div className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: 'rgba(var(--raw-violet-rgb), 0.15)' }}>
                     <Mail size={24} className="text-white/70" />
                   </div>
-                  <h2 className="font-display text-[20px] font-semibold text-white">Проверьте почту</h2>
-                  <p className="text-[14px] leading-relaxed text-white/40">
+                  <h2 className="font-display text-xl font-semibold text-white">Проверьте почту</h2>
+                  <p className="text-sm leading-relaxed text-white/40">
                     Мы отправили ссылку для входа на{' '}
                     <span className="font-medium text-white/70">{email}</span>. Откройте письмо
                     и нажмите кнопку — ссылка одноразовая и действует ограниченное время.
                   </p>
-                  <p className="text-[12px] text-white/25">Не пришло? Проверьте «Спам» или запросите ссылку ещё раз.</p>
+                  <p className="text-xs text-white/25">Не пришло? Проверьте «Спам» или запросите ссылку ещё раз.</p>
                 </div>
               </div>
             )}
@@ -641,12 +641,12 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             {/* ═══ OTP ═══ */}
             {step === 'otp' && (
               <div className="space-y-6">
-                <button onClick={handleBack} className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                <button onClick={handleBack} className="flex items-center gap-1 text-sm text-white/40 hover:text-white/60">
                   <ChevronLeft size={16} /> Назад
                 </button>
                 <div className="text-center">
-                  <h2 className="font-display text-[20px] font-semibold text-white">Введите код</h2>
-                  <p className="mt-1.5 text-[14px] text-white/40">
+                  <h2 className="font-display text-xl font-semibold text-white">Введите код</h2>
+                  <p className="mt-1.5 text-sm text-white/40">
                     Отправлен на {mode === 'phone' ? fullPhone : email}
                   </p>
                 </div>
@@ -657,8 +657,8 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
 
                 <div className="text-center">
                   {resendTimer.isActive
-                    ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer.remaining} сек</p>
-                    : <button onClick={handleResend} className="text-[13px] text-white/50 underline underline-offset-2 hover:text-white/70">Отправить заново</button>}
+                    ? <p className="text-sm text-white/30">Отправить заново через {resendTimer.remaining} сек</p>
+                    : <button onClick={handleResend} className="text-sm text-white/50 underline underline-offset-2 hover:text-white/70">Отправить заново</button>}
                 </div>
               </div>
             )}
@@ -667,8 +667,8 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             {step === 'consent' && (
               <div className="space-y-5">
                 <div className="text-center">
-                  <h2 className="font-display text-[20px] font-semibold text-white">Почти готово</h2>
-                  <p className="mt-1.5 text-[14px] text-white/40">Подтвердите согласия и укажите дату рождения</p>
+                  <h2 className="font-display text-xl font-semibold text-white">Почти готово</h2>
+                  <p className="mt-1.5 text-sm text-white/40">Подтвердите согласия и укажите дату рождения</p>
                 </div>
                 {/* Master theme. `.dark` flips the shadcn vars (foreground, primary,
                     border…), but the shared consent cards use the qleex `--q-surface-*`
@@ -713,8 +713,8 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             {step === 'name' && (
               <div className="space-y-6">
                 <div className="text-center">
-                  <h2 className="font-display text-[22px] font-semibold text-white">Как вас зовут?</h2>
-                  <p className="mt-1.5 text-[14px] text-white/40">Это имя увидят ваши клиенты</p>
+                  <h2 className="font-display text-2xl font-semibold text-white">Как вас зовут?</h2>
+                  <p className="mt-1.5 text-sm text-white/40">Это имя увидят ваши клиенты</p>
                 </div>
                 <input
                   type="text"
@@ -723,7 +723,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   onKeyDown={e => { if (e.key === 'Enter') handleSubmitName() }}
                   aria-label="Имя и фамилия"
                   placeholder="Имя и фамилия"
-                  className="w-full rounded-xl px-4 py-3 text-[15px] text-white placeholder:text-white/25 outline-none focus:ring-2 focus:ring-[var(--raw-violet)]/50"
+                  className="w-full rounded-xl px-4 py-3 text-base text-white placeholder:text-white/25 outline-none focus:ring-2 focus:ring-[var(--raw-violet)]/50"
                   style={INPUT_STYLE}
                   autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                 />
@@ -740,8 +740,8 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full" style={{ background: 'rgba(var(--raw-violet-rgb), 0.15)' }}>
                     <Mail size={24} className="text-white/70" />
                   </div>
-                  <h2 className="font-display text-[20px] font-semibold text-white">Укажите email</h2>
-                  <p className="mt-1.5 text-[14px] text-white/40 leading-relaxed">
+                  <h2 className="font-display text-xl font-semibold text-white">Укажите email</h2>
+                  <p className="mt-1.5 text-sm text-white/40 leading-relaxed">
                     Для восстановления доступа, уведомлений<br />и подтверждения записей
                   </p>
                 </div>
@@ -755,7 +755,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                     onKeyDown={e => { if (e.key === 'Enter') handleRequestSetupEmailOtp() }}
                     aria-label="Email"
                     placeholder="your@email.com"
-                    className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/20 outline-none"
+                    className="flex-1 bg-transparent text-base text-white placeholder:text-white/20 outline-none"
                     autoFocus // eslint-disable-line jsx-a11y/no-autofocus
                   />
                 </div>
@@ -764,13 +764,13 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Подтвердить email'}
                 </button>
 
-                <button onClick={skipEmailSetup} className="w-full text-center text-[13px] text-white/30 hover:text-white/50">
+                <button onClick={skipEmailSetup} className="w-full text-center text-sm text-white/30 hover:text-white/50">
                   Пропустить
                 </button>
 
                 <div className="flex items-start gap-2 rounded-xl px-3 py-2.5" style={{ background: 'rgba(251, 191, 36, 0.08)', border: '1px solid rgba(251, 191, 36, 0.15)' }}>
                   <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-400/70" />
-                  <p className="text-[12px] leading-relaxed text-amber-200/50">
+                  <p className="text-xs leading-relaxed text-amber-200/50">
                     Без email вы не сможете восстановить доступ при потере телефона
                   </p>
                 </div>
@@ -781,12 +781,12 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             {step === 'email-otp' && (
               <div className="space-y-6">
                 <button onClick={() => { setStep('email-setup'); setSetupOtpValues(['','','','','','']) }}
-                  className="flex items-center gap-1 text-[13px] text-white/40 hover:text-white/60">
+                  className="flex items-center gap-1 text-sm text-white/40 hover:text-white/60">
                   <ChevronLeft size={16} /> Назад
                 </button>
                 <div className="text-center">
-                  <h2 className="font-display text-[20px] font-semibold text-white">Подтвердите email</h2>
-                  <p className="mt-1.5 text-[14px] text-white/40">Код отправлен на {setupEmail}</p>
+                  <h2 className="font-display text-xl font-semibold text-white">Подтвердите email</h2>
+                  <p className="mt-1.5 text-sm text-white/40">Код отправлен на {setupEmail}</p>
                 </div>
 
                 {renderOtpFields(setupOtpValues, setupOtpRefs, setupOtp)}
@@ -795,7 +795,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
 
                 <div className="text-center">
                   {resendTimer.isActive
-                    ? <p className="text-[13px] text-white/30">Отправить заново через {resendTimer.remaining} сек</p>
+                    ? <p className="text-sm text-white/30">Отправить заново через {resendTimer.remaining} сек</p>
                     : <button onClick={async () => {
                         try {
                           const captchaToken = await captcha.resolveToken()
@@ -807,7 +807,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                           captcha.setVisibleToken(null)
                           toast.error(captchaErrorMessage(err) ?? extractError(err, 'Не удалось отправить'))
                         }
-                      }} className="text-[13px] text-white/50 underline underline-offset-2 hover:text-white/70">
+                      }} className="text-sm text-white/50 underline underline-offset-2 hover:text-white/70">
                         Отправить заново
                       </button>}
                 </div>
@@ -828,12 +828,12 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                       <UserPlus size={28} className="text-white/70" />
                     </div>
                     <div>
-                      <h2 className="font-display text-[18px] font-semibold text-white">Создайте профиль мастера</h2>
-                      <p className="mt-2 text-[14px] text-white/40">Пара шагов — и вас смогут находить и записываться.</p>
+                      <h2 className="font-display text-lg font-semibold text-white">Создайте профиль мастера</h2>
+                      <p className="mt-2 text-sm text-white/40">Пара шагов — и вас смогут находить и записываться.</p>
                     </div>
                     {/* Guided onboarding wizard (chromeless, host-rewrites to /master/onboarding). */}
                     <button onClick={() => router.replace('/onboarding')} className={BTN} style={BTN_STYLE}>Создать профиль</button>
-                    <button onClick={handleLogout} className="flex items-center gap-1.5 text-[13px] text-white/30 hover:text-white/50">
+                    <button onClick={handleLogout} className="flex items-center gap-1.5 text-sm text-white/30 hover:text-white/50">
                       <LogOut size={14} /> Выйти
                     </button>
                   </div>
@@ -844,11 +844,11 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                       <ShieldX size={28} className="text-red-400" />
                     </div>
                     <div>
-                      <h2 className="font-display text-[18px] font-semibold text-white">Доступ запрещён</h2>
-                      <p className="mt-2 text-[14px] text-white/40">Ваш аккаунт не имеет прав мастера.</p>
+                      <h2 className="font-display text-lg font-semibold text-white">Доступ запрещён</h2>
+                      <p className="mt-2 text-sm text-white/40">Ваш аккаунт не имеет прав мастера.</p>
                     </div>
                     <button onClick={handleLogout}
-                      className="flex w-full items-center justify-center gap-2 rounded-full border border-white/10 py-3 text-[14px] font-medium text-white/60 hover:bg-white/5">
+                      className="flex w-full items-center justify-center gap-2 rounded-full border border-white/10 py-3 text-sm font-medium text-white/60 hover:bg-white/5">
                       <LogOut size={16} /> Выйти
                     </button>
                   </div>

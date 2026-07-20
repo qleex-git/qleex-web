@@ -80,10 +80,10 @@ export function MasterModerationAlert() {
 
         <div className="min-w-0 flex-1 space-y-2.5">
           <div>
-            <p className={`font-display text-[16px] font-semibold ${tone.title}`}>
+            <p className={`font-display text-base font-semibold ${tone.title}`}>
               {blocked ? 'Профиль заблокирован' : 'Профиль не прошёл проверку'}
             </p>
-            <p className="mt-0.5 text-[13px] text-foreground/70">
+            <p className="mt-0.5 text-sm text-foreground/70">
               {blocked
                 ? 'Профиль скрыт из каталога — клиенты не могут вас найти и записаться. Уже созданные записи сохранены.'
                 : 'Пока профиль не пройдёт проверку, он не публикуется в каталоге и не виден клиентам.'}
@@ -91,7 +91,7 @@ export function MasterModerationAlert() {
           </div>
 
           {(categoryLabel || note || fixHint) && (
-            <div className="space-y-1 rounded-xl border border-black/[0.06] bg-white/70 p-3 text-[13px]">
+            <div className="space-y-1 rounded-xl border border-black/[0.06] bg-white/70 p-3 text-sm">
               {categoryLabel && (
                 <p className="text-foreground">
                   <span className="text-foreground/50">Причина:</span> <span className="font-medium">{categoryLabel}</span>
@@ -109,18 +109,18 @@ export function MasterModerationAlert() {
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
             <Link
               href={toCtxPath('master', '/profile', ctx)}
-              className="inline-flex items-center gap-1 rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-primary/90"
+              className="inline-flex items-center gap-1 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
             >
               {blocked ? 'Открыть и исправить профиль' : 'Исправить профиль'} <ChevronRight size={14} />
             </Link>
             <a
               href={mailto}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-card px-4 py-2 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-rest bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted"
             >
               <LifeBuoy size={14} /> {blocked ? 'Оспорить решение' : 'Написать в поддержку'}
             </a>
             {!blocked && (
-              <span className="text-[12px] text-foreground/50">После сохранения профиль снова уйдёт на проверку.</span>
+              <span className="text-xs text-foreground/50">После сохранения профиль снова уйдёт на проверку.</span>
             )}
           </div>
         </div>

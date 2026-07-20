@@ -52,7 +52,7 @@ export function ClientCardVisitsTab({ clientId, salonContext }: ClientCardVisits
     return (
       <div data-testid="visits-tab-empty" className="flex flex-col items-center justify-center py-12 text-center">
         <CalendarDays size={36} className="text-foreground/20 mb-3" />
-        <p className="text-[14px] text-foreground/50">Нет визитов</p>
+        <p className="text-sm text-foreground/50">Нет визитов</p>
       </div>
     )
   }
@@ -62,7 +62,7 @@ export function ClientCardVisitsTab({ clientId, salonContext }: ClientCardVisits
   return (
     <div data-testid="visits-tab" className="space-y-2 py-2">
       {/* Summary */}
-      <div className="flex items-center gap-4 px-1 pb-2 text-[12px] text-foreground/40">
+      <div className="flex items-center gap-4 px-1 pb-2 text-xs text-foreground/40">
         <span>{visits.length} {pluralVisits(visits.length)}</span>
         <span>{totalSpend.toLocaleString('ru-RU')} ₽ всего</span>
       </div>
@@ -90,18 +90,18 @@ function VisitRow({ visit }: { visit: ClientVisit }) {
       >
         {/* Date column */}
         <div className="shrink-0 w-14 text-center">
-          <p className="text-[13px] font-semibold text-foreground">
+          <p className="text-sm font-semibold text-foreground">
             {new Date(visit.startsAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
           </p>
-          <p className="text-[11px] text-foreground/40">{formatTime(visit.startsAt)}</p>
+          <p className="text-xs text-foreground/40">{formatTime(visit.startsAt)}</p>
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <p className="text-[13px] font-medium text-foreground truncate">{visit.serviceTitle}</p>
+            <p className="text-sm font-medium text-foreground truncate">{visit.serviceTitle}</p>
             <span className={cn(
-              'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium',
+              'shrink-0 rounded-full px-1.5 py-0.5 text-2xs font-medium',
               visit.status === 'COMPLETED' && 'bg-state-success/10 text-state-success',
               visit.status === 'CANCELLED' && 'bg-state-error/10 text-state-error',
               visit.status === 'NO_SHOW' && 'bg-surface-gold text-text-gold',
@@ -111,9 +111,9 @@ function VisitRow({ visit }: { visit: ClientVisit }) {
             </span>
           </div>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-[12px] text-foreground/50">{visit.priceRubles.toLocaleString('ru-RU')} ₽</span>
+            <span className="text-xs text-foreground/50">{visit.priceRubles.toLocaleString('ru-RU')} ₽</span>
             {visit.salonMasterName && (
-              <span className="inline-flex items-center gap-0.5 text-[11px] text-foreground/40">
+              <span className="inline-flex items-center gap-0.5 text-xs text-foreground/40">
                 <User size={10} /> {visit.salonMasterName}
               </span>
             )}
@@ -132,7 +132,7 @@ function VisitRow({ visit }: { visit: ClientVisit }) {
       {/* Expandable note */}
       {expanded && hasNote && (
         <div className="border-t border-border-rest bg-surface-tinted/20 px-3 py-2.5">
-          <p className="text-[12px] text-foreground/60 whitespace-pre-wrap">{visit.masterNote}</p>
+          <p className="text-xs text-foreground/60 whitespace-pre-wrap">{visit.masterNote}</p>
         </div>
       )}
     </div>

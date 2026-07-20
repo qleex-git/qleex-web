@@ -208,7 +208,7 @@ export function HeroSection({
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
         {/* Headline */}
         <div className="mx-auto max-w-3xl text-center" style={fadeIn(0)}>
-          <h1 className="font-display text-3xl font-semibold leading-[1.15] tracking-[-0.02em] sm:text-5xl lg:text-[64px]">
+          <h1 className="font-display text-3xl font-semibold leading-[1.15] tracking-[-0.02em] sm:text-5xl lg:text-6xl">
             Мгновенная запись<br />к <GradientText>мастерам красоты</GradientText>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:mt-6 sm:text-lg">
@@ -254,17 +254,17 @@ export function HeroSection({
                     />
                   </div>
                   <div className="max-h-60 overflow-y-auto px-2 pb-2">
-                    <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-widest text-text-muted">
+                    <p className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-widest text-text-muted">
                       {searchService ? `Найдено: ${filtered.length}` : 'Популярные услуги'}
                     </p>
                     {filtered.length === 0 && (
-                      <p className="px-3 py-4 text-center text-[13px] text-text-muted">Ничего не найдено</p>
+                      <p className="px-3 py-4 text-center text-sm text-text-muted">Ничего не найдено</p>
                     )}
                     {filtered.map(s => (
                       <button
                         key={s.label}
                         onClick={() => pickService(s.label)}
-                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted active:scale-[0.98]"
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted active:scale-[0.98]"
                       >
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-base">{s.emoji}</span>
                         {s.label}
@@ -319,7 +319,7 @@ export function HeroSection({
                           key={q.label}
                           onClick={() => { setSelDate(q.date); setDateOpen(false) }}
                           className={cn(
-                            'flex-1 rounded-xl py-2 text-[12px] font-semibold transition-colors',
+                            'flex-1 rounded-xl py-2 text-xs font-semibold transition-colors',
                             active ? 'bg-primary text-white' : 'bg-surface-tinted text-foreground hover:bg-border-rest',
                           )}
                         >
@@ -332,12 +332,12 @@ export function HeroSection({
                   <div className="p-3">
                     <div className="mb-2 flex items-center justify-between">
                       <button onClick={prevMonth} className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted hover:bg-surface-tinted text-sm">‹</button>
-                      <span className="text-[13px] font-semibold text-foreground">{calM != null ? MONTHS[calM] : ''} {calY ?? ''}</span>
+                      <span className="text-sm font-semibold text-foreground">{calM != null ? MONTHS[calM] : ''} {calY ?? ''}</span>
                       <button onClick={nextMonth} className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted hover:bg-surface-tinted text-sm">›</button>
                     </div>
                     <div className="grid grid-cols-7 text-center">
                       {DAY_NAMES.map(d => (
-                        <span key={d} className="py-1 text-[10px] font-semibold text-text-muted">{d}</span>
+                        <span key={d} className="py-1 text-2xs font-semibold text-text-muted">{d}</span>
                       ))}
                       {days.map((day, i) => {
                         if (day === null) return <span key={`e${i}`} />
@@ -350,7 +350,7 @@ export function HeroSection({
                             disabled={past}
                             onClick={() => pickDate(day)}
                             className={cn(
-                              'mx-auto flex h-7 w-7 items-center justify-center rounded-full text-[12px] transition-colors',
+                              'mx-auto flex h-7 w-7 items-center justify-center rounded-full text-xs transition-colors',
                               past && 'text-text-placeholder/40 cursor-not-allowed',
                               sel && 'bg-primary text-white font-bold',
                               isToday && !sel && 'bg-primary/10 text-primary font-semibold',
@@ -365,7 +365,7 @@ export function HeroSection({
                   </div>
                   {selDate && (
                     <div className="border-t border-border-rest px-3 py-2">
-                      <button onClick={() => { setSelDate(null) }} className="w-full text-center text-[12px] font-medium text-text-muted hover:text-primary">
+                      <button onClick={() => { setSelDate(null) }} className="w-full text-center text-xs font-medium text-text-muted hover:text-primary">
                         Сбросить
                       </button>
                     </div>

@@ -17,7 +17,7 @@ export function BookingReviewSection({ booking }: BookingReviewSectionProps) {
     <div data-testid="booking-review-section" className="rounded-xl bg-surface-tinted px-3 py-3 space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-text-muted">Ваш отзыв</p>
-        <p className="text-[10px] text-text-muted">{formatDateLong(review.createdAt)}</p>
+        <p className="text-2xs text-text-muted">{formatDateLong(review.createdAt)}</p>
       </div>
 
       <div className="flex items-center gap-0.5">
@@ -38,7 +38,7 @@ export function BookingReviewSection({ booking }: BookingReviewSectionProps) {
 
       {review.masterReply && (
         <div data-testid="review-master-reply" className="rounded-lg bg-surface-base px-3 py-2 border">
-          <p className="text-[10px] font-medium text-text-muted mb-1">Ответ мастера</p>
+          <p className="text-2xs font-medium text-text-muted mb-1">Ответ мастера</p>
           <p className="text-sm">{review.masterReply}</p>
         </div>
       )}

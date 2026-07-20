@@ -68,7 +68,7 @@ function ProfileSkeleton() {
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mt-8 mb-3 px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+    <h2 className="mt-8 mb-3 px-1 text-xs font-semibold uppercase tracking-[0.06em] text-text-muted">
       {children}
     </h2>
   )
@@ -88,8 +88,8 @@ function NavCard({ href, icon: Icon, title, subtitle, onClick }: {
           <Icon size={18} className="text-primary" />
         </div>
         <div>
-          <p className="text-[14px] font-medium text-foreground">{title}</p>
-          <p className="text-[12px] text-text-muted">{subtitle}</p>
+          <p className="text-sm font-medium text-foreground">{title}</p>
+          <p className="text-xs text-text-muted">{subtitle}</p>
         </div>
       </div>
       <ChevronRight size={16} className="text-text-muted" />
@@ -156,17 +156,17 @@ export default function ProfilePage() {
           </AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
-          <p className="font-display text-[20px] font-semibold text-foreground truncate">{displayName}</p>
+          <p className="font-display text-xl font-semibold text-foreground truncate">{displayName}</p>
           {/* Mask identifiers in the hero card too — the security page hardens
               the same over-the-shoulder leak, and a shared device can see this
               hero card without unlocking any sub-page. */}
-          {user.phone && <p className="mt-0.5 text-[13px] text-text-muted">{maskPhone(user.phone)}</p>}
-          {user.email && <p className="text-[13px] text-text-muted truncate">{maskEmail(user.email)}</p>}
-          <span className="mt-2 inline-block rounded-full bg-surface-tinted px-3 py-1 text-[11px] font-medium text-primary">
+          {user.phone && <p className="mt-0.5 text-sm text-text-muted">{maskPhone(user.phone)}</p>}
+          {user.email && <p className="text-sm text-text-muted truncate">{maskEmail(user.email)}</p>}
+          <span className="mt-2 inline-block rounded-full bg-surface-tinted px-3 py-1 text-xs font-medium text-primary">
             {ROLE_LABEL[user.role] ?? user.role}
           </span>
           {user.createdAt && (
-            <p data-testid="member-since" className="mt-1.5 text-[11px] text-text-placeholder">
+            <p data-testid="member-since" className="mt-1.5 text-xs text-text-placeholder">
               Участник с {new Date(user.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}
             </p>
           )}
@@ -271,8 +271,8 @@ export default function ProfilePage() {
                       <Briefcase size={18} className="text-accent" />
                     </div>
                     <div>
-                      <p className="text-[14px] font-medium text-foreground">Стать мастером</p>
-                      <p className="text-[12px] text-text-muted">Создать профиль и принимать клиентов</p>
+                      <p className="text-sm font-medium text-foreground">Стать мастером</p>
+                      <p className="text-xs text-text-muted">Создать профиль и принимать клиентов</p>
                     </div>
                   </div>
                   <ChevronRight size={16} className="text-text-muted" />
@@ -289,7 +289,7 @@ export default function ProfilePage() {
         <LogoutOthersButton />
         <button
           onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-state-error/20 py-3 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-state-error/20 py-3 text-sm font-medium text-state-error transition-colors hover:bg-state-error/5"
         >
           <LogOut size={16} />
           Выйти
@@ -321,7 +321,7 @@ function LogoutOthersButton() {
         data-testid="profile-logout-others"
         disabled={revokeOther.isPending}
         onClick={() => setConfirmOpen(true)}
-        className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-3 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted disabled:opacity-50"
       >
         <LogOut size={16} />
         {revokeOther.isPending ? 'Завершаем…' : `Выйти с других устройств (${otherCount})`}

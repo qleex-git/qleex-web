@@ -63,7 +63,7 @@ export function EmailMissingBanner() {
             type="button"
             onClick={() => setDialogOpen(true)}
             data-testid="email-missing-banner-cta"
-            className="shrink-0 rounded-full bg-primary px-3 py-1 text-[11px] font-semibold text-white transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white transition-transform hover:scale-[1.02] active:scale-[0.98]"
           >
             Добавить
           </button>

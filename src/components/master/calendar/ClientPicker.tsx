@@ -157,7 +157,7 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor, offline 
             />
           </div>
           <div className="max-h-44 space-y-0.5 overflow-y-auto">
-            {query.length < 2 && <p className="px-1 pt-1 text-[11px] text-text-muted">Недавние клиенты</p>}
+            {query.length < 2 && <p className="px-1 pt-1 text-xs text-text-muted">Недавние клиенты</p>}
             {clients.map((c) => (
               <ClientRow
                 key={c.clientId}
@@ -218,7 +218,7 @@ function ModeChip({ active, onClick, icon, children }: { active: boolean; onClic
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-semibold transition-colors',
+        'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors',
         active ? 'bg-primary text-white' : 'bg-surface-tinted text-muted-foreground hover:text-foreground',
       )}
     >
@@ -233,13 +233,13 @@ function ClientRow({ name, avatarUrl, visits, lastServiceTitle, onClick }: { nam
       {avatarUrl ? (
         <Image src={avatarUrl} alt="" width={24} height={24} className="h-6 w-6 rounded-full object-cover" />
       ) : (
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">{(name ?? '?').charAt(0)}</div>
+        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-2xs font-bold text-primary">{(name ?? '?').charAt(0)}</div>
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate">{name ?? 'Клиент'}</span>
-        {lastServiceTitle && <span className="block truncate text-[10px] text-muted-foreground">↻ {lastServiceTitle}</span>}
+        {lastServiceTitle && <span className="block truncate text-2xs text-muted-foreground">↻ {lastServiceTitle}</span>}
       </span>
-      {visits > 0 && <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">{visits} виз.</span>}
+      {visits > 0 && <span className="ml-auto shrink-0 text-2xs text-muted-foreground">{visits} виз.</span>}
     </button>
   )
 }

@@ -27,7 +27,7 @@ export function InstallPromptBanner() {
           <Button
             size="sm"
             onClick={install}
-            className="shrink-0 rounded-full px-3 py-1 h-auto text-[11px] font-semibold"
+            className="shrink-0 rounded-full px-3 py-1 h-auto text-xs font-semibold"
           >
             Установить
           </Button>

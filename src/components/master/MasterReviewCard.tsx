@@ -66,7 +66,7 @@ export function MasterReviewCard({ review }: { review: Review }) {
             <div className="flex items-center gap-2">
               <p className="text-xs font-medium text-primary">Ваш ответ</p>
               {review.masterReplyEditedAt && (
-                <span className="text-[10px] text-foreground/30">изменено</span>
+                <span className="text-2xs text-foreground/30">изменено</span>
               )}
             </div>
             {!editing && (
@@ -94,11 +94,11 @@ export function MasterReviewCard({ review }: { review: Review }) {
               />
               <div className="flex gap-2">
                 <button onClick={handleSaveEdit} disabled={saving || !editText.trim()}
-                  className="flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50">
+                  className="flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">
                   {saving ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
                   Сохранить
                 </button>
-                <button onClick={cancelEdit} className="flex items-center gap-1 rounded-lg border border-border-rest px-3 py-1.5 text-[12px] text-foreground/60">
+                <button onClick={cancelEdit} className="flex items-center gap-1 rounded-lg border border-border-rest px-3 py-1.5 text-xs text-foreground/60">
                   <X size={12} /> Отмена
                 </button>
               </div>
@@ -107,7 +107,7 @@ export function MasterReviewCard({ review }: { review: Review }) {
             <>
               <p className="text-sm text-foreground/70 leading-relaxed">{review.masterReply}</p>
               {review.masterReplyAt && (
-                <p className="text-[10px] text-foreground/30 mt-1">{formatDateLong(review.masterReplyAt)}</p>
+                <p className="text-2xs text-foreground/30 mt-1">{formatDateLong(review.masterReplyAt)}</p>
               )}
             </>
           )}

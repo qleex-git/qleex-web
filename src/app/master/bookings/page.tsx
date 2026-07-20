@@ -75,7 +75,7 @@ function MasterBookingsPageInner() {
               onClick={() => setStatusFilter(s)}
               aria-pressed={statusFilter === s}
               className={cn(
-                'rounded-full px-4 py-2 text-[13px] font-medium transition-all',
+                'rounded-full px-4 py-2 text-sm font-medium transition-all',
                 statusFilter === s
                   ? 'bg-primary text-white'
                   : 'border border-border-rest bg-card text-text-secondary hover:bg-surface-tinted',
@@ -121,11 +121,11 @@ function MasterBookingsPageInner() {
         {/* Desktop table */}
         <div className="hidden md:block rounded-2xl border border-border-rest overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-[13px] min-w-[600px]">
+            <table className="w-full text-sm min-w-[600px]">
               <thead className="bg-surface-tinted">
                 <tr>
                   {['Услуга', 'Дата и время', 'Статус', 'Действия'].map((h) => (
-                    <th key={h} scope="col" className="px-5 py-3 text-left text-[12px] font-medium text-muted-foreground">{h}</th>
+                    <th key={h} scope="col" className="px-5 py-3 text-left text-xs font-medium text-muted-foreground">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -148,7 +148,7 @@ function MasterBookingsPageInner() {
                       {new Date(b.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     </td>
                     <td className="px-5 py-3">
-                      <span data-testid="master-bookings-row-status" className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium', STATUS_COLORS[b.status])}>
+                      <span data-testid="master-bookings-row-status" className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium', STATUS_COLORS[b.status])}>
                         {STATUS_LABELS[b.status]}
                       </span>
                     </td>
@@ -157,25 +157,25 @@ function MasterBookingsPageInner() {
                       <div className="flex gap-1.5" onClick={(e) => e.stopPropagation()}>
                         {b.status === 'PENDING' && (
                           <button data-testid="master-bookings-confirm-btn" onClick={() => confirm.mutate(b.id)} disabled={confirm.isPending && confirm.variables === b.id}
-                            className="rounded-full bg-primary px-3 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50">
+                            className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-primary/90 disabled:opacity-50">
                             Подтвердить
                           </button>
                         )}
                         {b.status === 'CONFIRMED' && (
                           <>
                             <button onClick={() => arrive.mutate(b.id)} disabled={arrive.isPending && arrive.variables === b.id}
-                              className="rounded-full bg-primary px-3 py-1.5 text-[12px] font-medium text-white hover:bg-primary/90 disabled:opacity-50">
+                              className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary/90 disabled:opacity-50">
                               Пришёл
                             </button>
                             <button onClick={() => noShow.mutate(b.id)} disabled={noShow.isPending && noShow.variables === b.id}
-                              className="rounded-full border border-border-rest px-3 py-1.5 text-[12px] font-medium text-text-secondary hover:bg-surface-tinted disabled:opacity-50">
+                              className="rounded-full border border-border-rest px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-tinted disabled:opacity-50">
                               Неявка
                             </button>
                           </>
                         )}
                         {b.status === 'CLIENT_ARRIVED' && (
                           <button onClick={() => complete.mutate(b.id)} disabled={complete.isPending && complete.variables === b.id}
-                            className="rounded-full bg-foreground px-3 py-1.5 text-[12px] font-medium text-background hover:bg-foreground/90 disabled:opacity-50">
+                            className="rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background hover:bg-foreground/90 disabled:opacity-50">
                             Завершить
                           </button>
                         )}
@@ -228,12 +228,12 @@ function BookingMobileCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p data-testid="master-bookings-row-service" className="font-display text-[15px] font-semibold text-foreground truncate">{booking.serviceTitle}</p>
-          <p className="text-[13px] text-muted-foreground">{date}</p>
+          <p data-testid="master-bookings-row-service" className="font-display text-base font-semibold text-foreground truncate">{booking.serviceTitle}</p>
+          <p className="text-sm text-muted-foreground">{date}</p>
         </div>
         <span
           data-testid="master-bookings-row-status"
-          className={cn('shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium', STATUS_COLORS[booking.status])}
+          className={cn('shrink-0 rounded-full px-2.5 py-1 text-xs font-medium', STATUS_COLORS[booking.status])}
         >
           {STATUS_LABELS[booking.status]}
         </span>
@@ -243,25 +243,25 @@ function BookingMobileCard({
         <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
           {booking.status === 'PENDING' && (
             <button data-testid="master-bookings-confirm-btn" onClick={onConfirm} disabled={confirming}
-              className="flex-1 rounded-full bg-primary py-2.5 text-[13px] font-bold text-white hover:bg-primary/90 disabled:opacity-50">
+              className="flex-1 rounded-full bg-primary py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-50">
               Подтвердить
             </button>
           )}
           {booking.status === 'CONFIRMED' && (
             <>
               <button onClick={onArrive} disabled={arriving}
-                className="flex-1 rounded-full bg-primary py-2.5 text-[13px] font-bold text-white hover:bg-primary/90 disabled:opacity-50">
+                className="flex-1 rounded-full bg-primary py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-50">
                 Пришёл
               </button>
               <button onClick={onNoShow} disabled={noShowing}
-                className="flex-1 rounded-full border border-border-rest py-2.5 text-[13px] font-medium text-text-secondary hover:bg-surface-tinted disabled:opacity-50">
+                className="flex-1 rounded-full border border-border-rest py-2.5 text-sm font-medium text-text-secondary hover:bg-surface-tinted disabled:opacity-50">
                 Неявка
               </button>
             </>
           )}
           {booking.status === 'CLIENT_ARRIVED' && (
             <button onClick={onComplete} disabled={completing}
-              className="flex-1 rounded-full bg-foreground py-2.5 text-[13px] font-bold text-background hover:bg-foreground/90 disabled:opacity-50">
+              className="flex-1 rounded-full bg-foreground py-2.5 text-sm font-bold text-background hover:bg-foreground/90 disabled:opacity-50">
               Завершить
             </button>
           )}

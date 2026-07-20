@@ -22,7 +22,7 @@ export default function MasterDashboardPage() {
 
   if (user?.role !== 'MASTER' && user?.role !== 'ADMIN' && user?.role !== 'SUPER_ADMIN') {
     return (
-      <div className="flex items-center justify-center py-20 text-[14px] text-foreground/50">
+      <div className="flex items-center justify-center py-20 text-sm text-foreground/50">
         Доступ только для мастеров
       </div>
     )

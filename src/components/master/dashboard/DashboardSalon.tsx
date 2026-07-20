@@ -75,11 +75,11 @@ export function DashboardSalon() {
         <SalonHeader />
         <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-rest py-12">
           <Users size={32} className="mb-3 text-foreground/20" />
-          <p className="text-[15px] font-medium text-foreground/60">Добавьте мастеров в салон</p>
-          <p className="mt-1 text-[13px] text-foreground/40">Чтобы видеть статистику, нужен хотя бы один мастер</p>
+          <p className="text-base font-medium text-foreground/60">Добавьте мастеров в салон</p>
+          <p className="mt-1 text-sm text-foreground/40">Чтобы видеть статистику, нужен хотя бы один мастер</p>
           <Link
             href="/master/salon"
-            className="mt-4 rounded-full bg-primary px-5 py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90"
+            className="mt-4 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90"
           >
             Перейти к мастерам
           </Link>
@@ -118,24 +118,24 @@ export function DashboardSalon() {
           <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <CalendarDays size={16} className="text-primary" />
-              <p className="text-[13px] font-medium text-foreground/70">Записей</p>
+              <p className="text-sm font-medium text-foreground/70">Записей</p>
             </div>
-            <p className="mt-1.5 font-display text-[26px] font-bold text-foreground">
+            <p className="mt-1.5 font-display text-2xl font-bold text-foreground">
               {stats.totalBookings}
               <DeltaBadge value={stats.deltaBookingsPercent} />
             </p>
-            <p className="text-[13px] text-foreground/50">за период</p>
+            <p className="text-sm text-foreground/50">за период</p>
           </div>
 
           <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <TrendingUp size={16} className="text-accent" />
-              <p className="text-[13px] font-medium text-foreground/70">Выручка</p>
+              <p className="text-sm font-medium text-foreground/70">Выручка</p>
             </div>
-            <p className="mt-1.5 font-display text-[26px] font-bold text-foreground">
+            <p className="mt-1.5 font-display text-2xl font-bold text-foreground">
               {(stats.gmvKopecks / 100).toLocaleString('ru-RU')} ₽
             </p>
-            <p className="text-[13px] text-foreground/50">
+            <p className="text-sm text-foreground/50">
               <DeltaBadge value={stats.deltaGmvPercent} />
             </p>
           </div>
@@ -143,10 +143,10 @@ export function DashboardSalon() {
           <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <TrendingUp size={16} className="text-state-success" />
-              <p className="text-[13px] font-medium text-foreground/70">Завершено</p>
+              <p className="text-sm font-medium text-foreground/70">Завершено</p>
             </div>
-            <p className="mt-1.5 font-display text-[26px] font-bold text-foreground">{stats.completedBookings}</p>
-            <p className="text-[13px] text-foreground/50">
+            <p className="mt-1.5 font-display text-2xl font-bold text-foreground">{stats.completedBookings}</p>
+            <p className="text-sm text-foreground/50">
               {stats.completionRate != null ? `${Math.round(stats.completionRate)}%` : 'мало данных'}
             </p>
           </div>
@@ -154,17 +154,17 @@ export function DashboardSalon() {
           <div className="rounded-2xl border border-border-rest bg-card p-4">
             <div className="flex items-center gap-2">
               <Star size={16} className="text-accent" />
-              <p className="text-[13px] font-medium text-foreground/70">Рейтинг</p>
+              <p className="text-sm font-medium text-foreground/70">Рейтинг</p>
             </div>
             {stats.avgRating != null ? (
               <>
-                <p className="mt-1.5 flex items-center gap-1 font-display text-[26px] font-bold text-foreground">
+                <p className="mt-1.5 flex items-center gap-1 font-display text-2xl font-bold text-foreground">
                   {stats.avgRating.toFixed(1)} <Star size={16} className="fill-accent text-accent" />
                 </p>
-                <p className="text-[13px] text-foreground/50">{stats.reviewCount} отзывов</p>
+                <p className="text-sm text-foreground/50">{stats.reviewCount} отзывов</p>
               </>
             ) : (
-              <p className="mt-2 text-[13px] text-foreground/50">Пока нет отзывов</p>
+              <p className="mt-2 text-sm text-foreground/50">Пока нет отзывов</p>
             )}
           </div>
         </div>
@@ -172,7 +172,7 @@ export function DashboardSalon() {
 
       {/* ═══ SALON HEALTH STRIP ═══ */}
       {stats && (
-        <div className="flex flex-wrap items-center gap-4 px-1 text-[12px] text-foreground/40" data-testid="salon-health-strip">
+        <div className="flex flex-wrap items-center gap-4 px-1 text-xs text-foreground/40" data-testid="salon-health-strip">
           <span className="inline-flex items-center gap-1">
             <Users size={12} /> {stats.activeMasterCount} мастеров
           </span>
@@ -188,16 +188,16 @@ export function DashboardSalon() {
       {/* ═══ MASTER BREAKDOWN — who's producing now; operational, stays above the earnings chart ═══ */}
       {stats && (
         <section>
-          <h2 className="mb-3 font-display text-[18px] font-semibold text-foreground">По мастерам</h2>
+          <h2 className="mb-3 font-display text-lg font-semibold text-foreground">По мастерам</h2>
 
           {/* Top performers */}
           {performers && (
             <div className="mb-3 flex flex-wrap gap-2" data-testid="top-performers">
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent">
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
                 <TrendingUp size={11} /> Выручка: {performers.topRevenue.displayName}
               </span>
               {performers.topRating && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
                   <Star size={11} /> Рейтинг: {performers.topRating.displayName}
                 </span>
               )}
@@ -226,12 +226,12 @@ export function DashboardSalon() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-accent">
                 <TrendingUp size={16} />
               </div>
-              <h2 className="font-display text-[16px] font-semibold text-foreground">Динамика</h2>
+              <h2 className="font-display text-base font-semibold text-foreground">Динамика</h2>
             </div>
             <div className="flex gap-1" data-testid="chart-mode-toggle">
               <button
                 onClick={() => setChartMode('revenue')}
-                className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   chartMode === 'revenue' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'
                 }`}
               >
@@ -239,7 +239,7 @@ export function DashboardSalon() {
               </button>
               <button
                 onClick={() => setChartMode('bookings')}
-                className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   chartMode === 'bookings' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted'
                 }`}
               >
@@ -253,12 +253,12 @@ export function DashboardSalon() {
           {hasNoBookings ? (
             <div className="flex flex-col items-center py-8">
               <CalendarDays size={24} className="mb-2 text-foreground/20" />
-              <p className="text-[14px] text-foreground/50">Нет записей за период</p>
+              <p className="text-sm text-foreground/50">Нет записей за период</p>
               <div className="mt-3 flex gap-2">
-                <Link href="/master/calendar" className="rounded-full border border-border-rest px-3 py-1.5 text-[12px] font-medium text-foreground/60 hover:bg-surface-tinted">
+                <Link href="/master/calendar" className="rounded-full border border-border-rest px-3 py-1.5 text-xs font-medium text-foreground/60 hover:bg-surface-tinted">
                   Календарь
                 </Link>
-                <Link href="/master/services" className="rounded-full border border-border-rest px-3 py-1.5 text-[12px] font-medium text-foreground/60 hover:bg-surface-tinted">
+                <Link href="/master/services" className="rounded-full border border-border-rest px-3 py-1.5 text-xs font-medium text-foreground/60 hover:bg-surface-tinted">
                   Услуги
                 </Link>
               </div>
@@ -277,10 +277,10 @@ function SalonHeader() {
   return (
     <div className="flex items-center justify-between">
       <div>
-        <h1 data-testid="salon-dashboard-heading" className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+        <h1 data-testid="salon-dashboard-heading" className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
           Дашборд салона
         </h1>
-        <p suppressHydrationWarning className="mt-0.5 text-[13px] text-foreground/50">
+        <p suppressHydrationWarning className="mt-0.5 text-sm text-foreground/50">
           {today?.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }) ?? '\u00A0'}
         </p>
       </div>

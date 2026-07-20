@@ -108,7 +108,7 @@ export default function AdminLocationQualityPage() {
         </div>
       )}
       {query.isError && (
-        <div className="rounded-xl border border-state-error/30 bg-state-error/10 p-3 text-[13px] text-state-error">
+        <div className="rounded-xl border border-state-error/30 bg-state-error/10 p-3 text-sm text-state-error">
           Не удалось загрузить данные.
           <button
             type="button"
@@ -120,7 +120,7 @@ export default function AdminLocationQualityPage() {
         </div>
       )}
       {!query.isLoading && !query.isError && rows.length === 0 && (
-        <div className="rounded-xl border border-border-rest bg-card p-6 text-center text-[13px] text-text-muted">
+        <div className="rounded-xl border border-border-rest bg-card p-6 text-center text-sm text-text-muted">
           Нет профилей со score &lt; {threshold}
         </div>
       )}
@@ -152,7 +152,7 @@ function Filters({
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-border-rest bg-card p-3">
-      <label htmlFor="lq-threshold" className="flex flex-col gap-1 text-[12px] text-text-muted">
+      <label htmlFor="lq-threshold" className="flex flex-col gap-1 text-xs text-text-muted">
         Порог
         <input
           id="lq-threshold"
@@ -165,23 +165,23 @@ function Filters({
             const n = Number(e.target.value)
             if (!Number.isNaN(n)) onThresholdChange(Math.min(100, Math.max(0, n)))
           }}
-          className="w-24 rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-[13px]"
+          className="w-24 rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-sm"
         />
       </label>
-      <label htmlFor="lq-kind" className="flex flex-col gap-1 text-[12px] text-text-muted">
+      <label htmlFor="lq-kind" className="flex flex-col gap-1 text-xs text-text-muted">
         Тип
         <select
           id="lq-kind"
           value={kind}
           onChange={(e) => onKindChange(e.target.value as Kind | '')}
-          className="rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-[13px]"
+          className="rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-sm"
         >
           <option value="">Все</option>
           <option value="MASTER">Мастер</option>
           <option value="SALON">Салон</option>
         </select>
       </label>
-      <label htmlFor="lq-city" className="flex flex-col gap-1 text-[12px] text-text-muted">
+      <label htmlFor="lq-city" className="flex flex-col gap-1 text-xs text-text-muted">
         Город
         <input
           id="lq-city"
@@ -190,7 +190,7 @@ function Filters({
           value={city}
           onChange={(e) => onCityChange(e.target.value)}
           placeholder="Moscow"
-          className="rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-[13px]"
+          className="rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-sm"
         />
       </label>
     </div>
@@ -200,7 +200,7 @@ function Filters({
 function TotalsBanner({ data }: { data: PageDto | undefined }) {
   if (!data) return null
   return (
-    <p className="mb-3 text-[12px] text-text-muted">
+    <p className="mb-3 text-xs text-text-muted">
       Показано {data.items.length} из {data.total}
       {data.truncated && ' — увеличьте порог или уточните фильтр, чтобы увидеть больше'}
     </p>
@@ -217,7 +217,7 @@ function RowCard({ row }: { row: RowDto }) {
             <ScoreBadge score={row.score} />
             <span
               className={cn(
-                'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium',
+                'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium',
                 kind === 'MASTER'
                   ? 'border-primary/30 bg-primary/10 text-primary'
                   : 'border-state-info/30 bg-state-info/10 text-state-info',
@@ -227,14 +227,14 @@ function RowCard({ row }: { row: RowDto }) {
             </span>
             <ArrivalReadinessBadge state={arrivalReadiness} compact />
           </div>
-          <p className="mt-1 truncate text-[14px] font-medium text-foreground">{row.name}</p>
-          <p className="truncate text-[12px] text-text-muted">
+          <p className="mt-1 truncate text-sm font-medium text-foreground">{row.name}</p>
+          <p className="truncate text-xs text-text-muted">
             {row.city ?? '—'} · {row.precisionLevel}
           </p>
         </div>
       </div>
 
-      <div className="mt-2 flex flex-wrap gap-1 text-[11px] text-text-muted">
+      <div className="mt-2 flex flex-wrap gap-1 text-xs text-text-muted">
         <MetricPill label="Точность" value={breakdown.precision} max={30} />
         <MetricPill label="Источник" value={breakdown.source} max={15} />
         <MetricPill label="Свежесть" value={breakdown.recency} max={15} />
@@ -244,7 +244,7 @@ function RowCard({ row }: { row: RowDto }) {
       </div>
 
       {suggestions.length > 0 && (
-        <ul className="mt-3 space-y-1 text-[12px]">
+        <ul className="mt-3 space-y-1 text-xs">
           {suggestions.map((s) => (
             <li
               key={s.code}
@@ -252,7 +252,7 @@ function RowCard({ row }: { row: RowDto }) {
             >
               <AlertTriangle size={12} className="mt-0.5 shrink-0 text-state-warning" />
               <span className="flex-1">{s.message}</span>
-              <span className="shrink-0 text-[11px] text-text-muted">+{s.scoreImpact}</span>
+              <span className="shrink-0 text-xs text-text-muted">+{s.scoreImpact}</span>
             </li>
           ))}
         </ul>
@@ -269,7 +269,7 @@ function ScoreBadge({ score }: { score: number }) {
         ? 'bg-state-warning/10 text-state-warning'
         : 'bg-state-error/10 text-state-error'
   return (
-    <span className={cn('inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold', color)}>
+    <span className={cn('inline-flex rounded-full px-2.5 py-1 text-xs font-semibold', color)}>
       {score}
     </span>
   )

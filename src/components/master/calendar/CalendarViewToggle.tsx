@@ -26,7 +26,7 @@ export function CalendarViewToggle({ view, onViewChange, hide3Day }: CalendarVie
             key={value}
             onClick={() => onViewChange(value)}
             className={cn(
-              'rounded-lg px-3.5 py-1.5 text-[12px] font-semibold transition-all',
+              'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all',
               hideOnMobile && 'hidden md:inline-flex',
               view === value
                 ? 'bg-card text-foreground shadow-sm'

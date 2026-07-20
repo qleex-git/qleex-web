@@ -32,7 +32,7 @@ export default function AnalyticsOverviewPage() {
 
       {/* Realtime banner */}
       {realtime && (
-        <div className="flex items-center gap-3 rounded-2xl border border-state-success/30 bg-state-success/5 p-3 text-[14px]">
+        <div className="flex items-center gap-3 rounded-2xl border border-state-success/30 bg-state-success/5 p-3 text-sm">
           <Activity size={16} className="text-state-success animate-pulse" />
           <span className="text-foreground">
             <b>{realtime.activeUsersNow}</b> онлайн сейчас &middot;{' '}

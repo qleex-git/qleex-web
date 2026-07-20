@@ -70,7 +70,7 @@ export default function TeamChatPage() {
           )}
 
           {!isLoading && (!messages || messages.length === 0) && (
-            <p className="text-center text-[13px] text-foreground/40 py-8">Нет сообщений</p>
+            <p className="text-center text-sm text-foreground/40 py-8">Нет сообщений</p>
           )}
 
           {messages?.map((msg: TeamChatMessage) => (
@@ -81,20 +81,20 @@ export default function TeamChatPage() {
                 msg.isQuickAction && !msg.isMine && 'border border-amber-200 bg-amber-50',
               )}>
                 {!msg.isMine && (
-                  <p className={cn('text-[10px] font-medium', msg.isMine ? 'text-white/70' : 'text-foreground/50')}>
+                  <p className={cn('text-2xs font-medium', msg.isMine ? 'text-white/70' : 'text-foreground/50')}>
                     {msg.senderName} · {msg.senderRole === 'OWNER' ? 'Владелец' : 'Мастер'}
                   </p>
                 )}
-                <p className="text-[13px]">{msg.message}</p>
+                <p className="text-sm">{msg.message}</p>
                 {msg.bookingRefLabel && (
                   <span className={cn(
-                    'inline-block rounded-full px-2 py-0.5 text-[10px] font-medium mt-0.5',
+                    'inline-block rounded-full px-2 py-0.5 text-2xs font-medium mt-0.5',
                     msg.isMine ? 'bg-white/20 text-white' : 'bg-foreground/10 text-foreground/60',
                   )}>
                     {msg.bookingRefLabel}
                   </span>
                 )}
-                <p className={cn('text-[11px]', msg.isMine ? 'text-white/50' : 'text-foreground/30')}>
+                <p className={cn('text-xs', msg.isMine ? 'text-white/50' : 'text-foreground/30')}>
                   {new Date(msg.createdAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
@@ -109,7 +109,7 @@ export default function TeamChatPage() {
               key={qa.key}
               onClick={() => handleQuickAction(qa.key, qa.label)}
               disabled={sendMutation.isPending}
-              className="flex shrink-0 items-center gap-1 rounded-full border border-border-rest bg-card px-2.5 py-2 text-[11px] font-medium text-foreground/60 hover:bg-surface-tinted transition-colors disabled:opacity-50"
+              className="flex shrink-0 items-center gap-1 rounded-full border border-border-rest bg-card px-2.5 py-2 text-xs font-medium text-foreground/60 hover:bg-surface-tinted transition-colors disabled:opacity-50"
             >
               <qa.icon size={10} />
               {qa.label}
@@ -125,7 +125,7 @@ export default function TeamChatPage() {
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
             aria-label="Сообщение"
             placeholder="Сообщение..."
-            className="flex-1 rounded-xl border border-border-rest bg-card px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/20"
+            className="flex-1 rounded-xl border border-border-rest bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/20"
           />
           <button
             onClick={handleSend}

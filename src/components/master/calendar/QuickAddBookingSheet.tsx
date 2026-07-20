@@ -195,7 +195,7 @@ export function QuickAddBookingSheet({
             )}
           </label>
           {selectedService && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Длительность: {selectedService.durationMinutes} мин
             </p>
           )}

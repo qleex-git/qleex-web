@@ -63,8 +63,8 @@ export function SavedAddressChip({
         >
           <Icon size={16} className="shrink-0 text-primary" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-medium text-foreground">{text}</p>
-            {address && <p className="truncate text-[12px] text-text-muted">{address}</p>}
+            <p className="truncate text-sm font-medium text-foreground">{text}</p>
+            {address && <p className="truncate text-xs text-text-muted">{address}</p>}
           </div>
         </button>
         {onDelete && (
@@ -86,7 +86,7 @@ export function SavedAddressChip({
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors',
+        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
         selected
           ? 'border-primary bg-primary/10 text-primary'
           : 'border-border-rest bg-card text-foreground hover:bg-surface-tinted',

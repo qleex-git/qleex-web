@@ -55,8 +55,8 @@ export function CalendarBlockPreview({
 
       {/* ── Header: status + time ── */}
       <div className={cn('px-3.5 py-2 flex items-center justify-between', statusMeta.colorClass)}>
-        <span className="text-[11px] font-bold">{statusMeta.label}</span>
-        <span className="text-[11px] font-semibold tabular-nums">{timeStr}–{endStr} · {durationMin} мин</span>
+        <span className="text-xs font-bold">{statusMeta.label}</span>
+        <span className="text-xs font-semibold tabular-nums">{timeStr}–{endStr} · {durationMin} мин</span>
       </div>
 
       {/* ── Client info ── */}
@@ -71,18 +71,18 @@ export function CalendarBlockPreview({
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-bold text-foreground truncate">
+            <p className="text-sm font-bold text-foreground truncate">
               {block.clientName ?? 'Клиент'}
             </p>
             <div className="flex items-center gap-2 mt-0.5">
               {block.clientMaskedPhone && (
-                <span className="flex items-center gap-1 text-[11px] text-text-muted">
+                <span className="flex items-center gap-1 text-xs text-text-muted">
                   <Phone size={10} className="shrink-0" />
                   {block.clientMaskedPhone}
                 </span>
               )}
               {block.clientCompletedBookings != null && block.clientCompletedBookings > 0 && (
-                <span className="text-[11px] text-text-muted">
+                <span className="text-xs text-text-muted">
                   {block.clientCompletedBookings} визит{pluralVisits(block.clientCompletedBookings)}
                 </span>
               )}
@@ -93,31 +93,31 @@ export function CalendarBlockPreview({
         {/* Segment + Risk badges */}
         <div className="flex flex-wrap gap-1.5">
           {segmentCfg && (
-            <span className={cn('inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold', segmentCfg.className)}>
+            <span className={cn('inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-2xs font-semibold', segmentCfg.className)}>
               <segmentCfg.icon size={10} />
               {segmentCfg.label}
             </span>
           )}
           {block.riskLevel === 'HIGH' && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-600">
+            <span className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-2xs font-semibold text-red-600">
               <ShieldAlert size={10} />
               Высокий риск
             </span>
           )}
           {block.riskLevel === 'MEDIUM' && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-600">
+            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-2xs font-semibold text-amber-600">
               <ShieldAlert size={10} />
               Средний риск
             </span>
           )}
           {(block.unreadChatCount ?? 0) > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+            <span className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-2xs font-semibold text-blue-600">
               <MessageCircle size={10} />
               {block.unreadChatCount} сообщ.
             </span>
           )}
           {block.clientAlert && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-600">
+            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-2xs font-semibold text-amber-600">
               <AlertTriangle size={10} />
               Заметка
             </span>
@@ -126,9 +126,9 @@ export function CalendarBlockPreview({
 
         {/* Service + price */}
         <div className="flex items-center justify-between rounded-lg bg-surface-tinted/60 px-2.5 py-2">
-          <span className="text-[12px] font-semibold text-foreground truncate">{block.serviceTitle}</span>
+          <span className="text-xs font-semibold text-foreground truncate">{block.serviceTitle}</span>
           {block.price != null && (
-            <span className="text-[12px] font-bold text-foreground shrink-0 ml-2">
+            <span className="text-xs font-bold text-foreground shrink-0 ml-2">
               {block.price.toLocaleString('ru-RU')} ₽
             </span>
           )}
@@ -137,16 +137,16 @@ export function CalendarBlockPreview({
         {/* Last visit notes preview */}
         {block.lastVisitNotes && (
           <div className="rounded-lg border border-border-rest/60 px-2.5 py-1.5">
-            <p className="text-[10px] font-semibold text-text-muted mb-0.5">Заметка к прошлому визиту</p>
-            <p className="text-[11px] text-text-secondary line-clamp-2">{block.lastVisitNotes}</p>
+            <p className="text-2xs font-semibold text-text-muted mb-0.5">Заметка к прошлому визиту</p>
+            <p className="text-xs text-text-secondary line-clamp-2">{block.lastVisitNotes}</p>
           </div>
         )}
 
         {/* Client note */}
         {block.clientNote && !block.lastVisitNotes && (
           <div className="rounded-lg border border-border-rest/60 px-2.5 py-1.5">
-            <p className="text-[10px] font-semibold text-text-muted mb-0.5">Заметка о клиенте</p>
-            <p className="text-[11px] text-text-secondary line-clamp-2">{block.clientNote}</p>
+            <p className="text-2xs font-semibold text-text-muted mb-0.5">Заметка о клиенте</p>
+            <p className="text-xs text-text-secondary line-clamp-2">{block.clientNote}</p>
           </div>
         )}
       </div>
@@ -168,7 +168,7 @@ export function CalendarBlockPreview({
           )}
           <button
             onClick={onOpenDetail}
-            className="flex-1 rounded-lg bg-surface-tinted px-3 py-1.5 text-[11px] font-semibold text-text-secondary transition-colors hover:bg-surface-tinted/80 hover:text-foreground"
+            className="flex-1 rounded-lg bg-surface-tinted px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-tinted/80 hover:text-foreground"
           >
             Подробнее
           </button>
@@ -180,7 +180,7 @@ export function CalendarBlockPreview({
         <div className="border-t border-border-rest/60 px-2.5 py-2">
           <button
             onClick={onOpenDetail}
-            className="w-full rounded-lg bg-surface-tinted px-3 py-1.5 text-[11px] font-semibold text-text-secondary transition-colors hover:bg-surface-tinted/80 hover:text-foreground"
+            className="w-full rounded-lg bg-surface-tinted px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-tinted/80 hover:text-foreground"
           >
             Подробнее
           </button>
@@ -207,7 +207,7 @@ function QuickActionBtn({
     <button
       onClick={(e) => { e.stopPropagation(); onClick() }}
       className={cn(
-        'flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]',
+        'flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]',
         variant === 'success' && 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
         variant === 'primary' && 'bg-primary/10 text-primary hover:bg-primary/15',
         variant === 'danger' && 'bg-red-50 text-red-600 hover:bg-red-100',

@@ -5,6 +5,7 @@ import { ChevronLeft } from 'lucide-react'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { cn } from '@/lib/utils'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 
 type EmailForm = { email: string }
 
@@ -70,13 +71,12 @@ export function AuthMagicLinkStep({
                 ? 'border-state-error focus:border-state-error'
                 : 'border-border-interactive focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]',
             )}
+            {...fieldErrorProps(!!emailForm.formState.errors.email, 'auth-magic-email-error')}
             {...emailForm.register('email')}
           />
-          {emailForm.formState.errors.email && (
-            <div className="mt-2 text-sm leading-snug text-state-error">
-              {emailForm.formState.errors.email.message}
-            </div>
-          )}
+          <FormError id="auth-magic-email-error" className="mt-2 leading-snug">
+            {emailForm.formState.errors.email?.message}
+          </FormError>
         </form>
 
         <CaptchaWidget

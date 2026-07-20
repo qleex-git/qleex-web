@@ -212,7 +212,7 @@ export function AddressInput({
         onKeyDown={handleKeyDown}
         onFocus={() => suggestions.length > 0 && setOpen(true)}
         className={cn(
-          'h-11 w-full rounded-xl border bg-surface-base pl-4 pr-4 text-[14px] text-foreground outline-none transition-colors',
+          'h-11 w-full rounded-xl border bg-surface-base pl-4 pr-4 text-sm text-foreground outline-none transition-colors',
           'placeholder:text-muted-foreground/50',
           'focus:border-primary focus:ring-2 focus:ring-primary/10',
           error ? 'border-state-error' : 'border-border-rest',
@@ -237,7 +237,7 @@ export function AddressInput({
                 select(s)
               }}
               className={cn(
-                'cursor-pointer px-4 py-2 text-[14px] text-foreground',
+                'cursor-pointer px-4 py-2 text-sm text-foreground',
                 i === highlighted ? 'bg-primary/10' : 'hover:bg-surface-muted',
               )}
             >

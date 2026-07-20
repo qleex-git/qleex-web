@@ -86,7 +86,7 @@ export default function CardsPage() {
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="font-display text-[20px] font-semibold text-foreground">Сохранённые карты</h1>
+        <h1 className="font-display text-xl font-semibold text-foreground">Сохранённые карты</h1>
       </div>
 
       {isLoading ? (

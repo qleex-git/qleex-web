@@ -207,8 +207,8 @@ function TypePicker({ value, onSelect }: { value: ListingType; onSelect: (v: Lis
             )}
           </div>
           <div>
-            <p className="text-[14px] font-semibold text-foreground">{opt.label}</p>
-            <p className="text-[12px] text-text-muted">{opt.description}</p>
+            <p className="text-sm font-semibold text-foreground">{opt.label}</p>
+            <p className="text-xs text-text-muted">{opt.description}</p>
           </div>
         </button>
       ))}

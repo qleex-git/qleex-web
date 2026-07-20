@@ -30,7 +30,7 @@ export function StickyBookingBar({ visible, minPrice, label, disabled, onBook }:
         onClick={onBook}
         disabled={disabled}
         className={cn(
-          'pointer-events-auto w-full max-w-lg rounded-full bg-primary py-4 text-[15px] font-bold text-white',
+          'pointer-events-auto w-full max-w-lg rounded-full bg-primary py-4 text-base font-bold text-white',
           'transition-all duration-300',
           'hover:scale-[1.02] hover:shadow-[var(--shadow-glow-violet)]',
           'active:scale-[0.98]',

@@ -25,15 +25,15 @@ export function CalendarDragOverlay({ activeBlock, heightPx }: CalendarDragOverl
         )}
         style={{ height: `${heightPx}px`, width: '140px' }}
       >
-        <p className="text-[11px] font-semibold leading-tight truncate text-foreground">
+        <p className="text-xs font-semibold leading-tight truncate text-foreground">
           {activeBlock.serviceTitle}
         </p>
         {activeBlock.clientName && (
-          <p className="text-[10px] leading-tight truncate text-foreground/60">
+          <p className="text-2xs leading-tight truncate text-foreground/60">
             {activeBlock.clientName}
           </p>
         )}
-        <p className="text-[10px] leading-tight text-foreground/50">
+        <p className="text-2xs leading-tight text-foreground/50">
           {timeStr}–{endStr}
         </p>
       </div>

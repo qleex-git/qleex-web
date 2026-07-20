@@ -254,9 +254,9 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                 <div key={i} data-testid="step-service-skeleton" className="h-[62px] rounded-xl motion-shimmer" />
               ))
             ) : catalogError ? (
-              <p className="py-8 text-center text-[13px] text-foreground/50">Не удалось загрузить услуги. Попробуйте позже.</p>
+              <p className="py-8 text-center text-sm text-foreground/50">Не удалось загрузить услуги. Попробуйте позже.</p>
             ) : !catalog || catalog.length === 0 ? (
-              <p className="py-8 text-center text-[13px] text-foreground/50">У салона пока нет услуг для записи</p>
+              <p className="py-8 text-center text-sm text-foreground/50">У салона пока нет услуг для записи</p>
             ) : (
               catalog.map(service => (
                 <button
@@ -265,8 +265,8 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                   className="flex w-full items-center justify-between rounded-xl border border-border-rest bg-card p-3 text-left transition-all hover:bg-surface-tinted/30"
                 >
                   <div>
-                    <p className="text-[14px] font-medium text-foreground">{service.name}</p>
-                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-foreground/50">
+                    <p className="text-sm font-medium text-foreground">{service.name}</p>
+                    <div className="flex items-center gap-2 mt-0.5 text-xs text-foreground/50">
                       <span>{service.minPriceKopecks === service.maxPriceKopecks ? `${(service.minPriceKopecks / 100).toLocaleString('ru-RU')} ₽` : `от ${(service.minPriceKopecks / 100).toLocaleString('ru-RU')} ₽`}</span>
                       <span className="flex items-center gap-0.5"><Clock size={9} /> {service.minDurationMinutes} мин</span>
                     </div>
@@ -293,8 +293,8 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                 <User size={18} className="text-primary" />
               </div>
               <div>
-                <p className="text-[14px] font-semibold text-foreground">Любой мастер</p>
-                <p className="text-[11px] text-primary font-medium">Ближайшее время</p>
+                <p className="text-sm font-semibold text-foreground">Любой мастер</p>
+                <p className="text-xs text-primary font-medium">Ближайшее время</p>
               </div>
             </button>
 
@@ -305,7 +305,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                 <div key={i} data-testid="step-master-skeleton" className="h-[68px] rounded-xl motion-shimmer" />
               ))
             ) : mastersError ? (
-              <p className="py-4 text-center text-[13px] text-foreground/50">
+              <p className="py-4 text-center text-sm text-foreground/50">
                 Не удалось загрузить мастеров — «Любой мастер» подберёт ближайшее время.
               </p>
             ) : (
@@ -322,19 +322,19 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                   {m.salonMasterAvatarUrl ? (
                     <Image src={m.salonMasterAvatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
                   ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-tinted text-[12px] font-semibold text-foreground/50">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-tinted text-xs font-semibold text-foreground/50">
                       {m.salonMasterName.charAt(0)}
                     </div>
                   )}
                   <div className="flex-1">
-                    <p className="text-[14px] font-medium text-foreground">{m.salonMasterName}</p>
-                    <div className="flex items-center gap-2 text-[11px] text-foreground/50">
+                    <p className="text-sm font-medium text-foreground">{m.salonMasterName}</p>
+                    <div className="flex items-center gap-2 text-xs text-foreground/50">
                       <span>{(m.priceKopecks / 100).toLocaleString('ru-RU')} ₽</span>
                       <span>{m.durationMinutes} мин</span>
                     </div>
                   </div>
                   {m.onVacation && (
-                    <span className="flex items-center gap-0.5 text-[10px] text-accent">
+                    <span className="flex items-center gap-0.5 text-2xs text-accent">
                       <Palmtree size={10} /> Отпуск
                     </span>
                   )}
@@ -366,19 +366,19 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
               <div className="flex gap-1">
                 <button
                   onClick={() => setSortMode('earliest')}
-                  className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', sortMode === 'earliest' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted')}
+                  className={cn('rounded-full px-3 py-1 text-xs font-medium transition-colors', sortMode === 'earliest' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted')}
                 >
                   Ближайшее
                 </button>
                 <button
                   onClick={() => setSortMode('cheapest')}
-                  className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', sortMode === 'cheapest' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted')}
+                  className={cn('rounded-full px-3 py-1 text-xs font-medium transition-colors', sortMode === 'cheapest' ? 'bg-foreground text-background' : 'text-foreground/50 hover:bg-surface-tinted')}
                 >
                   Дешевле
                 </button>
                 <button
                   onClick={() => setSortMode('recommended')}
-                  className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', sortMode === 'recommended' ? 'bg-primary text-primary-foreground' : 'text-foreground/50 hover:bg-surface-tinted')}
+                  className={cn('rounded-full px-3 py-1 text-xs font-medium transition-colors', sortMode === 'recommended' ? 'bg-primary text-primary-foreground' : 'text-foreground/50 hover:bg-surface-tinted')}
                 >
                   Рекомендуем
                 </button>
@@ -395,8 +395,8 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
             {!slotsLoading && displaySlots.length === 0 && (
               <div className="flex flex-col items-center py-8 text-center">
                 <CalendarDays size={28} className="text-foreground/20 mb-2" />
-                <p className="text-[14px] text-foreground/50">Нет свободных слотов на эту дату</p>
-                <p className="text-[12px] text-foreground/40 mt-1">Попробуйте другую дату или выберите «Любой мастер»</p>
+                <p className="text-sm text-foreground/50">Нет свободных слотов на эту дату</p>
+                <p className="text-xs text-foreground/40 mt-1">Попробуйте другую дату или выберите «Любой мастер»</p>
               </div>
             )}
 
@@ -413,11 +413,11 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
                         : 'border-border-rest',
                     )}
                   >
-                    <p className="text-[14px] font-semibold text-foreground">{formatTime(slot.startsAt)}</p>
-                    <div className="flex items-center gap-1 mt-0.5 text-[10px] text-foreground/50">
+                    <p className="text-sm font-semibold text-foreground">{formatTime(slot.startsAt)}</p>
+                    <div className="flex items-center gap-1 mt-0.5 text-2xs text-foreground/50">
                       {isAnyMaster && <span className="min-w-0 truncate">{slot.salonMasterName}</span>}
                       {slot.reason && (
-                        <span className="text-[11px] font-medium text-primary">{slot.reason}</span>
+                        <span className="text-xs font-medium text-primary">{slot.reason}</span>
                       )}
                       <span className="shrink-0">{(slot.priceKopecks / 100).toLocaleString('ru-RU')} ₽</span>
                     </div>
@@ -433,28 +433,28 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
           <div className="space-y-4" data-testid="step-confirm">
             <div className="rounded-2xl border border-border-rest bg-card p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-[12px] text-foreground/50">Салон</p>
-                <p className="text-[13px] font-medium text-foreground">{salonName}</p>
+                <p className="text-xs text-foreground/50">Салон</p>
+                <p className="text-sm font-medium text-foreground">{salonName}</p>
               </div>
               <div className="flex items-center justify-between">
-                <p className="text-[12px] text-foreground/50">Услуга</p>
-                <p className="text-[13px] font-medium text-foreground">{selectedService?.name}</p>
+                <p className="text-xs text-foreground/50">Услуга</p>
+                <p className="text-sm font-medium text-foreground">{selectedService?.name}</p>
               </div>
               <div className="flex items-center justify-between">
-                <p className="text-[12px] text-foreground/50">Мастер</p>
-                <p className="text-[13px] font-medium text-foreground">{selectedSlot.salonMasterName}</p>
+                <p className="text-xs text-foreground/50">Мастер</p>
+                <p className="text-sm font-medium text-foreground">{selectedSlot.salonMasterName}</p>
               </div>
               <div className="flex items-center justify-between">
-                <p className="text-[12px] text-foreground/50">Дата и время</p>
-                <p className="text-[13px] font-medium text-foreground">{formatDate(selectedSlot.startsAt)}, {formatTime(selectedSlot.startsAt)}</p>
+                <p className="text-xs text-foreground/50">Дата и время</p>
+                <p className="text-sm font-medium text-foreground">{formatDate(selectedSlot.startsAt)}, {formatTime(selectedSlot.startsAt)}</p>
               </div>
               <div className="flex items-center justify-between">
-                <p className="text-[12px] text-foreground/50">Длительность</p>
-                <p className="text-[13px] font-medium text-foreground">{selectedSlot.durationMinutes} мин</p>
+                <p className="text-xs text-foreground/50">Длительность</p>
+                <p className="text-sm font-medium text-foreground">{selectedSlot.durationMinutes} мин</p>
               </div>
               <div className="border-t border-border-rest pt-3 flex items-center justify-between">
-                <p className="text-[14px] font-semibold text-foreground">Стоимость</p>
-                <p className="text-[18px] font-bold text-foreground">{(selectedSlot.priceKopecks / 100).toLocaleString('ru-RU')} ₽</p>
+                <p className="text-sm font-semibold text-foreground">Стоимость</p>
+                <p className="text-lg font-bold text-foreground">{(selectedSlot.priceKopecks / 100).toLocaleString('ru-RU')} ₽</p>
               </div>
             </div>
 
@@ -464,7 +464,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
             <button
               onClick={commit}
               disabled={createBooking.isPending}
-              className="w-full rounded-full bg-primary py-3 text-[15px] font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50"
+              className="w-full rounded-full bg-primary py-3 text-base font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50"
             >
               {createBooking.isPending ? 'Создание...' : 'Подтвердить запись'}
             </button>

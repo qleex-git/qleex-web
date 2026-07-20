@@ -148,7 +148,7 @@ export default function MasterServicesPage() {
         description={`${services.length} услуг`}
         actions={
           <button data-testid="master-services-add-btn" onClick={openAdd}
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-[13px] font-bold text-white transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]">
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98]">
             <Plus size={16} /> Добавить
           </button>
         }
@@ -158,7 +158,7 @@ export default function MasterServicesPage() {
       {showForm && (
         <div data-testid="master-services-form" className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-[16px] font-semibold text-foreground">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
+            <h2 className="font-display text-base font-semibold text-foreground">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
             <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <X size={18} />
             </button>
@@ -174,26 +174,26 @@ export default function MasterServicesPage() {
             </Field>
             <Field label="Описание" error={errors.description?.message}>
               <FormTextarea data-testid="master-services-description-input" {...register('description')} placeholder="Подробнее об услуге" rows={2} maxLength={500} />
-              <p className="text-[11px] text-muted-foreground text-right">{(watch('description') ?? '').length}/500</p>
+              <p className="text-xs text-muted-foreground text-right">{(watch('description') ?? '').length}/500</p>
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Цена" error={errors.price?.message} required>
                 <div className="relative">
                   <FormInput data-testid="master-services-price-input" {...register('price', { valueAsNumber: true })} type="number" inputMode="numeric" digitsOnly min={0} placeholder="1500" error={!!errors.price} className="pr-14" />
-                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">₽</span>
+                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₽</span>
                 </div>
               </Field>
               <Field label="Длительность" error={errors.durationMinutes?.message} required>
                 <div className="relative">
                   <FormInput data-testid="master-services-duration-input" {...register('durationMinutes', { valueAsNumber: true })} type="number" inputMode="numeric" digitsOnly min={5} placeholder="60" error={!!errors.durationMinutes} className="pr-16" />
-                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">мин</span>
+                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">мин</span>
                 </div>
               </Field>
             </div>
             <ToggleRow label="Автоподтверждение" description="Записи будут подтверждены автоматически" checked={!!watch('autoConfirm')} onChange={(v) => setValue('autoConfirm', v, { shouldValidate: true })} />
             <Field label="Рекомендации после визита" error={errors.aftercareText?.message} hint="Клиент получит сообщение через 30 мин после завершения">
               <FormTextarea {...register('aftercareText')} placeholder="Инструкции для клиента после визита" rows={3} maxLength={1000} />
-              <p className="text-[11px] text-muted-foreground text-right">{(watch('aftercareText') ?? '').length}/1000</p>
+              <p className="text-xs text-muted-foreground text-right">{(watch('aftercareText') ?? '').length}/1000</p>
             </Field>
             {/* Variants — only for existing services. Derive from the live cache, not the `editing`
                 snapshot taken at open-time, so create/update/delete reflect immediately. */}
@@ -203,11 +203,11 @@ export default function MasterServicesPage() {
 
             <div className="flex gap-2 pt-1">
               <button data-testid="master-services-save-btn" type="submit" disabled={save.isPending}
-                className="flex-1 rounded-full bg-primary py-2.5 text-[14px] font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50">
+                className="flex-1 rounded-full bg-primary py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90 disabled:opacity-50">
                 {save.isPending ? 'Сохраняем...' : 'Сохранить'}
               </button>
               <button type="button" onClick={closeForm}
-                className="rounded-full border border-border-rest px-5 py-2.5 text-[14px] font-medium text-text-secondary transition-colors hover:bg-surface-tinted">
+                className="rounded-full border border-border-rest px-5 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted">
                 Отмена
               </button>
             </div>
@@ -274,18 +274,18 @@ function SortableServiceCard({ s, slug, onEdit, onDelete, isDeleting, showHandle
       )}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p data-testid="master-service-title" className="font-display text-[14px] font-semibold text-foreground truncate">{s.title}</p>
+          <p data-testid="master-service-title" className="font-display text-sm font-semibold text-foreground truncate">{s.title}</p>
           {isServiceCategory(s.category) && (
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-surface-tinted px-2 py-0.5 text-[10px] font-medium text-foreground/60">
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-surface-tinted px-2 py-0.5 text-2xs font-medium text-foreground/60">
               <CategoryIcon category={s.category} className="!w-3 !h-3" />
               {CATEGORY_OPTIONS.find(c => c.value === s.category)?.label}
             </span>
           )}
         </div>
-        {s.description && <p className="mt-0.5 text-[12px] text-foreground/50 line-clamp-2">{s.description}</p>}
+        {s.description && <p className="mt-0.5 text-xs text-foreground/50 line-clamp-2">{s.description}</p>}
         <div className="mt-1 flex items-center gap-3">
-          <span className="flex items-center gap-1 text-[12px] text-foreground/50"><Clock size={11} /> {s.durationMinutes} мин</span>
-          {s.price > 0 && <span className="flex items-center gap-1 text-[13px] font-semibold text-primary"><BadgeRussianRuble size={12} /> {s.price} ₽</span>}
+          <span className="flex items-center gap-1 text-xs text-foreground/50"><Clock size={11} /> {s.durationMinutes} мин</span>
+          {s.price > 0 && <span className="flex items-center gap-1 text-sm font-semibold text-primary"><BadgeRussianRuble size={12} /> {s.price} ₽</span>}
         </div>
       </div>
       <div className="flex gap-1 shrink-0">
@@ -315,7 +315,7 @@ function CategoryDropdown({ value, onChange }: { value?: ServiceCategory; onChan
         <button
           type="button"
           className={cn(
-            'flex h-11 w-full items-center gap-2.5 rounded-xl border bg-surface-base px-3 text-[14px] transition-colors',
+            'flex h-11 w-full items-center gap-2.5 rounded-xl border bg-surface-base px-3 text-sm transition-colors',
             'hover:border-border-focus',
             open ? 'border-primary ring-2 ring-primary/10' : 'border-border-rest',
           )}
@@ -340,7 +340,7 @@ function CategoryDropdown({ value, onChange }: { value?: ServiceCategory; onChan
             type="button"
             onClick={() => { onChange(c.value); setOpen(false) }}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[14px] transition-colors',
+              'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
               value === c.value
                 ? 'bg-primary/10 text-primary font-medium'
                 : 'text-foreground hover:bg-surface-tinted',
@@ -354,7 +354,7 @@ function CategoryDropdown({ value, onChange }: { value?: ServiceCategory; onChan
           <button
             type="button"
             onClick={() => { onChange(undefined); setOpen(false) }}
-            className="flex w-full items-center justify-center rounded-lg px-3 py-2 text-[12px] text-foreground/40 transition-colors hover:text-foreground/60"
+            className="flex w-full items-center justify-center rounded-lg px-3 py-2 text-xs text-foreground/40 transition-colors hover:text-foreground/60"
           >
             Сбросить
           </button>
@@ -400,24 +400,24 @@ function VariantsSection({ serviceId, variants }: { serviceId: string; variants:
   return (
     <div className="border-t border-border-rest pt-4 space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-semibold text-foreground">Варианты</p>
+        <p className="text-sm font-semibold text-foreground">Варианты</p>
         {!adding && !editingId && (
-          <button type="button" onClick={startAdd} className="text-[12px] font-medium text-primary hover:underline">
+          <button type="button" onClick={startAdd} className="text-xs font-medium text-primary hover:underline">
             + Добавить
           </button>
         )}
       </div>
 
       {variants.length === 0 && !adding && (
-        <p className="text-[12px] text-foreground/40">Варианты позволяют предложить разные опции (например: Классический / VIP)</p>
+        <p className="text-xs text-foreground/40">Варианты позволяют предложить разные опции (например: Классический / VIP)</p>
       )}
 
       {/* List */}
       {variants.map(v => (
         <div key={v.id} className={cn('flex items-center justify-between rounded-xl border border-border-rest px-3 py-2.5', editingId === v.id && 'hidden')}>
           <div>
-            <p className="text-[13px] font-medium text-foreground">{v.name}</p>
-            <p className="text-[11px] text-foreground/50">{v.price} ₽ · {v.durationMinutes} мин</p>
+            <p className="text-sm font-medium text-foreground">{v.name}</p>
+            <p className="text-xs text-foreground/50">{v.price} ₽ · {v.durationMinutes} мин</p>
           </div>
           <div className="flex gap-1">
             <button type="button" onClick={() => startEdit(v)} aria-label="Редактировать вариант" className="flex size-11 items-center justify-center rounded-lg text-foreground/40 hover:bg-surface-tinted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -438,19 +438,19 @@ function VariantsSection({ serviceId, variants }: { serviceId: string; variants:
           <div className="grid grid-cols-2 gap-2">
             <div className="relative">
               <FormInput type="number" digitsOnly value={price} onChange={e => setPrice(e.target.value)} placeholder="1500" min={1} className="pr-12" />
-              <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">₽</span>
+              <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">₽</span>
             </div>
             <div className="relative">
               <FormInput type="number" digitsOnly value={duration} onChange={e => setDuration(e.target.value)} placeholder="60" min={5} className="pr-14" />
-              <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">мин</span>
+              <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">мин</span>
             </div>
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={handleSave} disabled={create.isPending || update.isPending}
-              className="flex-1 rounded-lg bg-primary py-2 text-[13px] font-bold text-white disabled:opacity-50">
+              className="flex-1 rounded-lg bg-primary py-2 text-sm font-bold text-white disabled:opacity-50">
               {editingId ? 'Сохранить' : 'Добавить'}
             </button>
-            <button type="button" onClick={cancel} className="rounded-lg border border-border-rest px-4 py-2 text-[13px] text-foreground/60">
+            <button type="button" onClick={cancel} className="rounded-lg border border-border-rest px-4 py-2 text-sm text-foreground/60">
               Отмена
             </button>
           </div>

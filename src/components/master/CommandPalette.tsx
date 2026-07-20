@@ -143,13 +143,13 @@ export function CommandPalette() {
             onKeyDown={onInputKeyDown}
             placeholder="Куда перейти?"
             aria-label="Поиск по разделам"
-            className="h-12 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-12 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
           />
         </div>
 
         <div ref={listRef} className="max-h-[min(60svh,22rem)] overflow-y-auto p-1.5" role="listbox" aria-label="Разделы">
           {filtered.length === 0 ? (
-            <p className="px-3 py-6 text-center text-[13px] text-muted-foreground">Ничего не найдено</p>
+            <p className="px-3 py-6 text-center text-sm text-muted-foreground">Ничего не найдено</p>
           ) : (
             filtered.map((cmd, i) => {
               const Icon = cmd.icon
@@ -164,7 +164,7 @@ export function CommandPalette() {
                   onMouseMove={() => setActiveIndex(i)}
                   onClick={() => run(cmd)}
                   className={cn(
-                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] transition-colors',
+                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors',
                     active ? 'bg-primary text-white' : 'text-foreground hover:bg-surface-tinted',
                   )}
                 >
@@ -177,7 +177,7 @@ export function CommandPalette() {
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-rest px-4 py-2 text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-end gap-3 border-t border-rest px-4 py-2 text-xs text-muted-foreground">
           <span>↑↓ выбрать</span>
           <span>↵ открыть</span>
           <span>esc закрыть</span>

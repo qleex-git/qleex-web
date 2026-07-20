@@ -23,9 +23,9 @@ export default function MasterTicketDetailPage() {
   if (!detail) {
     return (
       <div className="py-16 text-center">
-        <p className="text-[15px] font-medium text-foreground">Обращение не найдено</p>
-        <p className="mt-1 text-[13px] text-muted-foreground">Возможно, оно было удалено или ссылка устарела.</p>
-        <button onClick={() => router.back()} className="mt-4 text-[13px] font-medium text-primary hover:underline">← Назад</button>
+        <p className="text-base font-medium text-foreground">Обращение не найдено</p>
+        <p className="mt-1 text-sm text-muted-foreground">Возможно, оно было удалено или ссылка устарела.</p>
+        <button onClick={() => router.back()} className="mt-4 text-sm font-medium text-primary hover:underline">← Назад</button>
       </div>
     )
   }

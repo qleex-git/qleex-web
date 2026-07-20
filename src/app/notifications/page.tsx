@@ -108,12 +108,12 @@ export default function NotificationsPage() {
             <p className="font-display text-lg font-semibold text-foreground">
               Нет уведомлений
             </p>
-            <p className="mt-2 max-w-xs text-[14px] text-text-muted">
+            <p className="mt-2 max-w-xs text-sm text-text-muted">
               Когда появятся обновления по записям и поддержке, они будут здесь
             </p>
             <button
               onClick={() => router.push('/masters')}
-              className="mt-6 rounded-full border border-border-interactive px-6 py-2.5 text-[14px] font-medium text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted"
+              className="mt-6 rounded-full border border-border-interactive px-6 py-2.5 text-sm font-medium text-text-secondary transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted"
             >
               Найти мастера
             </button>
@@ -126,13 +126,13 @@ export default function NotificationsPage() {
           return (
             <>
               <div className="flex items-center justify-between">
-                <h1 className="font-display text-[24px] font-semibold text-foreground sm:text-[28px]">
+                <h1 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
                   Уведомления
                 </h1>
                 {hasUnread && (
                   <button
                     onClick={() => markRead(undefined)}
-                    className="min-h-[var(--tap)] text-[13px] font-medium text-primary transition-colors hover:text-primary/80"
+                    className="min-h-[var(--tap)] text-sm font-medium text-primary transition-colors hover:text-primary/80"
                   >
                     Прочитать все
                   </button>
@@ -142,7 +142,7 @@ export default function NotificationsPage() {
               <div className="mt-6 space-y-6">
                 {groups.map((group) => (
                   <div key={group.label}>
-                    <p className="mb-2 px-1 text-[12px] font-medium uppercase tracking-wider text-text-muted">
+                    <p className="mb-2 px-1 text-xs font-medium uppercase tracking-wider text-text-muted">
                       {group.label}
                     </p>
                     <div className="space-y-1">

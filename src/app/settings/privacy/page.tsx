@@ -42,17 +42,17 @@ export default function PrivacySettingsPage() {
       {/* Back link */}
       <Link
         href="/profile"
-        className="-ml-2 inline-flex min-h-[var(--tap)] items-center gap-2 rounded-lg px-2 text-[14px] text-text-muted transition-colors hover:text-foreground"
+        className="-ml-2 inline-flex min-h-[var(--tap)] items-center gap-2 rounded-lg px-2 text-sm text-text-muted transition-colors hover:text-foreground"
       >
         <ArrowLeft size={16} />
         К профилю
       </Link>
 
       <header className="mt-4">
-        <h1 className="font-display text-[26px] font-semibold text-foreground">
+        <h1 className="font-display text-2xl font-semibold text-foreground">
           Конфиденциальность и данные
         </h1>
-        <p className="mt-2 text-[14px] text-text-muted">
+        <p className="mt-2 text-sm text-text-muted">
           Управление персональными данными в соответствии с 152-ФЗ.
         </p>
       </header>
@@ -72,10 +72,10 @@ export default function PrivacySettingsPage() {
             <Download size={18} className="text-primary" />
           </div>
           <div className="flex-1">
-            <h2 className="text-[16px] font-semibold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Скачать мои данные
             </h2>
-            <p className="mt-1 text-[13px] text-text-muted">
+            <p className="mt-1 text-sm text-text-muted">
               ZIP-архив со всеми вашими данными: профиль, бронирования, отзывы,
               платежи, аудит-лог. Доступен раз в сутки, ссылка живёт 24&nbsp;часа.
             </p>
@@ -96,10 +96,10 @@ export default function PrivacySettingsPage() {
             <Trash2 size={18} className="text-state-error" />
           </div>
           <div className="flex-1">
-            <h2 className="text-[16px] font-semibold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Удалить аккаунт
             </h2>
-            <p className="mt-1 text-[13px] text-text-muted">
+            <p className="mt-1 text-sm text-text-muted">
               Аккаунт переходит в режим soft-delete на 30&nbsp;дней — за это время
               можно восстановить вход. После — все персональные данные
               анонимизируются необратимо. Финансовая отчётность сохраняется по
@@ -111,7 +111,7 @@ export default function PrivacySettingsPage() {
                   trigger={
                     <button
                       data-testid="settings-delete-account-trigger"
-                      className="flex items-center gap-2 rounded-full border border-state-error/20 px-5 py-2.5 text-[14px] font-medium text-state-error transition-colors hover:bg-state-error/5"
+                      className="flex items-center gap-2 rounded-full border border-state-error/20 px-5 py-2.5 text-sm font-medium text-state-error transition-colors hover:bg-state-error/5"
                     >
                       <Trash2 size={16} />
                       Удалить аккаунт
@@ -141,17 +141,17 @@ export default function PrivacySettingsPage() {
             <Cookie size={18} className="text-primary" />
           </div>
           <div className="flex-1">
-            <h2 className="text-[16px] font-semibold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Cookie и аналитика
             </h2>
-            <p className="mt-1 text-[13px] text-text-muted">
+            <p className="mt-1 text-sm text-text-muted">
               Управление согласием на категории cookie. Изменения вступают
               в силу сразу — аналитические и маркетинговые трекеры
               отключаются/включаются без перезагрузки страницы.
             </p>
             <dl
               data-testid="privacy-cookies-status"
-              className="mt-3 grid grid-cols-2 gap-2 text-[13px]"
+              className="mt-3 grid grid-cols-2 gap-2 text-sm"
             >
               <dt className="text-text-muted">Необходимые</dt>
               <dd className="font-medium text-foreground">всегда вкл.</dd>
@@ -184,12 +184,12 @@ export default function PrivacySettingsPage() {
                 type="button"
                 data-testid="privacy-cookies-manage-btn"
                 onClick={openPreferences}
-                className="rounded-full border border-border-rest px-5 py-2.5 text-[14px] font-medium text-foreground transition-colors hover:bg-surface-tinted"
+                className="rounded-full border border-border-rest px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-tinted"
               >
                 Изменить настройки
               </button>
             </div>
-            <p className="mt-3 text-[12px] text-text-muted">
+            <p className="mt-3 text-xs text-text-muted">
               Подробности — в&nbsp;
               <Link href="/legal/cookies" className="text-primary hover:underline">
                 политике cookie
@@ -210,17 +210,17 @@ export default function PrivacySettingsPage() {
             <Shield size={18} className="text-primary" />
           </div>
           <div className="flex-1">
-            <h2 className="text-[16px] font-semibold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Какие данные мы храним
             </h2>
-            <ul className="mt-2 space-y-1.5 text-[13px] text-text-muted">
+            <ul className="mt-2 space-y-1.5 text-sm text-text-muted">
               <li>· Контакты: телефон / email (для входа и уведомлений)</li>
               <li>· История бронирований и платежей</li>
               <li>· Отзывы и рейтинги (публичные)</li>
               <li>· Технические логи (IP, user-agent) — 90&nbsp;дней</li>
               <li>· Аудит действий — до 3&nbsp;лет (требование 152-ФЗ)</li>
             </ul>
-            <p className="mt-3 text-[13px] text-text-muted">
+            <p className="mt-3 text-sm text-text-muted">
               Данные хранятся в&nbsp;РФ, передача&nbsp;— по&nbsp;HTTPS, доступ
               сотрудников Qleex&nbsp;— по&nbsp;принципу least-privilege и
               логируется.
@@ -236,10 +236,10 @@ export default function PrivacySettingsPage() {
             <FileText size={18} className="text-primary" />
           </div>
           <div className="flex-1">
-            <h2 className="text-[16px] font-semibold text-foreground">
+            <h2 className="text-base font-semibold text-foreground">
               Документы и контакт DPO
             </h2>
-            <ul className="mt-2 space-y-1.5 text-[13px]">
+            <ul className="mt-2 space-y-1.5 text-sm">
               <li>
                 <Link href="/legal/privacy" className="text-primary hover:underline">
                   Политика конфиденциальности

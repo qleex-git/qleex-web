@@ -39,8 +39,8 @@ export function RequestReviewButton({ bookingId, status, hasReview, compact }: {
       disabled={requestReview.isPending}
       className={
         compact
-          ? 'inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 py-1.5 text-[12px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50'
-          : 'flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 py-2.5 text-[13px] font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50'
+          ? 'inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50'
+          : 'flex w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50'
       }
     >
       <Star size={compact ? 13 : 15} />

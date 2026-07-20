@@ -192,7 +192,7 @@ export function HelpCenterPage() {
               placeholder="Поиск по вопросам..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full bg-transparent text-[15px] font-medium text-foreground outline-none placeholder:text-text-placeholder"
+              className="w-full bg-transparent text-base font-medium text-foreground outline-none placeholder:text-text-placeholder"
             />
           </div>
         </div>
