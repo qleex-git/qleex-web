@@ -14,6 +14,22 @@ const GRADIENTS = [
   'var(--gradient-avatar-5)',
 ]
 
+/**
+ * Ink per gradient. This is the one place the avatar gradients carry REAL
+ * content — a master's initials at 24px — rather than a decorative watermark,
+ * so the ink has to be legible on each. White works on the violets and the ink
+ * gradient, but on the light gold (-3) it lands at ~1.7:1, which is unreadable;
+ * that pairing gets the near-black `--q-on-accent`, the same token used for
+ * text on the gold fill elsewhere (8.4:1). Indices track GRADIENTS above.
+ */
+const GRADIENT_INKS = [
+  'text-white/80',
+  'text-white/80',
+  'text-on-accent',
+  'text-white/80',
+  'text-white/80',
+]
+
 function initials(name: string) {
   return name.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || '?'
 }
@@ -60,7 +76,7 @@ export function MapPopupCard({ master, onBook, onNavigate }: MapPopupCardProps) 
             className="flex h-full w-full items-center justify-center"
             style={{ background: GRADIENTS[gradientIdx] }}
           >
-            <span className="text-2xl font-bold text-white/80">
+            <span className={`text-2xl font-bold ${GRADIENT_INKS[gradientIdx]}`}>
               {initials(master.displayName)}
             </span>
           </div>

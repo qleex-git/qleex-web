@@ -5,6 +5,11 @@ import { describe, it, expect, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import React from 'react'
 
+// CatalogEmptyState now reports a view via `track()`, which starts a flush
+// setInterval and a pagehide/sendBeacon listener. Harmless in the browser,
+// a leaked timer per mount in jsdom — mock it, as the other suites do.
+vi.mock('@/lib/analytics', () => ({ track: vi.fn() }))
+
 vi.mock('@/hooks/useScrollReveal', () => ({ useScrollReveal: () => ({ ref: { current: null }, visible: true }) }))
 
 import { CatalogEmptyState } from '../CatalogEmptyState'
