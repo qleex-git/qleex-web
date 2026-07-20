@@ -88,7 +88,7 @@ export function AuthIdentifierStep({
   const hasSocialLogin = telegram.available
 
   const [emailErrorKey, setEmailErrorKey] = useState(0)
-  const emailErrorRef = useRef<HTMLDivElement>(null)
+  const emailErrorRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     if (!emailErrorRef.current) return

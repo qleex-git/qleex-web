@@ -17,8 +17,15 @@ describe('FormError', () => {
     render(<FormError id="err">Некорректный email</FormError>)
     const alert = screen.getByRole('alert')
     expect(alert).toHaveAttribute('id', 'err')
-    expect(alert).toHaveAttribute('aria-live', 'polite')
+    // role="alert" is already an assertive live region — we deliberately do NOT
+    // set an explicit aria-live (a polite one would contradict role="alert").
+    expect(alert).not.toHaveAttribute('aria-live')
     expect(alert).toHaveTextContent('Некорректный email')
+  })
+
+  it('renders nothing for whitespace-only children', () => {
+    const { container } = render(<FormError id="err">{'   '}</FormError>)
+    expect(container.firstChild).toBeNull()
   })
 })
 

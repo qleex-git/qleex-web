@@ -4,7 +4,9 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const cardVariants = cva(
-  "flex flex-col gap-4 rounded-xl border border-rest bg-card text-card-foreground",
+  // rounded-2xl matches the dialog/sheet radius family and the radius the 4
+  // migrated cards (KPICard/AnalyticsCard/StatCard/ReviewCard) shipped with.
+  "flex flex-col gap-4 rounded-2xl border border-rest bg-card text-card-foreground",
   {
     variants: {
       variant: {

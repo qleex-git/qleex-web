@@ -34,9 +34,13 @@ const BASELINE_PATH = join(__dirname, 'design-tokens-baseline.json');
 const UPDATE = process.argv.includes('--update-baseline');
 
 const RX = {
-  textPx: /text-\[\d+px\]/g,
+  // Case-insensitive + fractional px (CSS units are case-insensitive and
+  // Tailwind accepts `text-[13.5px]`). Zero-tolerance: the ramp covers every
+  // size, so there is never a reason to hand-write a pixel font-size.
+  textPx: /text-\[[\d.]+px\]/gi,
   rawVar: /var\(\s*--raw-[a-z0-9-]+/gi,
-  hex: /#[0-9a-fA-F]{6}\b/g,
+  // 6- OR 8-digit (#RRGGBBAA) literals.
+  hex: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b/g,
 };
 
 function listFiles() {
@@ -46,7 +50,16 @@ function listFiles() {
     .toString()
     .trim()
     .split('\n')
-    .filter(Boolean);
+    .filter(Boolean)
+    .sort(); // deterministic across machines (find order is FS-dependent)
+}
+
+function sortKeys(obj) {
+  return Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+function total(map) {
+  return Object.values(map).reduce((a, b) => a + b, 0);
 }
 
 function countAll() {
@@ -65,7 +78,12 @@ function countAll() {
 const counts = countAll();
 
 if (UPDATE) {
-  writeFileSync(BASELINE_PATH, JSON.stringify(counts, null, 2) + '\n');
+  const sorted = {
+    textPx: sortKeys(counts.textPx),
+    rawVar: sortKeys(counts.rawVar),
+    hex: sortKeys(counts.hex),
+  };
+  writeFileSync(BASELINE_PATH, JSON.stringify(sorted, null, 2) + '\n');
   console.log('✓ baseline updated:', BASELINE_PATH);
   process.exit(0);
 }
@@ -76,19 +94,30 @@ const baseline = existsSync(BASELINE_PATH)
 
 const errors = [];
 
-// Rule 1 — zero tolerance.
+// Rule 1 — zero tolerance, per-file.
 for (const [file, n] of Object.entries(counts.textPx)) {
   errors.push(`  ${file}: ${n}× arbitrary text-[Npx] — use the --text-* ramp (text-2xs…text-5xl)`);
 }
 
-// Rules 2 & 3 — ratchet: fail on any increase or new file.
+// Rules 2 & 3 — ratchet on the per-rule TOTAL, not per-file. Total-based so a
+// pure file rename/move (which shifts a frozen count to a "new" path) doesn't
+// false-fail CI; net debt is what must never grow. Per-file deltas are listed
+// only to point at where a real increase came from.
 for (const rule of ['rawVar', 'hex']) {
-  const label = rule === 'rawVar' ? 'var(--raw-*) read — use a semantic --q-* token' : 'hardcoded #hex — use a token';
-  for (const [file, n] of Object.entries(counts[rule])) {
-    const base = baseline[rule]?.[file] ?? 0;
-    if (n > base) {
-      errors.push(`  ${file}: ${n} ${rule} (baseline ${base}, +${n - base}) — ${label}`);
-    }
+  const label =
+    rule === 'rawVar'
+      ? 'var(--raw-*) read — use a semantic --q-* token'
+      : 'hardcoded #hex — use a token';
+  const baseTotal = total(baseline[rule] ?? {});
+  const nowTotal = total(counts[rule]);
+  if (nowTotal > baseTotal) {
+    const risen = Object.entries(counts[rule])
+      .filter(([f, n]) => n > (baseline[rule]?.[f] ?? 0))
+      .map(([f, n]) => `      ${f}: ${n} (baseline ${baseline[rule]?.[f] ?? 0})`);
+    errors.push(
+      `  ${rule} debt grew ${baseTotal} → ${nowTotal} (+${nowTotal - baseTotal}) — ${label}\n` +
+        risen.join('\n')
+    );
   }
 }
 

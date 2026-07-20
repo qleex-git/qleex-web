@@ -18,13 +18,17 @@ interface FormErrorProps {
  * `aria-describedby` stay wired consistently across forms.
  */
 function FormError({ id, children, className }: FormErrorProps) {
-  if (!children) return null
+  // Render nothing for empty OR whitespace-only messages so a stray " " never
+  // paints an icon-only alert bubble.
+  if (!children || (typeof children === "string" && !children.trim())) return null
 
   return (
+    // role="alert" is already an assertive live region — appropriate for a
+    // blocking validation error. No explicit aria-live (a polite one would
+    // contradict role="alert" and weaken the announcement).
     <p
       id={id}
       role="alert"
-      aria-live="polite"
       className={cn(
         "flex items-center gap-1.5 text-sm text-state-error",
         className
