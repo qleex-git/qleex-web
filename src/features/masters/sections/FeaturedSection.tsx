@@ -213,7 +213,7 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
                 {/* Placard */}
                 <div
                   className="flex items-center justify-between gap-2 px-[18px] pb-4 pt-3.5"
-                  style={{ boxShadow: 'inset 0 8px 20px -12px rgba(var(--raw-gold-rgb), 0.08)' }}
+                  style={{ boxShadow: 'inset 0 8px 20px -12px rgba(var(--q-accent-rgb), 0.08)' }}
                 >
                   <div className="flex items-center gap-2 text-sm">
                     {specialty && (

@@ -124,7 +124,7 @@ function BookingsPageInner() {
         {/* Ambient gradient */}
         <div
           className="pointer-events-none fixed inset-x-0 top-0 h-64 -z-10"
-          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--q-primary-rgb),0.08) 0%, transparent 70%)' }}
         />
         <div className="h-8 w-44 rounded-lg motion-shimmer" />
         <div className="mt-6 space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
@@ -143,7 +143,7 @@ function BookingsPageInner() {
         {/* Ambient gradient */}
         <div
           className="pointer-events-none fixed inset-x-0 top-0 h-64 -z-10"
-          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--q-primary-rgb),0.08) 0%, transparent 70%)' }}
         />
 
         {/* ═══ HEADING ═══ */}

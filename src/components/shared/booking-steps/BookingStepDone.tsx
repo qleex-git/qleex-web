@@ -103,7 +103,7 @@ export function BookingStepDone({ masterId, className, onClose, onGoToBookings, 
           className="relative flex h-20 w-20 items-center justify-center rounded-full motion-scale-in"
           style={{
             background: 'var(--gradient-brand)',
-            boxShadow: '0 8px 32px rgba(var(--raw-violet-rgb), 0.25), 0 4px 12px rgba(var(--raw-gold-rgb), 0.15)',
+            boxShadow: '0 8px 32px rgba(var(--q-primary-rgb), 0.25), 0 4px 12px rgba(var(--q-accent-rgb), 0.15)',
           }}
         >
           <Check size={36} className="text-white" strokeWidth={3} />

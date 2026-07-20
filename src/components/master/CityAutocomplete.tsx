@@ -40,6 +40,14 @@ interface CityAutocompleteProps {
   onChange: (selection: CitySelection) => void
   placeholder?: string
   error?: boolean
+  /**
+   * Id of the associated `<FormError>` message. Pass it together with `error`
+   * so the inner `<input>` gets `aria-invalid` + `aria-describedby` — otherwise
+   * the validation message is visible and announced but never tied to the
+   * control. Mirrors `fieldErrorProps` (`@/components/ui/form-error`), which
+   * cannot be spread here because this component owns its own `<input>`.
+   */
+  errorId?: string
   disabled?: boolean
   ariaLabel?: string
 }
@@ -66,6 +74,7 @@ export function CityAutocomplete({
   onChange,
   placeholder = 'Начните вводить город',
   error,
+  errorId,
   disabled,
   ariaLabel = 'Город',
 }: CityAutocompleteProps) {
@@ -255,6 +264,10 @@ export function CityAutocomplete({
         aria-controls={listboxId}
         aria-autocomplete="list"
         aria-activedescendant={highlighted >= 0 ? `${uid}-opt-${highlighted}` : undefined}
+        // Same contract as `fieldErrorProps(hasError, errorId)`: only announce the
+        // invalid state (and point at the message) while the error is live.
+        aria-invalid={error || undefined}
+        aria-describedby={error && errorId ? errorId : undefined}
         autoComplete="off"
         value={query}
         placeholder={manualMode ? 'Введите ваш город' : placeholder}

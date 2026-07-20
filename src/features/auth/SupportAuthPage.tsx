@@ -204,7 +204,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
     <div className="fixed inset-0 overflow-y-auto bg-surface-base">
       {/* Soft violet radial wash at top — support's signature glow. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 h-72 -z-10"
-        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.07) 0%, transparent 70%)' }} />
+        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--q-primary-rgb),0.07) 0%, transparent 70%)' }} />
 
       <div className="flex min-h-full items-center justify-center px-5 py-12">
         <div className="w-full max-w-sm">
@@ -269,7 +269,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                 />
 
                 <button onClick={submitCredentials} disabled={submitDisabled}
-                  className="w-full rounded-full bg-primary py-3 text-base font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] hover:bg-primary/90 disabled:opacity-40">
+                  className="w-full rounded-full bg-primary py-3 text-base font-bold text-white shadow-[0_2px_8px_rgba(var(--q-primary-rgb),0.2)] hover:bg-primary/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Войти'}
                 </button>
               </div>
@@ -302,7 +302,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                   <p className="mt-1 text-sm text-text-muted">{email}</p>
                 </div>
                 <button onClick={() => void doWebauthn()} disabled={loading}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-base font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] hover:bg-primary/90 disabled:opacity-40">
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-base font-bold text-white shadow-[0_2px_8px_rgba(var(--q-primary-rgb),0.2)] hover:bg-primary/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="animate-spin" /> : <><KeyRound size={16} /> Подтвердить passkey</>}
                 </button>
                 <div className="text-center">
@@ -323,7 +323,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                   className="w-full rounded-xl border border-border-rest px-4 py-3 text-center text-base tracking-wider text-foreground outline-none focus:border-primary"
                 />
                 <button onClick={() => void submitRecovery()} disabled={loading || recoveryCode.trim().length === 0}
-                  className="w-full rounded-full bg-primary py-3 text-base font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] hover:bg-primary/90 disabled:opacity-40">
+                  className="w-full rounded-full bg-primary py-3 text-base font-bold text-white shadow-[0_2px_8px_rgba(var(--q-primary-rgb),0.2)] hover:bg-primary/90 disabled:opacity-40">
                   {loading ? <Loader2 size={18} className="mx-auto animate-spin" /> : 'Войти'}
                 </button>
               </div>

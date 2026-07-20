@@ -6,6 +6,7 @@ import { ArrowLeft, Save } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { FormError } from '@/components/ui/form-error'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/lib/api'
@@ -46,6 +47,10 @@ export default function ProfileEditPage() {
   }, [user])
 
   if (!isReady || !user) return null
+
+  const nameError = name.trim() ? null : 'Имя не может быть пустым'
+  // Save-button blockers are stated on their own fields (nameError below,
+  // DemographicsStep for the age rule) — see the note at the button.
 
   async function onSave() {
     const trimmed = name.trim()
@@ -120,8 +125,14 @@ export default function ProfileEditPage() {
               aria-label="Имя"
               maxLength={100}
               className="mt-2"
+              error={nameError}
+              errorId="profile-name-error"
             />
           </label>
+          {/* announce={false}: recomputed on every keystroke. */}
+          <FormError id="profile-name-error" announce={false} className="text-xs">
+            {nameError}
+          </FormError>
           <p className="text-xs text-text-muted">
             Это имя видят мастера в записи. Ваш телефон и email скрыты до подтверждения брони.
           </p>
@@ -130,6 +141,11 @@ export default function ProfileEditPage() {
         <DemographicsStep value={demographics} onChange={setDemographics} />
 
         <div className="pt-2">
+          {/* Save is disabled on an empty name or an under-18 birth date, and
+              both reasons are already stated where the user is looking: the
+              name error sits on the name field, and DemographicsStep renders
+              the age rule under the date field. No blocker line here — an
+              inline one repeated the age sentence verbatim on the same screen. */}
           <Button
             data-testid="profile-edit-save-btn"
             onClick={onSave}

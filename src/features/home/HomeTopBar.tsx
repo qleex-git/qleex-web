@@ -99,7 +99,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
         background: menuOpen
           ? 'var(--q-surface-card)'
           : `color-mix(in srgb, var(--q-surface-card) ${bgOpacity * 100}%, transparent)`,
-        borderBottom: `1px solid rgba(var(--raw-violet-rgb), ${menuOpen ? 0.12 : borderOpacity})`,
+        borderBottom: `1px solid rgba(var(--q-primary-rgb), ${menuOpen ? 0.12 : borderOpacity})`,
         backdropFilter: blur > 0 ? `blur(${blur}px)` : 'none',
         WebkitBackdropFilter: blur > 0 ? `blur(${blur}px)` : 'none',
         transition: 'background 0.3s, border-bottom 0.3s, backdrop-filter 0.3s',

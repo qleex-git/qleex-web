@@ -86,8 +86,8 @@ export function BusinessLanding() {
         className="relative overflow-hidden px-5 py-16 sm:px-8 sm:py-24"
         style={{
           background: `
-            radial-gradient(ellipse 70% 60% at 20% 30%, rgba(var(--raw-violet-rgb), 0.16) 0%, transparent 60%),
-            radial-gradient(ellipse 50% 50% at 85% 70%, rgba(var(--raw-gold-rgb), 0.12) 0%, transparent 50%),
+            radial-gradient(ellipse 70% 60% at 20% 30%, rgba(var(--q-primary-rgb), 0.16) 0%, transparent 60%),
+            radial-gradient(ellipse 50% 50% at 85% 70%, rgba(var(--q-accent-rgb), 0.12) 0%, transparent 50%),
             linear-gradient(180deg, var(--q-surface-base) 0%, var(--wash-tint) 50%, var(--wash-3) 100%)
           `,
         }}

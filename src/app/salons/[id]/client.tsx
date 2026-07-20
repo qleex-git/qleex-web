@@ -65,7 +65,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
       {/* Ambient gradient */}
       <div
         className="pointer-events-none fixed inset-x-0 top-0 h-72 -z-10"
-        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--q-primary-rgb),0.08) 0%, transparent 70%)' }}
       />
 
       <div className="mx-auto max-w-2xl px-5 pt-10 pb-10 sm:px-8 lg:max-w-4xl">

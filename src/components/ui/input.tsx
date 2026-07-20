@@ -61,11 +61,11 @@ function Input({ className, type, error, errorId, ...props }: InputProps) {
         "border-border-interactive",
         "hover:border-border-focus hover:bg-surface-base",
         "focus:bg-surface-base focus:border-primary",
-        "focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]",
+        "focus:shadow-[0_0_0_3px_rgba(var(--q-primary-rgb),0.08)]",
         // Error state takes precedence — red border + matching soft glow on focus.
         "aria-invalid:border-state-error",
         "aria-invalid:focus:border-state-error",
-        "aria-invalid:focus:shadow-[0_0_0_3px_rgba(var(--raw-error-rgb),0.10)]",
+        "aria-invalid:focus:shadow-[0_0_0_3px_rgba(var(--q-state-error-solid-rgb),0.10)]",
         // File-input grooming (kept from shadcn for parity on rare file inputs)
         "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
         className,

@@ -93,7 +93,7 @@ export default function FavoritesPage() {
         {/* Ambient gradient */}
         <div
           className="pointer-events-none fixed inset-x-0 top-0 h-64 -z-10"
-          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--raw-violet-rgb),0.08) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(var(--q-primary-rgb),0.08) 0%, transparent 70%)' }}
         />
 
         <h1 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">

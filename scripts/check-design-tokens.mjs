@@ -19,6 +19,10 @@
  *      Literal `#rrggbb` in TS/TSX bypasses the token system. Legacy debt is
  *      frozen; new hex fails.
  *
+ *   5. no-hand-rolled-card    (RATCHET)
+ *      A `rounded-* + border + bg-*` class soup is a card built by hand instead
+ *      of with the `<Card>` primitive. 154 remain; frozen, ratcheting down.
+ *
  * Run `node scripts/check-design-tokens.mjs --update-baseline` after an
  * intentional cleanup to ratchet the frozen counts DOWN (never up).
  */
@@ -93,13 +97,130 @@ function countLightOnly(src) {
   return n;
 }
 
-const RULES = ['textPx', 'rawVar', 'hex', 'lightOnly'];
+/**
+ * The three utilities that, together in one class string, ARE a card:
+ * a card radius, a hairline, and an opaque surface. Any two of them are
+ * ordinary layout (a bordered input, a tinted pill, a rounded avatar); all
+ * three is the primitive being rebuilt by hand.
+ *
+ * `border` is deliberately the BARE utility only. `border-b` / `border-input`
+ * on their own are a divider and a form control, not a card edge; a real card
+ * writes `border` (optionally followed by `border-border-rest` for the colour),
+ * which this still matches.
+ */
+const CARD_RADIUS_RX = /(?:^|[\s:])rounded-(?:xl|2xl|3xl)(?![\w-])/;
+const CARD_BORDER_RX = /(?:^|\s)border(?![\w-])/;
+const CARD_SURFACE_RX = /(?:^|[\s:])bg-(?:card|background|white|muted)(?:\/\d+)?(?![\w-])/;
+
+/**
+ * CLASS_CHUNK_RX is quote-delimited, and an apostrophe in a prose comment
+ * ("don't") opens a bogus "string" that swallows the JSX below it — which can
+ * then contain a real card's classes AND a lot of unrelated source. Those
+ * phantom chunks are worthless as a unit of violation: they appear and vanish
+ * on comment edits. A genuine className never contains a JSX tag, so that is
+ * the discriminator. It removed 36 phantoms from the initial measurement.
+ */
+const NOT_A_CLASS_RX = /<[A-Za-z/]/;
+
+/** Card, CardHeader, CardContent, CardFooter, CardTitle… — the primitive's family. */
+const CARD_COMPONENT_RX = /^Card/;
+
+/**
+ * The name of the JSX opening tag whose ATTRIBUTE LIST contains `idx`, or null
+ * if `idx` is not inside a tag (plain JS: a variant map, a cn() call in a
+ * helper, a const).
+ *
+ * Walks each tag forward to its own closing `>`, skipping `>` that sits inside
+ * a quoted attribute value or inside a `{…}` expression container (so
+ * `className={a > b ? …}` and `content=">"` do not end the tag early). The last
+ * tag that has NOT closed by `idx` is the enclosing one.
+ *
+ * Only ever called for the handful of chunks that already matched the trio, so
+ * the rescan-from-BOF cost is irrelevant.
+ */
+function enclosingJsxTag(src, idx) {
+  const TAG_RX = /<\/?([A-Za-z][\w.]*)/g;
+  let enclosing = null;
+  let m;
+  while ((m = TAG_RX.exec(src)) !== null) {
+    if (m.index >= idx) break;
+    let i = m.index + m[0].length;
+    let quote = null;
+    let depth = 0;
+    let close = -1;
+    while (i < src.length) {
+      const c = src[i];
+      if (quote) {
+        if (c === '\\') { i += 2; continue; }
+        if (c === quote) quote = null;
+      } else if (c === '"' || c === "'" || c === '`') quote = c;
+      else if (c === '{') depth++;
+      else if (c === '}') depth--;
+      else if (c === '>' && depth <= 0) { close = i; break; }
+      i++;
+    }
+    if (close === -1 || close > idx) enclosing = m[1];
+  }
+  return enclosing;
+}
+
+/**
+ * Rule 5 — hand-rolled card (RATCHET).
+ *
+ * `<Card>` was adopted at 55 sites, but ~150 `<div className="rounded-2xl
+ * border bg-card p-4">` remain and nothing stopped more from being added. They
+ * drift: each one re-picks a radius, an elevation and a padding, so the same
+ * visual object renders four slightly different ways across the app, and a
+ * change to the card language has to be made ~150 times.
+ *
+ * The unit of violation is a class STRING, not a match — one card is one
+ * `className`. Counting utilities would triple every card and make the number
+ * unreadable.
+ *
+ * `<Card>` usage is the GOAL STATE and must never be flagged. Two exemptions:
+ *
+ *   • `src/components/ui/card.tsx` — the primitive's own cva definition is
+ *     where this class string is supposed to live (CARD_SELF_EXEMPT).
+ *   • a class string inside a `<Card…>` tag's attributes — a call site
+ *     overriding the primitive's surface (`<Card className="bg-muted …">`) is
+ *     using it, not rebuilding it.
+ *
+ * The second is defensive: it matches 0 chunks today (call sites do not repeat
+ * the trio the primitive already supplies). It is here so that converting a
+ * hand-rolled card to `<Card>` while keeping its classes can only ever LOWER
+ * the count — the ratchet must never punish the migration it exists to drive.
+ *
+ * Known gap, same shape as rule 4's: a card assembled across expression
+ * boundaries — `cn('rounded-2xl border', 'bg-card')` — reads as two non-cards
+ * and is missed. Deliberate. Widening this to reason across arguments is how a
+ * cheap grep turns into a bad parser; the escape hatch it leaves is obscure
+ * enough that nobody reaches for it by accident.
+ */
+const CARD_SELF_EXEMPT = new Set(['src/components/ui/card.tsx']);
+
+function countHandCards(src) {
+  let n = 0;
+  for (const m of src.matchAll(CLASS_CHUNK_RX)) {
+    const body = m[2];
+    if (!CARD_RADIUS_RX.test(body)) continue;
+    if (!CARD_BORDER_RX.test(body)) continue;
+    if (!CARD_SURFACE_RX.test(body)) continue;
+    if (NOT_A_CLASS_RX.test(body)) continue;
+    const tag = enclosingJsxTag(src, m.index);
+    if (tag && CARD_COMPONENT_RX.test(tag)) continue; // using the primitive
+    n++;
+  }
+  return n;
+}
+
+const RULES = ['textPx', 'rawVar', 'hex', 'lightOnly', 'handCard'];
 /** Ratchet rules, in report order. `textPx` is zero-tolerance and handled separately. */
-const RATCHET_RULES = ['rawVar', 'hex', 'lightOnly'];
+const RATCHET_RULES = ['rawVar', 'hex', 'lightOnly', 'handCard'];
 const RULE_LABEL = {
   rawVar: 'var(--raw-*) read — use a semantic --q-* token',
   hex: 'hardcoded #hex — use a token',
   lightOnly: 'palette class with no dark: counterpart — use a state-*/--q-* token, or pair it',
+  handCard: 'hand-rolled card (rounded + border + bg-* in one class string) — use <Card> from @/components/ui/card',
 };
 
 /**
@@ -185,7 +306,7 @@ function isTestFile(rel) {
 }
 
 function countAll() {
-  const counts = { textPx: {}, rawVar: {}, hex: {}, lightOnly: {} };
+  const counts = { textPx: {}, rawVar: {}, hex: {}, lightOnly: {}, handCard: {} };
   for (const abs of listFiles()) {
     const rel = relative(REPO, abs);
     if (isTestFile(rel)) continue;
@@ -198,6 +319,10 @@ function countAll() {
     if (!LIGHT_ONLY_EXEMPT.has(rel)) {
       const lightOnly = countLightOnly(src);
       if (lightOnly) counts.lightOnly[rel] = lightOnly;
+    }
+    if (!CARD_SELF_EXEMPT.has(rel)) {
+      const handCard = countHandCards(src);
+      if (handCard) counts.handCard[rel] = handCard;
     }
   }
   return counts;
@@ -264,7 +389,7 @@ if (UPDATE) {
 
 const baseline = existsSync(BASELINE_PATH)
   ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
-  : { textPx: {}, rawVar: {}, hex: {} };
+  : { textPx: {}, rawVar: {}, hex: {}, lightOnly: {}, handCard: {} };
 
 const errors = [];
 
@@ -328,6 +453,7 @@ if (errors.length) {
 
 console.log(
   `✓ design tokens ok — 0 arbitrary text sizes; raw-token debt ${total(counts.rawVar)}, ` +
-    `hex debt ${total(counts.hex)}, theme-blind palette ${total(counts.lightOnly)} ` +
+    `hex debt ${total(counts.hex)}, theme-blind palette ${total(counts.lightOnly)}, ` +
+    `hand-rolled cards ${total(counts.handCard)} ` +
     `(frozen, ratcheting down)`
 );

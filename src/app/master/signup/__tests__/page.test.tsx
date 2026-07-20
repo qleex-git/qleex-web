@@ -67,6 +67,23 @@ describe('MasterSignupPage', () => {
     expect(screen.getByTestId('master-signup-submit')).toBeDisabled()
   })
 
+  /**
+   * The ИНН error is wired with `announce={false}` (it recomputes per keystroke),
+   * so it carries no `role="alert"`. Assert the thing that actually matters for
+   * a screen-reader user: the input is marked invalid AND its `aria-describedby`
+   * resolves to the element holding the message. A bare `getByText` would pass
+   * even if the message were orphaned from the field.
+   */
+  function expectInnErrorBoundToField(pattern: RegExp) {
+    const input = screen.getByTestId('master-inn-input')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    const describedBy = input.getAttribute('aria-describedby')
+    expect(describedBy).toBeTruthy()
+    const message = document.getElementById(describedBy!)
+    expect(message).not.toBeNull()
+    expect(message).toHaveTextContent(pattern)
+  }
+
   it('Submit stays disabled with bad-checksum ИНН', async () => {
     const user = userEvent.setup({ delay: null })
     render(<MasterSignupPage />)
@@ -74,7 +91,11 @@ describe('MasterSignupPage', () => {
     await user.type(screen.getByTestId('master-inn-input'), '500100732250') // bad checksum
     await user.click(screen.getByTestId('master-terms-accept'))
     expect(screen.getByTestId('master-signup-submit')).toBeDisabled()
-    expect(screen.getByRole('alert')).toHaveTextContent(/контрольная сумма/i)
+    // Not role="alert": ИНН re-validates on every keystroke, so an assertive
+    // region would announce on each digit typed. The message must still be
+    // programmatically tied to the field — that association is the real
+    // contract, and it is a stronger assertion than the role was.
+    expectInnErrorBoundToField(/контрольная сумма/i)
   })
 
   it('Submit stays disabled with NPD + 10-digit ИНН (length mismatch)', async () => {
@@ -84,7 +105,7 @@ describe('MasterSignupPage', () => {
     await user.type(screen.getByTestId('master-inn-input'), '7736207543') // valid 10-digit but NPD wants 12
     await user.click(screen.getByTestId('master-terms-accept'))
     expect(screen.getByTestId('master-signup-submit')).toBeDisabled()
-    expect(screen.getByRole('alert')).toHaveTextContent(/12 цифр/i)
+    expectInnErrorBoundToField(/12 цифр/i)
   })
 
   it('Submit stays disabled when terms not accepted', async () => {

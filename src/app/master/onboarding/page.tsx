@@ -549,10 +549,9 @@ export default function MasterOnboardingPage() {
               <FormError id="onboarding-name-error" className="text-xs">{nameError}</FormError>
             </Field>
             <Field label="Город">
-              {/* CityAutocomplete owns its own <input>; it accepts `error` for the red
-                  border but exposes no hook for aria-describedby, so the message below is
-                  visible + announced but not yet tied to the control. Adding an `errorId`
-                  passthrough there is a one-line follow-up (file outside this change). */}
+              {/* CityAutocomplete owns its own <input>, so `fieldErrorProps` can't be
+                  spread onto it — `error` + `errorId` are its equivalent, wiring
+                  aria-invalid + aria-describedby to the FormError below. */}
               <CityAutocomplete
                 value={city}
                 onChange={(sel) => {
@@ -561,6 +560,7 @@ export default function MasterOnboardingPage() {
                   if (cityError) setCityError(null)
                 }}
                 error={!!cityError}
+                errorId="onboarding-city-error"
                 ariaLabel="Город"
                 placeholder="Начните вводить город"
               />

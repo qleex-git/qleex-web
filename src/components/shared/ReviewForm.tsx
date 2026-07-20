@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import Image from 'next/image'
 import { ImagePlus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { FormError } from '@/components/ui/form-error'
 import { StarRating } from '@/components/shared/StarRating'
 import { reviewsApi } from '@/lib/api'
 import { uploadReviewPhoto, validateImageFile } from '@/lib/upload-api'
@@ -151,9 +152,17 @@ export function ReviewForm({
         />
       </div>
 
+      {/* Submit is gated on a rating being picked, with nothing said about it —
+          a screen-reader user met a dead button. announce={false}: this clears
+          the moment a star is chosen, it is not a submit result. */}
+      <FormError id="review-form-blocked" announce={false} className="text-xs">
+        {rating === 0 && !mutation.isPending ? 'Поставьте оценку, чтобы отправить отзыв' : null}
+      </FormError>
+
       <Button
         className="w-full rounded-xl"
         disabled={rating === 0 || mutation.isPending}
+        aria-describedby={rating === 0 ? 'review-form-blocked' : undefined}
         onClick={() => {
           if (submittingRef.current) return
           submittingRef.current = true

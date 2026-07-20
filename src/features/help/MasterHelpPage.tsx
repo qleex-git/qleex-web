@@ -157,7 +157,7 @@ export function MasterHelpPage() {
           className="group flex items-center justify-between rounded-2xl border border-border-rest bg-card p-5 transition sm:p-6-all hover:border-primary/30 hover:shadow-[var(--shadow-brand-hover-soft)]"
         >
           <div className="flex items-center gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[rgba(var(--raw-gold-rgb),0.12)] to-[rgba(var(--raw-gold-rgb),0.04)]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[rgba(var(--q-accent-rgb),0.12)] to-[rgba(var(--q-accent-rgb),0.04)]">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--q-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>

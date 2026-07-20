@@ -56,6 +56,19 @@ interface EmptyStateBaseProps {
 }
 
 /**
+ * A *guaranteed* action row. `React.ReactNode` alone is useless as a required
+ * prop: it admits `undefined`, `null` and `boolean`, so `actions={cond && <X/>}`
+ * or `actions={maybeUndefined}` typechecks while rendering nothing — the
+ * `default`-size contract below silently evaporates. Excluding the empty
+ * members forces the caller to prove the row always renders something.
+ *
+ * A funnel that can legitimately collapse to nothing is not a `default` empty
+ * state — demote that call site to `compact`/`inline` (see CatalogEmptyState,
+ * which branches on whether it has a funnel at all).
+ */
+type RequiredActions = Exclude<React.ReactNode, null | undefined | boolean>
+
+/**
  * `default` is the prominent, page-owning empty state — it takes over the whole
  * content area, so it MUST offer the user a way forward. The type enforces it:
  * a `default` empty state has to pass either `primaryAction` (the standard
@@ -88,7 +101,7 @@ type EmptyStateProps = EmptyStateBaseProps & (
       size?: 'default'
       primaryAction?: EmptyStateAction
       /** Custom action row — the `default`-size alternative to `primaryAction`. */
-      actions: React.ReactNode
+      actions: RequiredActions
     }
   | {
       size: 'compact' | 'inline'

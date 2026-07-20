@@ -82,10 +82,44 @@ export function CatalogEmptyState({
       ? `По запросу «${query}» ничего не найдено. Попробуйте изменить фильтры или запрос`
       : 'Попробуйте изменить фильтры или поисковый запрос'
 
-  return (
-    <EmptyState
-      className="mx-auto max-w-md px-5 py-24 sm:py-32"
-      icon={
+  /* The funnel row is the empty state's ACTION row, not incidental content — it
+     is passed as `actions` so the `default`-size contract is satisfied by the
+     type, not by a comment. When NO handler is wired the row cannot render, so
+     the state honestly has no exit → it is rendered `compact` instead of
+     `default` (the union now rejects a possibly-empty `actions`). Visually
+     identical: every class the two sizes differ on (py-*, icon/title/description
+     scale) is overridden below, and twMerge lets `className` win. */
+  const funnel = (onReset || onNotify || onBrowseAllCities) ? (
+    <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+      {onReset && (
+        <button data-testid="empty-reset" onClick={onReset} className={PRIMARY_BTN}>
+          Сбросить фильтры
+        </button>
+      )}
+      {onNotify && (
+        <button
+          data-testid="empty-notify"
+          onClick={onNotify}
+          className={reason === 'no_supply' ? PRIMARY_BTN : OUTLINE_BTN}
+        >
+          Сообщить, когда появятся мастера
+        </button>
+      )}
+      {onBrowseAllCities && (
+        <button data-testid="empty-browse-all" onClick={onBrowseAllCities} className={OUTLINE_BTN}>
+          Все города
+        </button>
+      )}
+    </div>
+  ) : null
+
+  /* Everything except the size/actions pair — shared verbatim by both branches. */
+  const shared = {
+    className: 'mx-auto max-w-md px-5 py-24 sm:py-32',
+    /* Restores the view signal the (now deleted) CityEmptyState used to emit for
+       the zero-supply funnel: `empty_state_viewed { page }` from EmptyState. */
+    page: reason === 'no_supply' ? 'catalog_no_supply' : 'catalog_no_results',
+    icon: (
         <>
           {/* Outer ring glow */}
           <div
@@ -94,13 +128,14 @@ export function CatalogEmptyState({
           />
           <Icon size={30} className="relative text-primary" strokeWidth={1.5} />
         </>
-      }
-      iconClassName="relative flex h-20 w-20 items-center justify-center rounded-full bg-surface-tinted animate-[float_4s_ease-in-out_infinite] shadow-[var(--shadow-brand-hover-soft)]"
-      title={title}
-      titleClassName={TITLE_CLASS}
-      description={subtitle}
-      descriptionClassName={DESCRIPTION_CLASS}
-      decoration={
+    ),
+    iconClassName:
+      'relative flex h-20 w-20 items-center justify-center rounded-full bg-surface-tinted animate-[float_4s_ease-in-out_infinite] shadow-[var(--shadow-brand-hover-soft)]',
+    title,
+    titleClassName: TITLE_CLASS,
+    description: subtitle,
+    descriptionClassName: DESCRIPTION_CLASS,
+    decoration: (
         <>
           {/* ── Atmospheric orbs — warm gallery spotlights ── */}
           <div
@@ -112,36 +147,11 @@ export function CatalogEmptyState({
             style={{ background: 'var(--q-accent)' }}
           />
         </>
-      }
-      /* The funnel row is the empty state's ACTION row, not incidental content —
-         it lives in `actions` so the `default`-size contract is satisfied by the
-         type, not by a comment. */
-      actions={
-        (onReset || onNotify || onBrowseAllCities) ? (
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            {onReset && (
-              <button data-testid="empty-reset" onClick={onReset} className={PRIMARY_BTN}>
-                Сбросить фильтры
-              </button>
-            )}
-            {onNotify && (
-              <button
-                data-testid="empty-notify"
-                onClick={onNotify}
-                className={reason === 'no_supply' ? PRIMARY_BTN : OUTLINE_BTN}
-              >
-                Сообщить, когда появятся мастера
-              </button>
-            )}
-            {onBrowseAllCities && (
-              <button data-testid="empty-browse-all" onClick={onBrowseAllCities} className={OUTLINE_BTN}>
-                Все города
-              </button>
-            )}
-          </div>
-        ) : null
-      }
-    >
+    ),
+  }
+
+  const body = (
+    <>
       {/* ── Search recovery — tappable category suggestions (no_results) ── */}
       {suggestions.length > 0 && (
         <div data-testid="empty-suggestions" className="mt-8 w-full">
@@ -169,6 +179,10 @@ export function CatalogEmptyState({
           </div>
         </div>
       )}
-    </EmptyState>
+    </>
   )
+
+  return funnel
+    ? <EmptyState {...shared} actions={funnel}>{body}</EmptyState>
+    : <EmptyState {...shared} size="compact">{body}</EmptyState>
 }

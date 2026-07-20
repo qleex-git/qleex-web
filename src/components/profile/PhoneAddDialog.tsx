@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { FormError } from '@/components/ui/form-error'
 import { ChevronLeft } from 'lucide-react'
 import { useRequestAddPhone, useVerifyAddPhone } from '@/hooks/usePhoneManagement'
 import { inlineErrorMessage } from '@/lib/inline-error'
@@ -168,8 +169,10 @@ export function PhoneAddDialog({ open, onOpenChange, onVerified }: PhoneAddDialo
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 disabled={requestAdd.isPending}
+                error={phoneError}
+                errorId="phone-add-input-error"
               />
-              {phoneError && <p className="text-xs text-state-error" role="alert">{phoneError}</p>}
+              <FormError id="phone-add-input-error" className="text-xs">{phoneError}</FormError>
             </div>
             <Button
               type="submit"
@@ -197,13 +200,23 @@ export function PhoneAddDialog({ open, onOpenChange, onVerified }: PhoneAddDialo
                 disabled={verifyAdd.isPending}
                 className="text-center font-mono text-2xl tracking-[0.4em]"
                 autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                error={codeError}
+                errorId="phone-add-code-error"
+                aria-describedby={code.length !== 6 ? 'phone-add-code-blocked' : undefined}
               />
-              {codeError && <p className="text-xs text-state-error" role="alert">{codeError}</p>}
+              <FormError id="phone-add-code-error" className="text-xs">{codeError}</FormError>
+              {/* Submit stays disabled until 6 digits are entered. Without this
+                  the button is a wall with no stated reason for a screen-reader
+                  user. announce={false} — it tracks every keystroke. */}
+              <FormError id="phone-add-code-blocked" announce={false} className="text-xs">
+                {!codeError && code.length !== 6 ? 'Введите 6-значный код' : null}
+              </FormError>
             </div>
             <Button
               type="submit"
               data-testid="phone-add-verify-submit"
               disabled={verifyAdd.isPending || code.length !== 6}
+              aria-describedby={code.length !== 6 ? 'phone-add-code-blocked' : undefined}
               className="w-full"
             >
               {verifyAdd.isPending ? 'Проверяем…' : 'Подтвердить'}

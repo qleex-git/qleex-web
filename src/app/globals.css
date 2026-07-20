@@ -287,6 +287,17 @@
   --q-accent: var(--raw-gold);
   --q-foreground: var(--raw-dark);
 
+  /* Channel-list forms of the two brand colours. The semantic layer had no
+     `R, G, B` token, so every alpha composition — `rgba(…, 0.08)` washes,
+     brand-tinted shadows, gradient stops — had to reach past it into
+     --raw-violet-rgb / --raw-gold-rgb. These mirror those raws EXACTLY
+     (#7C3AED / #D4AF37) and, like --q-primary / --q-accent, are pinned to the
+     same value in both themes — so `rgba(var(--q-primary-rgb), α)` is a
+     literal drop-in for the raw form. Keep them in sync with the pair above:
+     if --q-primary ever moves, this moves with it. */
+  --q-primary-rgb: var(--raw-violet-rgb);
+  --q-accent-rgb: var(--raw-gold-rgb);
+
   /* Surfaces */
   --q-surface-base: var(--raw-warm-white);
   --q-surface-card: var(--raw-white);
@@ -331,6 +342,10 @@
      against white), so solid destructive buttons / count badges stay legible.
      Use it ONLY for solid fills that carry white text. */
   --q-state-error-solid: var(--raw-error);
+  /* Channel-list form of the SOLID error red — same value in both themes (it
+     is deliberately not remapped below), so `rgba(var(--q-state-error-solid-rgb), α)`
+     is a drop-in for the raw --raw-error-rgb form used by invalid-field glows. */
+  --q-state-error-solid-rgb: var(--raw-error-rgb);
   /* Same story for success: the dark remap (#34D399) is far too light to carry
      white text (~1.9:1). This one stays emerald-700 in both themes (5.48:1). */
   --q-state-success-solid: var(--raw-success);
@@ -658,6 +673,10 @@
    * ═══════════════════════════════════════════════════════════ */
   --q-primary: var(--raw-violet);
   --q-accent: var(--raw-gold);
+  /* Restated (identical to :root) so the pin is visible in one place: the
+     channel form must never drift from the colour it mirrors. */
+  --q-primary-rgb: var(--raw-violet-rgb);
+  --q-accent-rgb: var(--raw-gold-rgb);
 
   /* FIX (colour audit 2026-07-20): --q-foreground was defined ONLY at :root
      (#1A1625 near-black ink) and never remapped here — so any surface filled

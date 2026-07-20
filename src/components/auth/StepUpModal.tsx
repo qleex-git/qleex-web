@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { FormError } from '@/components/ui/form-error'
 import { authApi } from '@/lib/api'
 import { mfaApi } from '@/lib/api/mfa'
 import { useAuthStore } from '@/stores/auth'
@@ -228,7 +229,7 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
             >
               {submitting ? 'Проверяем…' : 'Подтвердить passkey'}
             </Button>
-            {error && <p className="text-xs text-state-error" role="alert">{error}</p>}
+            <FormError id="step-up-passkey-error" className="text-xs">{error}</FormError>
             {(hasPhone || hasEmail) && (
               <Button
                 type="button"
@@ -286,12 +287,21 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
             registerExecute={captcha.registerExecute}
           />
 
+          {/* The request button is gated on the captcha. Until it resolves the
+              button is simply dead with nothing said — state the reason.
+              announce={false}: this flips as the widget resolves, not as the
+              result of a user submit. */}
+          <FormError id="step-up-captcha-blocked" announce={false} className="text-xs">
+            {!captcha.canSubmit && !requesting ? 'Пройдите проверку, чтобы отправить код' : null}
+          </FormError>
+
           {!requested && (
             <Button
               type="button"
               data-testid="step-up-request-otp"
               onClick={handleRequestOtp}
               disabled={requesting || !captcha.canSubmit}
+              aria-describedby={!captcha.canSubmit ? 'step-up-captcha-blocked' : undefined}
               className="w-full"
             >
               {requesting ? 'Отправляем…' : 'Отправить код'}
@@ -314,11 +324,19 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
                 disabled={submitting}
                 className="text-center font-mono text-2xl tracking-[0.4em]"
                 autoFocus // eslint-disable-line jsx-a11y/no-autofocus
+                error={error}
+                errorId="step-up-error"
+                aria-describedby={otp.length !== 6 ? 'step-up-otp-blocked' : undefined}
               />
+              {/* Submit stays disabled until 6 digits are in. announce={false} —
+                  it tracks every keystroke. */}
+              <FormError id="step-up-otp-blocked" announce={false} className="text-xs">
+                {!error && otp.length !== 6 ? 'Введите 6-значный код' : null}
+              </FormError>
             </div>
           )}
 
-          {error && <p className="text-xs text-state-error" role="alert">{error}</p>}
+          <FormError id="step-up-error" className="text-xs">{error}</FormError>
 
           {requested && (
             <>
@@ -326,6 +344,7 @@ export function StepUpModal({ open, onOpenChange, onPassed, actionLabel }: StepU
                 type="submit"
                 data-testid="step-up-submit"
                 disabled={submitting || otp.length !== 6}
+                aria-describedby={otp.length !== 6 ? 'step-up-otp-blocked' : undefined}
                 className="w-full"
               >
                 {submitting ? 'Проверяем…' : 'Подтвердить'}

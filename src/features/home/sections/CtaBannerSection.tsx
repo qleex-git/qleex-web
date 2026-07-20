@@ -19,8 +19,8 @@ export function CtaBannerSection() {
           className="py-16 text-center sm:py-24"
           style={{
             background: `
-              radial-gradient(ellipse 70% 60% at 20% 60%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%),
-              radial-gradient(ellipse 50% 50% at 80% 60%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%),
+              radial-gradient(ellipse 70% 60% at 20% 60%, rgba(var(--q-primary-rgb), 0.12) 0%, transparent 60%),
+              radial-gradient(ellipse 50% 50% at 80% 60%, rgba(var(--q-accent-rgb), 0.08) 0%, transparent 50%),
               linear-gradient(180deg, var(--q-surface-base) 0%, var(--wash-tint) 15%, var(--wash-1) 35%, var(--wash-3) 65%, var(--wash-4) 85%, var(--q-surface-base) 100%)
             `,
           }}

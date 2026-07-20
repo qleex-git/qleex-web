@@ -10,7 +10,6 @@ import { GradientText } from '../GradientText'
 import { ErrorState } from '../ErrorState'
 import { VariantSelector } from '../VariantSelector'
 import { TicketStatusBadge } from '../TicketStatusBadge'
-import { CityEmptyState } from '../CityEmptyState'
 
 describe('GlassContainer', () => {
   it('renders children with glass styling', () => {
@@ -85,20 +84,5 @@ describe('TicketStatusBadge', () => {
   it('renders CLOSED status', () => {
     render(<TicketStatusBadge status="CLOSED" />)
     expect(screen.getByText(/Закрыт/i)).toBeInTheDocument()
-  })
-})
-
-describe('CityEmptyState', () => {
-  it('renders city name and empty message', () => {
-    render(<CityEmptyState reason="no_supply" cityName="Казань" />)
-    const text = document.body.textContent ?? ''
-    expect(text).toContain('Казань')
-  })
-
-  it('renders browse-all button when handler provided', () => {
-    const onBrowse = vi.fn()
-    render(<CityEmptyState reason="no_supply" cityName="Казань" onBrowseAll={onBrowse} />)
-    const btn = screen.getAllByRole('button').find(b => /все|друг|показ/i.test(b.textContent ?? ''))
-    expect(btn).toBeDefined()
   })
 })

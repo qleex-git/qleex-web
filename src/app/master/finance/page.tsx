@@ -177,7 +177,7 @@ function PnlWaterfall(
         <div className="space-y-1">
           {rows.map((r) => {
             const pct = Math.min(100, (Math.abs(r.value) / base) * 100)
-            const color = r.kind === 'in' ? 'bg-[var(--color-state-success)]' : r.kind === 'out' ? 'bg-[var(--color-state-error)]' : net >= 0 ? 'bg-[var(--raw-violet)]' : 'bg-[var(--color-state-error)]'
+            const color = r.kind === 'in' ? 'bg-[var(--color-state-success)]' : r.kind === 'out' ? 'bg-[var(--color-state-error)]' : net >= 0 ? 'bg-[var(--q-primary)]' : 'bg-[var(--color-state-error)]'
             const strong = r.kind === 'net'
             return (
               <button

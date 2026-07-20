@@ -8,6 +8,7 @@ import { authApi } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { extractError } from '@/app/auth/utils'
 import { Button } from '@/components/ui/button'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 
 // Mirror of backend StaffPasswordPolicy (length + letters + digits + special).
 const MIN_LEN = 12
@@ -40,6 +41,19 @@ export default function StaffChangePasswordPage() {
   const pErr = next.length > 0 ? policyError(next) : null
   const mismatch = confirm.length > 0 && next !== confirm
   const canSubmit = current.length > 0 && next.length > 0 && !pErr && !mismatch && !loading
+
+  // The submit button is disabled until the form is valid. Two of those
+  // conditions (empty fields) render no inline message at all, so a screen-reader
+  // user met a dead button with no stated reason. Surface the blocker and point
+  // the button at it. `pErr` / `mismatch` are already described on their own
+  // fields — don't duplicate them here.
+  const blockReason = loading
+    ? null
+    : !current
+      ? 'Введите текущий (временный) пароль'
+      : !next
+        ? 'Введите новый пароль'
+        : null
 
   async function submit() {
     if (!canSubmit) return
@@ -86,7 +100,18 @@ export default function StaffChangePasswordPage() {
             Минимум {MIN_LEN} символов, буквы, цифры и хотя бы один спецсимвол.
           </p>
 
-          <Button className="w-full" onClick={submit} disabled={!canSubmit}>
+          {/* announce={false}: recomputed on every keystroke — an assertive live
+              region here would interrupt on each character. */}
+          <FormError id="change-pw-blocked" announce={false} className="text-xs">
+            {blockReason}
+          </FormError>
+
+          <Button
+            className="w-full"
+            onClick={submit}
+            disabled={!canSubmit}
+            aria-describedby={blockReason ? 'change-pw-blocked' : undefined}
+          >
             {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Сохраняем…</> : 'Сохранить пароль'}
           </Button>
         </div>
@@ -101,6 +126,7 @@ function Field({ id, label, value, onChange, error, onEnter, autoComplete }: {
   autoComplete?: string
 }) {
   const [show, setShow] = useState(false)
+  const errorId = `${id}-error`
   return (
     <div>
       {/* eslint-disable-next-line jsx-a11y/label-has-for */}
@@ -111,6 +137,7 @@ function Field({ id, label, value, onChange, error, onEnter, autoComplete }: {
           autoComplete={autoComplete}
           onChange={e => onChange(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && onEnter) onEnter() }}
+          {...fieldErrorProps(Boolean(error), errorId)}
           className="flex-1 bg-transparent text-base text-foreground outline-none"
         />
         <button
@@ -123,7 +150,11 @@ function Field({ id, label, value, onChange, error, onEnter, autoComplete }: {
           {show ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
       </div>
-      {error && <p className="mt-1 text-xs text-state-error">{error}</p>}
+      {/* announce={false}: the policy / mismatch checks re-run on every
+          keystroke, so an assertive live region would speak on each character. */}
+      <FormError id={errorId} announce={false} className="mt-1 text-xs">
+        {error}
+      </FormError>
     </div>
   )
 }

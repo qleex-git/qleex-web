@@ -138,7 +138,7 @@ export function ReviewsPage() {
       {/* CTA */}
       <section className="mx-auto max-w-5xl px-5 pb-20 pt-4 sm:px-8">
         <div className="relative overflow-hidden rounded-2xl border border-border-rest bg-card p-8 text-center sm:p-10">
-          <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 70%)' }} />
+          <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: 'radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--q-primary-rgb), 0.06) 0%, transparent 70%)' }} />
           <div className="relative">
             <h2 className="font-display text-xl font-bold sm:text-2xl">Найдите своего мастера</h2>
             <p className="mt-2 text-sm text-text-secondary sm:text-base">

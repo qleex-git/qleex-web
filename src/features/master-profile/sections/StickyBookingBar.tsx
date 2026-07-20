@@ -41,7 +41,7 @@ export function StickyBookingBar({ visible, minPrice, label, disabled, onBook }:
         )}
         style={{
           boxShadow: visible
-            ? '0 -2px 16px rgba(var(--raw-violet-rgb), 0.15), 0 4px 20px rgba(0, 0, 0, 0.1)'
+            ? '0 -2px 16px rgba(var(--q-primary-rgb), 0.15), 0 4px 20px rgba(0, 0, 0, 0.1)'
             : undefined,
         }}
       >

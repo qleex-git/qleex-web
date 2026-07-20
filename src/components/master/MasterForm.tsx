@@ -1,7 +1,44 @@
 'use client'
 
+import * as React from 'react'
+
 import { cn } from '@/lib/utils'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 import { ChevronDown } from 'lucide-react'
+
+/* ── Field ↔ control error wiring ──
+ *
+ * `Field` owns the message, the controls (`FormInput` / `FormTextarea` /
+ * `FormSelect`) own `aria-invalid` / `aria-describedby`. They are sibling-ish
+ * (control is a child of Field), so the id travels via context instead of every
+ * call-site having to invent and thread one. Net effect: a `<Field error=...>`
+ * that already renders a message now automatically makes its control
+ * programmatically invalid and pointed at that message — no consumer changes.
+ */
+interface FieldErrorContextValue {
+  errorId: string
+  hasError: boolean
+}
+
+const FieldErrorContext = React.createContext<FieldErrorContextValue | null>(null)
+
+/**
+ * Returns the aria props a Field-hosted control should carry. `localError` is
+ * the control's own boolean `error` prop — it still flips `aria-invalid` even
+ * when the surrounding Field has no message to describe it with.
+ */
+function useFieldAria(localError?: boolean, callerDescribedBy?: string) {
+  const ctx = React.useContext(FieldErrorContext)
+  const wired = ctx?.hasError ? fieldErrorProps(true, ctx.errorId) : null
+  // Merge rather than replace — a control can legitimately have both a hint and
+  // an error description.
+  const describedBy =
+    [wired?.['aria-describedby'], callerDescribedBy].filter(Boolean).join(' ') || undefined
+  return {
+    'aria-invalid': wired?.['aria-invalid'] ?? (localError || undefined),
+    'aria-describedby': describedBy,
+  }
+}
 
 /* ── Section Card — wraps a group of fields ── */
 
@@ -32,9 +69,20 @@ interface FieldProps {
   required?: boolean
   children: React.ReactNode
   className?: string
+  /**
+   * Announce the error the moment it appears (default). Pass `false` for fields
+   * that re-validate on EVERY keystroke — an assertive live region there
+   * interrupts the user on every character typed. The message stays reachable
+   * via `aria-describedby` either way.
+   */
+  announce?: boolean
 }
 
-export function Field({ label, htmlFor, hint, error, required, children, className }: FieldProps) {
+export function Field({ label, htmlFor, hint, error, required, children, className, announce = true }: FieldProps) {
+  const autoId = React.useId()
+  const errorId = `${htmlFor ?? autoId}-error`
+  const hasError = Boolean(error)
+  const ctx = React.useMemo(() => ({ errorId, hasError }), [errorId, hasError])
   return (
     <div className={className}>
       {/* eslint-disable-next-line jsx-a11y/label-has-for */}
@@ -42,8 +90,10 @@ export function Field({ label, htmlFor, hint, error, required, children, classNa
         {label}
         {required && <span className="text-primary">*</span>}
       </label>
-      {children}
-      {error && <p className="mt-1 text-xs text-state-error">{error}</p>}
+      <FieldErrorContext.Provider value={ctx}>{children}</FieldErrorContext.Provider>
+      <FormError id={errorId} announce={announce} className="mt-1 text-xs">
+        {error}
+      </FormError>
       {hint && !error && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </div>
   )
@@ -96,9 +146,12 @@ export function FormInput({ error, className, digitsOnly, onKeyDown, onPaste, ..
         input.dispatchEvent(new Event('input', { bubbles: true }))
       }
     : onPaste
+  const aria = useFieldAria(error, props['aria-describedby'])
   return (
     <input
       {...props}
+      aria-invalid={props['aria-invalid'] ?? aria['aria-invalid']}
+      aria-describedby={aria['aria-describedby']}
       inputMode={digitsOnly ? 'numeric' : props.inputMode}
       pattern={digitsOnly ? '[0-9]*' : props.pattern}
       onKeyDown={handleKeyDown}
@@ -121,9 +174,12 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
 }
 
 export function FormTextarea({ error, className, ...props }: TextareaProps) {
+  const aria = useFieldAria(error, props['aria-describedby'])
   return (
     <textarea
       {...props}
+      aria-invalid={props['aria-invalid'] ?? aria['aria-invalid']}
+      aria-describedby={aria['aria-describedby']}
       className={cn(
         'min-h-[96px] w-full resize-y rounded-xl border bg-surface-base px-4 py-3 text-sm text-foreground outline-none transition-colors',
         'placeholder:text-muted-foreground/50',
@@ -144,10 +200,13 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export function FormSelect({ error, options, placeholder, className, ...props }: SelectProps) {
+  const aria = useFieldAria(error, props['aria-describedby'])
   return (
     <div className="relative">
       <select
         {...props}
+        aria-invalid={props['aria-invalid'] ?? aria['aria-invalid']}
+        aria-describedby={aria['aria-describedby']}
         className={cn(
           'h-11 w-full appearance-none rounded-xl border bg-surface-base pl-4 pr-10 text-sm text-foreground outline-none transition-colors',
           'focus:border-primary focus:ring-2 focus:ring-primary/10',

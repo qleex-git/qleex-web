@@ -166,7 +166,12 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
   const [phone, setPhone] = useState('')
   const [inn, setInn] = useState('')
   const [isSelfEmployed, setIsSelfEmployed] = useState(settings?.selfEmployed ?? false)
-  const [error, setError] = useState<string | null>(null)
+  // Validation messages are per-field but used to render as one banner far from
+  // the offending input. Tagging the field lets the message sit on (and be
+  // programmatically bound to) the control it is about; `field: null` stays the
+  // form-level banner for backend errors.
+  const [error, setError] = useState<{ field: string | null; message: string } | null>(null)
+  const fieldError = (f: string) => (error?.field === f ? error.message : undefined)
 
   function handleMethodChange(m: typeof method) {
     setMethod(m)
@@ -182,13 +187,13 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
     setError(null)
     // Client-side validation for a clearer message than the raw backend 400.
     if (method === 'BANK_ACCOUNT') {
-      if (bankAccount.length !== 20) { setError('Расчётный счёт — 20 цифр'); return }
-      if (bik.length !== 9) { setError('БИК — 9 цифр'); return }
+      if (bankAccount.length !== 20) { setError({ field: 'bankAccount', message: 'Расчётный счёт — 20 цифр' }); return }
+      if (bik.length !== 9) { setError({ field: 'bik', message: 'БИК — 9 цифр' }); return }
     }
     if (method === 'SBP' && !/^\+?7\d{10}$/.test(phone.replace(/\s/g, ''))) {
-      setError('Телефон в формате +7XXXXXXXXXX'); return
+      setError({ field: 'phone', message: 'Телефон в формате +7XXXXXXXXXX' }); return
     }
-    if (inn && inn.length !== 10 && inn.length !== 12) { setError('ИНН — 10 или 12 цифр'); return }
+    if (inn && inn.length !== 10 && inn.length !== 12) { setError({ field: 'inn', message: 'ИНН — 10 или 12 цифр' }); return }
     const data: UpdatePayoutSettings = {
       method: method as UpdatePayoutSettings['method'],
       selfEmployed: isSelfEmployed,
@@ -201,7 +206,7 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
       onError: (err: unknown) => {
         const axiosErr = err as { response?: { data?: { message?: string; error?: string } } }
         const msg = axiosErr?.response?.data?.message ?? axiosErr?.response?.data?.error ?? 'Проверьте данные'
-        setError(msg)
+        setError({ field: null, message: msg })
       },
     })
   }
@@ -265,22 +270,22 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
 
       {method === 'BANK_ACCOUNT' && (
         <>
-          <Field label="Расчётный счёт" hint="20 цифр">
+          <Field label="Расчётный счёт" hint="20 цифр" error={fieldError('bankAccount')}>
             <FormInput type="password" digitsOnly value={bankAccount} onChange={e => setBankAccount(e.target.value)} placeholder="00000000000000000000" maxLength={20} autoComplete="off" />
           </Field>
-          <Field label="БИК банка" hint="9 цифр">
+          <Field label="БИК банка" hint="9 цифр" error={fieldError('bik')}>
             <FormInput digitsOnly value={bik} onChange={e => setBik(e.target.value)} placeholder="000000000" maxLength={9} />
           </Field>
         </>
       )}
 
       {method === 'SBP' && (
-        <Field label="Номер телефона (СБП)" hint="В формате +7XXXXXXXXXX">
+        <Field label="Номер телефона (СБП)" hint="В формате +7XXXXXXXXXX" error={fieldError('phone')}>
           <FormInput value={phone} onChange={e => setPhone(e.target.value)} placeholder="+79001234567" maxLength={12} />
         </Field>
       )}
 
-      <Field label="ИНН" hint="10 или 12 цифр (необязательно для физлиц)">
+      <Field label="ИНН" hint="10 или 12 цифр (необязательно для физлиц)" error={fieldError('inn')}>
         <FormInput digitsOnly value={inn} onChange={e => setInn(e.target.value)} placeholder="1234567890" maxLength={12} />
       </Field>
 
@@ -296,10 +301,12 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
         <span className="text-sm text-foreground">Я самозанятый</span>
       </label>
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-xl bg-state-error/10 px-3 py-2.5 text-sm text-state-error">
+      {/* Form-level (backend) errors only — field-scoped ones now render on
+          their own Field, which also wires aria-invalid/aria-describedby. */}
+      {error && !error.field && (
+        <div role="alert" className="flex items-center gap-2 rounded-xl bg-state-error/10 px-3 py-2.5 text-sm text-state-error">
           <AlertCircle size={14} className="shrink-0" />
-          {error}
+          {error.message}
         </div>
       )}
 

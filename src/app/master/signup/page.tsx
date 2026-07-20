@@ -7,6 +7,7 @@ import { ArrowRight, Check, Info } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { FormError } from '@/components/ui/form-error'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
 import { mastersApi } from '@/lib/api'
@@ -223,19 +224,18 @@ export default function MasterSignupPage() {
               )}
             />
           </label>
-          {(innError || innLengthMismatch) && inn.length > 0 && (
-            <p
-              id="master-inn-error"
-              role="alert"
-              className="mt-2 text-xs text-state-error"
-            >
-              {innLengthMismatch && expectedLength
+          {/* announce={false}: `innError` is recomputed on every keystroke, so an
+              assertive live region would speak on each digit typed. The message
+              stays reachable — the Input points at it via aria-describedby. */}
+          <FormError id="master-inn-error" announce={false} className="mt-2 text-xs">
+            {(innError || innLengthMismatch) && inn.length > 0
+              ? innLengthMismatch && expectedLength
                 ? `ИНН для выбранной формы должен содержать ${expectedLength} цифр`
                 : innError
                   ? innErrorMessage(innError)
-                  : ''}
-            </p>
-          )}
+                  : ''
+              : null}
+          </FormError>
         </section>
       )}
 
@@ -288,11 +288,30 @@ export default function MasterSignupPage() {
         </section>
       )}
 
-      {/* ── Submit ── */}
+      {/* ── Submit ──
+          The button is disabled until every step is done. Three of those
+          conditions (no tax status, empty ИНН, terms unchecked) render no
+          message anywhere, so the button was a wall with no stated reason.
+          announce={false} — it tracks typing/selection, not a submit result. */}
+      <FormError id="master-signup-blocked" announce={false} className="mb-3 text-xs">
+        {submitting
+          ? null
+          : !taxStatus
+            ? 'Выберите налоговую форму'
+            : inn.length === 0
+              ? 'Укажите ИНН'
+              : innError !== null || innLengthMismatch
+                ? null /* already described on the ИНН field itself */
+                : !termsAccepted
+                  ? 'Примите Условия для мастеров'
+                  : null}
+      </FormError>
+
       <Button
         data-testid="master-signup-submit"
         onClick={onSubmit}
         disabled={!canSubmit}
+        aria-describedby={canSubmit ? undefined : 'master-signup-blocked'}
         className="w-full"
       >
         {submitting ? 'Сохраняем...' : 'Завершить регистрацию'}
