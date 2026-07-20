@@ -295,11 +295,11 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
         {/* ── Decorative blobs ── */}
         <div
           className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full opacity-20 blur-3xl"
-          style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, var(--q-primary) 0%, transparent 70%)' }}
         />
         <div
           className="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full opacity-15 blur-3xl"
-          style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, var(--q-accent) 0%, transparent 70%)' }}
         />
 
         {/* ═══ HERO ═══ */}
@@ -343,7 +343,7 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
                 'fixed left-1/2 z-50 -translate-x-1/2 md:bottom-8',
                 'flex items-center gap-2 rounded-full px-7 py-3.5',
                 'bg-primary text-sm font-bold text-white',
-                'shadow-[0_8px_32px_rgba(var(--raw-violet-rgb),0.35)]',
+                'shadow-[var(--shadow-brand-lg)]',
                 'transition-all duration-300 active:scale-[0.95]',
                 // Hide-on-scroll-down (mobile); -translate-x-1/2 stays for centering.
                 fabHidden && 'pointer-events-none translate-y-[180%] opacity-0',

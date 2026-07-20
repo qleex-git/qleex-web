@@ -60,7 +60,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
                 <svg key={i} width="18" height="18" viewBox="0 0 14 14" className="shrink-0">
                   <path
                     d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z"
-                    fill={i < Math.round(averageRating) ? 'var(--raw-gold)' : 'var(--raw-violet-muted)'}
+                    fill={i < Math.round(averageRating) ? 'var(--q-accent)' : 'var(--q-star-empty)'}
                   />
                 </svg>
               ))}
@@ -88,7 +88,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
                     <svg key={i} width="13" height="13" viewBox="0 0 14 14" className="shrink-0">
                       <path
                         d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z"
-                        fill={i < review.rating ? 'var(--raw-gold)' : 'var(--raw-violet-muted)'}
+                        fill={i < review.rating ? 'var(--q-accent)' : 'var(--q-star-empty)'}
                       />
                     </svg>
                   ))}

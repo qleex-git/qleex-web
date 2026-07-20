@@ -49,13 +49,18 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
+  /* NB: --color-accent is NOT declared here. It is declared once, below, as
+     var(--q-accent) — see the "Qleex semantic color tokens" block. A dead
+     `--color-accent: var(--accent)` used to sit on this line and was silently
+     overridden by that later declaration. Removed (Phase 2 collapse). */
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
+  /* NB: --color-primary is NOT declared here — same story as --color-accent
+     above. It is declared once, below, as var(--q-primary). The dead
+     `--color-primary: var(--primary)` that used to sit here never applied. */
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -68,7 +73,15 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  /* ── Qleex semantic color tokens ── */
+  /* ── Qleex semantic color tokens ──
+   * These are the SINGLE declaration site for --color-primary / --color-accent.
+   * `bg-primary`, `text-accent`, … resolve through --q-* and therefore stay at
+   * the brand violet #7C3AED / brand gold #D4AF37 in BOTH themes. The shadcn
+   * `--primary` / `--accent` variables still exist in :root/.dark for the
+   * handful of places that read `var(--primary)` directly; they are a separate,
+   * frozen layer (see the compat-shim note in :root). Do not "reconcile" them
+   * by pointing --color-primary back at --primary — that would flip every
+   * bg-primary in dark from #7C3AED to #907BFF. */
   --color-primary: var(--q-primary);
   --color-accent: var(--q-accent);
   --color-surface-tinted: var(--q-surface-tinted);
@@ -225,6 +238,14 @@
   --q-text-placeholder: var(--raw-text-placeholder);
   --q-text-gold: var(--raw-gold-text);
 
+  /* Unfilled star in a rating widget. Needs its OWN token: it is a decorative
+     FILL, not a border, and the two candidates both fail in one theme —
+     --raw-violet-muted (#F0ECF5) is 14:1 on a dark card but 1.06:1 on a white
+     one, and --q-border-rest is the mirror image (1.15:1 on the dark card).
+     These values are picked to read comparably in both (~1.7:1 light, ~2.0:1
+     dark) so the "3 of 5" affordance survives a theme switch. */
+  --q-star-empty: #CBC3DA;
+
   /* Ink for content sitting ON the gold accent fill. --q-accent is brand gold
      and deliberately does NOT flip, so its ink must not flip either — and it
      cannot be white: #FFF on #D4AF37 is 1.9:1. Near-black ink gives 7.8:1.
@@ -368,6 +389,29 @@
   --shadow-brand-hover: 0 4px 24px rgba(var(--raw-violet-rgb), 0.12);
   --shadow-brand-hover-soft: 0 4px 24px rgba(var(--raw-violet-rgb), 0.10);
 
+  /* ── Brand shadow scale ────────────────────────────────────────
+   * There were 24 distinct one-off `shadow-[0_Npx_Mpx_rgba(var(--raw-*-rgb),α)]`
+   * strings across the app for what is conceptually five steps — every new
+   * surface invented its own blur and alpha. This is the scale; the codemod
+   * mapped each one-off onto its nearest step, so a handful of sites shifted
+   * by ≤0.05 alpha or a few px of blur (imperceptible, and the point: the
+   * elevation language is now finite and nameable).
+   * ═══════════════════════════════════════════════════════════════ */
+  --shadow-brand-ring: 0 0 0 3px rgba(var(--raw-violet-rgb), 0.08);
+  --shadow-brand-ring-strong: 0 0 0 3px rgba(var(--raw-violet-rgb), 0.15);
+  --shadow-brand-ring-lifted: 0 0 0 4px rgba(var(--raw-violet-rgb), 0.06), 0 12px 40px rgba(0, 0, 0, 0.08);
+  --shadow-error-ring: 0 0 0 3px rgba(var(--raw-error-rgb), 0.10);
+  --shadow-brand-sm: 0 2px 8px rgba(var(--raw-violet-rgb), 0.2);
+  --shadow-brand-sm-hover: 0 2px 8px rgba(var(--raw-violet-rgb), 0.3);
+  --shadow-brand-md: 0 4px 16px rgba(var(--raw-violet-rgb), 0.25);
+  --shadow-brand-lg: 0 8px 32px rgba(var(--raw-violet-rgb), 0.35);
+  --shadow-brand-xl: 0 12px 40px rgba(var(--raw-violet-rgb), 0.45);
+  /* Elevated card: brand tint carried by a black base layer. */
+  --shadow-brand-elevated: 0 12px 40px rgba(var(--raw-violet-rgb), 0.1), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --shadow-hairline-lift: 0 4px 20px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(var(--raw-violet-rgb), 0.04);
+  --shadow-gold-sm: 0 4px 20px rgba(var(--raw-gold-rgb), 0.08);
+  --shadow-gold-lg: 0 16px 48px rgba(var(--raw-gold-rgb), 0.15), 0 4px 16px rgba(0, 0, 0, 0.06);
+
   /* ══ Layout / Safe Areas ═══════════════════════════════════ */
   --sai-top: env(safe-area-inset-top, 0px);
   --sai-bottom: env(safe-area-inset-bottom, 0px);
@@ -388,12 +432,38 @@
    *   vh  — PROHIBITED on mobile overlay/panel surfaces
    */
   --radius: 0.875rem;
+
+  /* ══ shadcn compat layer — FROZEN ══════════════════════════════════════════
+   * This is NOT a transitional shim that someone is still migrating. It is a
+   * frozen compatibility surface, and it is deliberate.
+   *
+   * Two colour layers exist on purpose:
+   *   --q-*        the Qleex semantic layer. Every Tailwind colour utility the
+   *                app writes (bg-surface-card, text-deep, border-rest, and —
+   *                via @theme inline — bg-primary / text-accent) resolves here.
+   *   --background/--card/--secondary/… the vanilla shadcn variables. Only the
+   *                vendored shadcn/ui primitives read these, directly, as
+   *                `var(--card)` etc. They are tuned for those primitives'
+   *                internal contrast pairs and do NOT track --q-*.
+   *
+   * Where the two layers happen to agree exactly they ARE aliased — see
+   * --primary, --secondary-foreground, --muted-foreground, --destructive,
+   * --ring below. The rest are measurably different colours (e.g. dark --card
+   * #191423 vs --q-surface-card #201B2A, ΔE_oklab 0.030) and forcing them
+   * together would be a visual change, not a cleanup. Do not alias them
+   * "for consistency".
+   *
+   * src/styles/__tests__/tokens.test.ts pins both halves of this contract: the
+   * aliased pairs must stay aliased, and the frozen set must stay frozen.
+   * ═════════════════════════════════════════════════════════════════════════ */
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.13 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.13 0 0);
+  /* ΔE=0 dedup: card/popover foreground were byte-identical copies of
+     --foreground in BOTH themes. Collapsed to one source. */
+  --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.13 0 0);
+  --popover-foreground: var(--foreground);
   /* Phase 2 token dedup: --primary and --ring were a SECOND, slightly-off
    * oklch violet shadowed by the --q-* mappings in @theme inline. Collapsed to
    * the canonical brand source so there is exactly one violet and one ring. */
@@ -433,13 +503,19 @@
   --background: oklch(0.145 0.018 300);
   --foreground: oklch(0.97 0 0);
   --card: oklch(0.205 0.03 298);
-  --card-foreground: oklch(0.97 0 0);
+  /* ΔE=0 dedup — mirrors :root; both were oklch(0.97 0 0), same as --foreground. */
+  --card-foreground: var(--foreground);
   --popover: oklch(0.225 0.034 298);
-  --popover-foreground: oklch(0.97 0 0);
-  /* Phase 2 dedup: dark --primary kept lighter for on-dark legibility, but
-     sourced from a single semantic so there is one dark-violet, not a stray
-     literal. --ring/--muted-foreground/--destructive point at --q-* semantics. */
-  --primary: oklch(0.68 0.22 285);
+  --popover-foreground: var(--foreground);
+  /* Colour audit 2026-07-20 — dark --primary was DEAD and diverging. It used to
+     hold a lighter violet `oklch(0.68 0.22 285)` "for on-dark legibility", but
+     nothing reads var(--primary): `bg-primary` resolves through @theme inline to
+     --q-primary, which is frozen brand violet in both themes. So the override
+     only created a second, invisible answer to "what is primary in dark?" — the
+     exact drift that made --primary-foreground get tuned against the wrong
+     background (2.9:1 CTAs). Removed; :root's var(--q-primary) now applies in
+     both themes, and any future direct reader gets the same violet the buttons
+     actually paint. --ring/--muted-foreground/--destructive point at --q-*. */
   /* FIX (colour audit 2026-07-20): bg-primary follows --q-primary (#7C3AED,
      frozen in both themes via @theme inline), NOT this --primary. The old
      near-black foreground was tuned for the lighter --primary above and
@@ -504,6 +580,8 @@
 
   /* Borders */
   --q-border-rest: #2B2540;
+  /* ~2.0:1 against the dark card — see the :root note. */
+  --q-star-empty: #52496B;
   --q-border-interactive: #372F54;
   --q-border-focus: #8B5CF6;
   --q-border-gold: #453A20;

@@ -160,7 +160,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
                 placeholder="0"
                 value={filters.priceMin ?? ''}
                 onChange={(e) => onChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
-                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[var(--shadow-brand-ring)] placeholder:text-text-placeholder"
               />
             </label>
           </div>
@@ -176,7 +176,7 @@ export function CatalogFilters({ filters, onChange, onReset, hasGeo, onNearbyTog
                 placeholder="∞"
                 value={filters.priceMax ?? ''}
                 onChange={(e) => onChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
-                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[var(--shadow-brand-ring)] placeholder:text-text-placeholder"
               />
             </label>
           </div>

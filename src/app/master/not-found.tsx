@@ -8,7 +8,7 @@ export default function MasterNotFound() {
   return (
     <div className="flex min-h-[60dvh] flex-col items-center justify-center px-5 text-center">
       <Compass size={56} className="mb-4 text-text-muted" aria-hidden="true" />
-      <span className="font-display text-7xl font-bold leading-none tracking-tight" style={{ background: 'linear-gradient(135deg, var(--raw-violet), var(--raw-gold))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+      <span className="font-display text-7xl font-bold leading-none tracking-tight" style={{ background: 'linear-gradient(135deg, var(--q-primary), var(--q-accent))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
         404
       </span>
       <h1 className="mt-3 font-display text-xl font-bold text-foreground">
@@ -19,7 +19,7 @@ export default function MasterNotFound() {
       </p>
       <Link
         href="/dashboard"
-        className="mt-6 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-[0_2px_12px_rgba(var(--raw-violet-rgb),0.25)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
+        className="mt-6 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-brand-md)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
       >
         На дашборд
       </Link>

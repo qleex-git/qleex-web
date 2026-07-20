@@ -44,6 +44,64 @@ const RX = {
   hex: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b/g,
 };
 
+/** Tailwind's built-in palette families — the ones that do NOT flip with the theme. */
+const PALETTE =
+  '(?:gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald' +
+  '|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)';
+/** A light-mode palette utility, e.g. `bg-amber-50`, `text-gray-700`, `border-red-200`. */
+const LIGHT_ONLY_RX = new RegExp(
+  `(?<!dark:)\\b(?:bg|text|border|ring|fill|stroke|divide|placeholder|decoration|outline|accent|caret)` +
+    `-${PALETTE}-\\d{2,3}\\b`,
+  'g'
+);
+/** Quoted strings and template literals — the granularity a className is written at. */
+const CLASS_CHUNK_RX = /(['"`])((?:\\.|(?!\1)[^\\])*)\1/gs;
+
+/**
+ * Rule 4 — theme-blind palette class (RATCHET).
+ *
+ * A Tailwind palette utility is a fixed colour: it does not flip with the
+ * theme. `bg-amber-50 text-amber-700` renders as a glaring near-white chip on
+ * the dark surface, and `bg-gray-100 text-gray-700` becomes unreadable. The
+ * semantic `state-*` / `--q-*` tokens flip on their own; a categorical hue
+ * (audit category, client segment, chart series) may keep its palette family
+ * but must then declare an explicit `dark:` counterpart.
+ *
+ * So the unit of violation is a class STRING that names a light palette
+ * utility and no `dark:` variant at all. Counting raw matches instead would
+ * flag every correctly-paired `bg-red-100 … dark:bg-red-500/15`.
+ *
+ * Known gap: the pair has to live in the SAME string. Splitting it across
+ * arguments — `cn('bg-amber-50', cond && 'dark:bg-amber-900/20')` — reads as a
+ * violation even though it is correct at runtime. No call site does that today.
+ * If one appears, keep the pair in one string rather than widening this: the
+ * check stays cheap and un-foolable precisely because it never tries to reason
+ * across expression boundaries.
+ *
+ * The 2026-07-20 colour audit took this from 343 to 7; the remaining 7 are
+ * deliberate (a permanently-dark auth surface, and categorical legend bars
+ * that read on both grounds). Frozen here so the sweep cannot silently undo.
+ */
+function countLightOnly(src) {
+  let n = 0;
+  for (const m of src.matchAll(CLASS_CHUNK_RX)) {
+    const body = m[2];
+    if (/\bdark:/.test(body)) continue; // has a counterpart in the same string
+    const hits = body.match(LIGHT_ONLY_RX);
+    if (hits) n += hits.length;
+  }
+  return n;
+}
+
+const RULES = ['textPx', 'rawVar', 'hex', 'lightOnly'];
+/** Ratchet rules, in report order. `textPx` is zero-tolerance and handled separately. */
+const RATCHET_RULES = ['rawVar', 'hex', 'lightOnly'];
+const RULE_LABEL = {
+  rawVar: 'var(--raw-*) read — use a semantic --q-* token',
+  hex: 'hardcoded #hex — use a token',
+  lightOnly: 'palette class with no dark: counterpart — use a state-*/--q-* token, or pair it',
+};
+
 /**
  * Files whose hex is structurally un-tokenizable, so freezing a count for them
  * is meaningless — the number would only ever move when the file is edited for
@@ -66,6 +124,17 @@ const HEX_EXEMPT = new Set([
   'src/components/shared/ThemeColorSync.tsx',
   'src/app/global-error.tsx',
 ]);
+
+/**
+ * Surfaces that render on a FIXED ground, where "does it have a dark: pair?" is
+ * the wrong question because the page never flips.
+ *
+ * Empty on purpose: MasterAuthPage was the sole entry — a bespoke always-dark
+ * portal — until it was moved onto the token layer (2026-07-20), which is why
+ * this set exists at all. Add a file here only if it genuinely cannot follow
+ * the theme, and say why.
+ */
+const LIGHT_ONLY_EXEMPT = new Set([]);
 
 function listFiles() {
   return execSync(
@@ -91,15 +160,32 @@ function total(map) {
   return Object.values(map).reduce((a, b) => a + b, 0);
 }
 
+/**
+ * Test files are fixtures, not product surface: a test that asserts "#B8960C
+ * must never appear" necessarily contains #B8960C, and a component test
+ * asserting a chip's classes necessarily contains them. Counting them made
+ * token-enforcement.test.ts itself the single largest "hex debtor" in the
+ * repo. The sibling test (src/styles/__tests__/token-enforcement.test.ts)
+ * already skips them; this now matches.
+ */
+function isTestFile(rel) {
+  return rel.includes('__tests__') || /\.(test|spec)\.[jt]sx?$/.test(rel);
+}
+
 function countAll() {
-  const counts = { textPx: {}, rawVar: {}, hex: {} };
+  const counts = { textPx: {}, rawVar: {}, hex: {}, lightOnly: {} };
   for (const abs of listFiles()) {
     const rel = relative(REPO, abs);
+    if (isTestFile(rel)) continue;
     const src = readFileSync(abs, 'utf8');
     for (const rule of Object.keys(RX)) {
       if (rule === 'hex' && HEX_EXEMPT.has(rel)) continue;
       const m = src.match(RX[rule]);
       if (m && m.length) counts[rule][rel] = m.length;
+    }
+    if (!LIGHT_ONLY_EXEMPT.has(rel)) {
+      const lightOnly = countLightOnly(src);
+      if (lightOnly) counts.lightOnly[rel] = lightOnly;
     }
   }
   return counts;
@@ -117,11 +203,23 @@ if (UPDATE) {
   // be removed (or consciously added to this file by hand), never absorbed.
   const prev = existsSync(BASELINE_PATH)
     ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
-    : { textPx: {}, rawVar: {}, hex: {} };
-  const next = { textPx: {}, rawVar: {}, hex: {} };
+    : {};
+  const next = {};
   const refused = [];
-  for (const rule of ['textPx', 'rawVar', 'hex']) {
-    const frozen = prev[rule] ?? {};
+  const bootstrapped = [];
+  for (const rule of RULES) {
+    next[rule] = {};
+    const frozen = prev[rule];
+    // Introducing a NEW rule is the one case where wholesale enrollment is
+    // correct — there is nothing to absorb, the rule has never run. Every
+    // subsequent update goes down the ratchet path below. Distinguished by the
+    // key being ABSENT, not empty: an empty object means "this rule reached
+    // zero", and a new file must still be refused there.
+    if (frozen === undefined) {
+      next[rule] = { ...counts[rule] };
+      bootstrapped.push(`  ${rule}: enrolled ${Object.keys(counts[rule]).length} files, ${total(counts[rule])} violations`);
+      continue;
+    }
     for (const [file, was] of Object.entries(frozen)) {
       const now = counts[rule][file];
       if (now === undefined) continue; // fully cleaned — drop the entry
@@ -136,13 +234,12 @@ if (UPDATE) {
       if (!(file in frozen)) refused.push(`  ${rule} ${file}: new file with ${now} (not enrolled)`);
     }
   }
-  const sorted = {
-    textPx: sortKeys(next.textPx),
-    rawVar: sortKeys(next.rawVar),
-    hex: sortKeys(next.hex),
-  };
+  const sorted = Object.fromEntries(RULES.map((r) => [r, sortKeys(next[r])]));
   writeFileSync(BASELINE_PATH, JSON.stringify(sorted, null, 2) + '\n');
   console.log('✓ baseline updated:', BASELINE_PATH);
+  if (bootstrapped.length) {
+    console.log('\n· new rule(s) enrolled at their current count:\n' + bootstrapped.join('\n'));
+  }
   if (refused.length) {
     console.log(
       '\n! refused to ratchet UP — these violations stay unfrozen and will\n' +
@@ -168,11 +265,8 @@ for (const [file, n] of Object.entries(counts.textPx)) {
 // pure file rename/move (which shifts a frozen count to a "new" path) doesn't
 // false-fail CI; net debt is what must never grow. Per-file deltas are listed
 // only to point at where a real increase came from.
-for (const rule of ['rawVar', 'hex']) {
-  const label =
-    rule === 'rawVar'
-      ? 'var(--raw-*) read — use a semantic --q-* token'
-      : 'hardcoded #hex — use a token';
+for (const rule of RATCHET_RULES) {
+  const label = RULE_LABEL[rule];
   const baseTotal = total(baseline[rule] ?? {});
   const nowTotal = total(counts[rule]);
   if (nowTotal > baseTotal) {
@@ -196,8 +290,8 @@ if (errors.length) {
   process.exit(1);
 }
 
-const totalRaw = Object.values(counts.rawVar).reduce((a, b) => a + b, 0);
-const totalHex = Object.values(counts.hex).reduce((a, b) => a + b, 0);
 console.log(
-  `✓ design tokens ok — 0 arbitrary text sizes; raw-token debt ${totalRaw}, hex debt ${totalHex} (frozen, ratcheting down)`
+  `✓ design tokens ok — 0 arbitrary text sizes; raw-token debt ${total(counts.rawVar)}, ` +
+    `hex debt ${total(counts.hex)}, theme-blind palette ${total(counts.lightOnly)} ` +
+    `(frozen, ratcheting down)`
 );

@@ -266,7 +266,7 @@ export function MasterProfilePage({
         ) : (
           <div className="relative mx-auto max-w-[1200px] px-5 pt-3 sm:px-8 lg:px-10">
             <div className="grid overflow-hidden rounded-2xl lg:grid-cols-2 lg:gap-2" style={{ height: 380 }}>
-              <div className="relative h-full" style={{ background: 'linear-gradient(135deg, var(--raw-violet) 0%, rgba(var(--raw-gold-rgb), 0.6) 100%)' }}>
+              <div className="relative h-full" style={{ background: 'linear-gradient(135deg, var(--q-primary) 0%, color-mix(in srgb, var(--q-accent) 60%, transparent) 100%)' }}>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white/80">
                   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="opacity-60">
                     <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -278,10 +278,10 @@ export function MasterProfilePage({
               </div>
               <div className="hidden grid-cols-2 grid-rows-2 gap-2 lg:grid">
                 {[
-                  'linear-gradient(135deg, rgba(var(--raw-violet-rgb), 0.3), rgba(var(--raw-gold-rgb), 0.2))',
-                  'linear-gradient(135deg, rgba(var(--raw-gold-rgb), 0.3), rgba(var(--raw-violet-rgb), 0.15))',
-                  'linear-gradient(135deg, rgba(var(--raw-violet-rgb), 0.2), rgba(var(--raw-violet-rgb), 0.35))',
-                  'linear-gradient(135deg, rgba(var(--raw-gold-rgb), 0.2), rgba(var(--raw-violet-rgb), 0.25))',
+                  'linear-gradient(135deg, color-mix(in srgb, var(--q-primary) 30%, transparent), color-mix(in srgb, var(--q-accent) 20%, transparent))',
+                  'linear-gradient(135deg, color-mix(in srgb, var(--q-accent) 30%, transparent), color-mix(in srgb, var(--q-primary) 15%, transparent))',
+                  'linear-gradient(135deg, color-mix(in srgb, var(--q-primary) 20%, transparent), color-mix(in srgb, var(--q-primary) 35%, transparent))',
+                  'linear-gradient(135deg, color-mix(in srgb, var(--q-accent) 20%, transparent), color-mix(in srgb, var(--q-primary) 25%, transparent))',
                 ].map((bg, i) => (
                   <div key={i} style={{ background: bg }} />
                 ))}
@@ -464,7 +464,7 @@ export function MasterProfilePage({
                   data-testid="master-profile-book-btn"
                   className={cn(
                     'w-full rounded-full py-3.5 text-sm font-bold text-white transition-all duration-300',
-                    'bg-primary shadow-[0_4px_16px_rgba(var(--raw-violet-rgb),0.2)]',
+                    'bg-primary shadow-[var(--shadow-brand-md)]',
                     'hover:scale-[1.02] active:scale-[0.98]',
                     'disabled:cursor-not-allowed disabled:opacity-50',
                   )}

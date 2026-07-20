@@ -119,14 +119,14 @@ function IndividualAnalyticsPage() {
           <AnalyticsLineChart
             data={dashboard.bookingTimeline}
             xKey="date"
-            lines={[{ dataKey: 'value', color: 'var(--raw-violet)', name: 'Записи' }]}
+            lines={[{ dataKey: 'value', color: 'var(--q-primary)', name: 'Записи' }]}
           />
         </Section>
         <Section title="Динамика выручки">
           <AnalyticsLineChart
             data={dashboard.revenueTimeline.map(p => ({ ...p, value: Math.round(p.value / 100) }))}
             xKey="date"
-            lines={[{ dataKey: 'value', color: 'var(--raw-gold)', name: 'Выручка ₽' }]}
+            lines={[{ dataKey: 'value', color: 'var(--q-accent)', name: 'Выручка ₽' }]}
           />
         </Section>
       </div>
@@ -229,7 +229,7 @@ function IndividualAnalyticsPage() {
               <AnalyticsBarChart
                 data={peakTimes.peakHours.map(h => ({ name: `${h.hour}:00`, value: h.count }))}
                 xKey="name"
-                bars={[{ dataKey: 'value', color: 'var(--raw-violet)', name: 'Записи' }]}
+                bars={[{ dataKey: 'value', color: 'var(--q-primary)', name: 'Записи' }]}
               />
             </Section>
           )}
@@ -238,7 +238,7 @@ function IndividualAnalyticsPage() {
               <AnalyticsBarChart
                 data={peakTimes.peakDays.map(d => ({ name: d.day, value: d.count }))}
                 xKey="name"
-                bars={[{ dataKey: 'value', color: 'var(--raw-gold)', name: 'Записи' }]}
+                bars={[{ dataKey: 'value', color: 'var(--q-accent)', name: 'Записи' }]}
               />
             </Section>
           )}

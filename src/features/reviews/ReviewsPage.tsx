@@ -35,7 +35,7 @@ function Stars({ count }: { count: number }) {
 function ReviewCard({ review }: { review: ShowcaseReview }) {
   const date = new Date(review.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
   return (
-    <div className="break-inside-avoid rounded-2xl border border-border-rest bg-card p-6 transition-all hover:shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.08)]">
+    <div className="break-inside-avoid rounded-2xl border border-border-rest bg-card p-6 transition-all hover:shadow-[var(--shadow-brand-hover-soft)]">
       <Stars count={review.rating} />
       <p className="mt-3 text-sm leading-relaxed text-foreground">&laquo;{review.text}&raquo;</p>
       {review.photos.length > 0 && (
@@ -147,7 +147,7 @@ export function ReviewsPage() {
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <Link
                 href="/masters"
-                className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.35)] transition-all hover:bg-primary/90 hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.45)]"
+                className="inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-white shadow-[var(--shadow-brand-lg)] transition-all hover:bg-primary/90 hover:shadow-[var(--shadow-brand-xl)]"
               >
                 Найти мастера
               </Link>

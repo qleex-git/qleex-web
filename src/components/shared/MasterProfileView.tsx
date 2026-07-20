@@ -262,7 +262,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                         <svg key={i} width="16" height="16" viewBox="0 0 16 16" className="shrink-0">
                           <path
                             d="M8 1.5l1.8 3.7 4.1.6-3 2.9.7 4.1L8 10.8l-3.6 2 .7-4.1-3-2.9 4.1-.6L8 1.5z"
-                            fill={i < Math.round(master.averageRating ?? 0) ? 'var(--raw-gold)' : 'var(--raw-violet-muted)'}
+                            fill={i < Math.round(master.averageRating ?? 0) ? 'var(--q-accent)' : 'var(--q-star-empty)'}
                           />
                         </svg>
                       ))}

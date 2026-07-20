@@ -63,7 +63,7 @@ export default function ProfileStatsPage() {
           {/* CTA */}
           <Link
             href="/masters"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-bold text-white shadow-[0_4px_16px_rgba(var(--raw-violet-rgb),0.25)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-bold text-white shadow-[var(--shadow-brand-md)] transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <Sparkles size={16} />
             Найти мастера

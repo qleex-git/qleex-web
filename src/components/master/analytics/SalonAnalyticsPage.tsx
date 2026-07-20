@@ -117,7 +117,7 @@ export function SalonAnalyticsPage() {
               <AnalyticsLineChart
                 data={d.bookingTimeline.map(p => ({ date: p.date, bookings: p.value }))}
                 xKey="date"
-                lines={[{ dataKey: 'bookings', color: 'var(--raw-violet)', name: 'Записей' }]}
+                lines={[{ dataKey: 'bookings', color: 'var(--q-primary)', name: 'Записей' }]}
                 height={200}
               />
             </div>
@@ -126,7 +126,7 @@ export function SalonAnalyticsPage() {
               <AnalyticsLineChart
                 data={d.revenueTimeline.map(p => ({ date: p.date, revenue: p.value / 100 }))}
                 xKey="date"
-                lines={[{ dataKey: 'revenue', color: 'var(--raw-violet)', name: '₽' }]}
+                lines={[{ dataKey: 'revenue', color: 'var(--q-primary)', name: '₽' }]}
                 height={200}
               />
             </div>
@@ -139,7 +139,7 @@ export function SalonAnalyticsPage() {
                 <AnalyticsBarChart
                   data={peakTimes.data.peakHours.map(h => ({ hour: `${h.hour}:00`, count: h.count }))}
                   xKey="hour"
-                  bars={[{ dataKey: 'count', color: 'var(--raw-violet)' }]}
+                  bars={[{ dataKey: 'count', color: 'var(--q-primary)' }]}
                   height={200}
                 />
               </div>
@@ -148,7 +148,7 @@ export function SalonAnalyticsPage() {
                 <AnalyticsBarChart
                   data={peakTimes.data.peakDays.map(pd => ({ day: DAY_NAMES[pd.day] ?? pd.day, count: pd.count }))}
                   xKey="day"
-                  bars={[{ dataKey: 'count', color: 'var(--raw-violet)' }]}
+                  bars={[{ dataKey: 'count', color: 'var(--q-primary)' }]}
                   height={200}
                 />
               </div>

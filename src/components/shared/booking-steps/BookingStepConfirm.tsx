@@ -352,8 +352,8 @@ export function BookingStepConfirm({
           disabled={isSubmitting || isRedirecting}
           className={cn(
             'w-full rounded-full py-3.5 text-base font-bold text-white transition-all duration-300',
-            'bg-primary shadow-[0_4px_16px_rgba(var(--raw-violet-rgb),0.25)]',
-            'hover:scale-[1.02] hover:shadow-[0_6px_20px_rgba(var(--raw-violet-rgb),0.35)]',
+            'bg-primary shadow-[var(--shadow-brand-md)]',
+            'hover:scale-[1.02] hover:shadow-[var(--shadow-brand-lg)]',
             'active:scale-[0.98]',
             'disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none',
           )}

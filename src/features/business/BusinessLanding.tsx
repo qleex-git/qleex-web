@@ -227,7 +227,7 @@ export function BusinessLanding() {
         <div
           className="mx-auto max-w-2xl rounded-3xl px-6 py-10 text-center sm:px-12 sm:py-14"
           style={{
-            background: 'linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-gold) 100%)',
+            background: 'linear-gradient(135deg, var(--q-primary) 0%, var(--q-accent) 100%)',
           }}
         >
           <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">

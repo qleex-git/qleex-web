@@ -215,7 +215,7 @@ export function HeroSection({
             Откройте для себя проверенных мастеров рядом с вами за 30 секунд
           </p>
           <div className="mt-8">
-            <Link href="/masters" className="inline-block rounded-full bg-primary px-10 py-4 text-sm font-bold text-white shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.35)] transition-all hover:scale-[1.03] hover:shadow-[0_6px_32px_rgba(var(--raw-violet-rgb),0.45)] active:scale-[0.98]">
+            <Link href="/masters" className="inline-block rounded-full bg-primary px-10 py-4 text-sm font-bold text-white shadow-[var(--shadow-brand-lg)] transition-all hover:scale-[1.03] hover:shadow-[var(--shadow-brand-xl)] active:scale-[0.98]">
               Найти мастера
             </Link>
           </div>

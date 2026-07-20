@@ -54,7 +54,7 @@ export function DesktopFilterDrawer({
       <div
         className="absolute inset-0"
         style={{
-          background: 'linear-gradient(180deg, rgba(var(--raw-violet-rgb), 0.08) 0%, rgba(0,0,0,0.45) 100%)',
+          background: 'linear-gradient(180deg, color-mix(in srgb, var(--q-primary) 8%, transparent) 0%, rgba(0,0,0,0.45) 100%)',
           backdropFilter: 'blur(4px)',
           animation: 'vanityOverlayIn 0.3s ease-out',
         }}
@@ -68,21 +68,21 @@ export function DesktopFilterDrawer({
         <div className="flex justify-center pb-1">
           <div
             className="h-[3px] w-24 rounded-full"
-            style={{ background: 'linear-gradient(90deg, transparent 0%, var(--raw-gold) 30%, var(--raw-gold) 70%, transparent 100%)' }}
+            style={{ background: 'linear-gradient(90deg, transparent 0%, var(--q-accent) 30%, var(--q-accent) 70%, transparent 100%)' }}
           />
         </div>
 
         <div
-          className="overflow-hidden rounded-t-[28px] border-x border-t border-white/40 dark:border-white/10"
+          className="overflow-hidden rounded-t-3xl border-x border-t border-white/40 dark:border-white/10"
           style={{
             background: 'linear-gradient(180deg, var(--glass-strong) 0%, var(--glass) 100%)',
             backdropFilter: 'blur(40px) saturate(1.4)',
-            boxShadow: '0 -20px 80px -12px rgba(var(--raw-violet-rgb), 0.15), 0 -4px 24px -8px rgba(0,0,0,0.08)',
+            boxShadow: '0 -20px 80px -12px color-mix(in srgb, var(--q-primary) 15%, transparent), 0 -4px 24px -8px rgba(0,0,0,0.08)',
           }}
         >
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-32 rounded-t-[28px] opacity-60"
-            style={{ background: 'radial-gradient(ellipse 80% 100% at 50% 0%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 70%)' }}
+            className="pointer-events-none absolute inset-x-0 top-0 h-32 rounded-t-3xl opacity-60"
+            style={{ background: 'radial-gradient(ellipse 80% 100% at 50% 0%, color-mix(in srgb, var(--q-primary) 6%, transparent) 0%, transparent 70%)' }}
           />
 
           <div className="relative flex items-end justify-between px-10 pb-6 pt-7">
@@ -100,9 +100,9 @@ export function DesktopFilterDrawer({
           </div>
 
           <div className="flex items-center gap-4 px-10">
-            <div className="h-px flex-1" style={{ background: 'linear-gradient(90deg, rgba(var(--raw-gold-rgb), 0.35), rgba(var(--raw-gold-rgb), 0.08) 80%, transparent)' }} />
-            <div className="h-1 w-1 rounded-full" style={{ background: 'rgba(var(--raw-gold-rgb), 0.5)' }} />
-            <div className="h-px flex-1" style={{ background: 'linear-gradient(270deg, rgba(var(--raw-gold-rgb), 0.35), rgba(var(--raw-gold-rgb), 0.08) 80%, transparent)' }} />
+            <div className="h-px flex-1" style={{ background: 'linear-gradient(90deg, color-mix(in srgb, var(--q-accent) 35%, transparent), color-mix(in srgb, var(--q-accent) 8%, transparent) 80%, transparent)' }} />
+            <div className="h-1 w-1 rounded-full" style={{ background: 'color-mix(in srgb, var(--q-accent) 50%, transparent)' }} />
+            <div className="h-px flex-1" style={{ background: 'linear-gradient(270deg, color-mix(in srgb, var(--q-accent) 35%, transparent), color-mix(in srgb, var(--q-accent) 8%, transparent) 80%, transparent)' }} />
           </div>
 
           {showDate && (
@@ -169,7 +169,7 @@ export function DesktopFilterDrawer({
                         aria-label="Минимальная цена"
                         value={filters.priceMin ?? ''}
                         onChange={(e) => onFilterChange({ priceMin: e.target.value ? Number(e.target.value) : undefined })}
-                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[var(--shadow-brand-ring)] placeholder:text-text-placeholder"
                       />
                     </label>
                   </div>
@@ -183,7 +183,7 @@ export function DesktopFilterDrawer({
                         aria-label="Максимальная цена"
                         value={filters.priceMax ?? ''}
                         onChange={(e) => onFilterChange({ priceMax: e.target.value ? Number(e.target.value) : undefined })}
-                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.06)] placeholder:text-text-placeholder"
+                        className="mt-1 h-10 w-full rounded-xl border border-border-interactive bg-surface-base px-3 text-sm font-medium text-foreground outline-none transition-all focus:border-border-focus focus:shadow-[var(--shadow-brand-ring)] placeholder:text-text-placeholder"
                       />
                     </label>
                   </div>
@@ -235,7 +235,7 @@ export function DesktopFilterDrawer({
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t px-10 py-5" style={{ borderColor: 'rgba(var(--raw-violet-rgb), 0.06)' }}>
+          <div className="flex items-center justify-between border-t px-10 py-5" style={{ borderColor: 'color-mix(in srgb, var(--q-primary) 6%, transparent)' }}>
             <button
               onClick={() => { onFilterReset(); onClose() }}
               className="text-sm font-medium text-text-muted transition-colors hover:text-primary hover:underline"
@@ -247,10 +247,10 @@ export function DesktopFilterDrawer({
               className={cn(
                 'group relative overflow-hidden rounded-2xl px-10 py-3.5 text-base font-bold text-white',
                 'transition-all duration-300',
-                'hover:shadow-[0_8px_32px_rgba(var(--raw-violet-rgb),0.35)]',
+                'hover:shadow-[var(--shadow-brand-lg)]',
                 'active:scale-[0.98]',
               )}
-              style={{ background: 'linear-gradient(135deg, var(--raw-violet) 0%, color-mix(in srgb, var(--raw-violet), var(--raw-gold) 12%) 100%)' }}
+              style={{ background: 'linear-gradient(135deg, var(--q-primary) 0%, color-mix(in srgb, var(--q-primary), var(--q-accent) 12%) 100%)' }}
             >
               <div className="absolute inset-0 translate-x-[-100%] bg-gradient-to-r from-transparent via-white/[0.08] to-transparent transition-transform duration-700 group-hover:translate-x-[100%]" />
               <span className="relative">Показать результаты</span>

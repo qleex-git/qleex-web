@@ -98,18 +98,72 @@ Components reference these. Remapping for dark mode = changing only this layer.
 
 ### States
 
-| Token | Hex | Purpose |
-|-------|-----|---------|
-| `--state-success` | `#059669` | Success indicators |
-| `--state-error` | `#DC2626` | Error indicators |
+Two families, and picking the wrong one is the single most common colour bug
+in this repo.
+
+**Tint / text tokens** — utilities `text-state-*`, `bg-state-*/10`,
+`border-state-*/30`. These are *remapped* in `.dark` (they lighten, so they read
+against a dark ground). Never put white text on them: in dark they are light.
+
+| Token | Light | Dark | Purpose |
+|-------|-------|------|---------|
+| `--q-state-success` | `#047857` | `#34D399` | Success text + `/10` tint |
+| `--q-state-error` | `#DC2626` | `#F87171` | Error text + `/10` tint |
+| `--q-state-warning` | `#B45309` | `#FBBF24` | Warning text + `/10` tint |
+| `--q-state-info` | `#1D4ED8` | `#60A5FA` | Info text + `/10` tint |
+
+**Solid-fill tokens** — for a saturated fill that carries **white** text
+(destructive buttons, count badges). Identical in both themes on purpose: the
+tint tokens above drop to 2.1–2.3:1 under white once dark lightens them.
+
+| Token | Value | Contrast vs white |
+|-------|-------|-------------------|
+| `--q-state-error-solid` | `#DC2626` | 4.83:1 |
+| `--q-state-success-solid` | `#047857` | 5.48:1 |
+| `--q-state-warning-solid` | `#B45309` | 5.90:1 |
+
+**Ink on the gold accent.** `--q-accent` is brand gold and does not flip, so
+its ink must not flip either — and cannot be white (1.9:1).
+
+| Token | Value | Purpose |
+|-------|-------|---------|
+| `--q-on-accent` | `var(--raw-dark)` | Text/icons on `bg-accent` (7.8:1) |
+
+Every pair above is asserted per theme in
+`src/styles/__tests__/token-contrast.test.ts` — retune a token freely, but its
+partner has to keep up.
 
 ### Gradients & Shadows
 
 | Token | Value | Purpose |
 |-------|-------|---------|
 | `--gradient-brand` | `linear-gradient(90deg, var(--raw-violet), var(--raw-gold))` | Logo, accent text, progress bars |
-| `--shadow-elevated` | `0 4px 12px rgba(0,0,0,0.08)` | Subtle card lift |
-| `--shadow-lifted` | `0 8px 24px rgba(0,0,0,0.12)` | Hover state, prominent cards |
+| `--shadow-elevated` | `0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04)` | Subtle card lift |
+| `--shadow-lifted` | `0 8px 24px rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.04)` | Hover state, prominent cards |
+
+**Brand shadow scale.** There were 24 one-off
+`shadow-[0_Npx_Mpx_rgba(var(--raw-*-rgb),α)]` strings for what is five steps;
+use a step, don't invent an alpha.
+
+| Token | Purpose |
+|-------|---------|
+| `--shadow-brand-ring` / `-ring-strong` / `-ring-lifted` | Focus + selected rings |
+| `--shadow-error-ring` | Invalid-field ring |
+| `--shadow-brand-sm` / `-sm-hover` | Chips, small controls |
+| `--shadow-brand-md` | Cards, popovers |
+| `--shadow-brand-lg` / `-xl` | Primary CTAs, hover peaks |
+| `--shadow-brand-hover` / `-hover-soft` | Brand-tinted card hover |
+| `--shadow-brand-elevated`, `--shadow-hairline-lift` | Composites (brand tint + black base) |
+| `--shadow-gold-sm` / `-gold-lg` | Gold-accented surfaces |
+
+**Ambient washes** — the decorative tints behind marketing / help / reviews
+pages. Components consume these, never `rgba(var(--raw-*-rgb), α)` directly.
+
+| Token | Purpose |
+|-------|---------|
+| `--ambient-page` / `-hero` / `-section` / `-footer` | Full-bleed radial stacks |
+| `--wash-card-violet` / `-gold` / `-glow` / `-duo` | Tinted card faces |
+| `--glow-orb-violet` / `-gold` | Blurred corner orbs |
 
 ---
 
@@ -187,6 +241,13 @@ Components reference these. Remapping for dark mode = changing only this layer.
 1. Inline hex matching foundation colors: `#7C3AED`, `#D4AF37`, `#1A1625`, etc.
 2. Inline `fontFamily: "'Lora'"` or `fontFamily: 'Lora'`
 3. Arbitrary Tailwind hex values: `bg-[#...]`, `text-[#...]`, `border-[#...]`
+4. **Theme-blind palette classes** — a Tailwind palette utility (`bg-amber-50`,
+   `text-gray-700`, `border-red-200`) in a class string with no `dark:` variant
+   anywhere in it. A palette colour is fixed; it does not flip, so it glares or
+   vanishes in the other theme. Either use a semantic token (`state-*`, `--q-*`,
+   `bg-muted`), or — when the hue itself is the information (audit categories,
+   client segments, chart series) — keep the family and declare the pair:
+   `bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300`.
 
 ### Allowed exceptions
 

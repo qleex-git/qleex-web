@@ -123,7 +123,7 @@ export default function FavoritesPage() {
               </p>
               <Link
                 href="/masters"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.2)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-[var(--shadow-brand-sm)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
               >
                 <Search size={16} />
                 Найти мастера

@@ -186,7 +186,7 @@ export function AuthIdentifierStep({
                 'h-14 w-full rounded-2xl border bg-surface-base px-4 text-lg font-medium outline-none transition-all placeholder:text-text-placeholder',
                 emailForm.formState.errors.email
                   ? 'border-state-error focus:border-state-error'
-                  : 'border-border-interactive focus:border-border-focus focus:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]',
+                  : 'border-border-interactive focus:border-border-focus focus:shadow-[var(--shadow-brand-ring)]',
               )}
               {...fieldErrorProps(!!emailForm.formState.errors.email, 'auth-email-error')}
               {...emailForm.register('email')}

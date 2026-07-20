@@ -210,8 +210,8 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus, v
         className={cn(
           'flex h-14 cursor-text items-center rounded-2xl border transition-all',
           dark
-            ? 'border-white/10 bg-[#0f0f14] focus-within:border-white/20 focus-within:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.15)]'
-            : 'border-border-interactive bg-surface-base focus-within:border-border-focus focus-within:shadow-[0_0_0_3px_rgba(var(--raw-violet-rgb),0.08)]',
+            ? 'border-white/10 bg-[#0f0f14] focus-within:border-white/20 focus-within:shadow-[var(--shadow-brand-ring-strong)]'
+            : 'border-border-interactive bg-surface-base focus-within:border-border-focus focus-within:shadow-[var(--shadow-brand-ring)]',
         )}
       >
         {/* Country button */}

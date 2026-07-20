@@ -66,7 +66,7 @@ export function EarningsChart({ data }: EarningsChartProps) {
               return [value ?? 0, name]
             }}
           />
-          <Bar dataKey="totalRubles" fill="var(--raw-violet)" radius={[3, 3, 0, 0]} name="totalRubles" />
+          <Bar dataKey="totalRubles" fill="var(--q-primary)" radius={[3, 3, 0, 0]} name="totalRubles" />
         </BarChart>
       </ResponsiveContainer>
     </div>

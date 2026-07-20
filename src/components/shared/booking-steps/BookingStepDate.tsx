@@ -271,7 +271,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
                 }
                 className={cn(
                   'relative flex h-11 items-center justify-center rounded-xl text-sm font-medium transition-all duration-200',
-                  isSelected && 'bg-primary text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.3)]',
+                  isSelected && 'bg-primary text-white shadow-[var(--shadow-brand-sm-hover)]',
                   !isSelected && isToday && inMonth && !isClosed && !isFullyBooked && 'border border-primary/30 text-primary',
                   !isSelected && !isToday && inMonth && !isPast && !isClosed && !isFullyBooked && 'text-foreground hover:bg-surface-tinted',
                   isClosed && inMonth && !isPast && 'text-text-placeholder/50 line-through cursor-default',

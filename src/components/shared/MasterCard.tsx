@@ -314,7 +314,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
         <div className="flex-1" />
         <button
           data-testid="master-card-book-btn"
-          className="mt-4 w-full rounded-full bg-gradient-to-br from-primary to-primary/80 py-3.5 text-sm font-bold text-white shadow-[0_6px_18px_-4px_rgba(var(--raw-violet-rgb),0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-6px_rgba(var(--raw-violet-rgb),0.55)] active:translate-y-0"
+          className="mt-4 w-full rounded-full bg-gradient-to-br from-primary to-primary/80 py-3.5 text-sm font-bold text-white shadow-[var(--shadow-brand-lg)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-brand-xl)] active:translate-y-0"
           onClick={(e) => { e.stopPropagation(); router.push(href) }}
         >
           Записаться

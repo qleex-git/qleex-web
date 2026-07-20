@@ -47,9 +47,11 @@ const EXCEPTION_FILES = new Set([
   // keep in sync when brand tokens change). See setSecurityHeaders 'unknown'
   // arm comment for the CSP relaxation rationale.
   'src/middleware.ts',
-  // MasterSidebar/MasterAuthPage use raw hex for dark theme (will migrate to CSS vars)
+  // MasterSidebar keeps the brand violet→gold wordmark gradient as literals.
+  // (MasterAuthPage was removed from this list on 2026-07-20 — it no longer
+  // holds any raw hex; it moved from a bespoke always-dark portal onto the
+  // token layer, so it follows the theme like the other three login screens.)
   'src/components/master/MasterSidebar.tsx',
-  'src/features/auth/MasterAuthPage.tsx',
   // Profile stats uses inline hex for chart colors
   'src/app/profile/stats/page.tsx',
   // ShareAssetsCard paints the master story image on a <canvas> and styledQr

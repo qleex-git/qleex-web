@@ -269,7 +269,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
         <div className="flex-1" />
         <button
           data-testid="master-card-book-btn"
-          className="mt-4 w-full rounded-full bg-primary py-3 text-sm font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.25)] transition-colors hover:bg-primary/90"
+          className="mt-4 w-full rounded-full bg-primary py-3 text-sm font-bold text-white shadow-[var(--shadow-brand-sm)] transition-colors hover:bg-primary/90"
           onClick={(e) => {
             e.stopPropagation()
             if (card.canBookAgain) {

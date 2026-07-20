@@ -30,7 +30,7 @@ export function SimilarMasters({ currentMasterId, city }: SimilarMastersProps) {
         </h2>
         <div
           className="h-[2px] flex-1 rounded-full opacity-30"
-          style={{ background: 'linear-gradient(90deg, var(--raw-violet), var(--raw-gold))' }}
+          style={{ background: 'linear-gradient(90deg, var(--q-primary), var(--q-accent))' }}
         />
       </div>
 

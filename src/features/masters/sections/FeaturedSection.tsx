@@ -152,8 +152,8 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
                 }}
                 className={cn(
                   'featured-card group relative shrink-0 cursor-pointer rounded-[26px] p-[2px]',
-                  'shadow-[0_4px_20px_rgba(var(--raw-gold-rgb),0.08)]',
-                  'hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(var(--raw-gold-rgb),0.15),0_4px_16px_rgba(0,0,0,0.06)]',
+                  'shadow-[var(--shadow-gold-sm)]',
+                  'hover:-translate-y-1 hover:shadow-[var(--shadow-gold-lg)]',
                 )}
                 style={{
                   width: cardWidth,
@@ -247,7 +247,7 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
               'flex h-12 w-12 items-center justify-center rounded-full',
               'border border-white/40 bg-white/85 backdrop-blur-xl',
               'text-text-deep',
-              'shadow-[0_4px_20px_rgba(0,0,0,0.12),0_0_0_1px_rgba(var(--raw-violet-rgb),0.04)]',
+              'shadow-[var(--shadow-hairline-lift)]',
             )}
             aria-label="Следующие"
           >
@@ -263,7 +263,7 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
               'flex h-12 w-12 items-center justify-center rounded-full',
               'border border-white/40 bg-white/85 backdrop-blur-xl',
               'text-text-deep',
-              'shadow-[0_4px_20px_rgba(0,0,0,0.12),0_0_0_1px_rgba(var(--raw-violet-rgb),0.04)]',
+              'shadow-[var(--shadow-hairline-lift)]',
             )}
             aria-label="Предыдущие"
           >

@@ -121,7 +121,7 @@ export function CatalogHero({
           className={cn(
             'flex items-center gap-3 rounded-[22px] border p-1.5 pl-5 backdrop-blur-2xl transition-all duration-[400ms]',
             searchFocused
-              ? 'border-primary/25 shadow-[0_0_0_4px_rgba(var(--raw-violet-rgb),0.06),0_12px_40px_rgba(0,0,0,0.08)]'
+              ? 'border-primary/25 shadow-[var(--shadow-brand-ring-lifted)]'
               : 'border-white/50 shadow-[0_4px_24px_rgba(0,0,0,0.05)]',
           )}
           style={{ background: 'var(--glass)', maxWidth: 860 }}
@@ -150,7 +150,7 @@ export function CatalogHero({
           />
           <button
             onClick={onSearch}
-            className="shrink-0 rounded-2xl bg-primary px-8 py-3.5 text-sm font-bold text-white shadow-[0_2px_8px_rgba(var(--raw-violet-rgb),0.3)] transition-all duration-200 hover:scale-[1.02] hover:bg-primary/90 active:scale-[0.98]"
+            className="shrink-0 rounded-2xl bg-primary px-8 py-3.5 text-sm font-bold text-white shadow-[var(--shadow-brand-sm-hover)] transition-all duration-200 hover:scale-[1.02] hover:bg-primary/90 active:scale-[0.98]"
           >
             Найти
           </button>

@@ -95,10 +95,10 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
       onKeyDown={onTap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } : undefined}
       className={cn(
         'group relative flex flex-col overflow-hidden rounded-3xl bg-card transition-all duration-[400ms]',
-        'hover:-translate-y-1.5 hover:shadow-[0_12px_40px_rgba(var(--raw-violet-rgb),0.1),0_4px_12px_rgba(0,0,0,0.04)]',
+        'hover:-translate-y-1.5 hover:shadow-[var(--shadow-brand-elevated)]',
         onTap && 'cursor-pointer',
         isFeatured
-          ? 'border border-accent/15 shadow-[0_4px_20px_rgba(var(--raw-gold-rgb),0.08)]'
+          ? 'border border-accent/15 shadow-[var(--shadow-gold-sm)]'
           : 'border border-border-rest shadow-[0_1px_4px_rgba(0,0,0,0.03)]',
         isFeatured && 'hover:border-accent/30',
         master.onVacation && 'opacity-65',
@@ -226,7 +226,7 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
             <span />
           )}
           <button
-            className="rounded-full bg-primary px-[22px] py-2.5 text-sm font-bold text-white transition-all duration-200 hover:bg-primary/90 hover:shadow-[0_4px_12px_rgba(var(--raw-violet-rgb),0.3)] active:scale-[0.97]"
+            className="rounded-full bg-primary px-[22px] py-2.5 text-sm font-bold text-white transition-all duration-200 hover:bg-primary/90 hover:shadow-[var(--shadow-brand-md)] active:scale-[0.97]"
             onClick={(e) => { e.stopPropagation(); onBook?.() }}
           >
             Записаться

@@ -95,7 +95,7 @@ export function CatalogEmptyState({
           <Icon size={30} className="relative text-primary" strokeWidth={1.5} />
         </>
       }
-      iconClassName="relative flex h-20 w-20 items-center justify-center rounded-full bg-surface-tinted animate-[float_4s_ease-in-out_infinite] shadow-[0_4px_24px_rgba(var(--raw-violet-rgb),0.08)]"
+      iconClassName="relative flex h-20 w-20 items-center justify-center rounded-full bg-surface-tinted animate-[float_4s_ease-in-out_infinite] shadow-[var(--shadow-brand-hover-soft)]"
       title={title}
       titleClassName={TITLE_CLASS}
       description={subtitle}
@@ -105,11 +105,11 @@ export function CatalogEmptyState({
           {/* ── Atmospheric orbs — warm gallery spotlights ── */}
           <div
             className="pointer-events-none absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-[65%] -translate-y-[55%] rounded-full opacity-[0.08] blur-[60px]"
-            style={{ background: 'var(--raw-violet)' }}
+            style={{ background: 'var(--q-primary)' }}
           />
           <div
             className="pointer-events-none absolute left-1/2 top-1/2 h-[160px] w-[160px] -translate-x-[30%] -translate-y-[45%] rounded-full opacity-[0.06] blur-[50px]"
-            style={{ background: 'var(--raw-gold)' }}
+            style={{ background: 'var(--q-accent)' }}
           />
         </>
       }

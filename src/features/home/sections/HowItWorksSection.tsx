@@ -41,7 +41,7 @@ export function HowItWorksSection() {
             className="absolute left-[calc(16.66%+28px)] top-[36px] hidden h-[2px] sm:block"
             style={{
               width: visible ? 'calc(66.66% - 56px)' : '0%',
-              background: 'linear-gradient(90deg, var(--raw-violet) 0%, var(--raw-gold) 100%)',
+              background: 'linear-gradient(90deg, var(--q-primary) 0%, var(--q-accent) 100%)',
               transition: 'width 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.4s',
             }}
           />
@@ -52,8 +52,8 @@ export function HowItWorksSection() {
                 title: 'Найдите услугу',
                 desc: 'Введите название или выберите категорию из каталога',
                 active: true,
-                bg: 'var(--raw-violet)',
-                shadow: '0 8px 28px rgba(var(--raw-violet-rgb), 0.3)',
+                bg: 'var(--q-primary)',
+                shadow: '0 8px 28px color-mix(in srgb, var(--q-primary) 30%, transparent)',
                 icon: (
                   <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
                     <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
@@ -65,8 +65,8 @@ export function HowItWorksSection() {
                 title: 'Выберите мастера',
                 desc: 'Оцените портфолио, рейтинг и реальные отзывы клиентов',
                 active: true,
-                bg: 'linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-gold) 100%)',
-                shadow: '0 8px 28px rgba(var(--raw-violet-rgb), 0.25), 0 4px 12px rgba(var(--raw-gold-rgb), 0.15)',
+                bg: 'linear-gradient(135deg, var(--q-primary) 0%, var(--q-accent) 100%)',
+                shadow: '0 8px 28px color-mix(in srgb, var(--q-primary) 25%, transparent), 0 4px 12px color-mix(in srgb, var(--q-accent) 15%, transparent)',
                 icon: (
                   <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
                     <circle cx="13" cy="9" r="5" stroke="currentColor" strokeWidth="2" />
@@ -79,7 +79,7 @@ export function HowItWorksSection() {
                 desc: 'Запись подтверждена. Напоминание придёт автоматически.',
                 active: true,
                 bg: 'var(--gradient-gold-step)',
-                shadow: '0 8px 32px rgba(var(--raw-gold-rgb), 0.4), 0 2px 8px rgba(184, 150, 12, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                shadow: '0 8px 32px color-mix(in srgb, var(--q-accent) 40%, transparent), 0 2px 8px rgba(184, 150, 12, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
                 icon: (
                   <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
                     <path d="M11 19.5l5.5 6 10.5-12.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
@@ -105,7 +105,7 @@ export function HowItWorksSection() {
                     width: 82,
                     height: 82,
                     background: 'transparent',
-                    border: i === 2 ? '2px solid rgba(var(--raw-gold-rgb), 0.35)' : '2px solid transparent',
+                    border: i === 2 ? '2px solid color-mix(in srgb, var(--q-accent) 35%, transparent)' : '2px solid transparent',
                     padding: 3,
                     transition: 'all 0.3s ease',
                   }}

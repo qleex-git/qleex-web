@@ -51,7 +51,7 @@ export function ProfileSidebar({
             data-testid="master-profile-book-btn-desktop"
             className={cn(
               'mt-4 w-full rounded-2xl py-3.5 text-base font-bold text-white transition-all duration-300',
-              'bg-primary shadow-[0_4px_16px_rgba(var(--raw-violet-rgb),0.25)]',
+              'bg-primary shadow-[var(--shadow-brand-md)]',
               'hover:scale-[1.02] active:scale-[0.98]',
               'disabled:cursor-not-allowed disabled:opacity-50',
             )}

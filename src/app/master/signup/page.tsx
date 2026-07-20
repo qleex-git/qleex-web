@@ -145,7 +145,7 @@ export default function MasterSignupPage() {
                 className={cn(
                   'block w-full rounded-2xl border bg-card p-5 text-left transition-all',
                   selected
-                    ? 'border-primary shadow-[0_4px_16px_rgba(var(--raw-violet-rgb),0.12)]'
+                    ? 'border-primary shadow-[var(--shadow-brand-hover)]'
                     : 'border-border-rest hover:border-border-interactive',
                 )}
               >

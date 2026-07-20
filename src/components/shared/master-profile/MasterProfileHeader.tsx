@@ -96,7 +96,7 @@ export function MasterProfileHeader({
             className="absolute inset-0"
             style={{
               background: `
-                linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-gold) 100%)
+                linear-gradient(135deg, var(--q-primary) 0%, var(--q-accent) 100%)
               `,
             }}
           />
@@ -127,7 +127,7 @@ export function MasterProfileHeader({
           {averageRating != null && reviewCount > 0 && (
             <div className="mt-2 flex items-center gap-2">
               <div className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 backdrop-blur-md">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--raw-gold)" className="shrink-0">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--q-accent)" className="shrink-0">
                   <path d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z" />
                 </svg>
                 <span className="text-sm font-bold text-white">{averageRating.toFixed(1)}</span>
