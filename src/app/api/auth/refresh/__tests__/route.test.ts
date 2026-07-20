@@ -172,6 +172,50 @@ describe('/api/auth/refresh POST — cookie lifecycle', () => {
     expect(headers['X-Qleex-Surface']).toBe('admin.qleex.com')
   })
 
+  it('re-stamps qleex_did server-side so WebKit ITP cannot cap it at 7 days', async () => {
+    // The client writes this id with `document.cookie`, which Safari caps at 7 days
+    // while the server-set 30-day qleex_rt survives — a returning iOS user arrived
+    // with a live RT and a regenerated device id. Re-issuing the SAME value via
+    // Set-Cookie exempts it from the cap.
+    fetchSpy.mockResolvedValue(
+      backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })
+    )
+    const did = '3f2504e0-4f89-41d3-9a0c-0305e82c3301'
+    const res = await POST(makeReq({ cookie: `qleex_rt=current-rt; qleex_did=${did}` }))
+    const stamped = res.headers.getSetCookie().find((c) => c.startsWith('qleex_did='))
+    expect(stamped).toBeDefined()
+    expect(stamped).toContain(did)
+    expect(stamped).toMatch(/Max-Age=34560000/) // 400 days, same as device-id.ts
+    expect(stamped).toMatch(/;\s*Path=\/(;|\s|$)/i)
+    expect(stamped).not.toMatch(/Domain=/i) // host-only, mirroring the client write
+    expect(stamped).not.toMatch(/HttpOnly/i) // device-id.ts must still read it
+  })
+
+  it('never echoes a device id that is not a UUIDv4', async () => {
+    fetchSpy.mockResolvedValue(
+      backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })
+    )
+    const res = await POST(makeReq({ cookie: 'qleex_rt=current-rt; qleex_did=not-a-uuid' }))
+    expect(res.headers.getSetCookie().some((c) => c.startsWith('qleex_did='))).toBe(false)
+  })
+
+  it('stamping the device cookie does not drop the raw stale-RT eviction lines', async () => {
+    // Ordering contract: persistDeviceCookie goes through `res.cookies.*`, which
+    // re-serialises the whole set-cookie header. Called AFTER clearStaleRtCookies it
+    // would silently wipe the raw Max-Age=0 lines and let a stale scope shadow the RT.
+    fetchSpy.mockResolvedValue(
+      backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })
+    )
+    const res = await POST(
+      makeReq({ cookie: 'qleex_rt=current-rt; qleex_did=3f2504e0-4f89-41d3-9a0c-0305e82c3301' })
+    )
+    const setCookies = res.headers.getSetCookie()
+    expect(setCookies.some((c) => c.startsWith('qleex_did='))).toBe(true)
+    expect(setCookies.some((c) => /^qleex_rt=;/.test(c) && /Path=\/api\/auth/i.test(c))).toBe(true)
+    expect(setCookies.some((c) => /^qleex_rt=;/.test(c) && /Domain=\.qleex\.com/i.test(c))).toBe(true)
+    expect(setCookies.some((c) => /^qleex_rt=RT2\b/.test(c))).toBe(true)
+  })
+
   it('does NOT emit a legacy-clear line off the qleex.com family (dev/preview)', async () => {
     fetchSpy.mockResolvedValue(
       backendJson(200, { success: true, data: { accessToken: 'AT', refreshToken: 'RT2' } })

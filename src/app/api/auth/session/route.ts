@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { clearStaleRtCookies, resolveClientIp, rtCookieDomain, RT_COOKIE_PATH, sameOrigin } from '@/lib/server/bff-security'
+import { clearStaleRtCookies, persistDeviceCookie, resolveClientIp, rtCookieDomain, RT_COOKIE_PATH, sameOrigin } from '@/lib/server/bff-security'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -62,6 +62,9 @@ export async function POST(req: NextRequest) {
   // Cutover: evict every stale/legacy `qleex_rt` scope (the old `/api/auth`-path
   // host-only cookie + the `.qleex.com`-shared variants) so none shadows the new
   // root-path one. MUST be the last cookie mutation — see clearStaleRtCookies.
+  // Keep the device binding alive on Safari/iOS — see persistDeviceCookie. Goes
+  // through `res.cookies.*`, so it MUST precede clearStaleRtCookies.
+  persistDeviceCookie(res, req)
   clearStaleRtCookies(res, req)
   return res
 }

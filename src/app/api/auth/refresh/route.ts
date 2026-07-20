@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { clearStaleRtCookies, internalApiBase, resolveClientIp, rtCookieDomain, RT_COOKIE_PATH, sameOrigin } from '@/lib/server/bff-security'
+import { clearStaleRtCookies, persistDeviceCookie, internalApiBase, resolveClientIp, rtCookieDomain, RT_COOKIE_PATH, sameOrigin } from '@/lib/server/bff-security'
 import { checkRateLimit } from '@/lib/server/rate-limit'
 
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -177,6 +177,9 @@ export async function POST(req: NextRequest) {
   // root-path cookie (otherwise the browser's one-time-use RT rotation could pick
   // a stale one → reuse-detection). Raw headers, last mutation — see
   // clearStaleRtCookies.
+  // Keep the device binding alive on Safari/iOS — see persistDeviceCookie. Goes
+  // through `res.cookies.*`, so it MUST precede clearStaleRtCookies.
+  persistDeviceCookie(res, req)
   clearStaleRtCookies(res, req)
   return res
 }

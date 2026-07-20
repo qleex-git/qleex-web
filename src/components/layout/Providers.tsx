@@ -165,7 +165,9 @@ export function Providers({
             reason: outcome.reason ?? 'definitive',
             surface: typeof location !== 'undefined' ? location.hostname : 'ssr',
           })
-          store.logout()
+          // `surface_mismatch` — the RT lives on another surface and stays valid there;
+          // clear local state only (see axios.forceLogout for the full rationale).
+          store.logout({ keepCookie: outcome.reason === 'surface_mismatch' })
         } else {
           // Transient (backend 5xx / network / timeout / rate-limit / circuit-open).
           // The RT is intact — do NOT logout or delete the cookie. Enter `degraded`;
@@ -220,7 +222,7 @@ export function Providers({
           reason: outcome.reason ?? 'definitive',
           surface: typeof location !== 'undefined' ? location.hostname : 'ssr',
         })
-        useAuthStore.getState().logout()
+        useAuthStore.getState().logout({ keepCookie: outcome.reason === 'surface_mismatch' })
       } else {
         scheduleNext() // still transient — back off and retry
       }

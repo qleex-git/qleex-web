@@ -119,6 +119,47 @@ const RT_COOKIE_NAME = 'qleex_rt'
  */
 export const RT_COOKIE_PATH = '/'
 
+// Mirrors `COOKIE_KEY` / `COOKIE_MAX_AGE` in `src/lib/device-id.ts` — the client
+// owns the value, this module only re-stamps it with a server `Set-Cookie`.
+const DEVICE_COOKIE_NAME = 'qleex_did'
+const DEVICE_COOKIE_MAX_AGE = 400 * 24 * 60 * 60
+
+/**
+ * Re-stamp the `qleex_did` device cookie SERVER-SIDE.
+ *
+ * The client mints and reads this id (`src/lib/device-id.ts`), but a cookie written
+ * through `document.cookie` is capped at 7 days by WebKit ITP, while the server-set
+ * 30-day `qleex_rt` is not. A returning Safari/iOS user therefore arrived with a live
+ * refresh token and a REGENERATED device id. Delivering the same value via
+ * `Set-Cookie` here exempts it from that cap, so the binding survives as long as the
+ * session does.
+ *
+ * Host-only (no `Domain`) and `Path=/`, mirroring exactly what `device-id.ts` writes —
+ * a differently-scoped cookie of the same name would coexist, not replace, and the
+ * browser could then send the wrong one.
+ *
+ * Not `HttpOnly` on purpose — `device-id.ts` must still read it, and the id is an
+ * anti-theft binding rather than an authenticator (same trust level as localStorage).
+ * No-op when the client hasn't sent one yet; the client mints it on first load.
+ *
+ * MUST be called BEFORE `clearStaleRtCookies` — it goes through `res.cookies.*`,
+ * which re-serialises the whole `set-cookie` header and would drop the raw expiry
+ * lines that function appends.
+ */
+export function persistDeviceCookie(res: NextResponse, req: NextRequest): void {
+  const did = req.cookies.get(DEVICE_COOKIE_NAME)?.value
+  // Exactly the shape the client writes (crypto.randomUUID → UUIDv4).
+  // Never echo back arbitrary input: the value lands in a response header.
+  if (!did || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(did)) return
+  res.cookies.set(DEVICE_COOKIE_NAME, did, {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: DEVICE_COOKIE_MAX_AGE,
+  })
+}
+
 /**
  * Evict EVERY historical `qleex_rt` scope this app has ever set, so none can
  * shadow the current cookie (`Path=/`, host-only). A cookie is uniquely keyed by
