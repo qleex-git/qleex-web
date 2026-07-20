@@ -203,14 +203,31 @@ describe('refreshSession — cross-tab coordination (Web Locks + BroadcastChanne
     // A crashed/hung holder used to queue every other tab indefinitely:
     // `refreshing` stayed true, layouts rendered null, the user saw a white
     // screen and hard-reloaded — the reported symptom (Supabase gotrue-js #1594).
-    const abortErr = Object.assign(new Error('aborted'), { name: 'AbortError' })
-    locksRequest.mockRejectedValueOnce(abortErr)
+    // MUST be a TimeoutError: `AbortSignal.timeout()` aborts with that name (not
+    // AbortError) and Web Locks rejects with the signal's abort reason. A test
+    // that hand-rolls an AbortError passes against code that never recovers.
+    locksRequest.mockRejectedValueOnce(new DOMException('signal timed out', 'TimeoutError'))
     fetchSpy.mockResolvedValueOnce(
       new Response(JSON.stringify({ accessToken: 'AT-unserialised' }), { status: 200 }),
     )
     const res = await refreshSession()
     expect(res).toEqual(ok('AT-unserialised'))
     expect(fetchSpy).toHaveBeenCalledOnce()
+  })
+
+  it('also recovers from an AbortError-named rejection (older Chromium)', async () => {
+    locksRequest.mockRejectedValueOnce(new DOMException('aborted', 'AbortError'))
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ accessToken: 'AT-legacy-abort' }), { status: 200 }),
+    )
+    expect(await refreshSession()).toEqual(ok('AT-legacy-abort'))
+  })
+
+  it('a lock API that throws for any other reason stays transient, never a logout', async () => {
+    locksRequest.mockRejectedValueOnce(new Error('SecurityError'))
+    const res = await refreshSession()
+    expect(res).toMatchObject({ status: 'transient', reason: 'lock_error' })
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it('broadcasts the rotated AT to sibling tabs', async () => {

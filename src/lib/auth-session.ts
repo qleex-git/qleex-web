@@ -258,11 +258,18 @@ async function requestWithLockTimeout(): Promise<RefreshOutcome> {
       doRefreshFetch,
     )
   } catch (e) {
-    // Only the WAIT was aborted — doRefreshFetch never throws (it maps every
-    // failure to an outcome), so an AbortError here always means "never got the
-    // lock". Anything else is a genuine bug; treat it as transient all the same,
-    // since a thrown lock API is not evidence that the session is dead.
-    if ((e as Error)?.name !== 'AbortError') return { status: 'transient', reason: 'lock_error' }
+    // Only the WAIT can reject here — doRefreshFetch never throws (it maps every
+    // failure to an outcome) — so this always means "never got the lock".
+    // BOTH names matter: `AbortSignal.timeout()` aborts with a *TimeoutError*
+    // DOMException and Web Locks rejects with the signal's abort reason, so a
+    // check for AbortError alone never fires and this fallback would be dead
+    // code. Older Chromium rejected with AbortError regardless of reason, hence
+    // both. Anything else is a genuine bug; still transient, because a throwing
+    // lock API is not evidence that the session is dead.
+    const name = (e as Error)?.name
+    if (name !== 'TimeoutError' && name !== 'AbortError') {
+      return { status: 'transient', reason: 'lock_error' }
+    }
     return doRefreshFetch()
   }
 }

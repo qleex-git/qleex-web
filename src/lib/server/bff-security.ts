@@ -147,6 +147,14 @@ const DEVICE_COOKIE_MAX_AGE = 400 * 24 * 60 * 60
  * lines that function appends.
  */
 export function persistDeviceCookie(res: NextResponse, req: NextRequest): void {
+  // A browser on *.qleex.com can still hold BOTH the legacy `.qleex.com`-shared
+  // device cookie and the host-only one, and `req.cookies.get` picks arbitrarily
+  // between same-named cookies (the same hazard documented for qleex_rt above).
+  // Re-stamping the shared value host-only would resurrect it in a scope neither
+  // `device-id.clearLegacySharedCookie` nor the logout route can reach — a
+  // one-way transition that collapses the per-surface binding. When we can't
+  // tell which one we're holding, do nothing: the client re-mints on next load.
+  if ((req.headers.get('cookie')?.match(/(?:^|[;\s])qleex_did=/g)?.length ?? 0) > 1) return
   const did = req.cookies.get(DEVICE_COOKIE_NAME)?.value
   // Exactly the shape the client writes (crypto.randomUUID → UUIDv4).
   // Never echo back arbitrary input: the value lands in a response header.

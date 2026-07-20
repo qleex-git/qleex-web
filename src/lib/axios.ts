@@ -117,7 +117,13 @@ api.interceptors.request.use(async (config) => {
       if (status === 'bootstrapping' || status === 'degraded' || isTransient) {
         return Promise.reject(new Error('session not ready: access token pending'))
       }
-      forceLogout('gate_no_token')
+      // Pass the refresh outcome's own reason through when we have one: a
+      // `surface_mismatch` must keep the cookie here too, otherwise this gate
+      // undoes it and signs the user out on the surface where the RT is still
+      // valid — the exact regression the keepCookie contract exists to prevent.
+      forceLogout(
+        (outcome && outcome.status !== 'ok' ? outcome.reason : undefined) ?? 'gate_no_token',
+      )
       return Promise.reject(
         new axios.CanceledError('session-expired: no token for authed request')
       )
