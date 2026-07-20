@@ -329,7 +329,8 @@ export function __resetRefreshDedup(): void {
   circuitOpenUntil = 0
 }
 
-/** Clear RT cookie. Call on logout. */
+/** End the session: the BFF route revokes it server-side (the refresh-token row
+ *  is deleted, not just the cookie) and then clears every RT cookie scope. */
 export async function destroySession(): Promise<void> {
   try {
     await fetch('/api/auth/logout', { method: 'POST' })

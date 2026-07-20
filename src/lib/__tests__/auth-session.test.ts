@@ -159,8 +159,11 @@ describe('refreshSession — cross-tab coordination (Web Locks + BroadcastChanne
   let fetchSpy: ReturnType<typeof vi.spyOn>
   let origLocks: unknown
   let origBC: unknown
+  // Real signature is request(name, options?, callback) — the bounded-wait path
+  // passes an AbortSignal, so accept both arities.
   const locksRequest = vi.fn(
-    (_name: string, cb: () => Promise<unknown>) => cb(),
+    (_name: string, optsOrCb: unknown, maybeCb?: () => Promise<unknown>) =>
+      typeof optsOrCb === 'function' ? (optsOrCb as () => Promise<unknown>)() : maybeCb!(),
   )
 
   beforeEach(() => {
@@ -186,8 +189,28 @@ describe('refreshSession — cross-tab coordination (Web Locks + BroadcastChanne
       new Response(JSON.stringify({ accessToken: 'AT-locked' }), { status: 200 }),
     )
     const res = await refreshSession()
-    expect(locksRequest).toHaveBeenCalledWith('qleex-auth-refresh', expect.any(Function))
+    expect(locksRequest).toHaveBeenCalledWith(
+      'qleex-auth-refresh',
+      // Bounded wait: the lock request itself must be abortable, or a holder that
+      // never releases queues every other tab forever.
+      expect.objectContaining({ signal: expect.anything() }),
+      expect.any(Function),
+    )
     expect(res).toEqual(ok('AT-locked'))
+  })
+
+  it('refreshes unserialised when the lock never becomes available', async () => {
+    // A crashed/hung holder used to queue every other tab indefinitely:
+    // `refreshing` stayed true, layouts rendered null, the user saw a white
+    // screen and hard-reloaded — the reported symptom (Supabase gotrue-js #1594).
+    const abortErr = Object.assign(new Error('aborted'), { name: 'AbortError' })
+    locksRequest.mockRejectedValueOnce(abortErr)
+    fetchSpy.mockResolvedValueOnce(
+      new Response(JSON.stringify({ accessToken: 'AT-unserialised' }), { status: 200 }),
+    )
+    const res = await refreshSession()
+    expect(res).toEqual(ok('AT-unserialised'))
+    expect(fetchSpy).toHaveBeenCalledOnce()
   })
 
   it('broadcasts the rotated AT to sibling tabs', async () => {

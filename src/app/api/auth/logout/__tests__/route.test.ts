@@ -1,18 +1,21 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { POST } from '../route'
 
-function makeReq(opts: { host?: string; origin?: string } = {}): NextRequest {
+function makeReq(opts: { host?: string; origin?: string; cookie?: string } = {}): NextRequest {
   const host = opts.host ?? 'master.qleex.com'
-  return new NextRequest(`https://${host}/api/auth/logout`, {
-    method: 'POST',
-    headers: new Headers({
-      host,
-      origin: opts.origin ?? `https://${host}`,
-      'content-type': 'application/json',
-    }),
+  const headers = new Headers({
+    host,
+    origin: opts.origin ?? `https://${host}`,
+    'content-type': 'application/json',
   })
+  if (opts.cookie) headers.set('cookie', opts.cookie)
+  return new NextRequest(`https://${host}/api/auth/logout`, { method: 'POST', headers })
 }
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('/api/auth/logout POST — clears every RT scope', () => {
   it('deletes the current root-path host-only cookie', async () => {
@@ -39,6 +42,33 @@ describe('/api/auth/logout POST — clears every RT scope', () => {
       (c) => c.startsWith('qleex_rt=;') && /Domain=\.qleex\.com/i.test(c),
     )
     expect(legacy).toBeDefined()
+  })
+
+  it('revokes the session upstream before dropping the cookie', async () => {
+    // Cookie-only logout left the refresh-token row live for its full 30 days:
+    // a captured RT kept minting access tokens after the user signed out.
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }))
+    const res = await POST(makeReq({ cookie: 'qleex_rt=live-rt' }))
+    expect(res.status).toBe(200)
+    expect(fetchSpy).toHaveBeenCalledOnce()
+    const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit]
+    expect(url).toMatch(/\/api\/v1\/auth\/logout$/)
+    expect(JSON.parse(init.body as string)).toEqual({ refreshToken: 'live-rt' })
+  })
+
+  it('still signs the user out locally when the backend is unreachable', async () => {
+    // A user must always be able to leave. The cookie dies either way.
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('ECONNREFUSED'))
+    const res = await POST(makeReq({ cookie: 'qleex_rt=live-rt' }))
+    expect(res.status).toBe(200)
+    expect(res.headers.getSetCookie().some((c) => c.startsWith('qleex_rt=;'))).toBe(true)
+  })
+
+  it('skips the upstream call when there is no cookie to revoke', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const res = await POST(makeReq())
+    expect(res.status).toBe(200)
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it('rejects a cross-origin request (403)', async () => {
