@@ -44,6 +44,29 @@ const RX = {
   hex: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b/g,
 };
 
+/**
+ * Files whose hex is structurally un-tokenizable, so freezing a count for them
+ * is meaningless — the number would only ever move when the file is edited for
+ * unrelated reasons, and it can never reach zero.
+ *
+ *   - `<meta name="theme-color">` is painted by the browser before any
+ *     stylesheet resolves, so a `var()` there is inert. layout ships the static
+ *     light default; ThemeColorSync swaps it on theme change. Both need the
+ *     literal, and both must stay in sync with --q-surface-base / the dark
+ *     background token.
+ *   - global-error renders its own <html>, outside the theme provider — no
+ *     stylesheet and no `.dark` class reach it, so it hand-rolls a
+ *     prefers-color-scheme <style> block out of literals.
+ *
+ * Mirrors EXCEPTION_FILES in src/styles/__tests__/token-enforcement.test.ts;
+ * keep the two lists in step.
+ */
+const HEX_EXEMPT = new Set([
+  'src/app/layout.tsx',
+  'src/components/shared/ThemeColorSync.tsx',
+  'src/app/global-error.tsx',
+]);
+
 function listFiles() {
   return execSync(
     `find "${SRC}" -type f \\( -name '*.ts' -o -name '*.tsx' \\) -not -path '*/node_modules/*'`
@@ -74,6 +97,7 @@ function countAll() {
     const rel = relative(REPO, abs);
     const src = readFileSync(abs, 'utf8');
     for (const rule of Object.keys(RX)) {
+      if (rule === 'hex' && HEX_EXEMPT.has(rel)) continue;
       const m = src.match(RX[rule]);
       if (m && m.length) counts[rule][rel] = m.length;
     }
@@ -84,13 +108,48 @@ function countAll() {
 const counts = countAll();
 
 if (UPDATE) {
+  // A ratchet may only turn one way. Naively snapshotting the working tree
+  // freezes whatever debt happens to be sitting in it — including violations
+  // introduced by work unrelated to the cleanup being ratcheted, which then
+  // reads as "pre-existing" forever and is never paid down. So: adopt every
+  // per-file DECREASE, refuse every per-file INCREASE, and refuse to enroll a
+  // file that wasn't already in the baseline. Real new debt therefore has to
+  // be removed (or consciously added to this file by hand), never absorbed.
+  const prev = existsSync(BASELINE_PATH)
+    ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
+    : { textPx: {}, rawVar: {}, hex: {} };
+  const next = { textPx: {}, rawVar: {}, hex: {} };
+  const refused = [];
+  for (const rule of ['textPx', 'rawVar', 'hex']) {
+    const frozen = prev[rule] ?? {};
+    for (const [file, was] of Object.entries(frozen)) {
+      const now = counts[rule][file];
+      if (now === undefined) continue; // fully cleaned — drop the entry
+      if (now > was) {
+        next[rule][file] = was;
+        refused.push(`  ${rule} ${file}: ${was} → ${now} (kept ${was})`);
+      } else {
+        next[rule][file] = now;
+      }
+    }
+    for (const [file, now] of Object.entries(counts[rule])) {
+      if (!(file in frozen)) refused.push(`  ${rule} ${file}: new file with ${now} (not enrolled)`);
+    }
+  }
   const sorted = {
-    textPx: sortKeys(counts.textPx),
-    rawVar: sortKeys(counts.rawVar),
-    hex: sortKeys(counts.hex),
+    textPx: sortKeys(next.textPx),
+    rawVar: sortKeys(next.rawVar),
+    hex: sortKeys(next.hex),
   };
   writeFileSync(BASELINE_PATH, JSON.stringify(sorted, null, 2) + '\n');
   console.log('✓ baseline updated:', BASELINE_PATH);
+  if (refused.length) {
+    console.log(
+      '\n! refused to ratchet UP — these violations stay unfrozen and will\n' +
+        '  fail the guard until they are removed:\n' +
+        refused.join('\n')
+    );
+  }
   process.exit(0);
 }
 

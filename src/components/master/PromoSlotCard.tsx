@@ -62,7 +62,7 @@ export function PromoSlotCard() {
             <Link
               href={promo.href}
               onClick={() => track('promo_slot_clicked', { id: promo.id })}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-opacity hover:opacity-90"
             >
               {promo.cta}
             </Link>

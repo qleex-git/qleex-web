@@ -87,7 +87,7 @@ function TimelineStep({
         className={cn(
           'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full',
           state === 'done' && 'bg-state-success-solid text-white',
-          state === 'active' && 'bg-amber-500 text-white',
+          state === 'active' && 'bg-state-warning-solid text-white',
           state === 'todo' && 'border border-border-rest bg-card text-foreground/30',
         )}
       >

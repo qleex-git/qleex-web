@@ -94,10 +94,12 @@
   --color-rest: var(--q-border-rest);
   --color-interactive: var(--q-border-interactive);
   --color-focus: var(--q-border-focus);
+  --color-on-accent: var(--q-on-accent);
   --color-state-success: var(--q-state-success);
   --color-state-error: var(--q-state-error);
   --color-state-error-solid: var(--q-state-error-solid);
   --color-state-success-solid: var(--q-state-success-solid);
+  --color-state-warning-solid: var(--q-state-warning-solid);
   --color-state-warning: var(--q-state-warning);
   --color-state-info: var(--q-state-info);
 
@@ -223,6 +225,13 @@
   --q-text-placeholder: var(--raw-text-placeholder);
   --q-text-gold: var(--raw-gold-text);
 
+  /* Ink for content sitting ON the gold accent fill. --q-accent is brand gold
+     and deliberately does NOT flip, so its ink must not flip either — and it
+     cannot be white: #FFF on #D4AF37 is 1.9:1. Near-black ink gives 7.8:1.
+     (Distinct from shadcn's --accent-foreground, which does flip and pairs
+     with the neutral hover `bg-accent`, not with the gold fill.) */
+  --q-on-accent: var(--raw-dark);
+
   /* States */
   /* SOLID destructive fill. The theme-flipping --q-state-error is a TEXT/tint
      colour: in dark it lightens to #F87171, so `bg-state-error-solid text-white`
@@ -233,6 +242,9 @@
   /* Same story for success: the dark remap (#34D399) is far too light to carry
      white text (~1.9:1). This one stays emerald-700 in both themes (5.48:1). */
   --q-state-success-solid: var(--raw-success);
+  /* …and warning: amber-500 (#F59E0B) under white text is 2.1:1. amber-700 is
+     5.9:1 and reads the same on both grounds. */
+  --q-state-warning-solid: var(--raw-warning);
   --q-state-success: var(--raw-success);
   --q-state-error: var(--raw-error);
   --q-state-warning: var(--raw-warning);
@@ -272,7 +284,12 @@
   --gradient-avatar-1: linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-violet-glow) 100%);
   --gradient-avatar-2: linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 100%);
   --gradient-avatar-3: linear-gradient(135deg, var(--raw-gold) 0%, var(--raw-gold-glow) 100%);
-  --gradient-avatar-4: linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-violet-glow) 100%);
+  /* NB: -4 is currently identical to -1. It used to be purple-600→purple-300
+     (#9333EA→#C084FC); the light/dark colour audit folded both stops onto the
+     brand ramp, which collapsed it onto -1 — so masters now hash into 4
+     distinct fallbacks, not 5. Aliased rather than duplicated so the collapse
+     is visible; give it its own stops to restore the fifth colour. */
+  --gradient-avatar-4: var(--gradient-avatar-1);
   --gradient-avatar-5: linear-gradient(135deg, var(--raw-violet-deep) 0%, var(--raw-violet-glow) 100%);
 
   /* Catalogue cards — 145deg, three stops (masters/constants CARD_GRADIENTS). */
@@ -302,6 +319,54 @@
   --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04);
   --shadow-glow-violet: 0 8px 28px rgba(var(--raw-violet-rgb), 0.25);
   --shadow-glow-gold: 0 8px 28px rgba(var(--raw-gold-rgb), 0.3);
+
+  /* ── Ambient page washes + decorative glows ────────────────────
+   * The marketing / help / reviews pages paint the same handful of
+   * radial+linear tints behind their content. They used to be inlined as
+   * rgba(var(--raw-*-rgb), …) at ~30 call sites, which reached straight past
+   * the semantic layer into the foundation ramp — so a brand-hue change had
+   * to be chased through seven files. Stops are the historical values
+   * verbatim: purely a move, pixel-identical in both themes.
+   * ═══════════════════════════════════════════════════════════════ */
+
+  /* Top-of-page ambient stack (About, HelpCenter, Help, MasterHelp, Reviews). */
+  --ambient-page:
+    radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.10) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 50% at 70% 100%, rgba(var(--raw-violet-rgb), 0.04) 0%, transparent 50%);
+  /* Hero variant — same shapes, one stop stronger. */
+  --ambient-hero:
+    radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.15) 0%, transparent 50%);
+  /* Mid-page section band. */
+  --ambient-section:
+    radial-gradient(ellipse 70% 60% at 20% 60%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 80% 60%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%);
+  /* Optional 5th layer stacked under --ambient-page by the help-center variant:
+     a low gold lift in the bottom-left. Separate token (not folded into
+     --ambient-page) because only that one page carries it. */
+  --ambient-page-tail:
+    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%);
+  /* Footer-side lift. */
+  --ambient-footer:
+    radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%);
+
+  /* Tinted card faces — 145deg, two stops. */
+  --wash-card-violet: linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.06) 0%, rgba(var(--raw-violet-glow-rgb), 0.04) 100%);
+  --wash-card-gold: linear-gradient(145deg, rgba(var(--raw-gold-rgb), 0.06) 0%, rgba(var(--raw-gold-rgb), 0.02) 100%);
+  --wash-card-glow: linear-gradient(145deg, rgba(var(--raw-violet-glow-rgb), 0.06) 0%, rgba(var(--raw-violet-rgb), 0.03) 100%);
+  --wash-card-duo: linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.04) 0%, rgba(var(--raw-gold-rgb), 0.04) 100%);
+
+  /* Blurred corner orbs. */
+  --glow-orb-violet: radial-gradient(circle, var(--raw-violet) 0%, transparent 70%);
+  --glow-orb-gold: radial-gradient(circle, var(--raw-gold) 0%, transparent 70%);
+
+  /* Brand-tinted hover lift on the help/quick-link cards. */
+  --shadow-brand-hover: 0 4px 24px rgba(var(--raw-violet-rgb), 0.12);
+  --shadow-brand-hover-soft: 0 4px 24px rgba(var(--raw-violet-rgb), 0.10);
 
   /* ══ Layout / Safe Areas ═══════════════════════════════════ */
   --sai-top: env(safe-area-inset-top, 0px);

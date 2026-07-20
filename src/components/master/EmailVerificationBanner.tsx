@@ -27,7 +27,7 @@ export function EmailVerificationBanner() {
       </div>
       <Link
         href="/master/profile"
-        className="flex shrink-0 items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-amber-600"
+        className="flex shrink-0 items-center gap-1 rounded-lg bg-state-warning-solid px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-state-warning-solid/90"
       >
         Добавить <ChevronRight size={12} />
       </Link>

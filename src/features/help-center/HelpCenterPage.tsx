@@ -150,11 +150,8 @@ export function HelpCenterPage() {
         className="pointer-events-none fixed inset-0 -z-20"
         style={{
           background: [
-            'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
-            'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
-            'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.10) 0%, transparent 50%)',
-            'radial-gradient(ellipse 80% 50% at 70% 100%, rgba(var(--raw-violet-rgb), 0.04) 0%, transparent 50%)',
-            'radial-gradient(ellipse 60% 40% at 20% 80%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%)',
+            'var(--ambient-page)',
+            'var(--ambient-page-tail)',
             'linear-gradient(180deg, var(--wash-1) 0%, var(--wash-2) 15%, var(--wash-3) 30%, var(--q-surface-base) 55%, var(--q-surface-base) 100%)',
           ].join(', '),
         }}
@@ -162,11 +159,11 @@ export function HelpCenterPage() {
       {/* Decorative blobs */}
       <div
         className="pointer-events-none fixed -left-32 -top-32 -z-10 h-96 w-96 rounded-full opacity-20 blur-3xl"
-        style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }}
+        style={{ background: 'var(--glow-orb-violet)' }}
       />
       <div
         className="pointer-events-none fixed -right-24 top-16 -z-10 h-80 w-80 rounded-full opacity-15 blur-3xl"
-        style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }}
+        style={{ background: 'var(--glow-orb-gold)' }}
       />
 
       {/* Hero */}
@@ -250,8 +247,7 @@ export function HelpCenterPage() {
         className="py-16 text-center sm:py-24"
         style={{
           background: [
-            'radial-gradient(ellipse 70% 60% at 20% 60%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%)',
-            'radial-gradient(ellipse 50% 50% at 80% 60%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%)',
+            'var(--ambient-section)',
             'linear-gradient(180deg, var(--q-surface-base) 0%, var(--wash-tint) 15%, var(--wash-1) 35%, var(--wash-3) 65%, var(--wash-4) 85%, var(--q-surface-base) 100%)',
           ].join(', '),
         }}

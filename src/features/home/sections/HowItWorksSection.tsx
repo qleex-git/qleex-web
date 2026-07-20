@@ -117,7 +117,7 @@ export function HowItWorksSection() {
                     // The final "Готово!" badge (i===2) sits on a GOLD gradient —
                     // a white check there was ~1.9:1 (washed out). Dark ink on gold
                     // reads ~8:1. Steps 1–2 are violet → keep white.
-                    color: i === 2 ? 'var(--raw-dark)' : '#fff',
+                    color: i === 2 ? 'var(--q-on-accent)' : '#fff',
                     boxShadow: step.shadow,
                     transition: 'all 0.3s ease',
                   }}

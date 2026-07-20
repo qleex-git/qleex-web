@@ -93,11 +93,7 @@ export default function HomePage() {
         className="pointer-events-none fixed inset-x-0 top-0 z-0"
         style={{
           height: 'calc(var(--topbar-h, 3.5rem) + var(--banner-stack-h, 0px))',
-          background:
-            'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%),' +
-            'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%),' +
-            'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.15) 0%, transparent 50%),' +
-            'var(--wash-1)',
+          background: 'var(--ambient-hero), var(--wash-1)',
         }}
       />
       <div

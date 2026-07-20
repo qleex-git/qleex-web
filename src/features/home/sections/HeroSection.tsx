@@ -201,9 +201,9 @@ export function HeroSection({
   return (
     <section className="relative overflow-hidden pb-16 pt-24 sm:pb-24 sm:pt-32 lg:pt-40">
       {/* Gradient bg */}
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%), radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%), radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.15) 0%, transparent 50%), linear-gradient(180deg, var(--wash-1) 0%, var(--wash-2) 30%, var(--wash-3) 55%, var(--q-surface-base) 100%)' }} />
-      <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full opacity-20 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-violet) 0%, transparent 70%)' }} />
-      <div className="absolute -right-24 top-16 h-80 w-80 rounded-full opacity-15 blur-3xl" style={{ background: 'radial-gradient(circle, var(--raw-gold) 0%, transparent 70%)' }} />
+      <div className="absolute inset-0" style={{ background: 'var(--ambient-hero), linear-gradient(180deg, var(--wash-1) 0%, var(--wash-2) 30%, var(--wash-3) 55%, var(--q-surface-base) 100%)' }} />
+      <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full opacity-20 blur-3xl" style={{ background: 'var(--glow-orb-violet)' }} />
+      <div className="absolute -right-24 top-16 h-80 w-80 rounded-full opacity-15 blur-3xl" style={{ background: 'var(--glow-orb-gold)' }} />
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
         {/* Headline */}
