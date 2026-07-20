@@ -3,7 +3,7 @@ import { AlertCircleIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-interface FormErrorProps {
+interface FormErrorProps extends React.ComponentProps<"p"> {
   id?: string
   children?: React.ReactNode
   className?: string
@@ -17,7 +17,7 @@ interface FormErrorProps {
  * Pair with `fieldErrorProps` on the associated input so `aria-invalid` /
  * `aria-describedby` stay wired consistently across forms.
  */
-function FormError({ id, children, className }: FormErrorProps) {
+function FormError({ id, children, className, ...rest }: FormErrorProps) {
   // Render nothing for empty OR whitespace-only messages so a stray " " never
   // paints an icon-only alert bubble.
   if (!children || (typeof children === "string" && !children.trim())) return null
@@ -25,8 +25,11 @@ function FormError({ id, children, className }: FormErrorProps) {
   return (
     // role="alert" is already an assertive live region — appropriate for a
     // blocking validation error. No explicit aria-live (a polite one would
-    // contradict role="alert" and weaken the announcement).
+    // contradict role="alert" and weaken the announcement). `...rest` (spread
+    // first) lets call-sites forward data-testid etc. without overriding the
+    // authoritative id/role/className below.
     <p
+      {...rest}
       id={id}
       role="alert"
       className={cn(

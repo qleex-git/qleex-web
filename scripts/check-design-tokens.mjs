@@ -34,10 +34,11 @@ const BASELINE_PATH = join(__dirname, 'design-tokens-baseline.json');
 const UPDATE = process.argv.includes('--update-baseline');
 
 const RX = {
-  // Case-insensitive + fractional px (CSS units are case-insensitive and
-  // Tailwind accepts `text-[13.5px]`). Zero-tolerance: the ramp covers every
-  // size, so there is never a reason to hand-write a pixel font-size.
-  textPx: /text-\[[\d.]+px\]/gi,
+  // Case-insensitive + fractional + px/rem/em (CSS units are case-insensitive;
+  // Tailwind accepts `text-[13.5px]`, `text-[0.8rem]`, `text-[1em]`).
+  // Zero-tolerance: the ramp covers every size, so there is never a reason to
+  // hand-write an absolute font-size in any unit.
+  textPx: /text-\[[\d.]+(px|rem|em)\]/gi,
   rawVar: /var\(\s*--raw-[a-z0-9-]+/gi,
   // 6- OR 8-digit (#RRGGBBAA) literals.
   hex: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b/g,

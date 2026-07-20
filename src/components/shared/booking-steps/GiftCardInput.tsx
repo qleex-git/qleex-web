@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 import { giftCardsApi } from '@/lib/api'
 import { track } from '@/lib/analytics'
 import { showGiftCardsUi } from '@/lib/payment-visibility'
@@ -85,7 +86,8 @@ export function GiftCardInput({
           onChange={(e) => { setCode(e.target.value); setError(null) }}
           placeholder="Код сертификата"
           disabled={disabled || checking}
-          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 disabled:opacity-50"
+          {...fieldErrorProps(!!error, 'gift-card-error')}
+          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 disabled:opacity-50 aria-invalid:border-state-error"
         />
         <button
           data-testid="gift-card-apply-btn"
@@ -96,7 +98,7 @@ export function GiftCardInput({
           {checking ? <Loader2 size={14} className="animate-spin" /> : 'Применить'}
         </button>
       </div>
-      {error && <p className="text-xs text-state-error px-1">{error}</p>}
+      <FormError id="gift-card-error" className="px-1 text-xs">{error}</FormError>
     </div>
   )
 }

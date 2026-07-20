@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTipMaster } from '@/hooks/useTips'
@@ -125,12 +126,13 @@ export function TipSheet({ bookingId, servicePrice, maxTipAmount, onSuccess, onS
               placeholder={String(TIP_MIN)}
               value={customAmount}
               onChange={(e) => setCustomAmount(e.target.value.replace(/\D/g, ''))}
+              {...fieldErrorProps(!!customError, 'tip-custom-error')}
               className="pr-8 rounded-xl"
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-text-muted">₽</span>
           </div>
           {customError ? (
-            <p data-testid="custom-error" className="text-xs text-state-error">{customError}</p>
+            <FormError id="tip-custom-error" data-testid="custom-error" className="text-xs">{customError}</FormError>
           ) : (
             <p className="text-xs text-text-muted">
               Максимум: {maxTipAmount.toLocaleString('ru-RU')}₽

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { FormError, fieldErrorProps } from '@/components/ui/form-error'
 import { useValidatePromo, useBestPromo } from '@/hooks/usePromoCode'
 import { showPromoCodesUi } from '@/lib/payment-visibility'
 import { X, Loader2, Tag, Check } from 'lucide-react'
@@ -209,7 +210,8 @@ export function PromoCodeInput({
             }
           }}
           placeholder="Промокод"
-          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+          {...fieldErrorProps(renderState.kind === 'manual' && !!renderState.error, 'promo-error')}
+          className="flex-1 rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 aria-invalid:border-state-error"
         />
         <button
           data-testid="promo-apply-btn"
@@ -224,11 +226,13 @@ export function PromoCodeInput({
           )}
         </button>
       </div>
-      {renderState.kind === 'manual' && renderState.error && (
-        <p data-testid="promo-error" className="text-xs text-state-error px-1">
-          {renderState.error}
-        </p>
-      )}
+      <FormError
+        id="promo-error"
+        data-testid="promo-error"
+        className="px-1 text-xs"
+      >
+        {renderState.kind === 'manual' ? renderState.error : undefined}
+      </FormError>
     </div>
   )
 }
