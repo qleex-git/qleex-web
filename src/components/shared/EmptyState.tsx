@@ -12,7 +12,7 @@ interface EmptyStateAction {
   onClick?: () => void
 }
 
-interface EmptyStateProps {
+interface EmptyStateBaseProps {
   /**
    * Optional — `inline` empties (chart/table placeholders) carry no icon chip
    * at all, and some compact callers only need the copy.
@@ -20,15 +20,7 @@ interface EmptyStateProps {
   icon?: React.ReactNode
   title: string
   description?: string
-  primaryAction?: EmptyStateAction
   secondaryAction?: EmptyStateAction
-  /**
-   * `default` / `compact` — the illustrated empty state (icon chip + display
-   * heading). `inline` — the muted one-liner used inside analytics cards,
-   * chart bodies and `DataSurface`'s `emptyState` slot: no chip, no display
-   * font, just centred `text-sm text-text-muted` copy.
-   */
-  size?: 'default' | 'compact' | 'inline'
   className?: string
   page?: string
   'data-testid'?: string
@@ -61,12 +53,49 @@ interface EmptyStateProps {
    * (e.g. CatalogEmptyState's "did you mean" suggestion chips).
    */
   children?: React.ReactNode
-  /**
-   * Fully custom action row — takes over from `primaryAction`/`secondaryAction`
-   * for callers whose funnel doesn't fit the two-button dark/ghost pattern.
-   */
-  actions?: React.ReactNode
 }
+
+/**
+ * `default` is the prominent, page-owning empty state — it takes over the whole
+ * content area, so it MUST offer the user a way forward. The type enforces it:
+ * a `default` empty state has to pass either `primaryAction` (the standard
+ * dark/ghost button pair) or `actions` (a fully custom funnel row).
+ *
+ * `compact` and `inline` are deliberately exempt:
+ *   - `inline` — the muted one-liner inside analytics cards, chart bodies and
+ *     `DataSurface`'s `emptyState` slot. It is a value placeholder, not a
+ *     screen; the surrounding card already owns the controls.
+ *   - `compact` — the smaller illustrated variant used for data-accrual states
+ *     ("not enough history yet") where no honest next step exists.
+ *
+ * Do NOT widen this union to silence an error. If a `default` empty state has
+ * no honest action, it is not a `default` empty state — demote it to `compact`
+ * or `inline`.
+ */
+type EmptyStateProps = EmptyStateBaseProps & (
+  | {
+      size?: 'default'
+      /** Standard funnel button — required at `default` size. */
+      primaryAction: EmptyStateAction
+      /**
+       * Fully custom action row — takes over from
+       * `primaryAction`/`secondaryAction` for callers whose funnel doesn't fit
+       * the two-button dark/ghost pattern.
+       */
+      actions?: React.ReactNode
+    }
+  | {
+      size?: 'default'
+      primaryAction?: EmptyStateAction
+      /** Custom action row — the `default`-size alternative to `primaryAction`. */
+      actions: React.ReactNode
+    }
+  | {
+      size: 'compact' | 'inline'
+      primaryAction?: EmptyStateAction
+      actions?: React.ReactNode
+    }
+)
 
 export function EmptyState({
   icon,

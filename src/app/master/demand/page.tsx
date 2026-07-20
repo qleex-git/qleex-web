@@ -61,7 +61,10 @@ function DemandContent() {
   }
   if (data.totalBookings === 0) {
     return (
-      <EmptyState icon={<CalendarRange size={24} />} title="Пока недостаточно записей"
+      /* Data-accrual state: the only thing that fills the demand map is time +
+         bookings, so there is no honest CTA — demoted to `compact` rather than
+         given a made-up action. */
+      <EmptyState size="compact" icon={<CalendarRange size={24} />} title="Пока недостаточно записей"
         description="Карта спроса появится, когда наберётся история записей за последние месяцы" />
     )
   }

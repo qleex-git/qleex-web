@@ -171,7 +171,7 @@ function PnlWaterfall(
     { label: 'Чистыми', value: net, kind: 'net', filter: 'ALL' },
   ] as const
   return (
-    <Card asChild variant="flat" className="gap-0 p-4">
+    <Card asChild padding="sm">
       <section>
         <h2 className="mb-3 text-sm font-semibold text-foreground">Откуда прибыль</h2>
         <div className="space-y-1">
@@ -222,7 +222,7 @@ function TrendSection() {
   const first = data[0]
   const last = data[data.length - 1]
   return (
-    <Card asChild variant="flat" className="gap-0 p-4">
+    <Card asChild padding="sm">
       <section>
         <h2 className="mb-3 text-sm font-semibold text-foreground">Чистая прибыль · {data.length} мес</h2>
         <div className="flex h-24 items-end gap-1">
@@ -281,7 +281,7 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
   }
 
   return (
-    <Card asChild variant="flat" className="gap-0 p-4">
+    <Card asChild variant="flat" padding="sm">
       <section>
         <h2 className="mb-3 text-sm font-semibold text-foreground">Расходы</h2>
 
@@ -453,7 +453,7 @@ function JournalRow({ entry }: { entry: FinanceJournalEntry }) {
 
 function SectionShell({ title, children, id, action }: { title: string; children: React.ReactNode; id?: string; action?: React.ReactNode }) {
   return (
-    <Card asChild variant="flat" className="scroll-mt-4 gap-0 p-4">
+    <Card asChild variant="flat" padding="sm" className="scroll-mt-4">
       <section id={id}>
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-foreground">{title}</h2>

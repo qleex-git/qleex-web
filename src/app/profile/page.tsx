@@ -48,7 +48,7 @@ const ROLE_LABEL: Record<string, string> = {
 function ProfileSkeleton() {
   return (
     <div data-testid="profile-skeleton" className="mx-auto max-w-2xl px-5 pt-8 sm:px-8 lg:max-w-4xl">
-      <Card variant="flat" className="p-6 flex-row items-center gap-5">
+      <Card padding="lg" className="flex-row items-center gap-5">
         <div className="h-20 w-20 rounded-full motion-shimmer shrink-0" />
         <div className="flex-1 space-y-2.5">
           <div className="h-5 w-44 rounded-full motion-shimmer" />
@@ -83,7 +83,7 @@ function NavCard({ href, icon: Icon, title, subtitle, onClick }: {
   onClick?: () => void
 }) {
   const inner = (
-    <Card variant="flat" className="gap-0 px-5 py-4 flex-row items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
+    <Card padding="none" className="px-5 py-4 flex-row items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-lifted)] cursor-pointer">
       <div className="flex items-center gap-3.5">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted">
           <Icon size={18} className="text-primary" />
@@ -149,7 +149,7 @@ export default function ProfilePage() {
       <PendingDeletionBanner user={user} />
 
       {/* ═══ USER CARD ═══ */}
-      <Card variant="flat" className="p-6 flex-row items-center gap-5">
+      <Card padding="lg" className="flex-row items-center gap-5">
         <Avatar className="h-20 w-20 shrink-0">
           {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={displayName} />}
           <AvatarFallback className="bg-surface-tinted text-primary text-2xl font-bold">
@@ -266,7 +266,7 @@ export default function ProfilePage() {
             )}
             {isClient && (
               <CrossDomainLink targetCtx="master" path="/auth" className="block">
-                <Card variant="flat" className="gap-0 px-5 py-4 flex-row items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
+                <Card padding="none" className="px-5 py-4 flex-row items-center justify-between transition-all duration-200 hover:shadow-[var(--shadow-lifted)] cursor-pointer">
                   <div className="flex items-center gap-3.5">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-gold">
                       <Briefcase size={18} className="text-accent" />

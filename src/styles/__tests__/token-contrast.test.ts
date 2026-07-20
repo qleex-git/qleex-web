@@ -180,3 +180,94 @@ describe('Token contrast — designed pairs, both themes', () => {
     expect(luminance('oklch(1 0 0)')).toBeCloseTo(1, 2)
   })
 })
+
+/**
+ * Border ramp — added by the 2026-07-21 border-contrast audit.
+ *
+ * The pairs above are ink-on-fill: one side is text, so the floor is AA 4.5:1.
+ * A border is a different problem and needs its own section, because the
+ * failure mode is not "hard to read" but "not there at all", and because it
+ * has a CEILING as well as a floor.
+ *
+ * What was measured, against the two grounds these tokens actually sit on:
+ *
+ *              light: card #FFFFFF / base #FAFAF8      dark: card #201B2A / base #16131C
+ *   rest       #F0ECF5  1.17 / 1.12  →  #D9D1E6  1.48 / 1.41   #2B2540  1.15 / 1.26  →  #3E3659  1.50 / 1.64
+ *   interactive #E8DEFF 1.29 / 1.23  →  #CEC3E4  1.67 / 1.60   #372F54  1.36 / 1.48  →  #4A4070  1.80 / 1.97
+ *   focus      #C4B5FD  1.85 / 1.77     (unchanged)            #8B5CF6  3.96 / 4.34     (unchanged)
+ *
+ * The ceiling is load-bearing. 3:1 is the WCAG non-text-contrast level for
+ * UI that must be *identified*; a resting card edge painted that hard reads as
+ * a focus ring on every card on the screen simultaneously. "Visible" has an
+ * upper bound, and a test that only asserted a floor would happily let someone
+ * "fix" the next complaint by going to 4:1.
+ */
+describe('Border ramp — visible hairline, both themes', () => {
+  /** A resting edge: clearly present, deliberately below the 3:1 focus level. */
+  const REST = { min: 1.35, max: 2.2 }
+  /** The interactive edge: stronger than rest, still a border and not a ring. */
+  const INTERACTIVE = { min: 1.5, max: 2.6 }
+
+  const GROUNDS = ['--q-surface-card', '--q-surface-base'] as const
+
+  for (const theme of ['light', 'dark'] as const) {
+    describe(theme, () => {
+      for (const ground of GROUNDS) {
+        it(`--q-border-rest is a visible hairline on ${ground} (${REST.min}–${REST.max}:1)`, () => {
+          const fg = resolveToken('--q-border-rest', theme)
+          const bg = resolveToken(ground, theme)
+          const ratio = contrast(fg, bg)
+          const msg = `--q-border-rest (${fg}) on ${ground} (${bg}) = ${ratio.toFixed(2)}:1`
+          expect(ratio, `${msg} — too faint to read as a border`).toBeGreaterThanOrEqual(REST.min)
+          expect(ratio, `${msg} — too heavy; a resting edge must stay under the 3:1 focus level`).toBeLessThanOrEqual(REST.max)
+        })
+
+        it(`--q-border-interactive is a visible edge on ${ground} (${INTERACTIVE.min}–${INTERACTIVE.max}:1)`, () => {
+          const fg = resolveToken('--q-border-interactive', theme)
+          const bg = resolveToken(ground, theme)
+          const ratio = contrast(fg, bg)
+          const msg = `--q-border-interactive (${fg}) on ${ground} (${bg}) = ${ratio.toFixed(2)}:1`
+          expect(ratio, `${msg} — too faint`).toBeGreaterThanOrEqual(INTERACTIVE.min)
+          expect(ratio, `${msg} — too heavy`).toBeLessThanOrEqual(INTERACTIVE.max)
+        })
+      }
+
+      // Floors alone cannot catch the ordering bug. Raising rest without
+      // raising interactive INVERTS the ramp — hover would make a border
+      // *fade* — and every individual value would still clear its own floor.
+      it('the ramp is monotonic: rest < interactive < focus on the card', () => {
+        const card = resolveToken('--q-surface-card', theme)
+        const rest = contrast(resolveToken('--q-border-rest', theme), card)
+        const interactive = contrast(resolveToken('--q-border-interactive', theme), card)
+        const focus = contrast(resolveToken('--q-border-focus', theme), card)
+        expect(
+          interactive,
+          `interactive ${interactive.toFixed(2)}:1 must exceed rest ${rest.toFixed(2)}:1, else hover fades the border`
+        ).toBeGreaterThan(rest)
+        expect(
+          focus,
+          `focus ${focus.toFixed(2)}:1 must exceed interactive ${interactive.toFixed(2)}:1`
+        ).toBeGreaterThan(interactive)
+      })
+
+      // The two-border-systems bug. `border-border` — which the `* { @apply
+      // border-border }` reset in globals.css makes the DEFAULT border-colour
+      // of every bordered element — used to resolve to a cool-neutral
+      // #E0E0E8 while `border-border-rest` (489 call sites) resolved to
+      // warm-violet #F0ECF5: different hue family AND different strength on
+      // adjacent cards. Compare RESOLVED colours, not the declaration text, so
+      // a hand-tuned literal that merely looks equivalent still fails here.
+      it('shadcn --border / --input resolve to the semantic border tokens', () => {
+        expect(resolveToken('--border', theme)).toBe(resolveToken('--q-border-rest', theme))
+        expect(resolveToken('--input', theme)).toBe(resolveToken('--q-border-interactive', theme))
+      })
+    })
+  }
+
+  // Name the exact values the audit found, so a revert reads as a named
+  // regression in CI output rather than an anonymous number.
+  it('the pre-audit invisible values are gone', () => {
+    expect(resolveToken('--q-border-rest', 'light').toUpperCase()).not.toBe('#F0ECF5')
+    expect(resolveToken('--q-border-rest', 'dark').toUpperCase()).not.toBe('#2B2540')
+  })
+})

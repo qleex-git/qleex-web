@@ -113,6 +113,34 @@ export function CatalogEmptyState({
           />
         </>
       }
+      /* The funnel row is the empty state's ACTION row, not incidental content —
+         it lives in `actions` so the `default`-size contract is satisfied by the
+         type, not by a comment. */
+      actions={
+        (onReset || onNotify || onBrowseAllCities) ? (
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            {onReset && (
+              <button data-testid="empty-reset" onClick={onReset} className={PRIMARY_BTN}>
+                Сбросить фильтры
+              </button>
+            )}
+            {onNotify && (
+              <button
+                data-testid="empty-notify"
+                onClick={onNotify}
+                className={reason === 'no_supply' ? PRIMARY_BTN : OUTLINE_BTN}
+              >
+                Сообщить, когда появятся мастера
+              </button>
+            )}
+            {onBrowseAllCities && (
+              <button data-testid="empty-browse-all" onClick={onBrowseAllCities} className={OUTLINE_BTN}>
+                Все города
+              </button>
+            )}
+          </div>
+        ) : null
+      }
     >
       {/* ── Search recovery — tappable category suggestions (no_results) ── */}
       {suggestions.length > 0 && (
@@ -139,30 +167,6 @@ export function CatalogEmptyState({
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      {(onReset || onNotify || onBrowseAllCities) && (
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          {onReset && (
-            <button data-testid="empty-reset" onClick={onReset} className={PRIMARY_BTN}>
-              Сбросить фильтры
-            </button>
-          )}
-          {onNotify && (
-            <button
-              data-testid="empty-notify"
-              onClick={onNotify}
-              className={reason === 'no_supply' ? PRIMARY_BTN : OUTLINE_BTN}
-            >
-              Сообщить, когда появятся мастера
-            </button>
-          )}
-          {onBrowseAllCities && (
-            <button data-testid="empty-browse-all" onClick={onBrowseAllCities} className={OUTLINE_BTN}>
-              Все города
-            </button>
-          )}
         </div>
       )}
     </EmptyState>

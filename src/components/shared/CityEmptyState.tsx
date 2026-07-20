@@ -12,6 +12,8 @@ interface CityEmptyStateProps {
   cityName: string
   cityId?: string
   onBrowseAll?: () => void
+  /** «Сбросить фильтры» — clears the narrow filters that produced the empty result. */
+  onResetFilters?: () => void
 }
 
 // Shared icon/title/description overrides — CityEmptyState's 64px circle +
@@ -23,7 +25,10 @@ const ICON_WRAPPER_CLASS = 'mb-4 flex h-16 w-16 items-center justify-center roun
 const TITLE_CLASS = 'font-display text-lg font-semibold text-foreground'
 const DESCRIPTION_CLASS = 'mt-2 max-w-xs text-sm text-text-secondary'
 
-export function CityEmptyState({ reason, cityName, cityId, onBrowseAll }: CityEmptyStateProps) {
+const OUTLINE_BTN_CLASS =
+  'mt-5 rounded-full border border-border-interactive px-6 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted'
+
+export function CityEmptyState({ reason, cityName, cityId, onBrowseAll, onResetFilters }: CityEmptyStateProps) {
   useEffect(() => {
     if (reason === 'no_supply' && cityId) {
       track('city_no_supply_viewed', { cityId, cityName })
@@ -41,6 +46,19 @@ export function CityEmptyState({ reason, cityName, cityId, onBrowseAll }: CityEm
         titleClassName={TITLE_CLASS}
         description="Попробуйте изменить фильтры или поисковый запрос"
         descriptionClassName={DESCRIPTION_CLASS}
+        actions={
+          /* A filtered-empty result must offer a way back out of the filter.
+             Falls back to «Все города» when the caller didn't wire a reset. */
+          onResetFilters ? (
+            <button data-testid="empty-filter-reset" className={OUTLINE_BTN_CLASS} onClick={onResetFilters}>
+              Сбросить фильтры
+            </button>
+          ) : onBrowseAll ? (
+            <button data-testid="empty-browse-all-cities" className={OUTLINE_BTN_CLASS} onClick={onBrowseAll}>
+              Посмотреть все города
+            </button>
+          ) : null
+        }
       />
     )
   }
@@ -57,10 +75,7 @@ export function CityEmptyState({ reason, cityName, cityId, onBrowseAll }: CityEm
       descriptionClassName={DESCRIPTION_CLASS}
       actions={
         onBrowseAll && (
-          <button
-            className="mt-5 rounded-full border border-border-interactive px-6 py-2.5 text-sm font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted"
-            onClick={onBrowseAll}
-          >
+          <button className={OUTLINE_BTN_CLASS} onClick={onBrowseAll}>
             Посмотреть все города
           </button>
         )

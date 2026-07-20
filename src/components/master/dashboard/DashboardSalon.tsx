@@ -116,7 +116,7 @@ export function DashboardSalon() {
         </div>
       ) : stats ? (
         <div data-testid="salon-dashboard-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Card variant="flat" className="gap-0 p-4">
+          <Card padding="sm">
             <div className="flex items-center gap-2">
               <CalendarDays size={16} className="text-primary" />
               <p className="text-sm font-medium text-foreground/70">Записей</p>
@@ -128,7 +128,7 @@ export function DashboardSalon() {
             <p className="text-sm text-foreground/50">за период</p>
           </Card>
 
-          <Card variant="flat" className="gap-0 p-4">
+          <Card padding="sm">
             <div className="flex items-center gap-2">
               <TrendingUp size={16} className="text-accent" />
               <p className="text-sm font-medium text-foreground/70">Выручка</p>
@@ -141,7 +141,7 @@ export function DashboardSalon() {
             </p>
           </Card>
 
-          <Card variant="flat" className="gap-0 p-4">
+          <Card padding="sm">
             <div className="flex items-center gap-2">
               <TrendingUp size={16} className="text-state-success" />
               <p className="text-sm font-medium text-foreground/70">Завершено</p>
@@ -152,7 +152,7 @@ export function DashboardSalon() {
             </p>
           </Card>
 
-          <Card variant="flat" className="gap-0 p-4">
+          <Card padding="sm">
             <div className="flex items-center gap-2">
               <Star size={16} className="text-accent" />
               <p className="text-sm font-medium text-foreground/70">Рейтинг</p>
@@ -221,7 +221,7 @@ export function DashboardSalon() {
           operational content (health · «По мастерам» · quick actions) so the salon cockpit leads with
           «что происходит», and «как дела» (the earnings chart) sits below the fold. ═══ */}
       {stats && (
-        <Card asChild variant="flat" className="gap-0 p-5 space-y-4">
+        <Card asChild className="space-y-4">
           <section>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">

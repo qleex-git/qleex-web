@@ -11,6 +11,7 @@ import { SwipeableBookingCard } from '@/components/shared/SwipeableBookingCard'
 import { BookingDetailSheet } from '@/components/shared/BookingDetailSheet'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { ConfirmDestructiveDialog } from '@/components/shared/ConfirmDestructiveDialog'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { CalendarDays, Search, X } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
@@ -20,6 +21,12 @@ import { useOpenBookingFromQuery } from '@/hooks/useOpenBookingFromQuery'
 
 const ACTIVE = ACTIVE_STATUSES
 const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
+
+// Shared overrides so all three empty branches keep the page's original
+// 64px-circle + display-heading treatment rather than EmptyState's default scale.
+const EMPTY_ICON_CLASS = 'mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted'
+const EMPTY_TITLE_CLASS = 'font-display text-lg font-semibold text-foreground'
+const EMPTY_DESCRIPTION_CLASS = 'mt-2 max-w-xs text-sm text-text-muted'
 
 // F98: provide a fallback that matches the inner page's first-paint skeleton.
 // `BookingsPageInner` reads `useSearchParams`, which forces this Suspense to
@@ -206,38 +213,65 @@ function BookingsPageInner() {
             </div>
           )}
 
-          {/* Empty */}
+          {/* Empty — the FILTERED-empty case is deliberately kept separate from the
+              genuinely-empty one: they need different copy AND different exits.
+              A filtered empty with no way to clear the filter is a dead end. */}
           {!isLoading && filtered.length === 0 && (
-            <div
-              data-testid={activeTab === 'upcoming' ? 'bookings-upcoming-empty' : 'bookings-history-empty'}
-              className="flex flex-col items-center justify-center py-20 text-center"
-            >
-              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
-                <CalendarDays size={24} className="text-primary" />
-              </div>
-              <p className="font-display text-lg font-semibold text-foreground">
-                {masterQuery
-                  ? 'Ничего не найдено'
-                  : activeTab === 'upcoming'
-                    ? 'Нет предстоящих записей'
-                    : 'История пуста'}
-              </p>
-              <p className="mt-2 max-w-xs text-sm text-text-muted">
-                {masterQuery
-                  ? 'Попробуйте другой запрос'
-                  : activeTab === 'upcoming'
-                    ? 'Найдите мастера и запишитесь на удобное время'
-                    : 'Здесь будут завершённые и отменённые записи'}
-              </p>
-              {activeTab === 'upcoming' && !masterQuery && (
-                <Link
-                  href="/masters"
-                  className="mt-6 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-[var(--shadow-brand-sm)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
-                >
-                  Найти мастера
-                </Link>
-              )}
-            </div>
+            masterQuery ? (
+              <EmptyState
+                data-testid={activeTab === 'upcoming' ? 'bookings-upcoming-empty' : 'bookings-history-empty'}
+                className="justify-center py-20"
+                page="bookings_filtered"
+                icon={<Search size={24} className="text-primary" />}
+                iconClassName={EMPTY_ICON_CLASS}
+                title="Ничего не найдено"
+                titleClassName={EMPTY_TITLE_CLASS}
+                description={`По запросу «${masterQuery.trim()}» записей нет. Проверьте имя мастера или сбросьте фильтр.`}
+                descriptionClassName={EMPTY_DESCRIPTION_CLASS}
+                primaryAction={{ label: 'Сбросить фильтры', onClick: () => setMasterQuery('') }}
+              />
+            ) : activeTab === 'upcoming' ? (
+              <EmptyState
+                data-testid="bookings-upcoming-empty"
+                className="justify-center py-20"
+                page="bookings_upcoming"
+                icon={<CalendarDays size={24} className="text-primary" />}
+                iconClassName={EMPTY_ICON_CLASS}
+                title="Нет предстоящих записей"
+                titleClassName={EMPTY_TITLE_CLASS}
+                description="Найдите мастера и запишитесь на удобное время"
+                descriptionClassName={EMPTY_DESCRIPTION_CLASS}
+                actions={
+                  <Link
+                    href="/masters"
+                    className="mt-6 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-[var(--shadow-brand-sm)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
+                  >
+                    Найти мастера
+                  </Link>
+                }
+              />
+            ) : (
+              <EmptyState
+                data-testid="bookings-history-empty"
+                className="justify-center py-20"
+                page="bookings_history"
+                icon={<CalendarDays size={24} className="text-primary" />}
+                iconClassName={EMPTY_ICON_CLASS}
+                title="История пуста"
+                titleClassName={EMPTY_TITLE_CLASS}
+                description={
+                  upcoming.length > 0
+                    ? 'Здесь будут завершённые и отменённые записи. Пока все ваши записи впереди.'
+                    : 'Здесь будут завершённые и отменённые записи'
+                }
+                descriptionClassName={EMPTY_DESCRIPTION_CLASS}
+                primaryAction={
+                  upcoming.length > 0
+                    ? { label: 'Посмотреть предстоящие', onClick: () => handleTabChange('upcoming') }
+                    : { label: 'Найти мастера', href: '/masters' }
+                }
+              />
+            )
           )}
 
           {/* Cards */}

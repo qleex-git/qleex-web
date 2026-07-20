@@ -53,6 +53,7 @@ export default function DevicesPage() {
           iconClassName="flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted"
           title="Нет доверенных устройств"
           description="Устройство становится доверенным после оплаты сохранённой картой"
+          primaryAction={{ label: 'Сохранённые карты', href: '/profile/cards' }}
         />
       ) : (
         <div className="space-y-3">

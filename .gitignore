@@ -61,3 +61,10 @@ next-env.d.ts
 # OS
 Desktop.ini
 ehthumbs.db
+
+# Stryker mutation testing — the sandbox is a full copy of the repo (tens of MB,
+# its own node_modules) and the reports are build output. Untracked, it was also
+# being picked up by vitest; see the exclude note in vitest.config.ts.
+.stryker-tmp*/
+stryker*.json.log
+reports/mutation/

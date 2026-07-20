@@ -144,9 +144,11 @@
   --text-3xl: 1.875rem;              /* 30px */
   --text-3xl--line-height: 2.25rem;  /* 36px */
   --text-4xl: 2.25rem;               /* 36px */
-  --text-4xl--line-height: 2.5rem;   /* 40px */
+  --text-4xl--line-height: 2.75rem;  /* 44px — RU needs the leading (see 5xl) */
   --text-5xl: 3rem;                  /* 48px */
-  --text-5xl--line-height: 1;
+  /* 1.0 clipped two-line RU headlines: Ё/Й carry diacritics ABOVE cap-height
+     and щ/у/р/ф descend below, so consecutive lines collide. 1.08 clears it. */
+  --text-5xl--line-height: 1.08;
 }
 
 :root {
@@ -179,9 +181,30 @@
   --raw-white: #FFFFFF;
   --raw-warm-white: #FAFAF8;
   --raw-violet-light: #F5F0FF;
+  /* Decorative pale lavender — gradient stop only. It USED to double as the
+     interactive border, but at 1.29:1 on #FFFFFF it could not carry that job
+     (see --raw-violet-border-interactive). Kept at its original value so
+     --gradient-showcase-1 is unchanged. */
   --raw-violet-border: #E8DEFF;
   --raw-violet-focus: #C4B5FD;
-  --raw-violet-muted: #F0ECF5;
+  /* ── Light border ramp (2026-07-21 border-contrast audit) ────────────────
+     Measured against the two grounds these actually sit on, --q-surface-card
+     (#FFFFFF) and --q-surface-base (#FAFAF8):
+
+       token         was                    now
+       rest          #F0ECF5  1.17 / 1.12   #D9D1E6  1.48 / 1.41
+       interactive   #E8DEFF  1.29 / 1.23   #CEC3E4  1.67 / 1.60
+       focus         #C4B5FD  1.85 / 1.77   (unchanged)
+
+     `rest` at 1.17:1 was not a border — on a mid-brightness screen the card
+     edge simply was not there. The target is a VISIBLE HAIRLINE (~1.5), not
+     the 3:1 non-text-contrast level, which would read as a focus ring on
+     every resting card. `interactive` moved with it: raising rest past the
+     old 1.29 interactive would have INVERTED the ramp, so that hover made a
+     border fade. rest < interactive < focus now holds in both themes, and
+     src/styles/__tests__/token-contrast.test.ts pins it. */
+  --raw-violet-muted: #D9D1E6;
+  --raw-violet-border-interactive: #CEC3E4;
   --raw-gold-light: #FBF7EE;
   --raw-gold-border: #EDE4CF;
   /* Decorative gold ramp — gradient stops only (see violet ramp note). */
@@ -220,12 +243,27 @@
   --raw-dark-foreground: #F1ECF9;
   --raw-dark-surface-base: #16131C;
   --raw-dark-surface-card: #201B2A;
-  --raw-dark-surface-tinted: #221A30;
-  --raw-dark-surface-gold: #2A2416;
+  /* Was #221A30 — 1.005:1 against the dark card, i.e. the SAME colour: every
+     tinted chip/panel silently vanished in dark. Lifted to a visible violet. */
+  --raw-dark-surface-tinted: #2A2140;
+  /* Same problem on the gold surface (was 1.09:1 against the card). */
+  --raw-dark-surface-gold: #322A18;
   --raw-dark-surface-footer: #141019;
-  --raw-dark-border-rest: #2B2540;
+  /* ── Dark border ramp (2026-07-21 border-contrast audit) ─────────────────
+     Same defect, mirrored. Against --q-surface-card (#201B2A) and
+     --q-surface-base (#16131C):
+
+       token         was                    now
+       rest          #2B2540  1.15 / 1.26   #3E3659  1.50 / 1.64
+       interactive   #372F54  1.36 / 1.48   #4A4070  1.80 / 1.97
+       focus         #8B5CF6  3.96 / 4.34   (unchanged)
+
+     Dark is tuned marginally stronger than light (1.50 vs 1.45) because the
+     card↔base separation is itself larger here, so a hairline needs a bit
+     more to read as an edge rather than as surface noise. */
+  --raw-dark-border-rest: #3E3659;
   --raw-dark-star-empty: #52496B;
-  --raw-dark-border-interactive: #372F54;
+  --raw-dark-border-interactive: #4A4070;
   --raw-dark-border-focus: #8B5CF6;
   --raw-dark-border-gold: #453A20;
   --raw-dark-text-deep: #F1ECF9;
@@ -258,7 +296,7 @@
 
   /* Borders */
   --q-border-rest: var(--raw-violet-muted);
-  --q-border-interactive: var(--raw-violet-border);
+  --q-border-interactive: var(--raw-violet-border-interactive);
   --q-border-focus: var(--raw-violet-focus);
   --q-border-gold: var(--raw-gold-border);
 
@@ -270,11 +308,13 @@
   --q-text-gold: var(--raw-gold-text);
 
   /* Unfilled star in a rating widget. Needs its OWN token: it is a decorative
-     FILL, not a border, and the two candidates both fail in one theme —
-     --raw-violet-muted (#F0ECF5) is 14:1 on a dark card but 1.06:1 on a white
-     one, and --q-border-rest is the mirror image (1.15:1 on the dark card).
-     These values are picked to read comparably in both (~1.7:1 light, ~2.0:1
-     dark) so the "3 of 5" affordance survives a theme switch. */
+     FILL, not a border, and it needs MORE contrast than a hairline: a star
+     glyph is read by its shape, not by a 1px edge. --q-border-rest, even
+     after the 2026-07-21 lift, sits at ~1.45/1.50 — correct for a border,
+     too weak for a filled glyph. This value and its dark counterpart
+     (--raw-dark-star-empty) read comparably in both themes — 1.70:1 light,
+     2.02:1 dark against the card — so the "3 of 5" affordance survives a
+     theme switch. */
   --q-star-empty: #CBC3DA;
 
   /* Ink for content sitting ON the gold accent fill. --q-accent is brand gold
@@ -336,13 +376,16 @@
   --gradient-avatar-1: linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-violet-glow) 100%);
   --gradient-avatar-2: linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 100%);
   --gradient-avatar-3: linear-gradient(135deg, var(--raw-gold) 0%, var(--raw-gold-glow) 100%);
-  /* NB: -4 is currently identical to -1. It used to be purple-600→purple-300
-     (#9333EA→#C084FC); the light/dark colour audit folded both stops onto the
-     brand ramp, which collapsed it onto -1 — so masters now hash into 4
-     distinct fallbacks, not 5. Aliased rather than duplicated so the collapse
-     is visible; give it its own stops to restore the fifth colour. */
-  --gradient-avatar-4: var(--gradient-avatar-1);
-  --gradient-avatar-5: linear-gradient(135deg, var(--raw-violet-deep) 0%, var(--raw-violet-glow) 100%);
+  /* -4 and -5 are re-cut (2026-07-21). The colour audit had folded -4's
+     purple-600→purple-300 onto the brand ramp, collapsing it onto -1, and -5
+     (deep→glow) sat 1° of hue and 1.12:1 from -1 — so five "distinct" avatar
+     fallbacks actually rendered as three, and two masters side by side in a
+     list got the same placeholder. The palette is violet+gold only, so they
+     separate on LIGHTNESS within each hue rather than by inventing a third
+     brand colour: -1/-4 are light/deep violet (1.70:1 apart), -3/-5 are
+     light/antique gold (1.84:1). Worst same-hue pair is now 1.70 vs 1.12. */
+  --gradient-avatar-4: linear-gradient(135deg, var(--raw-violet-darkest) 0%, var(--raw-violet-mid) 100%);
+  --gradient-avatar-5: linear-gradient(135deg, var(--raw-gold-text) 0%, var(--raw-gold) 100%);
 
   /* Catalogue cards — 145deg, three stops (masters/constants CARD_GRADIENTS). */
   --gradient-card-1: linear-gradient(145deg, var(--raw-violet) 0%, var(--raw-violet-glow) 60%, var(--raw-violet-light) 100%);
@@ -484,8 +527,24 @@
    * together would be a visual change, not a cleanup. Do not alias them
    * "for consistency".
    *
+   * MOVED OUT OF THE FREEZE, 2026-07-21 — --border and --input.
+   * The freeze protects tokens whose VALUE must not flip, because a vendored
+   * primitive is tuned against it (--card, --accent, --background…). A border
+   * colour is not one of those: nothing computes a contrast pair against it,
+   * it is only ever painted as a 1px edge. Keeping it independent bought
+   * nothing and cost a visible defect — `border-border` (the shadcn token,
+   * and via the `*` reset below the DEFAULT border-colour of every bordered
+   * element) resolved to cool-neutral #E0E0E8, while `border-border-rest`
+   * (489 call sites) resolved to warm-violet #F0ECF5. Different hue family
+   * AND different strength, so two adjacent cards on one screen got two
+   * different edges. They are now one token in both themes.
+   * The frozen list in tokens.test.ts was updated to match — the code and the
+   * test must never disagree about what is frozen.
+   *
    * src/styles/__tests__/tokens.test.ts pins both halves of this contract: the
    * aliased pairs must stay aliased, and the frozen set must stay frozen.
+   * src/styles/__tests__/token-contrast.test.ts pins the border ramp's
+   * measured contrast so it cannot silently fade back to invisible.
    * ═════════════════════════════════════════════════════════════════════════ */
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.13 0 0);
@@ -507,8 +566,10 @@
   --accent: oklch(0.94 0.03 285);
   --accent-foreground: oklch(0.42 0.22 285);
   --destructive: var(--q-state-error);
-  --border: oklch(0.91 0.01 285);
-  --input: oklch(0.91 0.01 285);
+  /* Unified with the semantic border ramp — see the "MOVED OUT OF THE FREEZE"
+     note above. Was oklch(0.91 0.01 285) = #E0E0E8 (1.31:1 on #FFFFFF). */
+  --border: var(--q-border-rest);
+  --input: var(--q-border-interactive);
   --ring: var(--q-ring);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -561,8 +622,11 @@
   --accent: oklch(0.29 0.055 298);
   --accent-foreground: oklch(0.97 0 0);
   --destructive: var(--q-state-error);
-  --border: oklch(0.85 0.03 298 / 10%);
-  --input: oklch(0.85 0.03 298 / 12%);
+  /* Unified with the semantic border ramp — see :root. Was
+     oklch(0.85 0.03 298 / 10%) → composites to #322D3C over the dark card,
+     1.26:1; --input at /12% was 1.32:1. Both are now opaque and measured. */
+  --border: var(--q-border-rest);
+  --input: var(--q-border-interactive);
   --ring: var(--q-ring);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -634,10 +698,14 @@
   --q-ring: var(--raw-dark-ring);            /* violet-400 */
 
   /* Decorative wash palette — dark remap (subtle violet glow → surface-base) */
-  --wash-1: #1C1630;
-  --wash-2: #191325;
-  --wash-3: #16121E;
-  --wash-4: #191418;
+  /* These sat at (or below) page luminance — wash-3 was 1.004:1 against
+     --q-surface-base, i.e. literally invisible, so the hero/marketing
+     decoration that carries the brand in light mode simply ceased to exist in
+     dark. A wash on a dark ground has to be LIGHTER than the page. */
+  --wash-1: #241C3C;
+  --wash-2: #201A30;
+  --wash-3: #1E1828;
+  --wash-4: #221B22;
   --wash-tint: #201A2E;
   --glass: rgba(32, 27, 42, 0.72);
   --glass-strong: rgba(28, 24, 38, 0.9);

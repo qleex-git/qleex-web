@@ -205,10 +205,21 @@ export function SalonClientsPage() {
         </div>
       )}
 
-      {/* Empty */}
+      {/* Empty — filtered-empty gets a way back out of the filter; the genuinely
+          empty salon base has no honest CTA (clients arrive via bookings). */}
       {!isLoading && clients.length === 0 && (
-        <EmptyState icon={<Users size={24} />} title="Пока нет клиентов"
-          description="Клиенты появятся после первых завершённых записей через салон" page="master_clients" data-testid="empty-state" />
+        search || segment || staffFilter ? (
+          <EmptyState icon={<Users size={24} />} title="Ничего не найдено"
+            description="Под выбранные фильтры не подходит ни один клиент"
+            primaryAction={{
+              label: 'Сбросить фильтры',
+              onClick: () => { setSearch(''); setSegment(''); setStaffFilter('') },
+            }}
+            page="salon_clients_filtered" data-testid="empty-state" />
+        ) : (
+          <EmptyState size="compact" icon={<Users size={24} />} title="Пока нет клиентов"
+            description="Клиенты появятся после первых завершённых записей через салон" page="master_clients" data-testid="empty-state" />
+        )
       )}
 
       {/* Client list */}

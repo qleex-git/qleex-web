@@ -8,9 +8,13 @@ vi.mock('@/lib/analytics', () => ({ track: vi.fn() }))
 const Icon = () => React.createElement('svg', { 'data-testid': 'icon' })
 
 describe('EmptyState', () => {
+  // `size="compact"` here (and in the action-free test below) is not incidental:
+  // the props type requires `default`-size empty states to carry an action, so an
+  // action-free render must declare itself as a non-prominent size.
   it('renders icon, title, description', () => {
     render(
       <EmptyState
+        size="compact"
         icon={<Icon />}
         title="Ничего нет"
         description="Описание пустого состояния"
@@ -34,7 +38,7 @@ describe('EmptyState', () => {
   })
 
   it('renders without optional description and actions', () => {
-    render(<EmptyState icon={<Icon />} title="Пусто" />)
+    render(<EmptyState size="inline" icon={<Icon />} title="Пусто" />)
     expect(screen.getByText('Пусто')).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })

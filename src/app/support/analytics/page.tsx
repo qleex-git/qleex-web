@@ -33,7 +33,7 @@ export default function SupportAnalyticsPage() {
     return (
       <div className="space-y-6">
         <PageHeader title="Аналитика поддержки" />
-        <Card variant="flat" className="gap-0 p-6 text-sm text-text-muted">Нет данных</Card>
+        <Card variant="flat" padding="lg" className="text-sm text-text-muted">Нет данных</Card>
       </div>
     )
   }
@@ -57,7 +57,7 @@ export default function SupportAnalyticsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card variant="flat" className="gap-0 p-5">
+        <Card>
           <h2 className="mb-3 text-sm font-semibold">Объём тикетов</h2>
           <AnalyticsLineChart
             data={data.timeline}
@@ -65,14 +65,14 @@ export default function SupportAnalyticsPage() {
             lines={[{ dataKey: 'value', color: 'var(--color-primary)', name: 'Тикеты' }]}
           />
         </Card>
-        <Card variant="flat" className="gap-0 p-5">
+        <Card>
           <h2 className="mb-3 text-sm font-semibold">По категориям</h2>
           <AnalyticsPieChart data={categoryData} />
         </Card>
       </div>
 
       {severityData.length > 0 && (
-        <Card variant="flat" className="gap-0 p-5">
+        <Card>
           <h2 className="mb-3 text-sm font-semibold">По серьёзности</h2>
           <AnalyticsPieChart data={severityData} />
         </Card>
@@ -94,7 +94,7 @@ export default function SupportAnalyticsPage() {
       {data.agentWorkload.length > 0 && (
         <div>
           <h2 className="mb-3 text-sm font-semibold">Текущая нагрузка</h2>
-          <Card variant="flat" className="gap-0 overflow-x-auto">
+          <Card padding="none" className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-surface-tinted">
                 <tr>

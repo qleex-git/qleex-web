@@ -53,6 +53,7 @@ export function ClientCardVisitsTab({ clientId, salonContext }: ClientCardVisits
     return (
       <EmptyState
         data-testid="visits-tab-empty"
+        size="inline"
         icon={<CalendarDays size={36} className="text-foreground/20" />}
         iconClassName="mb-3"
         title="Нет визитов"

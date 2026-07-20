@@ -184,7 +184,7 @@ export default function EmailCampaignDetailPage() {
       />
 
       {/* Status + approval surface */}
-      <Card variant="flat" className="gap-0 p-4 space-y-3">
+      <Card variant="flat" padding="sm" className="space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant={STATUS_BADGE[c.status]}>{STATUS_LABEL[c.status]}</Badge>
           {!isApproved && c.status === 'DRAFT' && (
@@ -226,7 +226,7 @@ export default function EmailCampaignDetailPage() {
       </Card>
 
       {/* Action bar */}
-      <Card variant="flat" className="gap-0 p-4">
+      <Card variant="flat" padding="sm">
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
@@ -284,7 +284,7 @@ export default function EmailCampaignDetailPage() {
 
       {/* Audience preview */}
       {preview && (
-        <Card variant="flat" className="gap-0 p-4">
+        <Card variant="flat" padding="sm">
           <h2 className="font-medium mb-2">Аудитория</h2>
           <p className="text-sm">
             Размер:{' '}
@@ -306,7 +306,7 @@ export default function EmailCampaignDetailPage() {
       )}
 
       {/* Stats */}
-      <Card variant="flat" className="gap-0 p-4">
+      <Card padding="sm">
         <h2 className="font-medium mb-3">Статистика</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <Stat label="Аудитория" value={c.audienceSize} />
@@ -317,7 +317,7 @@ export default function EmailCampaignDetailPage() {
       </Card>
 
       {/* Audience filter (raw JSON) */}
-      <Card variant="flat" className="gap-0 p-4">
+      <Card variant="flat" padding="sm">
         <h2 className="font-medium mb-2">Фильтр аудитории</h2>
         <pre className="text-xs bg-surface-tinted p-3 rounded overflow-x-auto">{c.audienceFilter}</pre>
       </Card>
@@ -329,7 +329,7 @@ export default function EmailCampaignDetailPage() {
           payload, `sandbox=""` (empty allow-list) blocks JS, forms, top-level
           navigation, and same-origin access. Bonus: closer to how the recipient
           mail client will render the body. */}
-      <Card variant="flat" className="gap-0 p-4">
+      <Card variant="flat" padding="sm">
         <h2 className="font-medium mb-2">Тело письма (после sanitize)</h2>
         <iframe
           title="Превью тела письма"

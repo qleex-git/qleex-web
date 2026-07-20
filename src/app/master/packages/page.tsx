@@ -162,7 +162,20 @@ export default function PackagesPage() {
           {Array.from({ length: 2 }).map((_, i) => <div key={i} className="h-24 rounded-2xl bg-muted animate-pulse" />)}
         </div>
       ) : !packages || packages.length === 0 ? (
-        <EmptyState icon={<Package size={24} />} title="Нет пакетов" description="Создайте пакет, чтобы предложить клиентам выгодные условия" page="master_packages" />
+        /* A package is built on top of a service, so with no active services the
+           honest next step is «Добавить услугу», not «Создать пакет» (openAdd
+           would open a form with an empty service picker). */
+        services.length === 0 ? (
+          <EmptyState icon={<Package size={24} />} title="Нет пакетов"
+            description="Пакет собирается из услуги — сначала добавьте хотя бы одну услугу"
+            primaryAction={{ label: 'Добавить услугу', href: '/master/services' }}
+            page="master_packages" />
+        ) : (
+          <EmptyState icon={<Package size={24} />} title="Нет пакетов"
+            description="Создайте пакет, чтобы предложить клиентам выгодные условия"
+            primaryAction={{ label: 'Создать пакет', onClick: openAdd }}
+            page="master_packages" />
+        )
       ) : (
         <div className="space-y-3">
           {packages.map(pkg => (

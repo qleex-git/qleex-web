@@ -7,18 +7,51 @@ import { cn } from "@/lib/utils"
 const cardVariants = cva(
   // rounded-2xl matches the dialog/sheet radius family and the radius the 4
   // migrated cards (KPICard/AnalyticsCard/StatCard/ReviewCard) shipped with.
-  "flex flex-col gap-4 rounded-2xl border border-rest bg-card text-card-foreground",
+  "flex flex-col rounded-2xl border border-rest bg-card text-card-foreground",
   {
     variants: {
+      /**
+       * Elevation language. `default` is the resting lift for a data surface
+       * that sits directly on --q-surface-base (stat tiles, chart modules,
+       * hero cards). `flat` is for anything that sits ON another card or wants
+       * to read flush (list rows, settings panels, nested sections).
+       */
       variant: {
         default: "shadow-[var(--shadow-elevated)]",
         elevated: "shadow-[var(--shadow-lifted)]",
-        flat: "border-rest shadow-none",
+        flat: "shadow-none",
         tinted: "bg-surface-tinted shadow-none",
+      },
+      /**
+       * Canonical padding ramp. Call sites used to hand-roll `p-4` / `p-5` /
+       * `p-6` in className because the primitive shipped no padding of its own
+       * and CardHeader/CardContent (which own the canonical px-5) went unused.
+       * `none` is for row-list cards that pad their own rows (divide-y) and for
+       * the handful of asymmetric cards (px-5 py-4).
+       */
+      padding: {
+        none: "",
+        sm: "p-4",
+        md: "p-5",
+        lg: "p-6",
+      },
+      /**
+       * Default is `none`, not `md`: 51 of the 55 call sites explicitly passed
+       * `gap-0` to cancel the old `gap-4` base, and the 4 that wanted a gap
+       * each wanted a *different* one (gap-3 / gap-5). Defaulting to none means
+       * zero call sites need a gap override for the common case, and the rare
+       * ones keep passing their own value in className (tailwind-merge lets an
+       * explicit className gap win over the variant class).
+       */
+      gap: {
+        none: "gap-0",
+        md: "gap-4",
       },
     },
     defaultVariants: {
       variant: "default",
+      padding: "md",
+      gap: "none",
     },
   }
 )
@@ -33,6 +66,8 @@ const cardVariants = cva(
 function Card({
   className,
   variant = "default",
+  padding = "md",
+  gap = "none",
   asChild = false,
   ...props
 }: React.ComponentProps<"div"> &
@@ -42,7 +77,7 @@ function Card({
     <Comp
       data-slot="card"
       data-variant={variant}
-      className={cn(cardVariants({ variant, className }))}
+      className={cn(cardVariants({ variant, padding, gap, className }))}
       {...props}
     />
   )

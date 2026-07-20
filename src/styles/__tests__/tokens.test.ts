@@ -285,6 +285,17 @@ describe('Design Token Integrity', () => {
       ['--muted-foreground', '--q-text-muted'],
       ['--destructive', '--q-state-error'],
       ['--ring', '--q-ring'],
+      // Unified 2026-07-21. These were FROZEN (independent values) and that was
+      // the bug: `border-border` — which the `*` reset makes the default
+      // border-colour of every bordered element — painted cool-neutral
+      // #E0E0E8, while `border-border-rest` (489 call sites) painted
+      // warm-violet #F0ECF5. Two hue families, two strengths, adjacent on one
+      // screen. The freeze exists for tokens whose VALUE must not flip because
+      // a vendored primitive computes a contrast pair against it (--card,
+      // --accent, --background). Nothing computes against a border: it is only
+      // ever painted as a 1px edge, so there was nothing to protect.
+      ['--border', '--q-border-rest'],
+      ['--input', '--q-border-interactive'],
     ]
 
     it.each(aliasedBoth)('%s aliases %s in :root and .dark', (shadcnToken, qToken) => {
@@ -330,8 +341,12 @@ describe('Design Token Integrity', () => {
       '--muted',
       '--accent',
       '--accent-foreground',
-      '--border',
-      '--input',
+      // '--border' / '--input' deliberately REMOVED from the freeze on
+      // 2026-07-21 — they are now aliased to --q-border-rest /
+      // --q-border-interactive and asserted in `aliasedBoth` above. See the
+      // rationale there and the "MOVED OUT OF THE FREEZE" note in globals.css.
+      // Do not re-add them here without also un-aliasing them in the CSS: this
+      // list and the CSS must never contradict each other.
       '--chart-1',
       '--chart-2',
       '--chart-3',

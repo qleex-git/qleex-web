@@ -141,7 +141,7 @@ function ReceiveSection() {
   }
 
   return (
-    <Card asChild variant="flat" className="gap-0 p-4">
+    <Card asChild variant="flat" padding="sm">
       <section>
         <h2 className="mb-3 text-sm font-semibold text-foreground">Приёмка материалов</h2>
         {activeItems.length === 0 ? (
@@ -202,7 +202,7 @@ function SuppliersSection() {
   }
 
   return (
-    <Card asChild variant="flat" className="gap-0 p-4">
+    <Card asChild variant="flat" padding="sm">
       <section>
         <h2 className="mb-3 text-sm font-semibold text-foreground">Поставщики</h2>
         <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">
@@ -248,7 +248,7 @@ const MOVEMENT_LABELS: Record<string, string> = {
 function MovementsSection() {
   const { data, isLoading, isError } = useInventoryMovements()
   return (
-    <Card asChild variant="flat" className="gap-0 p-4">
+    <Card asChild variant="flat" padding="sm">
       <section>
         <h2 className="mb-3 text-sm font-semibold text-foreground">Движения остатков</h2>
         {isLoading ? (
@@ -344,7 +344,7 @@ function ItemsSection() {
   const saving = create.isPending || update.isPending
 
   return (
-    <Card variant="flat" className="gap-0 p-4 sm:p-6 space-y-4">
+    <Card padding="sm" className="sm:p-6 space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-semibold text-foreground">Материалы</h2>
@@ -419,8 +419,8 @@ function ItemsSection() {
       ) : (
         <div className="space-y-2">
           {items.map((it) => (
-            <Card key={it.id} variant="flat" data-testid={`master-inventory-item-${it.id}`}
-              className="flex-row items-center gap-3 p-4">
+            <Card key={it.id} variant="flat" padding="sm" data-testid={`master-inventory-item-${it.id}`}
+              className="flex-row items-center gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="font-display text-sm font-semibold text-foreground truncate">{it.name}</p>
@@ -490,7 +490,7 @@ function ServicesBomSection() {
   const [expanded, setExpanded] = useState<string | null>(null)
 
   return (
-    <Card variant="flat" className="gap-0 p-4 sm:p-6 space-y-4">
+    <Card padding="sm" className="sm:p-6 space-y-4">
       <div>
         <h2 className="text-base font-semibold text-foreground">Состав услуг</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">Какие материалы и сколько списывается за услугу</p>
@@ -502,7 +502,8 @@ function ServicesBomSection() {
         </div>
       ) : services.length === 0 ? (
         <EmptyState icon={<Scissors size={24} />} title="Нет услуг"
-          description="Сначала добавьте услуги, затем задайте их состав" />
+          description="Сначала добавьте услуги, затем задайте их состав"
+          primaryAction={{ label: 'Добавить услугу', href: '/master/services' }} />
       ) : (
         <div className="space-y-2">
           {services.map((s) => (

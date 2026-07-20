@@ -104,7 +104,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     return (
       <div className="space-y-4">
         <Skeleton className="h-8 w-48" />
-        <Card variant="flat" className="gap-0 p-6 space-y-3">
+        <Card variant="flat" padding="lg" className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-5 w-full" />)}
         </Card>
       </div>
@@ -156,7 +156,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       />
 
       {/* Info */}
-      <Card variant="flat" className="gap-0 divide-y">
+      <Card variant="flat" padding="none" className="divide-y">
         <Row label="ID" value={<span className="font-mono text-sm">{user.id}</span>} />
         <Row
           label="Статус аккаунта"
@@ -217,7 +217,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 
       {/* Change role */}
       {canChangeUserRole(actorRole) && !isSelf && (
-        <Card variant="flat" className="gap-0 p-5 space-y-3">
+        <Card variant="flat" className="space-y-3">
           <p className="font-semibold">Роль: <span className="text-primary">{user.role}</span></p>
           <div className="flex flex-wrap gap-2">
             {visibleRoles.map((r) => (
@@ -415,7 +415,7 @@ function PlatformFeeSection({
 
   return (
     <>
-      <Card variant="flat" className="gap-0 p-5 space-y-4">
+      <Card variant="flat" className="space-y-4">
         <div className="space-y-3">
           <p className="font-semibold">Комиссия платформы</p>
           <div className="flex items-center gap-3">
@@ -558,7 +558,7 @@ function SessionsAdminSection({ userId }: { userId: string }) {
   })
 
   return (
-    <Card variant="flat" className="gap-0 p-5 space-y-3">
+    <Card variant="flat" className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="font-semibold">Активные сессии</p>
         {(sessions?.length ?? 0) > 0 && (
@@ -629,7 +629,7 @@ function RoleExpirySection({ userId, currentExpiry }: { userId: string; currentE
   })
 
   return (
-    <Card variant="flat" className="gap-0 p-5 space-y-3">
+    <Card variant="flat" className="space-y-3">
       <p className="font-semibold">Срок действия роли</p>
       <p className="text-xs text-text-muted">
         {currentExpiry
@@ -679,7 +679,7 @@ function FeaturedSection({ masterProfileId, featured }: { masterProfileId: strin
   })
 
   return (
-    <Card variant="flat" className="gap-0 p-5 space-y-3" data-testid="featured-section">
+    <Card variant="flat" className="space-y-3" data-testid="featured-section">
       <p className="font-semibold">Рекомендация</p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -730,7 +730,7 @@ function MasterBookingsSection({ masterId }: { masterId: string }) {
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
 
   return (
-    <Card variant="flat" className="gap-0 p-5 space-y-3">
+    <Card variant="flat" className="space-y-3">
       <p className="font-semibold">Записи мастера</p>
       {isLoading ? (
         <p className="text-sm text-text-muted">Загрузка…</p>

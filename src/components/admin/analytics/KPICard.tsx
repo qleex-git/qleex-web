@@ -19,7 +19,7 @@ export function KPICard({ title, value, delta, icon, className, deltaUnit = '%',
   const good = invertColor ? (delta != null && delta < 0) : (delta != null && delta > 0)
   const bad = invertColor ? (delta != null && delta > 0) : (delta != null && delta < 0)
   return (
-    <Card variant="flat" className={cn('gap-0 p-4', className)}>
+    <Card padding="sm" className={className}>
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-text-muted">{title}</p>
         {icon && <div className="text-text-muted">{icon}</div>}

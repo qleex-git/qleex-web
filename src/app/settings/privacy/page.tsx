@@ -64,7 +64,7 @@ export default function PrivacySettingsPage() {
       </div>
 
       {/* ═══ EXPORT ═══ */}
-      <Card asChild variant="flat" className="mt-6 gap-0 p-5">
+      <Card asChild variant="flat" className="mt-6">
         <section data-testid="privacy-export-section">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tinted">
@@ -87,7 +87,7 @@ export default function PrivacySettingsPage() {
       </Card>
 
       {/* ═══ DELETION ═══ */}
-      <Card asChild variant="flat" className="mt-3 gap-0 p-5">
+      <Card asChild variant="flat" className="mt-3">
         <section data-testid="privacy-delete-section">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-state-error/10">
@@ -131,7 +131,7 @@ export default function PrivacySettingsPage() {
         PreferencesView used at first-visit prompt — single source of
         truth for per-category toggles + analytics mode.
       */}
-      <Card asChild variant="flat" className="mt-3 gap-0 p-5">
+      <Card asChild variant="flat" className="mt-3">
         <section data-testid="privacy-cookies-section">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tinted">
@@ -199,7 +199,7 @@ export default function PrivacySettingsPage() {
       </Card>
 
       {/* ═══ POLICY DETAILS ═══ */}
-      <Card asChild variant="flat" className="mt-3 gap-0 p-5">
+      <Card asChild variant="flat" className="mt-3">
         <section data-testid="privacy-policy-section">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tinted">
@@ -227,7 +227,7 @@ export default function PrivacySettingsPage() {
       </Card>
 
       {/* ═══ DOCS / DPO ═══ */}
-      <Card asChild variant="flat" className="mt-3 gap-0 p-5">
+      <Card asChild variant="flat" className="mt-3">
         <section>
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-tinted">

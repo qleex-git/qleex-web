@@ -10,6 +10,7 @@ import { FavoriteMasterCard } from '@/components/shared/FavoriteMasterCard'
 import { Heart, Search } from 'lucide-react'
 import { track } from '@/lib/analytics'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { cn } from '@/lib/utils'
 import type { FavoriteMasterCard as FavoriteMasterCardType, MasterProfileSummary } from '@/types/api'
 
@@ -111,24 +112,27 @@ export default function FavoritesPage() {
         {/* Empty */}
         {!isLoading && (!favorites || favorites.length === 0) && (
           <>
-            <div data-testid="favorites-empty" className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
-                <Heart size={28} className="text-primary" />
-              </div>
-              <p className="font-display text-lg font-semibold text-foreground">
-                Пока пусто
-              </p>
-              <p className="mt-2 max-w-xs text-sm text-text-muted">
-                Сохраняйте мастеров, чтобы быстро записываться снова
-              </p>
-              <Link
-                href="/masters"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-[var(--shadow-brand-sm)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
-              >
-                <Search size={16} />
-                Найти мастера
-              </Link>
-            </div>
+            <EmptyState
+              data-testid="favorites-empty"
+              className="justify-center py-20"
+              page="favorites"
+              icon={<Heart size={28} className="text-primary" />}
+              iconClassName="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted"
+              title="В избранном пока пусто"
+              titleClassName="font-display text-lg font-semibold text-foreground"
+              description="Сохраняйте мастеров, чтобы записаться к ним в один клик"
+              descriptionClassName="mt-2 max-w-xs text-sm text-text-muted"
+              actions={
+                <Link
+                  href="/masters"
+                  onClick={() => track('empty_state_cta_clicked', { page: 'favorites', action: 'Найти мастера' })}
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-[var(--shadow-brand-sm)] transition-all duration-200 hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98]"
+                >
+                  <Search size={16} />
+                  Найти мастера
+                </Link>
+              }
+            />
 
             {recentMasters.length > 0 && (
               <div className="mt-10">
@@ -191,9 +195,15 @@ export default function FavoritesPage() {
             </div>
 
             {filtered.length === 0 ? (
-              <p className="mt-8 text-center text-sm text-text-muted">
-                Ничего не найдено по запросу «{query.trim()}»
-              </p>
+              <EmptyState
+                data-testid="favorites-search-empty"
+                size="compact"
+                className="mt-4"
+                page="favorites_search"
+                title={`Ничего не найдено по запросу «${query.trim()}»`}
+                description="Проверьте написание имени или сбросьте поиск, чтобы увидеть всё избранное"
+                primaryAction={{ label: 'Сбросить поиск', onClick: () => setQuery('') }}
+              />
             ) : (
               <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((card, i) => (

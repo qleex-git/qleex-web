@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 
 export function StatCard({ label, value, sub, icon, color }: { label: string; value: number | string; sub: string; icon?: React.ReactNode; color?: string }) {
   return (
-    <Card variant="flat" className="gap-0 p-4">
+    <Card padding="sm">
       <div className="flex items-center gap-2">
         {icon && <span className={color ?? 'text-primary'}>{icon}</span>}
         <p className="text-sm font-medium text-foreground/70">{label}</p>

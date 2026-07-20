@@ -328,10 +328,25 @@ function IndividualClientsPage() {
         </div>
       )}
 
-      {/* Empty */}
+      {/* Empty — the filtered-empty case is kept separate from the genuinely-empty
+          one: the first needs the filter cleared, the second needs clients to exist. */}
       {!isLoading && clients.length === 0 && (
-        <EmptyState icon={<Users size={24} />} title="Пока нет клиентов"
-          description="Клиенты появятся после первых завершённых записей" page="master_clients" data-testid="empty-state" />
+        search || segment ? (
+          <EmptyState icon={<Users size={24} />} title="Ничего не найдено"
+            description="Под выбранные фильтры не подходит ни один клиент"
+            primaryAction={{ label: 'Сбросить фильтры', onClick: () => { setSearch(''); setSegment('') } }}
+            page="master_clients_filtered" data-testid="empty-state" />
+        ) : isClientImportEnabled() ? (
+          <EmptyState icon={<Users size={24} />} title="Пока нет клиентов"
+            description="Клиенты появятся после первых завершённых записей. Если вы вели базу в другой программе — перенесите её."
+            primaryAction={{ label: 'Добавить клиентов', href: '/master/clients/import' }}
+            page="master_clients" data-testid="empty-state" />
+        ) : (
+          /* Import is flag-gated off — nothing the master can do here but take
+             bookings, so no CTA is offered (a fake one would be worse). */
+          <EmptyState size="compact" icon={<Users size={24} />} title="Пока нет клиентов"
+            description="Клиенты появятся после первых завершённых записей" page="master_clients" data-testid="empty-state" />
+        )
       )}
 
       {/* Client list */}
