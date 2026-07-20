@@ -17,6 +17,7 @@ import { isClientImportEnabled } from '@/lib/features'
 import { useStepUp } from '@/hooks/useStepUp'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { mastersApi } from '@/lib/api'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -291,14 +292,17 @@ function IndividualClientsPage() {
       </div>
 
       {/* Sort */}
-      <select
-        data-testid="sort-select"
+      <Select
         value={sort}
-        onChange={(e) => { setSort(e.target.value as ClientSort); updateUrl({ sort: e.target.value }) }}
-        className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+        onValueChange={(v) => { setSort(v as ClientSort); updateUrl({ sort: v }) }}
       >
-        {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+        <SelectTrigger data-testid="sort-select" aria-label="Сортировка" className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+        </SelectContent>
+      </Select>
 
       {/* Birthdays */}
       {birthdays && birthdays.length > 0 && (

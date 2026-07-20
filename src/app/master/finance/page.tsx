@@ -11,6 +11,7 @@ import {
   useFinancePnl, useFinanceJournal, useExpenses, useCreateExpense, useDeleteExpense, useFinancePnlMonthly,
 } from '@/hooks/useMasterFinance'
 import { formatKopecks, formatDateTime } from '@/lib/format'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import type { ExpenseCategory, FinanceJournalEntry, JournalEntryType } from '@/types/api'
 
@@ -278,16 +279,16 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
       <h2 className="mb-3 text-sm font-semibold text-foreground">Расходы</h2>
 
       <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">
-        <select
-          aria-label="Категория расхода"
-          value={category}
-          onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-          className="h-11 rounded-lg border border-border-rest bg-card px-2 text-sm"
-        >
-          {categories.map((c) => (
-            <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
-          ))}
-        </select>
+        <Select value={category} onValueChange={(v) => setCategory(v as ExpenseCategory)}>
+          <SelectTrigger aria-label="Категория расхода" className="h-11">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {categories.map((c) => (
+              <SelectItem key={c} value={c}>{CATEGORY_LABELS[c]}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <input
           type="number"
           inputMode="decimal"

@@ -3,3 +3,9 @@
 # Bypass for emergency: `git commit --no-verify` (rare; CI still gates).
 npx --no-install lint-staged
 
+# Design-token guardrail. Runs in CI too (frontend-ci.yml), but token debt is
+# far cheaper to catch here: the ratchet is total-based, so a regression pushed
+# to master can be masked by an unrelated cleanup and then silently frozen the
+# next time someone runs --update-baseline. Whole-repo scan, ~1s.
+node scripts/check-design-tokens.mjs
+

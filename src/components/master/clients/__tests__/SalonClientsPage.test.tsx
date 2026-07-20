@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -26,6 +27,7 @@ vi.mock('@/hooks/useSalonMasters', () => ({
 
 import { SalonClientsPage } from '../SalonClientsPage'
 import { useInfiniteSalonClients } from '@/hooks/useSalonClientCrm'
+import { useSalonMasters } from '@/hooks/useSalonMasters'
 
 let qc: QueryClient
 
@@ -71,5 +73,41 @@ describe('SalonClientsPage', () => {
     } as never)
     render(<SalonClientsPage />, { wrapper })
     expect(screen.getByText('Анна')).toBeInTheDocument()
+  })
+
+  /**
+   * The staff filter is a Radix Select, which forbids an empty-string item value, so
+   * "Все мастера" rides a `__all__` sentinel. That sentinel is a rendering detail — it
+   * must never reach the query, which expects `'' | masterId` and maps '' → undefined.
+   */
+  it('sends the raw master id — never the "all staff" sentinel — to the clients query', async () => {
+    // Radix relies on pointer-capture + scrollIntoView, neither implemented by jsdom.
+    Element.prototype.hasPointerCapture = vi.fn(() => false)
+    Element.prototype.releasePointerCapture = vi.fn()
+    Element.prototype.scrollIntoView = vi.fn()
+
+    vi.mocked(useSalonMasters).mockReturnValue({
+      data: [{ id: 'sm-1', displayName: 'Мария' }],
+    } as never)
+
+    const user = userEvent.setup()
+    render(<SalonClientsPage />, { wrapper })
+
+    // Default state: nothing selected → no salonMasterId narrowing.
+    expect(vi.mocked(useInfiniteSalonClients).mock.calls.at(-1)?.[0])
+      .toMatchObject({ salonMasterId: undefined })
+
+    await user.click(screen.getByTestId('staff-filter'))
+    await user.click(await screen.findByRole('option', { name: 'Мария' }))
+
+    expect(vi.mocked(useInfiniteSalonClients).mock.calls.at(-1)?.[0])
+      .toMatchObject({ salonMasterId: 'sm-1' })
+
+    // …and back to "all" collapses to undefined, not the '__all__' sentinel.
+    await user.click(screen.getByTestId('staff-filter'))
+    await user.click(await screen.findByRole('option', { name: 'Все мастера' }))
+
+    expect(vi.mocked(useInfiniteSalonClients).mock.calls.at(-1)?.[0])
+      .toMatchObject({ salonMasterId: undefined })
   })
 })

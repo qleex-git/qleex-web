@@ -7,6 +7,7 @@ import { useMasterPackages, useCreatePackage, useUpdatePackage, useDeletePackage
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Package, Plus, Pencil, Trash2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -108,14 +109,17 @@ export default function PackagesPage() {
             </button>
           </div>
           <Field label="Услуга" required>
-            <select
-              value={serviceId}
-              onChange={e => setServiceId(e.target.value)}
-              className="h-11 w-full appearance-none rounded-xl border border-border-rest bg-surface-base pl-4 pr-10 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-            >
-              <option value="">Выберите услугу</option>
-              {services.map(s => <option key={s.id} value={s.id}>{s.title} — {s.price} ₽</option>)}
-            </select>
+            {/* Empty string stays the "nothing picked yet" state — Radix renders the
+                placeholder for it (an <SelectItem value=""> is illegal), and the field
+                is required so there is no need to re-select "nothing". */}
+            <Select value={serviceId} onValueChange={setServiceId}>
+              <SelectTrigger aria-label="Услуга" className="h-11 w-full">
+                <SelectValue placeholder="Выберите услугу" />
+              </SelectTrigger>
+              <SelectContent>
+                {services.map(s => <SelectItem key={s.id} value={s.id}>{s.title} — {s.price} ₽</SelectItem>)}
+              </SelectContent>
+            </Select>
           </Field>
           <Field label="Название пакета" required>
             <FormInput value={name} onChange={e => setName(e.target.value)} placeholder="Абонемент на маникюр" />

@@ -10,6 +10,7 @@ import { mastersApi } from '@/lib/api'
 import { isInventoryEnabled } from '@/lib/features'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Field, FormInput, FormSelect } from '@/components/master/MasterForm'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { EmptyState } from '@/components/shared/EmptyState'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -25,6 +26,9 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { formatDateTime } from '@/lib/format'
 import type { InventoryItem, MasterService } from '@/types/api'
+
+/** Radix forbids an empty-string item value; this stands in for "no supplier". */
+const NO_SUPPLIER = '__none__'
 
 /* ── kopecks ↔ ₽ and milliunits ↔ unit conversions (integer-precise wire format) ── */
 const KOPECKS = 100
@@ -142,16 +146,28 @@ function ReceiveSection() {
         <p className="text-sm text-text-muted">Сначала добавьте материалы во вкладке «Остатки»</p>
       ) : (
         <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-          <select aria-label="Материал" value={itemId} onChange={(e) => setItemId(e.target.value)} className="h-11 min-w-40 rounded-lg border border-border-rest bg-card px-2 text-sm">
-            <option value="">Материал…</option>
-            {activeItems.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
-          </select>
+          <Select value={itemId} onValueChange={setItemId}>
+            <SelectTrigger aria-label="Материал" className="h-11 min-w-40">
+              <SelectValue placeholder="Материал…" />
+            </SelectTrigger>
+            <SelectContent>
+              {activeItems.map((i) => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
           <input type="number" inputMode="decimal" min="0" step="0.001" aria-label="Количество" placeholder="Кол-во" value={qty} onChange={(e) => setQty(e.target.value)} className="h-11 w-24 rounded-lg border border-border-rest px-2 text-sm" />
           <input type="number" inputMode="decimal" min="0" step="0.01" aria-label="Цена за единицу, ₽" placeholder="Цена/ед, ₽" value={cost} onChange={(e) => setCost(e.target.value)} className="h-11 w-28 rounded-lg border border-border-rest px-2 text-sm" />
-          <select aria-label="Поставщик" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className="h-11 rounded-lg border border-border-rest bg-card px-2 text-sm">
-            <option value="">Без поставщика</option>
-            {(suppliers ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          {/* "Без поставщика" is a re-selectable choice, not just a placeholder, so it
+              needs a non-empty sentinel — Radix rejects <SelectItem value="">. The
+              sentinel is mapped back to '' at the boundary so state stays identical. */}
+          <Select value={supplierId || NO_SUPPLIER} onValueChange={(v) => setSupplierId(v === NO_SUPPLIER ? '' : v)}>
+            <SelectTrigger aria-label="Поставщик" className="h-11">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_SUPPLIER}>Без поставщика</SelectItem>
+              {(suppliers ?? []).map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
           <input type="text" aria-label="Комментарий" placeholder="Комментарий" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border border-border-rest px-2 text-sm" />
           <button type="submit" disabled={receive.isPending || !itemId || !qty} className="inline-flex h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-medium text-white disabled:opacity-50">
             <Plus size={16} /> Принять

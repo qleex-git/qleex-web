@@ -9,7 +9,11 @@ import { toClient } from '@/lib/urls'
 import { StyledQr } from '@/components/master/StyledQr'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ContentVariant } from '@/lib/api'
+
+/** Radix forbids an empty-string item value; this stands in for "no service". */
+const NO_SERVICE = '__none__'
 
 // Per-style accent for the gallery chips — purely visual, keyed by the RU label the backend returns.
 const STYLE_ACCENT: Record<string, string> = {
@@ -66,16 +70,18 @@ export function ContentStudio() {
             <label htmlFor="content-service" className="mb-1 block text-sm font-medium text-foreground">
               Услуга <span className="text-muted-foreground">(необязательно)</span>
             </label>
-            <select
-              id="content-service"
-              data-testid="content-service-select"
-              value={serviceId}
-              onChange={(e) => setServiceId(e.target.value)}
-              className="w-full rounded-xl border border-border-rest bg-transparent px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
-            >
-              <option value="">Без услуги</option>
-              {services.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-            </select>
+            {/* "Без услуги" must stay re-selectable, and Radix rejects an empty item
+                value — hence the sentinel, mapped back to '' so `serviceId` keeps the
+                exact same shape the mutation below already expects. */}
+            <Select value={serviceId || NO_SERVICE} onValueChange={(v) => setServiceId(v === NO_SERVICE ? '' : v)}>
+              <SelectTrigger id="content-service" data-testid="content-service-select" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_SERVICE}>Без услуги</SelectItem>
+                {services.map((s) => <SelectItem key={s.id} value={s.id}>{s.title}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
         )}
         <button

@@ -8,7 +8,11 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { ChevronLeft, AlertTriangle, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ArrivalReadinessBadge } from '@/components/location/ArrivalReadinessBadge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ArrivalReadiness, QualitySuggestion } from '@/lib/location/types'
+
+/** Radix forbids an empty-string item value; this stands in for "all kinds". */
+const ALL_KINDS = '__all__'
 
 /**
  * Staff-only dashboard surfacing master + salon profiles with weak
@@ -168,19 +172,22 @@ function Filters({
           className="w-24 rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-sm"
         />
       </label>
-      <label htmlFor="lq-kind" className="flex flex-col gap-1 text-xs text-text-muted">
-        Тип
-        <select
-          id="lq-kind"
-          value={kind}
-          onChange={(e) => onKindChange(e.target.value as Kind | '')}
-          className="rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-sm"
-        >
-          <option value="">Все</option>
-          <option value="MASTER">Мастер</option>
-          <option value="SALON">Салон</option>
-        </select>
-      </label>
+      {/* Radix trigger is a <button>, so the caption is a span + aria-labelledby rather
+          than a wrapping <label htmlFor> (which would re-dispatch the click). "Все" is a
+          real choice, so it rides a sentinel — Radix rejects <SelectItem value="">. */}
+      <div className="flex flex-col gap-1 text-xs text-text-muted">
+        <span id="lq-kind-label">Тип</span>
+        <Select value={kind || ALL_KINDS} onValueChange={(v) => onKindChange(v === ALL_KINDS ? '' : (v as Kind))}>
+          <SelectTrigger id="lq-kind" size="sm" aria-labelledby="lq-kind-label">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_KINDS}>Все</SelectItem>
+            <SelectItem value="MASTER">Мастер</SelectItem>
+            <SelectItem value="SALON">Салон</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
       <label htmlFor="lq-city" className="flex flex-col gap-1 text-xs text-text-muted">
         Город
         <input

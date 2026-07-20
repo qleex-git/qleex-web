@@ -10,6 +10,7 @@ import { useDateRange } from '@/hooks/admin/useDateRange'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { usePayrollStaff, useSetPayrollConfig, usePayrollStatements, useGeneratePayrollStatement } from '@/hooks/usePayroll'
 import { formatKopecks, formatDateShort } from '@/lib/format'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { PayrollSchemeType, StaffPayrollRow } from '@/types/api'
 
 const SCHEME_LABELS: Record<PayrollSchemeType, string> = {
@@ -119,15 +120,15 @@ function StaffCard({ staff, from, to }: { staff: StaffPayrollRow; from: string; 
 
       {/* Scheme editor */}
       <div className="mb-3 flex flex-wrap items-end gap-2">
-        <select
-          aria-label="Схема оплаты"
-          value={scheme}
-          onChange={(e) => setScheme(e.target.value as PayrollSchemeType)}
-          className="h-9 rounded-lg border border-border-rest bg-card px-2 text-sm"
-        >
-          <option value="PERCENT_OF_REVENUE">% от выручки</option>
-          <option value="SALARY">Оклад</option>
-        </select>
+        <Select value={scheme} onValueChange={(v) => setScheme(v as PayrollSchemeType)}>
+          <SelectTrigger size="sm" aria-label="Схема оплаты" className="h-9">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="PERCENT_OF_REVENUE">% от выручки</SelectItem>
+            <SelectItem value="SALARY">Оклад</SelectItem>
+          </SelectContent>
+        </Select>
         {scheme === 'PERCENT_OF_REVENUE' ? (
           <input
             type="number" inputMode="decimal" min="0" max="100" step="0.01"

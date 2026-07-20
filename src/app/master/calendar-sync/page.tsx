@@ -10,6 +10,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { CalendarSync, Loader2, Trash2, RefreshCw, ShieldCheck, ShieldAlert, AlertCircle } from 'lucide-react'
 import type { CalendarProvider, CalendarSyncDirection, CalendarSyncAccount, ConnectCalendarRequest } from '@/types/api'
@@ -157,13 +158,20 @@ export default function CalendarSyncPage() {
       <form onSubmit={handleConnect} className="space-y-3 rounded-2xl border border-border-rest bg-surface-tinted p-4" data-testid="connect-form">
         <p className="text-sm font-semibold text-foreground">Подключить календарь</p>
 
-        <label htmlFor="cs-provider" className="block text-xs font-medium text-text-secondary">
-          Сервис
-          <select id="cs-provider" value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value as CalendarProvider })}
-            className="mt-1 w-full rounded-xl border border-border-rest bg-card px-3 py-2 text-sm" data-testid="provider-select">
-            {PROVIDERS.map((p) => <option key={p.value} value={p.value}>{p.label}{p.ru ? ' (РФ)' : ''}</option>)}
-          </select>
-        </label>
+        {/* Radix trigger is a <button>, so the caption is a plain span + aria-labelledby
+            (a wrapping <label htmlFor> would re-dispatch the click onto the trigger). */}
+        <div className="block text-xs font-medium text-text-secondary">
+          <span id="cs-provider-label">Сервис</span>
+          <Select value={form.provider} onValueChange={(v) => setForm({ ...form, provider: v as CalendarProvider })}>
+            <SelectTrigger id="cs-provider" aria-labelledby="cs-provider-label" data-testid="provider-select"
+              className="mt-1 w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PROVIDERS.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}{p.ru ? ' (РФ)' : ''}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
 
         <label htmlFor="cs-url" className="block text-xs font-medium text-text-secondary">
           Адрес CalDAV-коллекции
@@ -189,13 +197,18 @@ export default function CalendarSyncPage() {
           </span>
         </label>
 
-        <label htmlFor="cs-direction" className="block text-xs font-medium text-text-secondary">
-          Направление
-          <select id="cs-direction" value={form.direction} onChange={(e) => setForm({ ...form, direction: e.target.value as CalendarSyncDirection })}
-            className="mt-1 w-full rounded-xl border border-border-rest bg-card px-3 py-2 text-sm" data-testid="direction-select">
-            {DIRECTIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-          </select>
-        </label>
+        <div className="block text-xs font-medium text-text-secondary">
+          <span id="cs-direction-label">Направление</span>
+          <Select value={form.direction} onValueChange={(v) => setForm({ ...form, direction: v as CalendarSyncDirection })}>
+            <SelectTrigger id="cs-direction" aria-labelledby="cs-direction-label" data-testid="direction-select"
+              className="mt-1 w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {DIRECTIONS.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
 
         <button type="submit" disabled={connectMutation.isPending} data-testid="connect-submit"
           className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">

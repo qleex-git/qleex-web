@@ -15,7 +15,11 @@ import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useDebounce } from '@/hooks/useDebounce'
 import { toast } from 'sonner'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ClientSegment, ClientSort, MasterClient } from '@/types/api'
+
+/** Radix forbids an empty-string item value; this stands in for "all staff". */
+const ALL_STAFF = '__all__'
 
 const ClientCardSheet = dynamic(
   () => import('@/components/master/ClientCardSheet').then(m => ({ default: m.ClientCardSheet })),
@@ -113,17 +117,20 @@ export function SalonClientsPage() {
 
       {/* Staff filter */}
       {salonMasters && salonMasters.length > 0 && (
-        <select
-          data-testid="staff-filter"
-          value={staffFilter}
-          onChange={(e) => setStaffFilter(e.target.value)}
-          className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
-        >
-          <option value="">Все мастера</option>
-          {salonMasters.map((m) => (
-            <option key={m.id} value={m.id}>{m.displayName}</option>
-          ))}
-        </select>
+        // "Все мастера" is a real re-selectable choice and Radix rejects an empty item
+        // value, so it rides a sentinel that is mapped back to '' at the boundary —
+        // `staffFilter` keeps the exact same '' | masterId shape downstream.
+        <Select value={staffFilter || ALL_STAFF} onValueChange={(v) => setStaffFilter(v === ALL_STAFF ? '' : v)}>
+          <SelectTrigger data-testid="staff-filter" aria-label="Мастер салона" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_STAFF}>Все мастера</SelectItem>
+            {salonMasters.map((m) => (
+              <SelectItem key={m.id} value={m.id}>{m.displayName}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       )}
 
       {/* Search */}
@@ -162,14 +169,17 @@ export function SalonClientsPage() {
       </div>
 
       {/* Sort */}
-      <select
-        data-testid="sort-select"
+      <Select
         value={sort}
-        onChange={(e) => { setSort(e.target.value as ClientSort); updateUrl({ sort: e.target.value }) }}
-        className="w-full rounded-xl border border-border-rest bg-card px-4 py-2.5 text-sm text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
+        onValueChange={(v) => { setSort(v as ClientSort); updateUrl({ sort: v }) }}
       >
-        {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+        <SelectTrigger data-testid="sort-select" aria-label="Сортировка" className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+        </SelectContent>
+      </Select>
 
       {/* Birthdays */}
       {birthdays && birthdays.length > 0 && (
