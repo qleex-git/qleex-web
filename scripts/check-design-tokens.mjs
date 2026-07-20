@@ -273,21 +273,45 @@ for (const [file, n] of Object.entries(counts.textPx)) {
   errors.push(`  ${file}: ${n}× arbitrary text-[Npx] — use the --text-* ramp (text-2xs…text-5xl)`);
 }
 
-// Rules 2 & 3 — ratchet on the per-rule TOTAL, not per-file. Total-based so a
-// pure file rename/move (which shifts a frozen count to a "new" path) doesn't
-// false-fail CI; net debt is what must never grow. Per-file deltas are listed
-// only to point at where a real increase came from.
+// Rules 2 & 3 — PER-FILE ratchet, with a rename escape hatch.
+//
+// This used to compare per-rule TOTALS only, which meant a +10 regression in
+// one file was fully masked by an unrelated −10 cleanup elsewhere in the same
+// commit: the guard printed ✓ and the debt shipped. Totals were chosen so a
+// pure rename (which moves a frozen count to a "new" path) wouldn't false-fail
+// — so keep that property explicitly instead of paying for it everywhere:
+//
+//   • every file already in the baseline must not exceed its own frozen count;
+//   • a file NOT in the baseline is only tolerated while the rule's total has
+//     not grown — i.e. its violations are accounted for by baseline entries
+//     that disappeared, which is exactly what a rename/move looks like.
+//
+// A genuinely new file with new debt raises the total and fails, as it should.
 for (const rule of RATCHET_RULES) {
   const label = RULE_LABEL[rule];
-  const baseTotal = total(baseline[rule] ?? {});
+  const frozen = baseline[rule] ?? {};
+  const baseTotal = total(frozen);
   const nowTotal = total(counts[rule]);
-  if (nowTotal > baseTotal) {
-    const risen = Object.entries(counts[rule])
-      .filter(([f, n]) => n > (baseline[rule]?.[f] ?? 0))
-      .map(([f, n]) => `      ${f}: ${n} (baseline ${baseline[rule]?.[f] ?? 0})`);
+
+  const overBaseline = Object.entries(counts[rule])
+    .filter(([f, n]) => f in frozen && n > frozen[f])
+    .map(([f, n]) => `      ${f}: ${n} (frozen at ${frozen[f]})`);
+
+  if (overBaseline.length) {
     errors.push(
-      `  ${rule} debt grew ${baseTotal} → ${nowTotal} (+${nowTotal - baseTotal}) — ${label}\n` +
-        risen.join('\n')
+      `  ${rule} — these files exceed their frozen count — ${label}\n` +
+        overBaseline.join('\n') +
+        `\n      (net total ${baseTotal} → ${nowTotal}; a cleanup elsewhere does NOT license a regression here)`
+    );
+  }
+
+  if (nowTotal > baseTotal) {
+    const fresh = Object.entries(counts[rule])
+      .filter(([f]) => !(f in frozen))
+      .map(([f, n]) => `      ${f}: ${n} (not in baseline)`);
+    errors.push(
+      `  ${rule} debt grew ${baseTotal} → ${nowTotal} (+${nowTotal - baseTotal}) — ${label}` +
+        (fresh.length ? `\n${fresh.join('\n')}` : '')
     );
   }
 }
