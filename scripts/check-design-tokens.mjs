@@ -55,7 +55,12 @@ function listFiles() {
 }
 
 function sortKeys(obj) {
-  return Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)));
+  // Code-point order (locale-INDEPENDENT) to match listFiles().sort(); using
+  // localeCompare here would reintroduce the cross-machine nondeterminism this
+  // is meant to remove.
+  return Object.fromEntries(
+    Object.entries(obj).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  );
 }
 
 function total(map) {
