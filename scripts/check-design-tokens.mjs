@@ -136,6 +136,18 @@ const HEX_EXEMPT = new Set([
  */
 const LIGHT_ONLY_EXEMPT = new Set([]);
 
+/**
+ * SCOPE, stated so the headline numbers aren't read as more than they are:
+ * this scans `.ts`/`.tsx` under src/ only. `globals.css` is NOT scanned, and it
+ * holds ~100 hex literals — but that is the foundation layer, which is exactly
+ * where literals are SUPPOSED to live, so counting them as "debt" would be
+ * wrong. What that exclusion does hide is a literal declared straight on a
+ * SEMANTIC (`--q-*`) token, which is a real layering break. That case is
+ * covered instead by `src/styles/__tests__/tokens.test.ts`, which asserts
+ * per-block that every `--q-*` in `:root` AND in `.dark` references a
+ * `var(--raw-*)`. Keep the two in step: this script guards components, that
+ * test guards the token file itself.
+ */
 function listFiles() {
   return execSync(
     `find "${SRC}" -type f \\( -name '*.ts' -o -name '*.tsx' \\) -not -path '*/node_modules/*'`

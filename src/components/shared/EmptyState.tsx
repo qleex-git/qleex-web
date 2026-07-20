@@ -38,8 +38,17 @@ interface EmptyStateProps {
    * default/compact scale (e.g. CityEmptyState's 64px circle).
    */
   iconClassName?: string
-  /** Full override for the title `<p>` classes. */
+  /** Full override for the title element's classes. */
   titleClassName?: string
+  /**
+   * Element to render the title as. Defaults to `p` — most empty states sit
+   * inside a section that already owns the heading, so emitting an `h2` there
+   * would inject a phantom level into the document outline. Pass a heading
+   * when the empty state IS the page/section body and would otherwise leave a
+   * gap in the outline (e.g. a full-page "no data" guard). Styling is
+   * unchanged either way; only the tag differs.
+   */
+  titleAs?: 'p' | 'h2' | 'h3' | 'h4'
   /** Full override for the description `<p>` classes. */
   descriptionClassName?: string
   /**
@@ -71,6 +80,7 @@ export function EmptyState({
   'data-testid': testId,
   iconClassName,
   titleClassName,
+  titleAs: TitleTag = 'p',
   descriptionClassName,
   decoration,
   children,
@@ -140,13 +150,13 @@ export function EmptyState({
         )
       )}
 
-      <p className={titleClassName ?? cn(
+      <TitleTag className={titleClassName ?? cn(
         isInline
           ? 'text-sm text-text-muted'
           : cn('font-display font-semibold', icon && 'mt-3', size === 'default' ? 'text-base' : 'text-sm'),
       )}>
         {title}
-      </p>
+      </TitleTag>
 
       {description && (
         <p className={descriptionClassName ?? cn(

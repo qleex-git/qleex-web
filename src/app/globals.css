@@ -208,6 +208,37 @@
   --raw-warning: #B45309;
   --raw-info: #1D4ED8;
 
+
+  /* ══ Dark-theme foundation ramp ═══════════════════════════════
+   * The .dark block used to hold 21 raw hex literals, which meant the dark
+   * theme bypassed the very foundation->semantic layering this phase enforces
+   * on every component: --q-* is supposed to REFERENCE the foundation, never
+   * carry a colour itself. Values are unchanged (pure layering move) - the
+   * dark palette simply lives here now, so it is greppable, diffable, and the
+   * drift test can assert that no --q-* in .dark hardcodes a colour again.
+   * ═══════════════════════════════════════════════════════════════════ */
+  --raw-dark-foreground: #F1ECF9;
+  --raw-dark-surface-base: #16131C;
+  --raw-dark-surface-card: #201B2A;
+  --raw-dark-surface-tinted: #221A30;
+  --raw-dark-surface-gold: #2A2416;
+  --raw-dark-surface-footer: #141019;
+  --raw-dark-border-rest: #2B2540;
+  --raw-dark-star-empty: #52496B;
+  --raw-dark-border-interactive: #372F54;
+  --raw-dark-border-focus: #8B5CF6;
+  --raw-dark-border-gold: #453A20;
+  --raw-dark-text-deep: #F1ECF9;
+  --raw-dark-text-secondary: #C6BCDA;
+  --raw-dark-text-muted: #9E93B6;
+  --raw-dark-text-placeholder: #887C9F;
+  --raw-dark-text-gold: #E0BC4E;
+  --raw-dark-state-success: #34D399;
+  --raw-dark-state-error: #F87171;
+  --raw-dark-state-warning: #FBBF24;
+  --raw-dark-state-info: #60A5FA;
+  --raw-dark-ring: #A78BFA;
+
   /* ══ Qleex Semantic Tokens ═════════════════════════════════
    * Components consume THESE via Tailwind classes.
    * Remapping for dark mode = changing only this layer.
@@ -569,38 +600,38 @@
      with var(--q-foreground) stayed near-black on the dark ground (the selected
      city chip in CitySearchSection sat #1A1625 on #16131C ≈ 1.05:1 and vanished).
      Remap to the dark ink so the token flips like every other foreground. */
-  --q-foreground: #F1ECF9;
+  --q-foreground: var(--raw-dark-foreground);
 
   /* Surfaces */
-  --q-surface-base: #16131C;
-  --q-surface-card: #201B2A;
-  --q-surface-tinted: #221A30;
-  --q-surface-gold: #2A2416;
-  --q-surface-footer: #141019;
+  --q-surface-base: var(--raw-dark-surface-base);
+  --q-surface-card: var(--raw-dark-surface-card);
+  --q-surface-tinted: var(--raw-dark-surface-tinted);
+  --q-surface-gold: var(--raw-dark-surface-gold);
+  --q-surface-footer: var(--raw-dark-surface-footer);
 
   /* Borders */
-  --q-border-rest: #2B2540;
+  --q-border-rest: var(--raw-dark-border-rest);
   /* ~2.0:1 against the dark card — see the :root note. */
-  --q-star-empty: #52496B;
-  --q-border-interactive: #372F54;
-  --q-border-focus: #8B5CF6;
-  --q-border-gold: #453A20;
+  --q-star-empty: var(--raw-dark-star-empty);
+  --q-border-interactive: var(--raw-dark-border-interactive);
+  --q-border-focus: var(--raw-dark-border-focus);
+  --q-border-gold: var(--raw-dark-border-gold);
 
   /* Text (contrast verified on the #16131C / #201B2A dark surface pair) */
-  --q-text-deep: #F1ECF9;        /* ~15:1 — headings */
-  --q-text-secondary: #C6BCDA;   /* ~9:1 */
-  --q-text-muted: #9E93B6;       /* ~5:1 AA */
-  --q-text-placeholder: #887C9F;
-  --q-text-gold: #E0BC4E;
+  --q-text-deep: var(--raw-dark-text-deep);        /* ~15:1 — headings */
+  --q-text-secondary: var(--raw-dark-text-secondary);   /* ~9:1 */
+  --q-text-muted: var(--raw-dark-text-muted);       /* ~5:1 AA */
+  --q-text-placeholder: var(--raw-dark-text-placeholder);
+  --q-text-gold: var(--raw-dark-text-gold);
 
   /* States */
-  --q-state-success: #34D399;
-  --q-state-error: #F87171;
-  --q-state-warning: #FBBF24;   /* amber-400 — reads on the dark ground */
-  --q-state-info: #60A5FA;      /* blue-400 */
+  --q-state-success: var(--raw-dark-state-success);
+  --q-state-error: var(--raw-dark-state-error);
+  --q-state-warning: var(--raw-dark-state-warning);   /* amber-400 — reads on the dark ground */
+  --q-state-info: var(--raw-dark-state-info);      /* blue-400 */
 
   /* Focus ring — lighter violet so it stays visible on the dark ground. */
-  --q-ring: #A78BFA;            /* violet-400 */
+  --q-ring: var(--raw-dark-ring);            /* violet-400 */
 
   /* Decorative wash palette — dark remap (subtle violet glow → surface-base) */
   --wash-1: #1C1630;

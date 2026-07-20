@@ -123,9 +123,47 @@ describe('Design Token Integrity', () => {
       expect(css).toContain(`${token}:`)
     })
 
+    const rootDecl = toMap(declarationsIn(css, ':root {'))
+    const darkDecl = toMap(declarationsIn(css, '.dark {'))
+
     it.each(expectedSemantic)('%s references a foundation token (var(--raw-*))', (token) => {
-      const regex = new RegExp(`${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:\\s*var\\(--raw-`)
-      expect(css).toMatch(regex)
+      // Scoped to :root on purpose. Matching the whole file would let a .dark
+      // override that hardcodes a colour pass on the strength of the correct
+      // :root declaration — which is exactly how 21 raw hex literals lived in
+      // .dark undetected until the 2026-07-21 audit.
+      const value = rootDecl[token]
+      expect(value, `${token} must be declared in :root`).toBeDefined()
+      expect(value).toMatch(/^var\(--raw-/)
+    })
+
+    // The semantic layer must never carry a colour itself — in EITHER theme.
+    // .dark is where this rots first: it is the block people hand-tune for
+    // contrast, and a literal there silently detaches the dark palette from the
+    // foundation. Every --q-* the dark theme overrides must point at a token.
+    it('no --q-* in .dark hardcodes a colour', () => {
+      const overridden = Object.entries(darkDecl).filter(([token]) => token.startsWith('--q-'))
+      expect(overridden.length, 'anti-vacuity: .dark should override ~23 --q-* tokens').toBeGreaterThan(15)
+
+      const offenders = overridden
+        .filter(([, value]) => !value.startsWith('var('))
+        .map(([token, value]) => `${token}: ${value}`)
+
+      expect(
+        offenders,
+        `.dark must reference the foundation ramp (--raw-dark-*), not inline colours:\n  ${offenders.join('\n  ')}`,
+      ).toEqual([])
+    })
+
+    it('every foundation token .dark points at is actually declared', () => {
+      const refs = Object.entries(darkDecl)
+        .filter(([token]) => token.startsWith('--q-'))
+        .map(([, value]) => /^var\((--[\w-]+)\)/.exec(value)?.[1])
+        .filter((name): name is string => Boolean(name))
+
+      expect(refs.length).toBeGreaterThan(15)
+      for (const name of refs) {
+        expect(rootDecl[name], `${name} is referenced by .dark but never declared in :root`).toBeDefined()
+      }
     })
   })
 
@@ -315,9 +353,19 @@ describe('Design Token Integrity', () => {
       expect(v).not.toMatch(/var\(--q-/)
     })
 
-    it.each(frozen)('%s, when overridden in .dark, is still not var(--q-*)', (token) => {
+    // `if (v === undefined) return` used to make this vacuous for every frozen
+    // token .dark does not override — a green test asserting nothing. Partition
+    // instead: assert the overridden ones, and assert the *count* of overridden
+    // ones so the suite notices if .dark stops overriding them altogether.
+    const frozenOverriddenInDark = frozen.filter((t) => toMap(darkDecls)[t] !== undefined)
+
+    it('the frozen shadcn layer is still overridden in .dark (anti-vacuity)', () => {
+      expect(frozenOverriddenInDark.length).toBeGreaterThan(0)
+    })
+
+    it.each(frozenOverriddenInDark)('%s, overridden in .dark, is still not var(--q-*)', (token) => {
       const v = toMap(darkDecls)[token]
-      if (v === undefined) return
+      expect(v).toBeDefined()
       expect(v).not.toMatch(/var\(--q-/)
     })
 
