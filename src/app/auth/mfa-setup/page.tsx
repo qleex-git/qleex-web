@@ -199,7 +199,7 @@ export default function MfaSetupPage() {
             <AlertDialogCancel className="rounded-xl font-semibold">Отмена</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => { confirmState?.onConfirm(); setConfirmState(null) }}
-              className="rounded-xl bg-state-error font-semibold text-white hover:bg-state-error/90"
+              className="rounded-xl bg-state-error-solid font-semibold text-white hover:bg-state-error-solid/90"
             >
               {confirmState?.confirmLabel}
             </AlertDialogAction>

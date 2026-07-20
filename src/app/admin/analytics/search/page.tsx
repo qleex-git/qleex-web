@@ -20,13 +20,13 @@ export default function SearchAnalyticsPage() {
     return (
       <div className="space-y-6">
         <DateRangePicker {...range} />
-        <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-6 text-center dark:border-yellow-800 dark:bg-yellow-950">
-          <p className="text-lg font-medium text-yellow-800 dark:text-yellow-200">Данные ещё собираются</p>
-          <p className="mt-2 text-sm text-yellow-600 dark:text-yellow-400">
+        <div className="rounded-lg border border-state-warning/30 bg-state-warning/10 p-6 text-center">
+          <p className="text-lg font-medium text-state-warning">Данные ещё собираются</p>
+          <p className="mt-2 text-sm text-state-warning">
             Поисковая аналитика станет доступна после накопления достаточного объёма событий.
           </p>
           {data.readinessDetail && (
-            <div className="mt-4 text-xs text-yellow-600 dark:text-yellow-400 space-y-1">
+            <div className="mt-4 text-xs text-state-warning space-y-1">
               <p>Наличие событий: {data.readinessDetail.requiredEventsPresent ? 'Да' : 'Нет'}</p>
               <p>Макс. пропуск свойств: {(data.readinessDetail.maxMissingPropRate * 100).toFixed(1)}%</p>
               <p>Покрытие категорий: {(data.readinessDetail.searchCategoryCoverage * 100).toFixed(1)}%</p>

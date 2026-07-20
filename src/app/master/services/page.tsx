@@ -246,7 +246,7 @@ export default function MasterServicesPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Отмена</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-state-error text-white hover:bg-state-error/90"
+              className="bg-state-error-solid text-white hover:bg-state-error-solid/90"
               onClick={() => deleteConfirm && remove.mutate({ id: deleteConfirm.id, force: true })}
               disabled={remove.isPending}
             >

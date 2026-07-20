@@ -86,7 +86,9 @@ export function AdminSidebar({ variant = 'admin' }: { variant?: 'admin' | 'suppo
     .filter(i => !i.visible || i.visible())
   const shortItems = allItems.filter(i => !i.permission || hasPermission(userRole, i.permission))
   const title = variant === 'admin' ? 'Admin' : 'Support'
-  const accent = variant === 'admin' ? 'text-purple-600' : 'text-blue-600'
+  const accent = variant === 'admin'
+    ? 'text-purple-700 dark:text-purple-300'
+    : 'text-blue-700 dark:text-blue-300'
 
   // Sidebar "needs attention" counters (admin only, requires VIEW_USERS). Polled
   // gently so the badges stay fresh without hammering the endpoint.

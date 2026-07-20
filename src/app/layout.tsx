@@ -97,10 +97,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#16131C' },
-  ],
+  // Single static default (light body surface #FAFAF8). ThemeColorSync updates
+  // this at runtime to match the ACTUAL next-themes theme (the `.dark` class),
+  // not the OS `prefers-color-scheme` — a force-toggled user otherwise gets
+  // mismatched browser chrome (white status bar over a dark page).
+  themeColor: '#FAFAF8',
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

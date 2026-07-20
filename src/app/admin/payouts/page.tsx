@@ -152,8 +152,8 @@ function AdminPayoutsContent() {
             {[
               { label: 'Успешные', value: stats.succeededCount, color: 'text-state-success' },
               { label: 'Ошибки', value: stats.failedCount, color: 'text-state-error' },
-              { label: 'В обработке', value: stats.processingCount, color: 'text-blue-600' },
-              { label: 'Ожидают', value: stats.pendingCount, color: 'text-yellow-600' },
+              { label: 'В обработке', value: stats.processingCount, color: 'text-state-info' },
+              { label: 'Ожидают', value: stats.pendingCount, color: 'text-state-warning' },
             ].map((s) => (
               <div key={s.label} className="rounded-2xl border bg-card p-4">
                 <p className="text-sm text-text-muted">{s.label}</p>
@@ -231,7 +231,7 @@ function AdminPayoutsContent() {
                       <td className="px-3 py-2">{formatKopecks(p.platformFeeKopecks)}</td>
                       <td className="px-3 py-2">{formatKopecks(p.netAmountKopecks)}</td>
                       <td className="px-3 py-2">
-                        <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${meta?.colorClass ?? 'bg-gray-100 text-gray-700'}`}>
+                        <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${meta?.colorClass ?? 'bg-muted text-foreground/60'}`}>
                           {meta?.label ?? p.status}
                         </span>
                       </td>

@@ -91,7 +91,7 @@ function CeilingCard({ data }: { data: TaxReserve }) {
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-surface-tinted">
         <div
-          className={`h-full rounded-full ${over ? 'bg-state-error' : data.ceilingUsedPercent >= 80 ? 'bg-amber-500' : 'bg-primary'}`}
+          className={`h-full rounded-full ${over ? 'bg-state-error' : data.ceilingUsedPercent >= 80 ? 'bg-state-warning' : 'bg-primary'}`}
           style={{ width: `${Math.min(100, Math.max(2, data.ceilingUsedPercent))}%` }}
         />
       </div>
@@ -100,7 +100,7 @@ function CeilingCard({ data }: { data: TaxReserve }) {
           <AlertTriangle size={13} /> Лимит 2,4 млн ₽ превышен — статус НПД может быть утрачен.
         </p>
       ) : data.ceilingUsedPercent >= 80 ? (
-        <p className="text-xs text-amber-700">Близко к лимиту 2,4 млн ₽ — следите за доходом.</p>
+        <p className="text-xs text-state-warning">Близко к лимиту 2,4 млн ₽ — следите за доходом.</p>
       ) : null}
     </div>
   )

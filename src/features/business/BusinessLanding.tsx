@@ -111,7 +111,7 @@ export function BusinessLanding() {
             </BusinessCtaButton>
             <a
               href="#how"
-              className="rounded-full border border-[#D4D0E0] bg-card px-9 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
+              className="rounded-full border border-border-interactive bg-card px-9 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
             >
               Как это работает
             </a>

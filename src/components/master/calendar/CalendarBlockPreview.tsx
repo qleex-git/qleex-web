@@ -14,10 +14,10 @@ import { type CalendarBlock, formatBlockTime } from './calendar-utils'
 /* ── Segment config ─────────────────────────────────────────────────── */
 
 const SEGMENT_CONFIG: Record<string, { label: string; className: string; icon: React.ElementType }> = {
-  NEW: { label: 'Новый клиент', className: 'bg-blue-50 text-blue-600 border-blue-200', icon: Sparkles },
-  RETURNING: { label: 'Повторный', className: 'bg-emerald-50 text-emerald-600 border-emerald-200', icon: UserCheck },
-  LOYAL: { label: 'Постоянный', className: 'bg-amber-50 text-amber-700 border-amber-200', icon: Star },
-  LAPSED: { label: 'Давно не был', className: 'bg-orange-50 text-orange-600 border-orange-200', icon: Clock },
+  NEW: { label: 'Новый клиент', className: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-400/30', icon: Sparkles },
+  RETURNING: { label: 'Повторный', className: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/30', icon: UserCheck },
+  LOYAL: { label: 'Постоянный', className: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/30', icon: Star },
+  LAPSED: { label: 'Давно не был', className: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-400/30', icon: Clock },
 }
 
 /* ── Props ──────────────────────────────────────────────────────────── */
@@ -99,25 +99,25 @@ export function CalendarBlockPreview({
             </span>
           )}
           {block.riskLevel === 'HIGH' && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-2xs font-semibold text-red-600">
+            <span className="inline-flex items-center gap-1 rounded-md border border-state-error/30 bg-state-error/10 px-2 py-0.5 text-2xs font-semibold text-state-error">
               <ShieldAlert size={10} />
               Высокий риск
             </span>
           )}
           {block.riskLevel === 'MEDIUM' && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-2xs font-semibold text-amber-600">
+            <span className="inline-flex items-center gap-1 rounded-md border border-state-warning/30 bg-state-warning/10 px-2 py-0.5 text-2xs font-semibold text-state-warning">
               <ShieldAlert size={10} />
               Средний риск
             </span>
           )}
           {(block.unreadChatCount ?? 0) > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-2xs font-semibold text-blue-600">
+            <span className="inline-flex items-center gap-1 rounded-md border border-state-info/30 bg-state-info/10 px-2 py-0.5 text-2xs font-semibold text-state-info">
               <MessageCircle size={10} />
               {block.unreadChatCount} сообщ.
             </span>
           )}
           {block.clientAlert && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-2xs font-semibold text-amber-600">
+            <span className="inline-flex items-center gap-1 rounded-md border border-state-warning/30 bg-state-warning/10 px-2 py-0.5 text-2xs font-semibold text-state-warning">
               <AlertTriangle size={10} />
               Заметка
             </span>
@@ -208,9 +208,9 @@ function QuickActionBtn({
       onClick={(e) => { e.stopPropagation(); onClick() }}
       className={cn(
         'flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]',
-        variant === 'success' && 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+        variant === 'success' && 'bg-state-success/10 text-state-success hover:bg-state-success/20',
         variant === 'primary' && 'bg-primary/10 text-primary hover:bg-primary/15',
-        variant === 'danger' && 'bg-red-50 text-red-600 hover:bg-red-100',
+        variant === 'danger' && 'bg-state-error/10 text-state-error hover:bg-state-error/20',
       )}
     >
       <Icon size={12} />

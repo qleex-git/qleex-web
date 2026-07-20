@@ -33,10 +33,10 @@ export function FunnelChart({ steps }: FunnelChartProps) {
                     className={cn(
                       'text-xs font-medium rounded-md px-1.5 py-0.5',
                       step.conversionFromPrevious >= 50
-                        ? 'bg-emerald-100 text-emerald-700'
+                        ? 'bg-state-success/10 text-state-success'
                         : step.conversionFromPrevious >= 20
-                          ? 'bg-amber-100 text-amber-700'
-                          : 'bg-red-100 text-red-700'
+                          ? 'bg-state-warning/10 text-state-warning'
+                          : 'bg-state-error/10 text-state-error'
                     )}
                   >
                     {step.conversionFromPrevious.toFixed(1)}%

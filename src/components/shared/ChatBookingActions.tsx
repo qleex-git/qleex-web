@@ -90,7 +90,7 @@ export function ChatBookingActions({ booking, viewerRole, onNavigateAway, onOpen
             size="sm"
             variant={it.variant ?? (it.key === items[0]?.key ? 'default' : 'outline')}
             onClick={it.onClick}
-            className={it.destructive ? 'shrink-0 rounded-lg text-red-600' : 'shrink-0 rounded-lg'}
+            className={it.destructive ? 'shrink-0 rounded-lg text-state-error' : 'shrink-0 rounded-lg'}
             data-testid={`chat-action-${it.key}`}
           >
             {it.label}

@@ -14,10 +14,10 @@ import type { ContentVariant } from '@/lib/api'
 // Per-style accent for the gallery chips — purely visual, keyed by the RU label the backend returns.
 const STYLE_ACCENT: Record<string, string> = {
   Дружелюбный: 'bg-primary/10 text-primary',
-  Деловой: 'bg-slate-100 text-slate-600',
-  Акция: 'bg-amber-100 text-amber-700',
-  Личный: 'bg-rose-100 text-rose-600',
-  Лаконичный: 'bg-emerald-100 text-emerald-700',
+  Деловой: 'bg-muted text-foreground/70',
+  Акция: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+  Личный: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
+  Лаконичный: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
 }
 
 /**
@@ -92,7 +92,7 @@ export function ContentStudio() {
       {result && (
         <div className="space-y-3" data-testid="content-results">
           {!bookingUrl && (
-            <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
+            <p className="flex items-start gap-2 rounded-xl bg-state-warning/10 px-3 py-2 text-xs text-state-warning">
               <Info size={14} className="mt-0.5 shrink-0" /> Создайте короткую ссылку (vanity URL) в профиле — тогда она автоматически подставится в пост.
             </p>
           )}

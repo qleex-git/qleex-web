@@ -31,9 +31,13 @@ export function CitySearchSection({ selectedCity, onCitySelect }: CitySearchSect
               key={city.id}
               className="rounded-full px-4 py-2 text-sm font-medium transition-all duration-200"
               style={{
-                background: selectedCity.id === city.id ? 'var(--q-foreground)' : 'transparent',
-                color: selectedCity.id === city.id ? '#fff' : 'var(--q-text-deep)',
-                border: selectedCity.id === city.id ? '1px solid var(--q-foreground)' : '1px solid var(--q-border-interactive)',
+                // Selected chip uses the shadcn foreground/background pair so the
+                // fill FLIPS (near-black pill on light, near-white pill on dark) and
+                // stays visible in both themes. var(--q-foreground) was never
+                // remapped for dark, so the old fill vanished on the dark ground.
+                background: selectedCity.id === city.id ? 'var(--foreground)' : 'transparent',
+                color: selectedCity.id === city.id ? 'var(--background)' : 'var(--q-text-deep)',
+                border: selectedCity.id === city.id ? '1px solid var(--foreground)' : '1px solid var(--q-border-interactive)',
               }}
               onClick={() => onCitySelect(city)}
             >

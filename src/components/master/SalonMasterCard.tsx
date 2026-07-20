@@ -72,7 +72,7 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
           className={cn(
             'flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-medium transition-colors',
             activeDays > 0
-              ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+              ? 'bg-state-success/10 text-state-success hover:bg-state-success/15'
               : 'bg-surface-tinted text-muted-foreground hover:bg-surface-tinted/80',
           )}
         >
@@ -84,7 +84,7 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
           className={cn(
             'flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-medium transition-colors',
             serviceCount > 0
-              ? 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+              ? 'bg-state-info/10 text-state-info hover:bg-state-info/15'
               : 'bg-surface-tinted text-muted-foreground hover:bg-surface-tinted/80',
           )}
         >
@@ -94,7 +94,7 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
         <button
           onClick={onDelete}
           disabled={isDeleting}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-state-error/10 hover:text-state-error disabled:opacity-40"
           aria-label="Удалить мастера"
         >
           <Trash2 size={14} />

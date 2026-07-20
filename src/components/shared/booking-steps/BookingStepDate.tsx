@@ -275,8 +275,8 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
                   !isSelected && isToday && inMonth && !isClosed && !isFullyBooked && 'border border-primary/30 text-primary',
                   !isSelected && !isToday && inMonth && !isPast && !isClosed && !isFullyBooked && 'text-foreground hover:bg-surface-tinted',
                   isClosed && inMonth && !isPast && 'text-text-placeholder/50 line-through cursor-default',
-                  // Fully booked: muted amber, NO line-through (it's a working day, just full).
-                  isFullyBooked && inMonth && !isPast && !isClosed && 'text-amber-600/60 cursor-default',
+                  // Fully booked: muted warning tone, NO line-through (it's a working day, just full).
+                  isFullyBooked && inMonth && !isPast && !isClosed && 'text-state-warning/70 cursor-default',
                   (isPast || !inMonth) && 'text-text-placeholder/30 cursor-default',
                 )}
               >
@@ -285,7 +285,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
                   <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary" />
                 )}
                 {isFullyBooked && inMonth && !isPast && (
-                  <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-amber-500/70" />
+                  <span className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-state-warning/70" />
                 )}
               </button>
             )
@@ -305,7 +305,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
         </span>
         {fullyBookedDates.size > 0 && (
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-500/70" />
+            <span className="h-2 w-2 rounded-full bg-state-warning/70" />
             Занято
           </span>
         )}

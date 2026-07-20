@@ -61,6 +61,13 @@ const EXCEPTION_FILES = new Set([
   // which takes a literal colour string — maplibre cannot resolve CSS custom
   // properties. Same category as the canvas/QR literal-hex exceptions above.
   'src/components/shared/MapView.tsx',
+  // <meta name="theme-color"> takes a literal colour — the browser paints the
+  // OS chrome before any stylesheet resolves, so a var() there is inert. layout
+  // ships the static light default and ThemeColorSync swaps it on theme change;
+  // both must name the hex. Keep the pair in sync with --q-surface-base / the
+  // dark background token in globals.css.
+  'src/app/layout.tsx',
+  'src/components/shared/ThemeColorSync.tsx',
 ])
 
 function collectTsxFiles(dir: string): string[] {

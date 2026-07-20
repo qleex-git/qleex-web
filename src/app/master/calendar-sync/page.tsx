@@ -96,7 +96,7 @@ export default function CalendarSyncPage() {
       </p>
 
       {/* 152-ФЗ notice */}
-      <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800" data-testid="pii-notice">
+      <div className="flex items-start gap-2 rounded-xl border border-state-warning/30 bg-state-warning/10 p-3 text-xs text-state-warning" data-testid="pii-notice">
         <ShieldAlert size={16} className="mt-0.5 shrink-0" />
         <span>
           В иностранные календари (Apple, Google) отправляется только «Занято» — без имени и данных
@@ -116,8 +116,8 @@ export default function CalendarSyncPage() {
                 <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
                   {PROVIDER_LABEL[a.provider]}
                   {a.piiLocality === 'RU_RESIDENT'
-                    ? <span className="inline-flex items-center gap-0.5 text-xs text-emerald-600"><ShieldCheck size={11} /> РФ</span>
-                    : <span className="inline-flex items-center gap-0.5 text-xs text-amber-600"><ShieldAlert size={11} /> «Занято»</span>}
+                    ? <span className="inline-flex items-center gap-0.5 text-xs text-state-success"><ShieldCheck size={11} /> РФ</span>
+                    : <span className="inline-flex items-center gap-0.5 text-xs text-state-warning"><ShieldAlert size={11} /> «Занято»</span>}
                 </p>
                 <p className="truncate text-xs text-text-muted">
                   {a.status === 'ERROR'
@@ -218,7 +218,7 @@ export default function CalendarSyncPage() {
             <AlertDialogAction
               data-testid="disconnect-confirm"
               onClick={() => { if (disconnectTargetId) disconnectMutation.mutate(disconnectTargetId); setDisconnectTargetId(null) }}
-              className="rounded-xl bg-state-error font-semibold text-white hover:bg-state-error/90"
+              className="rounded-xl bg-state-error-solid font-semibold text-white hover:bg-state-error-solid/90"
             >
               Отключить
             </AlertDialogAction>

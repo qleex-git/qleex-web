@@ -106,7 +106,7 @@ function PendingGrantsSection() {
 
   if (!grants || grants.length === 0) return null
   return (
-    <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+    <div className="space-y-2 rounded-xl border border-state-warning/30 bg-state-warning/10 p-4">
       <div className="text-sm font-medium text-foreground">
         Запросы на повышение — нужно одобрение второго SUPER_ADMIN
       </div>
@@ -433,7 +433,7 @@ function StaffRow({ s, isSelf, superAdmin, invalidate, onSetPassword, onChangeEm
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <UserStatusBadge status={s.status} />
           {s.invitePending && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700">Не подтверждён</span>
+            <span className="rounded-full bg-state-warning/10 px-2 py-0.5 text-xs text-state-warning">Не подтверждён</span>
           )}
         </div>
       </div>

@@ -42,9 +42,9 @@ export default function PerMasterDetailPage() {
         <h2 className="text-xl font-bold">{data.displayName}</h2>
         {data.city && <span className="text-sm text-text-muted">{data.city}</span>}
         {data.isActive ? (
-          <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-lg">Активен</span>
+          <span className="text-xs bg-state-success/10 text-state-success px-2 py-0.5 rounded-lg">Активен</span>
         ) : (
-          <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-lg">Деактивирован</span>
+          <span className="text-xs bg-state-error/10 text-state-error px-2 py-0.5 rounded-lg">Деактивирован</span>
         )}
       </div>
 

@@ -19,9 +19,9 @@ import { showCommissionUi } from '@/lib/payment-visibility'
 import { formatKopecks } from '@/lib/format'
 
 const WORKLOAD_META = {
-  UNDERUTILIZED: { label: 'Низкая', className: 'bg-amber-50 text-amber-700' },
-  BALANCED: { label: 'Норма', className: 'bg-emerald-50 text-emerald-700' },
-  HIGH_LOAD: { label: 'Высокая', className: 'bg-red-50 text-red-700' },
+  UNDERUTILIZED: { label: 'Низкая', className: 'bg-state-warning/10 text-state-warning' },
+  BALANCED: { label: 'Норма', className: 'bg-state-success/10 text-state-success' },
+  HIGH_LOAD: { label: 'Высокая', className: 'bg-state-error/10 text-state-error' },
 } as const
 
 export function SalonAnalyticsPage() {
@@ -221,9 +221,9 @@ export function SalonAnalyticsPage() {
                   <div
                     className={cn(
                       'h-full rounded-full transition-all',
-                      m.workloadState === 'UNDERUTILIZED' && 'bg-amber-400',
-                      m.workloadState === 'BALANCED' && 'bg-emerald-500',
-                      m.workloadState === 'HIGH_LOAD' && 'bg-red-500',
+                      m.workloadState === 'UNDERUTILIZED' && 'bg-state-warning',
+                      m.workloadState === 'BALANCED' && 'bg-state-success',
+                      m.workloadState === 'HIGH_LOAD' && 'bg-state-error',
                     )}
                     style={{ width: `${Math.min(m.occupancyPercent ?? 0, 100)}%` }}
                   />
@@ -240,12 +240,12 @@ export function SalonAnalyticsPage() {
 
           {/* Actionable signals */}
           {occupancy.data.masters.some(m => m.workloadState === 'UNDERUTILIZED') && (
-            <p className="mt-3 text-xs text-amber-600">
+            <p className="mt-3 text-xs text-state-warning">
               Низкая загрузка: {occupancy.data.masters.filter(m => m.workloadState === 'UNDERUTILIZED').map(m => m.displayName).join(', ')}
             </p>
           )}
           {occupancy.data.masters.some(m => m.workloadState === 'HIGH_LOAD') && (
-            <p className="mt-1 text-xs text-red-600">
+            <p className="mt-1 text-xs text-state-error">
               Перегрузка: {occupancy.data.masters.filter(m => m.workloadState === 'HIGH_LOAD').map(m => m.displayName).join(', ')}
             </p>
           )}
@@ -272,7 +272,7 @@ export function SalonAnalyticsPage() {
                   <MixCard label="Новые" value={clientMix.data.newClients} total={clientMix.data.totalClients} color="bg-blue-500" />
                   <MixCard label="Возвращаются" value={clientMix.data.returningClients} total={clientMix.data.totalClients} color="bg-violet-500" />
                   <MixCard label="Постоянные" value={clientMix.data.loyalClients} total={clientMix.data.totalClients} color="bg-emerald-500" />
-                  <MixCard label="Давно не были" value={clientMix.data.lapsedClients} total={clientMix.data.totalClients} color="bg-gray-400" />
+                  <MixCard label="Давно не были" value={clientMix.data.lapsedClients} total={clientMix.data.totalClients} color="bg-foreground/30" />
                 </div>
               </div>
             )}

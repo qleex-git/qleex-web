@@ -402,7 +402,7 @@ function ItemsSection() {
                 <div className="flex items-center gap-2">
                   <p className="font-display text-sm font-semibold text-foreground truncate">{it.name}</p>
                   {it.lowStock && (
-                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-2xs font-medium text-amber-700">
+                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-state-warning/10 px-2 py-0.5 text-2xs font-medium text-state-warning">
                       <AlertTriangle className="!w-3 !h-3" /> Мало
                     </span>
                   )}
@@ -438,7 +438,7 @@ function ItemsSection() {
           <AlertDialogFooter>
             <AlertDialogCancel>Отмена</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-state-error text-white hover:bg-state-error/90"
+              className="bg-state-error-solid text-white hover:bg-state-error-solid/90"
               onClick={() => deleteConfirm && remove.mutate(deleteConfirm.id, { onSuccess: () => setDeleteConfirm(null) })}
               disabled={remove.isPending}
             >

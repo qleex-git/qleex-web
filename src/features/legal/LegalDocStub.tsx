@@ -56,12 +56,12 @@ export function LegalDocStub({
         {futureEffective && (
           <div
             role="note"
-            className="mb-6 rounded-2xl border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm leading-relaxed text-yellow-900 dark:text-yellow-200"
+            className="mb-6 rounded-2xl border border-state-warning/30 bg-state-warning/10 p-4 text-sm leading-relaxed text-state-warning"
           >
             <p className="font-semibold">
               ⚠️ Документ вступает в силу с {effectiveDate}
             </p>
-            <p className="mt-1 text-xs text-yellow-800 dark:text-yellow-300/90">
+            <p className="mt-1 text-xs text-state-warning/90">
               Опубликован заблаговременно в соответствии с 289-ФЗ
               «О платформенной экономике» ст.13 ч.2, требующей минимум
               30-дневного уведомления о новых процедурах. До даты вступления

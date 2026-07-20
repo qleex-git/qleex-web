@@ -56,14 +56,14 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
         {replies.map((r) => (
           <div
             key={r.id}
-            className={`rounded-2xl border p-3 ${r.internal ? 'border-amber-300 bg-amber-50' : 'bg-card'}`}
+            className={`rounded-2xl border p-3 ${r.internal ? 'border-state-warning/30 bg-state-warning/10' : 'bg-card'}`}
           >
             <div className="flex items-center gap-2 text-sm">
               <span className="font-medium">{ROLE_LABEL[r.authorRole] ?? r.authorRole}</span>
               {r.authorName && <span className="text-text-muted">{r.authorName}</span>}
               <span className="text-xs text-text-muted">{formatDateTime(r.createdAt)}</span>
               {r.internal && (
-                <span className="ml-auto text-xs font-medium text-amber-700">внутренняя заметка</span>
+                <span className="ml-auto text-xs font-medium text-state-warning">внутренняя заметка</span>
               )}
             </div>
             <p className="mt-1.5 text-sm whitespace-pre-wrap">{r.message}</p>

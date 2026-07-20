@@ -40,7 +40,7 @@ export function MasterActivitySections({ masterId }: { masterId: string }) {
     <>
       <AnalyticsCard title="Брони мастера">
         {bookings.isLoading && <div className="h-24 rounded-xl motion-shimmer" />}
-        {bookings.isError && <p className="text-sm text-red-500">Не удалось загрузить брони</p>}
+        {bookings.isError && <p className="text-sm text-state-error">Не удалось загрузить брони</p>}
         {!bookings.isLoading && !bookings.isError && (bookings.data?.length ?? 0) === 0 && (
           <p className="text-sm text-text-muted">Записей нет</p>
         )}
@@ -70,7 +70,7 @@ export function MasterActivitySections({ masterId }: { masterId: string }) {
 
       <AnalyticsCard title="Лента логов">
         {audit.isLoading && <div className="h-24 rounded-xl motion-shimmer" />}
-        {audit.isError && <p className="text-sm text-red-500">Не удалось загрузить журнал</p>}
+        {audit.isError && <p className="text-sm text-state-error">Не удалось загрузить журнал</p>}
         {!audit.isLoading && !audit.isError && (audit.data?.length ?? 0) === 0 && (
           <p className="text-sm text-text-muted">Событий нет</p>
         )}

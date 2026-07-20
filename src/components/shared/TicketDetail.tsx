@@ -55,7 +55,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
 
         {/* State banners */}
         {ticket.status === 'RESOLVED' && (
-          <div data-testid="resolved-banner" className="rounded-xl bg-green-500/10 border border-green-500/20 px-4 py-3 text-sm text-green-700">
+          <div data-testid="resolved-banner" className="rounded-xl bg-state-success/10 border border-state-success/20 px-4 py-3 text-sm text-state-success">
             Обращение решено. Если проблема не решена, просто ответьте — мы снова откроем его.
           </div>
         )}
@@ -65,12 +65,12 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
           </div>
         )}
         {ticket.waitingFor === 'SUPPORT' && ticket.status !== 'RESOLVED' && ticket.status !== 'CLOSED' && (
-          <div className="rounded-xl bg-yellow-500/10 border border-yellow-500/20 px-4 py-3 text-sm text-yellow-700">
+          <div className="rounded-xl bg-state-warning/10 border border-state-warning/20 px-4 py-3 text-sm text-state-warning">
             Ожидание ответа поддержки
           </div>
         )}
         {ticket.waitingFor === 'USER' && (
-          <div className="rounded-xl bg-blue-500/10 border border-blue-500/20 px-4 py-3 text-sm text-blue-700">
+          <div className="rounded-xl bg-state-info/10 border border-state-info/20 px-4 py-3 text-sm text-state-info">
             Поддержка ответила — ваш ход
           </div>
         )}
@@ -105,14 +105,14 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
               className={cn(
                 'max-w-[85%] rounded-2xl px-4 py-3',
                 isInternalNote
-                  ? 'border-2 border-dashed border-amber-300 bg-amber-50/50 dark:bg-amber-950/20'
+                  ? 'border-2 border-dashed border-state-warning/30 bg-state-warning/10'
                   : isAuthor
                     ? 'ml-auto bg-primary text-primary-foreground'
                     : 'bg-surface-tinted',
               )}
             >
               {isInternalNote && (
-                <span className="text-2xs font-semibold uppercase text-amber-600 mb-1 block">Внутренняя заметка</span>
+                <span className="text-2xs font-semibold uppercase text-state-warning mb-1 block">Внутренняя заметка</span>
               )}
               {!isAuthor && !isInternalNote && (
                 <Badge variant="outline" className="mb-1 text-2xs">

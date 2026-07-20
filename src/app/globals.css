@@ -84,8 +84,20 @@
   --color-text-muted: var(--q-text-muted);
   --color-text-placeholder: var(--q-text-placeholder);
   --color-text-gold: var(--q-text-gold);
+  /* Short aliases (colour audit): the app + TOKENS.md use "bare" utility names
+     (text-deep, text-placeholder, border-rest/-interactive/-focus) at ~35 call
+     sites; without a matching --color-<name> they silently render nothing (dead
+     focus borders, browser-default placeholders). Map them to the same tokens as
+     the doubled forms so BOTH spellings resolve and flip in dark. */
+  --color-deep: var(--q-text-deep);
+  --color-placeholder: var(--q-text-placeholder);
+  --color-rest: var(--q-border-rest);
+  --color-interactive: var(--q-border-interactive);
+  --color-focus: var(--q-border-focus);
   --color-state-success: var(--q-state-success);
   --color-state-error: var(--q-state-error);
+  --color-state-error-solid: var(--q-state-error-solid);
+  --color-state-success-solid: var(--q-state-success-solid);
   --color-state-warning: var(--q-state-warning);
   --color-state-info: var(--q-state-info);
 
@@ -129,6 +141,19 @@
    * ═══════════════════════════════════════════════════════════ */
   --raw-violet: #7C3AED;
   --raw-violet-rgb: 124, 58, 237;
+  /* violet-400 glow — the ONE on-brand light violet for decorative washes/
+     gradients. Replaces off-brand purple-300 #C084FC (drifted across ~10 files).
+     NB: distinct from --raw-violet-light (#F5F0FF, the surface-tinted base). */
+  --raw-violet-glow: #A78BFA;
+  --raw-violet-glow-rgb: 167, 139, 250;
+  /* Decorative violet ramp — the stops the fallback/vitrine gradients rotate
+     through. Foundation-only: they exist so gradient tokens below can be
+     written without hex literals; never consume them from a component. */
+  --raw-violet-darkest: #4C1D95;
+  --raw-violet-deep: #6D28D9;
+  --raw-violet-mid: #8B5CF6;
+  --raw-violet-soft: #9F7AEA;
+  --raw-violet-pale: #DDD6FE;
   /* rgba form of --raw-error (#DC2626) for shadow-glow utilities that need
      a comma-separated rgb triplet inside rgba(). */
   --raw-error-rgb: 220, 38, 38;
@@ -144,7 +169,13 @@
   --raw-violet-muted: #F0ECF5;
   --raw-gold-light: #FBF7EE;
   --raw-gold-border: #EDE4CF;
-  --raw-gold-text: #B8960C;
+  /* Decorative gold ramp — gradient stops only (see violet ramp note). */
+  --raw-gold-glow: #F0D78C;
+  --raw-gold-pale: #FFF8E7;
+  /* Gold TEXT token — darkened from #B8960C (2.84:1, sub-AA) to hit WCAG AA:
+     5.02:1 on #FFFFFF, 4.69:1 on the #FBF7EE gold surface it's used on. Still
+     reads as antique gold; the vivid brand gold #D4AF37 stays for star fills. */
+  --raw-gold-text: #8A6B08;
   --raw-text-deep: #4B3A6E;
   --raw-text-secondary: #6B5F85;
   /* W7.2-tokens (2026-05-04): tightened from #8B7FA8 (3.68:1) and
@@ -153,7 +184,9 @@
   --raw-text-muted: #6E6188;       /* 5.65:1 on #FFFFFF */
   --raw-text-placeholder: #7A6E8D; /* 4.59:1 on #FAFAF8 */
   --raw-footer-surface: #F5F3FA;
-  --raw-success: #059669;
+  /* success darkened #059669 → #047857 (emerald-700): 3.77:1 → 5.48:1 on white,
+     clearing WCAG AA for the success TEXT usages. Dark theme (#34D399) unchanged. */
+  --raw-success: #047857;
   --raw-error: #DC2626;
   /* Phase 2 state additions. AA-verified on #FFFFFF / #FAFAF8:
    * warning #B45309 (amber-700, 5.9:1), info #1D4ED8 (blue-700, 6.3:1). */
@@ -191,6 +224,15 @@
   --q-text-gold: var(--raw-gold-text);
 
   /* States */
+  /* SOLID destructive fill. The theme-flipping --q-state-error is a TEXT/tint
+     colour: in dark it lightens to #F87171, so `bg-state-error-solid text-white`
+     drops to ~2.3:1. This one stays the strong red in BOTH themes (4.83:1
+     against white), so solid destructive buttons / count badges stay legible.
+     Use it ONLY for solid fills that carry white text. */
+  --q-state-error-solid: var(--raw-error);
+  /* Same story for success: the dark remap (#34D399) is far too light to carry
+     white text (~1.9:1). This one stays emerald-700 in both themes (5.48:1). */
+  --q-state-success-solid: var(--raw-success);
   --q-state-success: var(--raw-success);
   --q-state-error: var(--raw-error);
   --q-state-warning: var(--raw-warning);
@@ -216,6 +258,46 @@
 
   /* Gradients & Shadows */
   --gradient-brand: linear-gradient(90deg, var(--raw-violet), var(--raw-gold));
+
+  /* ── Decorative gradient palettes ──────────────────────────────
+   * Four families, one per surface shape. Components pick an index by
+   * (id % length) as a photo fallback — they must NOT inline the stops,
+   * so the raw ramp above stays a single source of truth and dark mode
+   * can remap one layer. Values are the historical hexes verbatim, so
+   * light mode is pixel-identical to before tokenization.
+   * ═══════════════════════════════════════════════════════════════ */
+
+  /* Avatar fallbacks — 135deg, two stops (MasterCard, HomeMasterCard,
+     MapPopupCard, FavoriteMasterCard, MASTER_GRADIENTS = first three). */
+  --gradient-avatar-1: linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-violet-glow) 100%);
+  --gradient-avatar-2: linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 100%);
+  --gradient-avatar-3: linear-gradient(135deg, var(--raw-gold) 0%, var(--raw-gold-glow) 100%);
+  --gradient-avatar-4: linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-violet-glow) 100%);
+  --gradient-avatar-5: linear-gradient(135deg, var(--raw-violet-deep) 0%, var(--raw-violet-glow) 100%);
+
+  /* Catalogue cards — 145deg, three stops (masters/constants CARD_GRADIENTS). */
+  --gradient-card-1: linear-gradient(145deg, var(--raw-violet) 0%, var(--raw-violet-glow) 60%, var(--raw-violet-light) 100%);
+  --gradient-card-2: linear-gradient(145deg, var(--raw-dark) 0%, var(--raw-text-deep) 50%, var(--raw-violet) 100%);
+  --gradient-card-3: linear-gradient(145deg, var(--raw-gold) 0%, var(--raw-gold-glow) 60%, var(--raw-gold-light) 100%);
+  --gradient-card-4: linear-gradient(145deg, var(--raw-violet-deep) 0%, var(--raw-violet) 50%, var(--raw-violet-glow) 100%);
+  --gradient-card-5: linear-gradient(145deg, var(--raw-dark) 0%, var(--raw-text-deep) 40%, var(--raw-gold) 100%);
+
+  /* Vitrine / featured strip — 160deg, three stops (FeaturedSection). */
+  --gradient-vitrine-1: linear-gradient(160deg, var(--raw-violet) 0%, var(--raw-violet-soft) 40%, var(--raw-gold) 100%);
+  --gradient-vitrine-2: linear-gradient(160deg, var(--raw-dark) 0%, var(--raw-text-deep) 45%, var(--raw-violet) 100%);
+  --gradient-vitrine-3: linear-gradient(160deg, var(--raw-gold) 0%, var(--raw-gold) 35%, var(--raw-violet) 100%);
+  --gradient-vitrine-4: linear-gradient(160deg, var(--raw-violet-darkest) 0%, var(--raw-violet) 50%, var(--raw-violet-glow) 100%);
+
+  /* Landing showcase tiles — 135deg, three stops (home SALONS + COLLECTIONS). */
+  --gradient-showcase-1: linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-violet-glow) 50%, var(--raw-violet-border) 100%);
+  --gradient-showcase-2: linear-gradient(135deg, var(--raw-gold) 0%, var(--raw-gold-glow) 50%, var(--raw-gold-pale) 100%);
+  --gradient-showcase-3: linear-gradient(135deg, var(--raw-violet) 0%, var(--raw-violet-glow) 50%, var(--raw-violet-pale) 100%);
+  --gradient-showcase-4: linear-gradient(135deg, var(--raw-violet-deep) 0%, var(--raw-violet-mid) 50%, var(--raw-violet-pale) 100%);
+  --gradient-showcase-5: linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 60%, var(--raw-violet) 100%);
+
+  /* Gold accents — badge/chip fill and the "done" step medallion. */
+  --gradient-gold: linear-gradient(135deg, var(--raw-gold) 0%, var(--raw-gold-glow) 100%);
+  --gradient-gold-step: linear-gradient(145deg, var(--raw-gold) 0%, var(--raw-gold-glow) 40%, var(--raw-gold) 70%, var(--raw-gold-text) 100%);
   --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
   --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04);
   --shadow-glow-violet: 0 8px 28px rgba(var(--raw-violet-rgb), 0.25);
@@ -293,7 +375,13 @@
      sourced from a single semantic so there is one dark-violet, not a stray
      literal. --ring/--muted-foreground/--destructive point at --q-* semantics. */
   --primary: oklch(0.68 0.22 285);
-  --primary-foreground: oklch(0.13 0 0);
+  /* FIX (colour audit 2026-07-20): bg-primary follows --q-primary (#7C3AED,
+     frozen in both themes via @theme inline), NOT this --primary. The old
+     near-black foreground was tuned for the lighter --primary above and
+     rendered ~2.9:1 black-on-violet on every dark primary CTA (button.tsx
+     default = "bg-primary text-primary-foreground"). Keep the foreground
+     near-white so the pair stays the same ~5.5:1 white-on-violet as light. */
+  --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.26 0.04 298);
   --secondary-foreground: oklch(0.97 0 0);
   --muted: oklch(0.26 0.028 298);
@@ -334,6 +422,13 @@
    * ═══════════════════════════════════════════════════════════ */
   --q-primary: var(--raw-violet);
   --q-accent: var(--raw-gold);
+
+  /* FIX (colour audit 2026-07-20): --q-foreground was defined ONLY at :root
+     (#1A1625 near-black ink) and never remapped here — so any surface filled
+     with var(--q-foreground) stayed near-black on the dark ground (the selected
+     city chip in CitySearchSection sat #1A1625 on #16131C ≈ 1.05:1 and vanished).
+     Remap to the dark ink so the token flips like every other foreground. */
+  --q-foreground: #F1ECF9;
 
   /* Surfaces */
   --q-surface-base: #16131C;

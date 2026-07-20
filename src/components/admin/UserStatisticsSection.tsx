@@ -6,6 +6,7 @@ import { KPICard } from '@/components/admin/analytics/KPICard'
 import { MoneyKPICard } from '@/components/admin/analytics/MoneyKPICard'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
+import { chartColor } from '@/components/admin/analytics/chartPalette'
 import { useAdminClientDetail } from '@/hooks/admin/useAnalytics'
 import { useDateRange } from '@/hooks/admin/useDateRange'
 import { formatKopecks } from '@/lib/format'
@@ -59,7 +60,7 @@ export function UserStatisticsSection({ userId }: { userId: string }) {
             <AnalyticsLineChart
               data={data.bookingTimeline}
               xKey="date"
-              lines={[{ dataKey: 'value', color: '#8b5cf6', name: 'Записи' }]}
+              lines={[{ dataKey: 'value', color: chartColor.brand, name: 'Записи' }]}
             />
           </AnalyticsCard>
 

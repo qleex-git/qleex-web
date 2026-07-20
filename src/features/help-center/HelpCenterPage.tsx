@@ -152,7 +152,7 @@ export function HelpCenterPage() {
           background: [
             'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
             'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
-            'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.10) 0%, transparent 50%)',
+            'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.10) 0%, transparent 50%)',
             'radial-gradient(ellipse 80% 50% at 70% 100%, rgba(var(--raw-violet-rgb), 0.04) 0%, transparent 50%)',
             'radial-gradient(ellipse 60% 40% at 20% 80%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%)',
             'linear-gradient(180deg, var(--wash-1) 0%, var(--wash-2) 15%, var(--wash-3) 30%, var(--q-surface-base) 55%, var(--q-surface-base) 100%)',
@@ -272,7 +272,7 @@ export function HelpCenterPage() {
             </Link>
             <a
               href="mailto:hello@qleex.com"
-              className="rounded-full border border-[#D4D0E0] bg-card px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
+              className="rounded-full border border-border-rest bg-card px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
             >
               hello@qleex.com
             </a>

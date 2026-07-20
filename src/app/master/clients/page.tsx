@@ -304,7 +304,7 @@ function IndividualClientsPage() {
       {birthdays && birthdays.length > 0 && (
         <div data-testid="birthday-widget" className="rounded-2xl border border-border-rest bg-card px-4 py-3 space-y-1.5">
           <button className="flex items-center gap-1.5 w-full text-sm font-medium text-foreground" onClick={() => setBdayOpen(!bdayOpen)}>
-            <Cake size={14} className="text-pink-500" />
+            <Cake size={14} className="text-pink-600 dark:text-pink-400" />
             Дни рождения ({birthdays.length})
             {bdayOpen ? <ChevronUp size={14} className="ml-auto text-muted-foreground" /> : <ChevronDown size={14} className="ml-auto text-muted-foreground" />}
           </button>
@@ -459,10 +459,10 @@ function ClientCard({ client, onSelect }: { client: MasterClient; onSelect: (cli
 const SMART_LABEL_META: Record<string, { label: string; className: string }> = {
   VIP: { label: 'VIP', className: 'border-accent text-accent' },
   AT_RISK: { label: 'В зоне риска', className: 'border-state-error text-state-error' },
-  BIRTHDAY_SOON: { label: 'День рождения', className: 'border-pink-400 text-pink-500' },
-  NEW: { label: 'Новый', className: 'border-blue-400 text-blue-500' },
-  NO_REBOOK: { label: 'Без повтора', className: 'border-amber-400 text-amber-600' },
-  HIGH_SPENDER: { label: 'Топ траты', className: 'border-emerald-400 text-emerald-600' },
+  BIRTHDAY_SOON: { label: 'День рождения', className: 'border-pink-400 text-pink-700 dark:border-pink-500/50 dark:text-pink-300' },
+  NEW: { label: 'Новый', className: 'border-blue-400 text-blue-700 dark:border-blue-500/50 dark:text-blue-300' },
+  NO_REBOOK: { label: 'Без повтора', className: 'border-amber-400 text-amber-700 dark:border-amber-500/50 dark:text-amber-300' },
+  HIGH_SPENDER: { label: 'Топ траты', className: 'border-emerald-400 text-emerald-700 dark:border-emerald-500/50 dark:text-emerald-300' },
 }
 
 function SmartLabel({ label }: { label: string }) {

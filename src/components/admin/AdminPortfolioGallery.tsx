@@ -12,9 +12,9 @@ import type { ModerationStatus } from '@/types/admin'
 import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 
 const STATUS_COLORS: Record<string, string> = {
-  APPROVED: 'bg-green-100 text-green-700',
-  REJECTED: 'bg-red-100 text-red-700',
-  PENDING: 'bg-amber-100 text-amber-700',
+  APPROVED: 'bg-state-success/10 text-state-success',
+  REJECTED: 'bg-state-error/10 text-state-error',
+  PENDING: 'bg-state-warning/10 text-state-warning',
 }
 
 /**
@@ -89,7 +89,7 @@ export function AdminPortfolioGallery({
               />
               {photo.moderationStatus !== 'APPROVED' && (
                 <span
-                  className={`absolute left-1 top-1 rounded px-1 text-2xs font-medium ${STATUS_COLORS[photo.moderationStatus] ?? 'bg-gray-100 text-gray-700'}`}
+                  className={`absolute left-1 top-1 rounded px-1 text-2xs font-medium ${STATUS_COLORS[photo.moderationStatus] ?? 'bg-muted text-foreground/60'}`}
                 >
                   {photo.moderationStatus}
                 </span>

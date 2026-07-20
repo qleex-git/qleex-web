@@ -96,7 +96,7 @@ export default function HomePage() {
           background:
             'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%),' +
             'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%),' +
-            'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.15) 0%, transparent 50%),' +
+            'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.15) 0%, transparent 50%),' +
             'var(--wash-1)',
         }}
       />

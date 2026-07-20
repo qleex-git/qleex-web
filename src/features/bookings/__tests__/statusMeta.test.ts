@@ -60,6 +60,6 @@ describe('getBookingStatusMeta', () => {
     expect(meta.label).toBe('FUTURE_STATUS')
     expect(meta.shortLabel).toBe('FUTURE_STATUS')
     expect(meta.variant).toBe('outline')
-    expect(meta.colorClass).toBe('bg-gray-100 text-gray-700')
+    expect(meta.colorClass).toBe('bg-surface-tinted text-text-muted')
   })
 })

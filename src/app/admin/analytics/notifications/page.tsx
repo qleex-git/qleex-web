@@ -74,8 +74,8 @@ export default function NotificationAnalyticsPage() {
                   <tr key={e.eventType} className="border-b last:border-0">
                     <td className="py-2 pr-3 font-medium">{e.eventType}</td>
                     <td className="py-2 px-2 text-right">{e.total}</td>
-                    <td className="py-2 px-2 text-right text-emerald-600">{e.sent}</td>
-                    <td className="py-2 pl-2 text-right text-red-500">{e.failed}</td>
+                    <td className="py-2 px-2 text-right text-state-success">{e.sent}</td>
+                    <td className="py-2 pl-2 text-right text-state-error">{e.failed}</td>
                   </tr>
                 ))}
               </tbody>

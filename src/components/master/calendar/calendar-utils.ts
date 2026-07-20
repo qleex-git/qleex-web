@@ -548,10 +548,10 @@ export function computeFreeWindows(
 // ── Status → color mapping ───────────────────────────────────────────
 
 export const STATUS_STYLES: Record<BookingStatus, { border: string; bg: string; extra?: string }> = {
-  PENDING:         { border: 'border-l-amber-500', bg: 'bg-amber-50' },
-  CONFIRMED:       { border: 'border-l-emerald-500', bg: 'bg-emerald-50' },
+  PENDING:         { border: 'border-l-state-warning', bg: 'bg-state-warning/10' },
+  CONFIRMED:       { border: 'border-l-state-success', bg: 'bg-state-success/10' },
   CLIENT_ARRIVED:  { border: 'border-l-primary', bg: 'bg-primary/10' },
   COMPLETED:       { border: 'border-l-text-muted', bg: 'bg-surface-tinted/50', extra: 'opacity-60' },
-  CANCELLED:       { border: 'border-l-red-400', bg: 'bg-red-50/40', extra: 'line-through opacity-40' },
+  CANCELLED:       { border: 'border-l-state-error', bg: 'bg-state-error/5', extra: 'line-through opacity-40' },
   NO_SHOW:         { border: 'border-l-text-muted', bg: 'bg-surface-base', extra: 'opacity-40' },
 }

@@ -6,10 +6,10 @@ import { AnalyticsCard } from '@/components/shared/AnalyticsCard'
 
 function cellColor(v: number | null): string {
   if (v == null) return ''
-  if (v >= 60) return 'bg-emerald-200 text-emerald-900'
-  if (v >= 40) return 'bg-emerald-100 text-emerald-800'
-  if (v >= 20) return 'bg-amber-100 text-amber-800'
-  if (v > 0) return 'bg-orange-100 text-orange-800'
+  if (v >= 60) return 'bg-emerald-200 text-emerald-900 dark:bg-emerald-500/30 dark:text-emerald-100'
+  if (v >= 40) return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200'
+  if (v >= 20) return 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200'
+  if (v > 0) return 'bg-orange-100 text-orange-800 dark:bg-orange-500/10 dark:text-orange-200'
   return 'bg-surface-tinted text-text-muted'
 }
 
@@ -23,7 +23,7 @@ export function CohortRetentionCard({ from, to }: { from: string; to: string }) 
   return (
     <AnalyticsCard title="Удержание по когортам (месяц регистрации)">
       {isLoading && <div className="h-40 rounded-xl motion-shimmer" />}
-      {isError && <p className="text-sm text-red-500">Не удалось загрузить</p>}
+      {isError && <p className="text-sm text-state-error">Не удалось загрузить</p>}
       {data && data.cohorts.length === 0 && <p className="text-sm text-text-muted">Нет данных</p>}
       {data && data.cohorts.length > 0 && (
         <div className="overflow-x-auto">

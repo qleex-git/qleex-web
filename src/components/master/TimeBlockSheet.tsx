@@ -71,8 +71,8 @@ export function TimeBlockSheet({
           <div className="space-y-2">
             <p className="text-sm font-semibold text-foreground">Заблокировано</p>
             {existingBlocks.map((block) => (
-              <div key={block.id} className="flex items-center gap-3 rounded-xl border border-amber-400/30 bg-amber-50/60 px-3 py-2.5">
-                <Clock size={14} className="shrink-0 text-amber-600/70" />
+              <div key={block.id} className="flex items-center gap-3 rounded-xl border border-state-warning/30 bg-state-warning/10 px-3 py-2.5">
+                <Clock size={14} className="shrink-0 text-state-warning/80" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground">
                     {formatBlockTime(block.startsAt)} — {formatBlockTime(block.endsAt)}

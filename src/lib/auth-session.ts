@@ -83,6 +83,16 @@ const BROADCAST_FRESH_MS = 10_000
 // `refreshing` flag forever, so every tab waits and the login prompt never
 // appears. On timeout the fetch aborts → we treat it as a failed refresh.
 const REFRESH_TIMEOUT_MS = 15_000
+// Bound the WAIT FOR THE LOCK too. REFRESH_TIMEOUT_MS only bounds the fetch;
+// `navigator.locks.request` itself waits forever, and a holder that dies without
+// releasing (crashed tab, browser bug, a hung task in another document) leaves
+// every other tab queued indefinitely — `refreshing` stays true, layouts render
+// null, the user sees a white screen and hard-reloads, which is how this whole
+// class of bug is reported. Supabase hit exactly this: gotrue-js #1594 / #2111.
+// Slightly above the fetch bound so a legitimately slow holder still wins the
+// race; past it we give up on serialisation and refresh unserialised. Worst case
+// that costs one extra rotation, which the backend's grace window absorbs.
+const LOCK_WAIT_TIMEOUT_MS = 20_000
 
 function refreshTimeoutSignal(): AbortSignal | undefined {
   if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
@@ -221,7 +231,40 @@ async function doRefreshFetch(): Promise<RefreshOutcome> {
     }
   }
   // Unreachable (attempt 1 never `continue`s) but TS needs a terminal return.
-  return { status: 'definitive', reason: 'loop_fallthrough' }
+  // TRANSIENT on purpose: this function's contract is "log out only on a PROVEN
+  // dead RT", so its unreachable default must not be the one outcome that ends a
+  // session. If a future edit ever makes the loop fall through, the failure mode
+  // is a retry, not a mass logout.
+  return { status: 'transient', reason: 'loop_fallthrough' }
+}
+
+/**
+ * `navigator.locks.request` with a bounded wait.
+ *
+ * The Web Lock serialises refresh across tabs, but the API has no timeout: if the
+ * holder never releases (crashed tab, hung task), every other tab queues forever
+ * and `refreshing` never clears. `signal` makes the request reject with an
+ * AbortError instead — at which point serialisation is a nice-to-have we drop,
+ * and we refresh unserialised rather than leave the user on a blank screen.
+ */
+async function requestWithLockTimeout(): Promise<RefreshOutcome> {
+  if (typeof AbortSignal === 'undefined' || typeof AbortSignal.timeout !== 'function') {
+    return navigator.locks.request(REFRESH_LOCK, doRefreshFetch)
+  }
+  try {
+    return await navigator.locks.request(
+      REFRESH_LOCK,
+      { signal: AbortSignal.timeout(LOCK_WAIT_TIMEOUT_MS) },
+      doRefreshFetch,
+    )
+  } catch (e) {
+    // Only the WAIT was aborted — doRefreshFetch never throws (it maps every
+    // failure to an outcome), so an AbortError here always means "never got the
+    // lock". Anything else is a genuine bug; treat it as transient all the same,
+    // since a thrown lock API is not evidence that the session is dead.
+    if ((e as Error)?.name !== 'AbortError') return { status: 'transient', reason: 'lock_error' }
+    return doRefreshFetch()
+  }
 }
 
 /** Exchange RT cookie for a new access token. Returns a {@link RefreshOutcome}:
@@ -247,7 +290,7 @@ export function refreshSession(): Promise<RefreshOutcome> {
     try {
       const result = locksAvailable()
         // Serialize across tabs: only the lock holder hits the network.
-        ? await navigator.locks.request(REFRESH_LOCK, doRefreshFetch)
+        ? await requestWithLockTimeout()
         // Fallback (e.g. Safari < 15.4 without Web Locks): per-tab dedup only.
         : await doRefreshFetch()
       if (result.status === 'ok') {

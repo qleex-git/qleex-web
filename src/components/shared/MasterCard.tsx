@@ -23,11 +23,11 @@ import type { MasterProfileSummary } from '@/types/api'
 
 /* ── Gradient fallbacks for masters without photos ── */
 const GRADIENTS = [
-  'linear-gradient(135deg, var(--raw-violet) 0%, #A78BFA 100%)',
-  'linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 100%)',
-  'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)',
-  'linear-gradient(135deg, #9333EA 0%, #C084FC 100%)',
-  'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)',
+  'var(--gradient-avatar-1)',
+  'var(--gradient-avatar-2)',
+  'var(--gradient-avatar-3)',
+  'var(--gradient-avatar-4)',
+  'var(--gradient-avatar-5)',
 ]
 
 function initials(name: string) {
@@ -118,7 +118,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
         </div>
 
         {master.onVacation ? (
-          <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-2xs font-bold text-white">
+          <div className="absolute left-3 top-3 rounded-full bg-state-error-solid/90 px-2.5 py-1 text-2xs font-bold text-white">
             В отпуске
           </div>
         ) : isNewMaster(master.createdAt, today) && (
@@ -246,7 +246,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
 
         {/* Featured badge */}
         {featured && (
-          <span className="mt-2 inline-block rounded-full bg-gold/10 px-2 py-0.5 text-xs font-bold text-gold">Рекомендуем</span>
+          <span className="mt-2 inline-block rounded-full bg-surface-gold px-2 py-0.5 text-xs font-bold text-text-gold">Рекомендуем</span>
         )}
 
         {/* Bookable slot chips (availability mode) — clicking a time opens the
@@ -314,7 +314,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
         <div className="flex-1" />
         <button
           data-testid="master-card-book-btn"
-          className="mt-4 w-full rounded-full bg-gradient-to-br from-primary to-[#9A7BF6] py-3.5 text-sm font-bold text-white shadow-[0_6px_18px_-4px_rgba(var(--raw-violet-rgb),0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-6px_rgba(var(--raw-violet-rgb),0.55)] active:translate-y-0"
+          className="mt-4 w-full rounded-full bg-gradient-to-br from-primary to-primary/80 py-3.5 text-sm font-bold text-white shadow-[0_6px_18px_-4px_rgba(var(--raw-violet-rgb),0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-6px_rgba(var(--raw-violet-rgb),0.55)] active:translate-y-0"
           onClick={(e) => { e.stopPropagation(); router.push(href) }}
         >
           Записаться

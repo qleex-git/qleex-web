@@ -19,11 +19,11 @@ import type { FavoriteMasterCard as FavoriteMasterCardType } from '@/types/api'
 
 /* ── Gradient fallbacks for masters without photos ── */
 const GRADIENTS = [
-  'linear-gradient(135deg, var(--raw-violet) 0%, #A78BFA 100%)',
-  'linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 100%)',
-  'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)',
-  'linear-gradient(135deg, #9333EA 0%, #C084FC 100%)',
-  'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)',
+  'var(--gradient-avatar-1)',
+  'var(--gradient-avatar-2)',
+  'var(--gradient-avatar-3)',
+  'var(--gradient-avatar-4)',
+  'var(--gradient-avatar-5)',
 ]
 
 // F5 — `now` is a parameter (not `new Date()` in the function body) so the
@@ -140,7 +140,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
         </div>
 
         {master.onVacation ? (
-          <div className="absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-2xs font-bold text-white">
+          <div className="absolute left-3 top-3 rounded-full bg-state-error-solid/90 px-2.5 py-1 text-2xs font-bold text-white">
             В отпуске
           </div>
         ) : isNewMaster(master.createdAt, now) && (
@@ -233,7 +233,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
 
         {/* Featured badge */}
         {master.featured && (
-          <span className="mt-2 inline-block rounded-full bg-gold/10 px-2 py-0.5 text-xs font-bold text-gold">Рекомендуем</span>
+          <span className="mt-2 inline-block rounded-full bg-surface-gold px-2 py-0.5 text-xs font-bold text-text-gold">Рекомендуем</span>
         )}
 
         {/* Next slot */}

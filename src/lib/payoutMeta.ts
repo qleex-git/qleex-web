@@ -2,11 +2,11 @@ export type PayoutStatus = 'PENDING' | 'PROCESSING' | 'SUCCEEDED' | 'FAILED' | '
 export type VerificationStatus = 'UNVERIFIED' | 'PENDING_REVIEW' | 'VERIFIED' | 'REJECTED'
 
 export const PAYOUT_STATUS_META: Record<PayoutStatus, { label: string; colorClass: string }> = {
-  PENDING: { label: 'Ожидает', colorClass: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-300' },
-  PROCESSING: { label: 'В обработке', colorClass: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' },
-  SUCCEEDED: { label: 'Выполнена', colorClass: 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300' },
-  FAILED: { label: 'Ошибка', colorClass: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' },
-  CANCELLED: { label: 'Отменена', colorClass: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300' },
+  PENDING: { label: 'Ожидает', colorClass: 'bg-state-warning/10 text-state-warning' },
+  PROCESSING: { label: 'В обработке', colorClass: 'bg-state-info/10 text-state-info' },
+  SUCCEEDED: { label: 'Выполнена', colorClass: 'bg-state-success/10 text-state-success' },
+  FAILED: { label: 'Ошибка', colorClass: 'bg-state-error/10 text-state-error' },
+  CANCELLED: { label: 'Отменена', colorClass: 'bg-muted text-foreground/60' },
 }
 
 export const PAYOUT_FLOW_LABELS: Record<string, string> = {
@@ -15,10 +15,10 @@ export const PAYOUT_FLOW_LABELS: Record<string, string> = {
 }
 
 export const VERIFICATION_STATUS_META: Record<VerificationStatus, { label: string; colorClass: string }> = {
-  UNVERIFIED:     { label: 'Не заполнены',    colorClass: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300' },
-  PENDING_REVIEW: { label: 'На проверке',     colorClass: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-300' },
-  VERIFIED:       { label: 'Верифицированы',  colorClass: 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300' },
-  REJECTED:       { label: 'Отклонены',       colorClass: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' },
+  UNVERIFIED:     { label: 'Не заполнены',    colorClass: 'bg-muted text-foreground/60' },
+  PENDING_REVIEW: { label: 'На проверке',     colorClass: 'bg-state-warning/10 text-state-warning' },
+  VERIFIED:       { label: 'Верифицированы',  colorClass: 'bg-state-success/10 text-state-success' },
+  REJECTED:       { label: 'Отклонены',       colorClass: 'bg-state-error/10 text-state-error' },
 }
 
 export const PAYOUT_METHOD_LABELS: Record<string, string> = {

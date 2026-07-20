@@ -96,8 +96,8 @@ export function VacationSection({
   return (
     <Section title="Отпуск" description="Клиенты не смогут записаться на период отпуска">
       {onVacation ? (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-50/50 p-4 space-y-3">
-          <p className="text-sm font-medium text-amber-700">
+        <div className="rounded-xl border border-state-warning/30 bg-state-warning/10 p-4 space-y-3">
+          <p className="text-sm font-medium text-state-warning">
             Вы в отпуске до {vacationEnd ? formatDate(vacationEnd) : ''}
           </p>
           <Button variant="outline" size="sm" className="rounded-xl" onClick={onClearVacation} disabled={isSaving}>

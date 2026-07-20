@@ -196,7 +196,7 @@ export default function PackagesPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Отмена</AlertDialogCancel>
-            <AlertDialogAction className="bg-state-error text-white hover:bg-state-error/90" onClick={() => { if (deleteId) del.mutate(deleteId); setDeleteId(null) }}>
+            <AlertDialogAction className="bg-state-error-solid text-white hover:bg-state-error-solid/90" onClick={() => { if (deleteId) del.mutate(deleteId); setDeleteId(null) }}>
               Удалить
             </AlertDialogAction>
           </AlertDialogFooter>

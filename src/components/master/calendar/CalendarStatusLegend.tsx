@@ -8,11 +8,11 @@ import type { BookingStatus } from './calendar-utils'
 // which is intentionally distinct from the booking-status pill palette. Labels come
 // from the shared status registry so they can never drift from the source of truth.
 const LEGEND_STATUSES: { status: BookingStatus; dot: string }[] = [
-  { status: 'PENDING', dot: 'bg-amber-500' },
-  { status: 'CONFIRMED', dot: 'bg-emerald-500' },
+  { status: 'PENDING', dot: 'bg-state-warning' },
+  { status: 'CONFIRMED', dot: 'bg-state-success' },
   { status: 'CLIENT_ARRIVED', dot: 'bg-primary' },
   { status: 'COMPLETED', dot: 'bg-text-muted' },
-  { status: 'CANCELLED', dot: 'bg-red-400' },
+  { status: 'CANCELLED', dot: 'bg-state-error' },
 ]
 
 export function CalendarStatusLegend() {

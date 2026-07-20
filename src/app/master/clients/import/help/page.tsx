@@ -151,7 +151,7 @@ export default function ImportHelpPage() {
               {source.steps.map(step => <li key={step}>{step}</li>)}
             </ol>
             {source.warning ? (
-              <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">{source.warning}</p>
+              <p className="mt-2 rounded-xl bg-state-warning/10 px-3 py-2 text-xs text-state-warning">{source.warning}</p>
             ) : null}
           </section>
         ))}

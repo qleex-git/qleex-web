@@ -156,7 +156,7 @@ export function MasterAddressPicker({
           type="button"
           onClick={handleGeolocate}
           aria-label="Моя геопозиция"
-          className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-700 shadow-md transition-colors hover:bg-neutral-100 active:scale-95"
+          className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-card text-foreground/70 shadow-md transition-colors hover:bg-muted active:scale-95"
         >
           {isRequesting ? <Loader2 size={18} className="animate-spin text-primary" /> : <Crosshair size={18} className="text-primary" />}
         </button>
@@ -167,7 +167,7 @@ export function MasterAddressPicker({
       </div>
 
       {ui.reverseFailed && (
-        <p className="text-xs text-amber-600">
+        <p className="text-xs text-state-warning">
           Не удалось определить адрес по точке — введите его вручную в поле выше.
         </p>
       )}
@@ -178,7 +178,7 @@ export function MasterAddressPicker({
         </p>
       )}
       {needsVerification && (
-        <p className="text-xs text-amber-600">Адрес на проверке — обычно до 1 дня.</p>
+        <p className="text-xs text-state-warning">Адрес на проверке — обычно до 1 дня.</p>
       )}
 
       {/* Arrival details — at-home masters specify apartment / entrance / floor /

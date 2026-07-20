@@ -158,8 +158,8 @@ function MasterSlotWaitlistSheet({
           <div className="space-y-3">
             <p className="text-sm font-medium text-primary">Вы в очереди</p>
             {existingEntry.status === 'OFFERED' && existingEntry.offerExpiresAt && (
-              <div className="space-y-2 rounded-lg bg-amber-50 p-3" data-testid="waitlist-offer">
-                <p className="text-sm font-medium text-amber-700">Освободился слот — успейте занять!</p>
+              <div className="space-y-2 rounded-lg bg-state-warning/10 p-3" data-testid="waitlist-offer">
+                <p className="text-sm font-medium text-state-warning">Освободился слот — успейте занять!</p>
                 <Button
                   className="w-full"
                   onClick={() => claimMutation.mutate(existingEntry.id, { onSuccess: () => onOpenChange(false) })}

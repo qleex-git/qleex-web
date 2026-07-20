@@ -143,7 +143,7 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
         )}
 
         {master.onVacation ? (
-          <div className="absolute left-3 top-3 z-10 rounded-full bg-state-error/90 px-2.5 py-1 text-2xs font-bold text-white">
+          <div className="absolute left-3 top-3 z-10 rounded-full bg-state-error-solid/90 px-2.5 py-1 text-2xs font-bold text-white">
             В отпуске
           </div>
         ) : isNewMaster(master.createdAt, today) && (

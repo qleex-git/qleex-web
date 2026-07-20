@@ -52,7 +52,7 @@ export function CtaBannerSection() {
                   по-прежнему ведёт прямо в кабинет (master /auth). */}
               <Link
                 href="/business"
-                className="rounded-full border border-[#D4D0E0] bg-card px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
+                className="rounded-full border border-border-rest bg-card px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
               >
                 Узнать больше
               </Link>

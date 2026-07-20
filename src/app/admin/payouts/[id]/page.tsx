@@ -87,7 +87,7 @@ export default function AdminPayoutDetailPage() {
         <Row label="ID"><CopyIdButton id={payout.id} /></Row>
         <Row label="Payment ID"><CopyIdButton id={payout.paymentId} /></Row>
         <Row label="Статус">
-          <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${meta?.colorClass ?? 'bg-gray-100 text-gray-700'}`}>
+          <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${meta?.colorClass ?? 'bg-muted text-foreground/60'}`}>
             {meta?.label ?? payout.status}
           </span>
         </Row>

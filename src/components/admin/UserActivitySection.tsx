@@ -75,7 +75,7 @@ export function UserActivitySection({ userId }: { userId: string }) {
       </div>
 
       {isLoading && <div className="h-24 rounded-xl motion-shimmer" />}
-      {isError && <p className="text-sm text-red-500">Не удалось загрузить журнал</p>}
+      {isError && <p className="text-sm text-state-error">Не удалось загрузить журнал</p>}
       {!isLoading && !isError && events.length === 0 && (
         <p className="text-sm text-text-muted">Событий нет</p>
       )}

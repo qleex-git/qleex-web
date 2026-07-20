@@ -19,14 +19,14 @@ describe('KPICard', () => {
     render(<KPICard title="Test" value={1} delta={12.3} />)
     const el = screen.getByText('+12.3%')
     expect(el).toBeInTheDocument()
-    expect(el.className).toContain('text-emerald-600')
+    expect(el.className).toContain('text-state-success')
   })
 
   it('renders negative delta in red', () => {
     render(<KPICard title="Test" value={1} delta={-5.7} />)
     const el = screen.getByText('-5.7%')
     expect(el).toBeInTheDocument()
-    expect(el.className).toContain('text-red-500')
+    expect(el.className).toContain('text-state-error')
   })
 
   it('does not render delta when null', () => {

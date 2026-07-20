@@ -224,7 +224,7 @@ function StatusCard({
 
   const toneClass = {
     idle: 'border-border-rest bg-card',
-    pending: 'border-amber-300/40 bg-amber-50/40',
+    pending: 'border-state-warning/30 bg-state-warning/5',
     success: 'border-state-success/30 bg-state-success/5',
     error: 'border-state-error/30 bg-state-error/5',
   }[meta.tone]
@@ -234,7 +234,7 @@ function StatusCard({
       <div className="flex items-start gap-3">
         {meta.tone === 'success' && <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-state-success" />}
         {meta.tone === 'error' && <AlertCircle size={20} className="mt-0.5 shrink-0 text-state-error" />}
-        {meta.tone === 'pending' && <Loader2 size={20} className="mt-0.5 shrink-0 animate-spin text-amber-600" />}
+        {meta.tone === 'pending' && <Loader2 size={20} className="mt-0.5 shrink-0 animate-spin text-state-warning" />}
         {meta.tone === 'idle' && <Smartphone size={20} className="mt-0.5 shrink-0 text-text-muted" />}
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-foreground">

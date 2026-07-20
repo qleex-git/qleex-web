@@ -57,7 +57,7 @@ export default function SupportAnalyticsPage() {
           <div><span className="text-text-muted">&lt; 24ч:</span> {data.backlog.under24h}</div>
           <div><span className="text-text-muted">&lt; 48ч:</span> {data.backlog.under48h}</div>
           <div><span className="text-text-muted">&lt; 7д:</span> {data.backlog.under7d}</div>
-          <div><span className="text-red-500">&gt; 7д:</span> {data.backlog.over7d}</div>
+          <div><span className="text-state-error">&gt; 7д:</span> {data.backlog.over7d}</div>
         </div>
       </AnalyticsCard>
 

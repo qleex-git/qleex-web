@@ -64,7 +64,7 @@ export function MasterModerationAlert() {
   // Severity gradient: REJECTED = fixable (amber warning), BLOCKED = business-stopping (red error).
   const tone = blocked
     ? { wrap: 'border-state-error/30 bg-state-error/[0.04]', chip: 'bg-state-error/10 text-state-error', title: 'text-state-error', Icon: Ban }
-    : { wrap: 'border-amber-300/70 bg-amber-50', chip: 'bg-amber-100 text-amber-700', title: 'text-amber-900', Icon: AlertTriangle }
+    : { wrap: 'border-state-warning/30 bg-state-warning/[0.06]', chip: 'bg-state-warning/10 text-state-warning', title: 'text-state-warning', Icon: AlertTriangle }
   const Icon = tone.Icon
 
   return (

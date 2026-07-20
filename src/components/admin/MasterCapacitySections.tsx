@@ -42,7 +42,7 @@ export function MasterCapacitySections({ masterId, from, to }: { masterId: strin
     <>
       <AnalyticsCard title="Качество работы">
         {ops.isLoading && shimmer}
-        {ops.isError && <p className="text-sm text-red-500">Не удалось загрузить</p>}
+        {ops.isError && <p className="text-sm text-state-error">Не удалось загрузить</p>}
         {ops.data && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <KPICard title="Completion" value={pct(ops.data.completionRate)} />
@@ -58,7 +58,7 @@ export function MasterCapacitySections({ masterId, from, to }: { masterId: strin
 
       <AnalyticsCard title="Услуги мастера">
         {services.isLoading && shimmer}
-        {services.isError && <p className="text-sm text-red-500">Не удалось загрузить услуги</p>}
+        {services.isError && <p className="text-sm text-state-error">Не удалось загрузить услуги</p>}
         {!services.isLoading && !services.isError && (services.data?.services.length ?? 0) === 0 && (
           <p className="text-sm text-text-muted">Нет данных</p>
         )}
@@ -90,7 +90,7 @@ export function MasterCapacitySections({ masterId, from, to }: { masterId: strin
 
       <AnalyticsCard title="Пиковые часы">
         {peak.isLoading && shimmer}
-        {peak.isError && <p className="text-sm text-red-500">Не удалось загрузить</p>}
+        {peak.isError && <p className="text-sm text-state-error">Не удалось загрузить</p>}
         {!peak.isLoading && !peak.isError && (peak.data?.peakHours.length ?? 0) === 0 && (
           <p className="text-sm text-text-muted">Нет данных</p>
         )}

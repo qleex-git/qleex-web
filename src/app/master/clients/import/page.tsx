@@ -33,12 +33,12 @@ const ACCEPT_RE = /\.(csv|xlsx|xls|vcf)$/i
 const NOT_IMPORTED = '' // the "Не импортировать" option value in the per-column select
 
 const ACTION_META: Record<ClientImportRowAction, { label: string; cls: string }> = {
-  CREATE: { label: 'Создать', cls: 'bg-emerald-50 text-emerald-700' },
-  LINK_EXISTING: { label: 'Привязать', cls: 'bg-blue-50 text-blue-700' },
-  DUPLICATE_IN_FILE: { label: 'Дубль в файле', cls: 'bg-amber-50 text-amber-700' },
-  SKIP: { label: 'Пропустить', cls: 'bg-gray-100 text-gray-500' },
-  VISIT_ADD: { label: 'Добавить визит', cls: 'bg-emerald-50 text-emerald-700' },
-  VISIT_DUPLICATE: { label: 'Визит уже есть', cls: 'bg-gray-100 text-gray-500' },
+  CREATE: { label: 'Создать', cls: 'bg-state-success/10 text-state-success' },
+  LINK_EXISTING: { label: 'Привязать', cls: 'bg-state-info/10 text-state-info' },
+  DUPLICATE_IN_FILE: { label: 'Дубль в файле', cls: 'bg-state-warning/10 text-state-warning' },
+  SKIP: { label: 'Пропустить', cls: 'bg-muted text-foreground/60' },
+  VISIT_ADD: { label: 'Добавить визит', cls: 'bg-state-success/10 text-state-success' },
+  VISIT_DUPLICATE: { label: 'Визит уже есть', cls: 'bg-muted text-foreground/60' },
 }
 
 /** The server's auto-guess as the initial per-column selection. */
@@ -427,7 +427,7 @@ function MappingStep({
   return (
     <div className="space-y-4">
       {!inspect.mappable ? (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800" data-testid="import-mapping-required">
+        <p className="rounded-xl bg-state-warning/10 px-3 py-2 text-xs text-state-warning" data-testid="import-mapping-required">
           Не удалось определить колонки автоматически. Укажите вручную, где имя и телефон клиента.
         </p>
       ) : (
@@ -512,7 +512,7 @@ function MappingStep({
       </div>
 
       {duplicated.length > 0 ? (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="rounded-xl bg-state-warning/10 px-3 py-2 text-xs text-state-warning">
           Одно поле выбрано у нескольких колонок — будет использована первая слева.
         </p>
       ) : null}
@@ -597,29 +597,29 @@ function PreviewStep({
         <Stat
           label={preview.mode === 'VISITS' ? 'Добавить визитов' : 'Создать'}
           value={actionable.filter(r => !excluded.has(r.rowNumber) && r.action !== 'LINK_EXISTING').length}
-          cls="text-emerald-700"
+          cls="text-state-success"
         />
         {preview.mode === 'VISITS'
-          ? <Stat label="С замечаниями" value={preview.degraded} cls="text-amber-700" />
+          ? <Stat label="С замечаниями" value={preview.degraded} cls="text-state-warning" />
           : <Stat
               label="Привязать"
               value={actionable.filter(r => !excluded.has(r.rowNumber) && r.action === 'LINK_EXISTING').length}
-              cls="text-blue-700"
+              cls="text-state-info"
             />}
-        <Stat label="Пропустить" value={preview.toSkip + excluded.size} cls="text-gray-500" />
+        <Stat label="Пропустить" value={preview.toSkip + excluded.size} cls="text-foreground/60" />
         {preview.mode === 'VISITS'
           ? <Stat label="Всего строк" value={preview.totalRows} cls="text-text-secondary" />
-          : <Stat label="С замечаниями" value={preview.degraded} cls="text-amber-700" />}
+          : <Stat label="С замечаниями" value={preview.degraded} cls="text-state-warning" />}
       </div>
 
       {preview.warnings.map(w => (
-        <p key={w} className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800" data-testid="import-warning">
+        <p key={w} className="rounded-xl bg-state-warning/10 px-3 py-2 text-xs text-state-warning" data-testid="import-warning">
           {w}
         </p>
       ))}
 
       {preview.truncated ? (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
+        <p className="rounded-xl bg-state-warning/10 px-3 py-2 text-xs text-state-warning">
           Файл большой — обработаны первые {preview.rows.length} из {preview.totalRows} строк.
         </p>
       ) : null}
@@ -661,7 +661,7 @@ function PreviewStep({
           </tbody>
         </table>
         {preview.rows.length > PREVIEW_ROW_LIMIT ? (
-          <p className="px-3 py-2 text-xs text-amber-800">
+          <p className="px-3 py-2 text-xs text-state-warning">
             Показаны первые {PREVIEW_ROW_LIMIT} строк из {preview.rows.length}. Остальные
             {' '}будут импортированы — по одной их здесь не отметить.
           </p>
@@ -786,7 +786,7 @@ function PreviewRow({
       <td className="px-3 py-2">
         <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${meta.cls}`}>{meta.label}</span>
         {row.issues.length > 0 ? (
-          <span className="ml-2 text-xs text-amber-700" title={row.issues.join('; ')}>⚠ {row.issues[0]}</span>
+          <span className="ml-2 text-xs text-state-warning" title={row.issues.join('; ')}>⚠ {row.issues[0]}</span>
         ) : null}
         {row.similarClientName ? (
           <span className="ml-2 text-xs text-text-secondary" data-testid="import-similar">
@@ -806,7 +806,7 @@ function ResultStep({
   const skipped = result.skippedExistingAccount + result.skippedDuplicateInFile + result.skippedEmpty
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">
+      <div className="flex items-center gap-2 rounded-2xl border border-state-success/30 bg-state-success/10 px-4 py-3 text-state-success">
         <CheckCircle2 size={18} />
         <span className="text-sm font-medium">
           {reverted
@@ -822,16 +822,16 @@ function ResultStep({
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {result.mode === 'VISITS' ? (
               <>
-                <Stat label="Добавлено визитов" value={result.visitsCreated} cls="text-emerald-700" />
-                <Stat label="Уже были" value={result.skippedDuplicateInFile} cls="text-gray-500" />
-                <Stat label="Без клиента" value={result.skippedEmpty} cls="text-gray-500" />
+                <Stat label="Добавлено визитов" value={result.visitsCreated} cls="text-state-success" />
+                <Stat label="Уже были" value={result.skippedDuplicateInFile} cls="text-foreground/60" />
+                <Stat label="Без клиента" value={result.skippedEmpty} cls="text-foreground/60" />
               </>
             ) : (
               <>
-                <Stat label="Создано" value={result.created} cls="text-emerald-700" />
-                <Stat label="Дополнено" value={result.updated} cls="text-blue-700" />
-                <Stat label="Пропущено" value={skipped} cls="text-gray-500" />
-                <Stat label="Уже на Qleex" value={result.skippedExistingAccount} cls="text-gray-500" />
+                <Stat label="Создано" value={result.created} cls="text-state-success" />
+                <Stat label="Дополнено" value={result.updated} cls="text-state-info" />
+                <Stat label="Пропущено" value={skipped} cls="text-foreground/60" />
+                <Stat label="Уже на Qleex" value={result.skippedExistingAccount} cls="text-foreground/60" />
               </>
             )}
           </div>
@@ -846,7 +846,7 @@ function ResultStep({
             </p>
           ) : null}
           {result.tagsSkippedByCap.length > 0 ? (
-            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <p className="rounded-xl bg-state-warning/10 px-3 py-2 text-xs text-state-warning">
               Не создано из-за лимита категорий: {result.tagsSkippedByCap.join(', ')}
             </p>
           ) : null}

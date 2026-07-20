@@ -57,30 +57,39 @@ export const SEVERITY_LABEL: Record<AuditSeverity, string> = {
   low: 'Просмотр',
 }
 
-/** Tailwind classes for the category badge (bg + text). */
+/**
+ * Tailwind classes for the category badge (bg + text).
+ *
+ * Deliberately NOT collapsed onto the four `state-*` tokens: here hue is the
+ * information — it is what lets an operator scan a 200-row audit table and
+ * separate `payments` from `moderation` at a glance. Semantic status maps
+ * (payout / user-status / moderation) DO use the tokens; this one stays
+ * categorical. Each entry carries an explicit dark-mode pair — the light-only
+ * `bg-*-100` shades rendered as glaring white chips on the dark admin surface.
+ */
 export const CATEGORY_BADGE: Record<AuditCategory, string> = {
-  security: 'bg-red-100 text-red-700',
-  auth: 'bg-blue-100 text-blue-700',
-  staff: 'bg-violet-100 text-violet-700',
-  account: 'bg-amber-100 text-amber-700',
-  payments: 'bg-emerald-100 text-emerald-700',
-  moderation: 'bg-orange-100 text-orange-700',
-  email: 'bg-sky-100 text-sky-700',
-  identity: 'bg-indigo-100 text-indigo-700',
-  booking: 'bg-teal-100 text-teal-700',
-  clients: 'bg-cyan-100 text-cyan-700',
-  support: 'bg-rose-100 text-rose-700',
-  address: 'bg-lime-100 text-lime-700',
-  read: 'bg-gray-100 text-gray-600',
-  other: 'bg-gray-100 text-gray-600',
+  security: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300',
+  auth: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+  staff: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+  account: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+  payments: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  moderation: 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300',
+  email: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
+  identity: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300',
+  booking: 'bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300',
+  clients: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300',
+  support: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
+  address: 'bg-lime-100 text-lime-700 dark:bg-lime-500/15 dark:text-lime-300',
+  read: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',
+  other: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',
 }
 
 /** Dot colour expressing severity, shown next to each row. */
 export const SEVERITY_DOT: Record<AuditSeverity, string> = {
-  critical: 'bg-red-500',
-  high: 'bg-amber-500',
-  medium: 'bg-sky-400',
-  low: 'bg-gray-300',
+  critical: 'bg-state-error',
+  high: 'bg-state-warning',
+  medium: 'bg-state-info',
+  low: 'bg-foreground/25',
 }
 
 type Rule = { test: (a: string) => boolean; category: AuditCategory; severity: AuditSeverity }

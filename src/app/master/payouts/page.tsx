@@ -14,8 +14,8 @@ import type { UpdatePayoutSettings, PayoutSettingsDto } from '@/types/api'
 
 const STATUS_META: Record<string, { label: string; color: string }> = {
   SUCCEEDED: { label: 'Выплачено', color: 'bg-state-success/10 text-state-success' },
-  PENDING: { label: 'Ожидает', color: 'bg-amber-100 text-amber-700' },
-  PROCESSING: { label: 'Обработка', color: 'bg-blue-100 text-blue-700' },
+  PENDING: { label: 'Ожидает', color: 'bg-state-warning/10 text-state-warning' },
+  PROCESSING: { label: 'Обработка', color: 'bg-state-info/10 text-state-info' },
   FAILED: { label: 'Ошибка', color: 'bg-state-error/10 text-state-error' },
 }
 
@@ -54,7 +54,7 @@ function PayoutsContent() {
           label="Ожидает"
           value={summary ? formatKopecks(summary.pendingAmountKopecks ?? 0) : '—'}
           icon={<Clock size={16} />}
-          color="text-amber-600"
+          color="text-state-warning"
         />
         <SummaryCard
           label="Следующая выплата"
@@ -222,7 +222,7 @@ function PayoutSettingsForm({ settings }: { settings: PayoutSettingsDto | null }
               <span className="ml-2 text-state-success">✓ Подтверждено</span>
             )}
             {settings.verificationStatus === 'PENDING_REVIEW' && (
-              <span className="ml-2 text-amber-600">⏳ На проверке</span>
+              <span className="ml-2 text-state-warning">⏳ На проверке</span>
             )}
           </div>
         </div>

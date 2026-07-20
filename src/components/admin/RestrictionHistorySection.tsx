@@ -28,9 +28,9 @@ export function RestrictionHistorySection({ userId }: { userId: string }) {
         {data.map((r) => (
           <li key={r.id} className="border-b last:border-0 pb-2 last:pb-0">
             <div className="flex items-center gap-2">
-              <span className="rounded-md bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-700">{TYPE_LABEL[r.type] ?? r.type}</span>
+              <span className="rounded-md bg-state-error/10 px-1.5 py-0.5 text-xs font-medium text-state-error">{TYPE_LABEL[r.type] ?? r.type}</span>
               <span className="text-text-muted text-xs">{formatDate(r.createdAt)}</span>
-              {r.liftedAt && <span className="text-emerald-600 text-xs">снято {formatDate(r.liftedAt)}</span>}
+              {r.liftedAt && <span className="text-state-success text-xs">снято {formatDate(r.liftedAt)}</span>}
             </div>
             <p className="mt-1 whitespace-pre-wrap text-text-muted">{r.reason}</p>
           </li>

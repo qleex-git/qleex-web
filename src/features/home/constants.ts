@@ -7,7 +7,7 @@ export const SALONS: readonly SalonData[] = [
     reviews: 2149,
     category: 'Салон красоты',
     city: 'Москва, Патриаршие',
-    gradient: 'linear-gradient(135deg, var(--raw-violet) 0%, #A78BFA 50%, var(--raw-violet-border) 100%)',
+    gradient: 'var(--gradient-showcase-1)',
   },
   {
     name: 'Golden Touch Studio',
@@ -15,7 +15,7 @@ export const SALONS: readonly SalonData[] = [
     reviews: 1809,
     category: 'Парикмахерская',
     city: 'Санкт-Петербург, Невский',
-    gradient: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 50%, #FFF8E7 100%)',
+    gradient: 'var(--gradient-showcase-2)',
   },
   {
     name: 'Serenity Wellness',
@@ -23,7 +23,7 @@ export const SALONS: readonly SalonData[] = [
     reviews: 1689,
     category: 'SPA и массаж',
     city: 'Москва, Остоженка',
-    gradient: 'linear-gradient(135deg, #9333EA 0%, #C084FC 50%, #F5D0FE 100%)',
+    gradient: 'var(--gradient-showcase-3)',
   },
   {
     name: 'La Maison du Soin',
@@ -31,7 +31,7 @@ export const SALONS: readonly SalonData[] = [
     reviews: 1089,
     category: 'Косметология',
     city: 'Казань, Центр',
-    gradient: 'linear-gradient(135deg, #6D28D9 0%, #8B5CF6 50%, #DDD6FE 100%)',
+    gradient: 'var(--gradient-showcase-4)',
   },
 ] as const
 
@@ -67,19 +67,19 @@ export const COLLECTIONS: readonly CollectionData[] = [
     title: 'Лучшие барберы',
     desc: 'Топ мужских мастеров по рейтингу',
     filter: { category: 'HAIRCUTS', q: 'барбер', sort: 'RATING' },
-    gradient: 'linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 60%, var(--raw-violet) 100%)',
+    gradient: 'var(--gradient-showcase-5)',
   },
   {
     title: 'Премиум-маникюр',
     desc: 'Nail-арт, японский маникюр, покрытие',
     filter: { category: 'MANICURE', sort: 'RATING' },
-    gradient: 'linear-gradient(135deg, #9333EA 0%, #C084FC 50%, #F5D0FE 100%)',
+    gradient: 'var(--gradient-showcase-3)',
   },
   {
     title: 'SPA выходного дня',
     desc: 'Массаж, обёртывания, уход за кожей',
     filter: { category: 'MASSAGE', sort: 'RATING' },
-    gradient: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 50%, #FFF8E7 100%)',
+    gradient: 'var(--gradient-showcase-2)',
   },
 ] as const
 
@@ -87,7 +87,7 @@ export const COLLECTIONS: readonly CollectionData[] = [
    (каждая услуга прибита к категории; ссылки строит categoryHref). */
 
 export const MASTER_GRADIENTS: readonly string[] = [
-  'linear-gradient(135deg, var(--raw-violet) 0%, #C084FC 100%)',
-  'linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 100%)',
-  'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)',
+  'var(--gradient-avatar-1)',
+  'var(--gradient-avatar-2)',
+  'var(--gradient-avatar-3)',
 ] as const

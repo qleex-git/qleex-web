@@ -108,12 +108,12 @@ export function CalendarDayInsights({ date, bookings, schedule, minGapMinutes = 
           {freeWindows.map((w) => {
             const label = (
               <>
-                <Clock size={12} className="shrink-0 text-emerald-600" />
+                <Clock size={12} className="shrink-0 text-state-success" />
                 <span className="font-semibold">свободно {fmtDuration(w.durationMinutes)}</span>
                 <span className="text-text-muted">· {fmtMinute(w.startMinute)}–{fmtMinute(w.endMinute)}</span>
               </>
             )
-            const cls = 'inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-1 text-xs text-foreground'
+            const cls = 'inline-flex items-center gap-1 rounded-full border border-state-success/30 bg-state-success/10 px-2.5 py-1 text-xs text-foreground'
             if (!onFillGap) {
               return <span key={w.startMinute} className={cls}>{label}</span>
             }
@@ -124,10 +124,10 @@ export function CalendarDayInsights({ date, bookings, schedule, minGapMinutes = 
                 key={w.startMinute}
                 type="button"
                 onClick={() => onFillGap(startsAt)}
-                className={cn(cls, 'transition-colors hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40')}
+                className={cn(cls, 'transition-colors hover:bg-state-success/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-state-success/40')}
               >
                 {label}
-                <Plus size={12} className="shrink-0 text-emerald-600" />
+                <Plus size={12} className="shrink-0 text-state-success" />
               </button>
             )
           })}

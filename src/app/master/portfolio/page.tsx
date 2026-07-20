@@ -258,7 +258,7 @@ function SortablePhoto({ photo, priority, showHandle, services, onLinkService, o
       />
       {photo.moderationStatus === 'REJECTED' && (
         <div className="absolute inset-0 bg-state-error/20 flex items-end p-1.5 pointer-events-none">
-          <span className="flex items-center gap-1 rounded-lg bg-state-error/90 px-2 py-0.5 text-2xs font-medium text-white">
+          <span className="flex items-center gap-1 rounded-lg bg-state-error-solid/90 px-2 py-0.5 text-2xs font-medium text-white">
             <ShieldX size={10} /> Отклонено
           </span>
         </div>
@@ -282,7 +282,7 @@ function SortablePhoto({ photo, priority, showHandle, services, onLinkService, o
         aria-label="Удалить фото"
         onClick={onDelete}
         disabled={deleting}
-        className="absolute right-1.5 top-1.5 flex size-9 items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-state-error md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 disabled:opacity-50"
+        className="absolute right-1.5 top-1.5 flex size-9 items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-state-error-solid md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 disabled:opacity-50"
       >
         <Trash2 size={14} />
       </button>

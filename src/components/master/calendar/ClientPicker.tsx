@@ -110,9 +110,9 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor, offline 
       <button
         type="button"
         onClick={() => onSelect({ kind: 'existing', clientId: dup.clientId, name: dup.name ?? 'Клиент', lastServiceId: dup.lastServiceId ?? undefined })}
-        className="flex w-full items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3 py-2 text-left text-sm"
+        className="flex w-full items-center gap-2 rounded-lg border border-state-success/30 bg-state-success/10 px-3 py-2 text-left text-sm"
       >
-        <Sparkles size={14} className="shrink-0 text-emerald-600" />
+        <Sparkles size={14} className="shrink-0 text-state-success" />
         <span>
           Это <b>{dup.name ?? 'клиент'}</b>?
           {dup.lastVisitAt && <span className="text-text-muted"> · был {format(new Date(dup.lastVisitAt), 'd MMM', { locale: ru })}</span>}
@@ -123,7 +123,7 @@ export function ClientPicker({ selected, onSelect, lastServiceTitleFor, offline 
       {dup.reliabilityRisk && dup.reliabilityRisk !== 'LOW' && (
         <div className={cn(
           'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs',
-          dup.reliabilityRisk === 'HIGH' ? 'bg-state-error/5 text-state-error' : 'bg-amber-50 text-amber-700',
+          dup.reliabilityRisk === 'HIGH' ? 'bg-state-error/5 text-state-error' : 'bg-state-warning/10 text-state-warning',
         )}>
           <AlertTriangle size={13} className="shrink-0" />
           <span>

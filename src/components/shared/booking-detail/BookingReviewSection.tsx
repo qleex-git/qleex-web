@@ -26,7 +26,7 @@ export function BookingReviewSection({ booking }: BookingReviewSectionProps) {
             key={s}
             size={14}
             className={cn(
-              s <= review.rating ? 'text-amber-400 fill-amber-400' : 'text-text-muted/30',
+              s <= review.rating ? 'text-accent fill-accent' : 'text-text-muted/30',
             )}
           />
         ))}

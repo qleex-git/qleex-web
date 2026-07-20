@@ -80,7 +80,7 @@ const FALLBACK_STATUS_META: BookingStatusMeta = {
   label: 'Неизвестный статус',
   shortLabel: 'Неизвестно',
   variant: 'outline',
-  colorClass: 'bg-gray-100 text-gray-700',
+  colorClass: 'bg-surface-tinted text-text-muted',
   explain: '',
 }
 

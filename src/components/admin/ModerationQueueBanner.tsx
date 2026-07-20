@@ -36,11 +36,11 @@ export function ModerationQueueBanner() {
       <span className="font-medium text-amber-800 dark:text-amber-200">Очередь модерации</span>
       <span className="text-amber-700 dark:text-amber-300">
         Фото на проверке: <b>{data.portfolioPending}</b>
-        {portfolioAge != null && portfolioAge > 0 && <span className="text-amber-600"> · старейшее {portfolioAge} дн.</span>}
+        {portfolioAge != null && portfolioAge > 0 && <span className="text-amber-700 dark:text-amber-400"> · старейшее {portfolioAge} дн.</span>}
       </span>
       <span className="text-amber-700 dark:text-amber-300">
         Отзывы на проверке: <b>{data.reviewsPending}</b>
-        {reviewsAge != null && reviewsAge > 0 && <span className="text-amber-600"> · старейшее {reviewsAge} дн.</span>}
+        {reviewsAge != null && reviewsAge > 0 && <span className="text-amber-700 dark:text-amber-400"> · старейшее {reviewsAge} дн.</span>}
       </span>
       {data.abuseReportsOpen > 0 && (
         <Link href="/admin/abuse-reports" className="font-medium text-red-600 hover:underline dark:text-red-400">
@@ -48,7 +48,7 @@ export function ModerationQueueBanner() {
         </Link>
       )}
       {data.portfolioRejected > 0 && (
-        <span className="text-amber-600 dark:text-amber-400">Отклонено фото: {data.portfolioRejected}</span>
+        <span className="text-amber-700 dark:text-amber-400">Отклонено фото: {data.portfolioRejected}</span>
       )}
     </div>
   )

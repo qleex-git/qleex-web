@@ -246,7 +246,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
             type="button"
             onClick={handleGeolocate}
             aria-label="Моя геопозиция"
-            className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-700 shadow-md transition-colors hover:bg-neutral-100 active:scale-95"
+            className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-card text-foreground shadow-md transition-colors hover:bg-muted active:scale-95"
           >
             {isRequesting ? <Loader2 size={18} className="animate-spin text-primary" /> : <Crosshair size={18} className="text-primary" />}
           </button>
@@ -260,7 +260,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
         // A4 — новостройки: the pin is valid but the geocoder has no address.
         // Let the user name the place; the dropped coords stay routable.
         <div className="space-y-1">
-          <p className="text-xs text-amber-600">Адрес не найден в справочнике — назовите это место, точку на карте мы сохраним.</p>
+          <p className="text-xs text-state-warning">Адрес не найден в справочнике — назовите это место, точку на карте мы сохраним.</p>
           <input
             type="text"
             // Remount on a new no-address point so the uncontrolled value doesn't
@@ -276,7 +276,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
         </div>
       )}
       {ui.reverseFailed && !hasPoint && (
-        <p className="text-xs text-amber-600">Не удалось определить адрес по точке — поставьте точку на карте.</p>
+        <p className="text-xs text-state-warning">Не удалось определить адрес по точке — поставьте точку на карте.</p>
       )}
       {!hasPoint && (preview.address?.length ?? 0) > 0 && (
         <p className="text-xs text-muted-foreground">
@@ -284,7 +284,7 @@ export function AddressPicker({ mode, initial, cityHint, context, onConfirm, onC
         </p>
       )}
       {hasPoint && preview.precision === 'AREA' && (
-        <p className="text-xs text-amber-600">
+        <p className="text-xs text-state-warning">
           Это примерная точка (улица без дома). Перетащите точку на нужный дом, чтобы мастер не искал вас.
         </p>
       )}

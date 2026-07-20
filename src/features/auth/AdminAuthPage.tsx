@@ -208,7 +208,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
   const submitDisabled = loading || !isValidEmail(email) || password.length === 0 || !captcha.canSubmit
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-[#fafafa]">
+    <div className="fixed inset-0 overflow-y-auto bg-surface-base">
       <div className="fixed inset-x-0 top-0 h-[3px] bg-foreground" />
       <div className="flex min-h-full items-center justify-center px-5 py-12">
         <div className="w-full max-w-sm">

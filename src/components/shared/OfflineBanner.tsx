@@ -53,8 +53,8 @@ export function OfflineBanner() {
       className={cn(
         'flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium transition-colors',
         online
-          ? 'bg-green-500/10 text-green-700 dark:text-green-400'
-          : 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+          ? 'bg-state-success/10 text-state-success'
+          : 'bg-state-warning/10 text-state-warning',
       )}
     >
       {online ? <Wifi size={14} /> : <WifiOff size={14} />}

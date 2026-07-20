@@ -29,7 +29,7 @@ export function KPICard({ title, value, delta, icon, className, deltaUnit = '%',
         <p
           className={cn(
             'mt-0.5 text-xs font-medium',
-            good ? 'text-emerald-600' : bad ? 'text-red-500' : 'text-text-muted'
+            good ? 'text-state-success' : bad ? 'text-state-error' : 'text-text-muted'
           )}
         >
           {delta > 0 ? '+' : ''}

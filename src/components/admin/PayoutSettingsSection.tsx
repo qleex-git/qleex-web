@@ -103,7 +103,7 @@ export function PayoutSettingsSection({ masterId, actorRole }: PayoutSettingsSec
         <Row
           label="Статус"
           value={
-            <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${statusMeta?.colorClass ?? 'bg-gray-100 text-gray-700'}`}>
+            <span className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium ${statusMeta?.colorClass ?? 'bg-muted text-foreground/60'}`}>
               {statusMeta?.label ?? status}
             </span>
           }

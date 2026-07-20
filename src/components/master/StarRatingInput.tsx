@@ -29,7 +29,7 @@ export function StarRatingInput({ value, onChange, readOnly = false }: StarRatin
             size={20}
             className={cn(
               value != null && star <= value
-                ? 'text-amber-400 fill-amber-400'
+                ? 'text-accent fill-accent'
                 : 'text-text-muted/30',
             )}
           />

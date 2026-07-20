@@ -95,8 +95,8 @@ export function SalonMasterFilterBar({
           className={cn(
             'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
             isActive(UNASSIGNED_KEY)
-              ? 'bg-amber-500 text-white'
-              : 'bg-amber-50 text-amber-700 hover:bg-amber-100',
+              ? 'bg-amber-700 text-white dark:bg-amber-600'
+              : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25',
           )}
         >
           <Inbox size={14} />

@@ -38,7 +38,7 @@ export function MasterSummaryHeader({ profile, masterId }: { profile: AdminMaste
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <p className="truncate text-lg font-semibold">{profile.displayName}</p>
-            <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${MOD_STATUS_COLORS[profile.moderationStatus] ?? 'bg-gray-100 text-gray-700'}`}>
+            <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${MOD_STATUS_COLORS[profile.moderationStatus] ?? 'bg-muted text-foreground/60'}`}>
               {pending ? 'Нужно подтвердить' : getMasterModerationMeta(profile.moderationStatus).label}
             </span>
           </div>

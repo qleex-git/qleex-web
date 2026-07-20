@@ -175,7 +175,7 @@ export function SalonClientsPage() {
       {birthdays && birthdays.length > 0 && (
         <div data-testid="birthday-widget" className="rounded-2xl border border-border-rest bg-card px-4 py-3 space-y-1.5">
           <button className="flex items-center gap-1.5 w-full text-sm font-medium text-foreground" onClick={() => setBdayOpen(!bdayOpen)}>
-            <Cake size={14} className="text-pink-500" />
+            <Cake size={14} className="text-pink-500 dark:text-pink-400" />
             Дни рождения ({birthdays.length})
             {bdayOpen ? <ChevronUp size={14} className="ml-auto text-muted-foreground" /> : <ChevronDown size={14} className="ml-auto text-muted-foreground" />}
           </button>

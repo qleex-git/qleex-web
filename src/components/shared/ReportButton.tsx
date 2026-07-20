@@ -93,7 +93,7 @@ export function ReportButton({ targetType, contextId, className }: ReportButtonP
               className="w-full resize-none rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             />
             {mutation.isError && (
-              <p className="text-sm text-red-600">Не удалось отправить. Попробуйте позже.</p>
+              <p className="text-sm text-state-error">Не удалось отправить. Попробуйте позже.</p>
             )}
             <DialogFooter>
               <Button variant="ghost" onClick={() => setOpen(false)}>

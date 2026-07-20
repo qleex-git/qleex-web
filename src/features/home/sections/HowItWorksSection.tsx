@@ -78,7 +78,7 @@ export function HowItWorksSection() {
                 title: 'Готово!',
                 desc: 'Запись подтверждена. Напоминание придёт автоматически.',
                 active: true,
-                bg: 'linear-gradient(145deg, var(--raw-gold) 0%, #F0D78C 40%, var(--raw-gold) 70%, var(--raw-gold-text) 100%)',
+                bg: 'var(--gradient-gold-step)',
                 shadow: '0 8px 32px rgba(var(--raw-gold-rgb), 0.4), 0 2px 8px rgba(184, 150, 12, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
                 icon: (
                   <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
@@ -114,7 +114,10 @@ export function HowItWorksSection() {
                   className="flex h-full w-full items-center justify-center rounded-full text-xl font-bold"
                   style={{
                     background: step.bg,
-                    color: '#fff',
+                    // The final "Готово!" badge (i===2) sits on a GOLD gradient —
+                    // a white check there was ~1.9:1 (washed out). Dark ink on gold
+                    // reads ~8:1. Steps 1–2 are violet → keep white.
+                    color: i === 2 ? 'var(--raw-dark)' : '#fff',
                     boxShadow: step.shadow,
                     transition: 'all 0.3s ease',
                   }}

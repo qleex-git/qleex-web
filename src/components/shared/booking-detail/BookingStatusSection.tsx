@@ -186,18 +186,18 @@ function LiveFlowBanner({ arrivedAt, plannedDurationMinutes }: { arrivedAt: stri
       data-testid="live-flow-banner"
       className={cn(
         'rounded-xl border p-3 flex items-center gap-2.5',
-        isOverdue ? 'border-amber-300/50 bg-amber-50' : 'border-state-success/20 bg-state-success/5',
+        isOverdue ? 'border-state-warning/30 bg-state-warning/10' : 'border-state-success/20 bg-state-success/5',
       )}
     >
       <div className={cn('relative flex h-3 w-3 shrink-0', !isOverdue && 'animate-pulse')}>
         <span className={cn(
           'absolute inline-flex h-full w-full rounded-full opacity-75',
-          isOverdue ? 'bg-amber-400 animate-ping' : 'bg-state-success animate-ping',
+          isOverdue ? 'bg-state-warning animate-ping' : 'bg-state-success animate-ping',
         )} />
-        <span className={cn('relative inline-flex h-3 w-3 rounded-full', isOverdue ? 'bg-amber-500' : 'bg-state-success')} />
+        <span className={cn('relative inline-flex h-3 w-3 rounded-full', isOverdue ? 'bg-state-warning' : 'bg-state-success')} />
       </div>
       <div>
-        <p className={cn('text-sm font-medium', isOverdue ? 'text-amber-700' : 'text-state-success')}>
+        <p className={cn('text-sm font-medium', isOverdue ? 'text-state-warning' : 'text-state-success')}>
           {isOverdue ? `Превышение • +${overrunMinutes} мин` : `Услуга в процессе • ${elapsed} мин`}
         </p>
         {!isOverdue && (

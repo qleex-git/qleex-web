@@ -48,7 +48,7 @@ export default function FunnelAnalyticsPage() {
                   <span className="text-text-muted">
                     {prev.name} → {step.name}
                   </span>
-                  <span className="font-medium text-red-500">
+                  <span className="font-medium text-state-error">
                     -{dropOff} ({dropOffPct.toFixed(1)}% потеря)
                   </span>
                 </div>

@@ -73,7 +73,7 @@ export function DesktopFilterDrawer({
         </div>
 
         <div
-          className="overflow-hidden rounded-t-[28px] border-x border-t border-white/40"
+          className="overflow-hidden rounded-t-[28px] border-x border-t border-white/40 dark:border-white/10"
           style={{
             background: 'linear-gradient(180deg, var(--glass-strong) 0%, var(--glass) 100%)',
             backdropFilter: 'blur(40px) saturate(1.4)',
@@ -92,7 +92,7 @@ export function DesktopFilterDrawer({
             </div>
             <button
               onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-interactive bg-white/80 text-text-muted transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted hover:text-text-deep"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-interactive bg-card text-text-muted transition-all duration-200 hover:border-border-focus hover:bg-surface-tinted hover:text-text-deep"
               aria-label="Закрыть"
             >
               <X size={16} />

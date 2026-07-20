@@ -7,11 +7,11 @@ import { isToday, parseISO } from 'date-fns'
 
 /* ── Gradient fallbacks (matching MasterCard) ── */
 const GRADIENTS = [
-  'linear-gradient(135deg, var(--raw-violet) 0%, #A78BFA 100%)',
-  'linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 100%)',
-  'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)',
-  'linear-gradient(135deg, #9333EA 0%, #C084FC 100%)',
-  'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)',
+  'var(--gradient-avatar-1)',
+  'var(--gradient-avatar-2)',
+  'var(--gradient-avatar-3)',
+  'var(--gradient-avatar-4)',
+  'var(--gradient-avatar-5)',
 ]
 
 function initials(name: string) {
@@ -72,7 +72,7 @@ export function MapPopupCard({ master, onBook, onNavigate }: MapPopupCardProps) 
         {/* Rating */}
         {master.averageRating != null && master.reviewCount > 0 && (
           <div className="flex items-center gap-1 text-xs">
-            <Star size={12} className="fill-amber-400 text-amber-400" />
+            <Star size={12} className="fill-accent text-accent" />
             <span className="font-semibold text-foreground">{master.averageRating.toFixed(1)}</span>
             <span className="text-muted-foreground">({master.reviewCount})</span>
           </div>

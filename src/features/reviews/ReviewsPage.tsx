@@ -23,7 +23,7 @@ function Stars({ count }: { count: number }) {
           fill={i < count ? 'currentColor' : 'none'}
           stroke="currentColor"
           strokeWidth="1.5"
-          className={i < count ? 'text-amber-400' : 'text-border-rest'}
+          className={i < count ? 'text-accent' : 'text-border-rest'}
         >
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
         </svg>
@@ -88,7 +88,7 @@ export function ReviewsPage() {
       <div className="pointer-events-none fixed inset-0 -z-20" style={{ background: [
         'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
         'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
-        'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.10) 0%, transparent 50%)',
+        'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.10) 0%, transparent 50%)',
         'radial-gradient(ellipse 80% 50% at 70% 100%, rgba(var(--raw-violet-rgb), 0.04) 0%, transparent 50%)',
         'linear-gradient(180deg, var(--wash-1) 0%, var(--wash-2) 15%, var(--wash-3) 30%, var(--q-surface-base) 55%, var(--q-surface-base) 100%)',
       ].join(', ') }} />

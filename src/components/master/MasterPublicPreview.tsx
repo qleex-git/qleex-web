@@ -30,7 +30,7 @@ export function MasterPublicPreview({ profile }: { profile: MasterProfile }) {
               <p className="truncate text-base font-semibold text-foreground">{profile.displayName}</p>
               {profile.averageRating != null && profile.reviewCount > 0 && (
                 <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-foreground">
-                  <Star size={13} className="fill-amber-400 text-amber-400" />
+                  <Star size={13} className="fill-accent text-accent" />
                   {profile.averageRating.toFixed(1)}
                   <span className="text-muted-foreground">({profile.reviewCount})</span>
                 </span>

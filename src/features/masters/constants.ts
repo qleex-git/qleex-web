@@ -16,11 +16,11 @@ export const GEO_SORT: { value: MasterSort; label: string } = { value: 'DISTANCE
 /* ── Card gradient fallbacks ─────────────────────────────────────── */
 
 export const CARD_GRADIENTS = [
-  'linear-gradient(145deg, var(--raw-violet) 0%, #A78BFA 60%, var(--raw-violet-light) 100%)',
-  'linear-gradient(145deg, var(--raw-dark) 0%, var(--raw-text-deep) 50%, var(--raw-violet) 100%)',
-  'linear-gradient(145deg, var(--raw-gold) 0%, #F0D78C 60%, var(--raw-gold-light) 100%)',
-  'linear-gradient(145deg, #6D28D9 0%, var(--raw-violet) 50%, #C084FC 100%)',
-  'linear-gradient(145deg, var(--raw-dark) 0%, var(--raw-text-deep) 40%, var(--raw-gold) 100%)',
+  'var(--gradient-card-1)',
+  'var(--gradient-card-2)',
+  'var(--gradient-card-3)',
+  'var(--gradient-card-4)',
+  'var(--gradient-card-5)',
 ]
 
 /* ── Plural helper ───────────────────────────────────────────────── */

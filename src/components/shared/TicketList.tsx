@@ -19,24 +19,24 @@ const CATEGORY_LABEL: Record<string, string> = {
 function WaitingState({ ticket }: { ticket: SupportTicket }) {
   if (ticket.waitingFor === 'SUPPORT') {
     return (
-      <span className="flex items-center gap-1.5 text-xs text-yellow-600">
-        <span className="h-1.5 w-1.5 rounded-full bg-yellow-500" />
+      <span className="flex items-center gap-1.5 text-xs text-state-warning">
+        <span className="h-1.5 w-1.5 rounded-full bg-state-warning" />
         Ждём ответ поддержки
       </span>
     )
   }
   if (ticket.waitingFor === 'USER') {
     return (
-      <span className="flex items-center gap-1.5 text-xs text-green-600">
-        <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+      <span className="flex items-center gap-1.5 text-xs text-state-success">
+        <span className="h-1.5 w-1.5 rounded-full bg-state-success" />
         Поддержка ответила
       </span>
     )
   }
   if (ticket.status === 'RESOLVED') {
     return (
-      <span className="flex items-center gap-1.5 text-xs text-green-600">
-        <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+      <span className="flex items-center gap-1.5 text-xs text-state-success">
+        <span className="h-1.5 w-1.5 rounded-full bg-state-success" />
         Решено
       </span>
     )
@@ -106,7 +106,7 @@ export function TicketList({ tickets, onSelect, showAuthor, onCreate }: TicketLi
         >
           <div className="flex items-start justify-between gap-2 mb-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge variant="outline" className={ticket.type === 'COMPLAINT' ? 'bg-red-500/10 text-red-600 border-red-500/20' : 'bg-blue-500/10 text-blue-600 border-blue-500/20'}>
+              <Badge variant="outline" className={ticket.type === 'COMPLAINT' ? 'bg-state-error/10 text-state-error border-transparent' : 'bg-state-info/10 text-state-info border-transparent'}>
                 {ticket.type === 'COMPLAINT' ? 'Жалоба' : 'Вопрос'}
               </Badge>
               {showAuthor && (
@@ -136,7 +136,7 @@ export function TicketList({ tickets, onSelect, showAuthor, onCreate }: TicketLi
             <div className="flex items-center gap-3">
               <WaitingState ticket={ticket} />
               {ticket.hasUnreadStaffReply && (
-                <span data-testid="unread-dot" className="h-2 w-2 rounded-full bg-blue-500" />
+                <span data-testid="unread-dot" className="h-2 w-2 rounded-full bg-primary" />
               )}
             </div>
             <div className="flex items-center gap-2 text-xs text-text-muted">

@@ -69,7 +69,7 @@ export default function GeographicPage() {
                     <td className="py-2.5 px-2 text-right">{c.masters}</td>
                     <td className="py-2.5 pl-2 text-right">
                       {c.growthPercent != null ? (
-                        <span className={c.growthPercent > 0 ? 'text-emerald-600' : c.growthPercent < 0 ? 'text-red-500' : ''}>
+                        <span className={c.growthPercent > 0 ? 'text-state-success' : c.growthPercent < 0 ? 'text-state-error' : ''}>
                           {c.growthPercent > 0 ? '+' : ''}{c.growthPercent.toFixed(1)}%
                         </span>
                       ) : (

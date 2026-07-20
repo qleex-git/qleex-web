@@ -1,16 +1,23 @@
 import type { ClientSegment, ClientRiskLevel, ClientSort } from '@/types/api'
 
+/**
+ * Segments are CATEGORICAL — hue is the distinguishing information, so these
+ * stay on the palette rather than collapsing onto `state-*`. The `-600` text
+ * shades were sub-AA on white (green-600 ≈ 3.0:1); moved to `-700` + an
+ * explicit dark pair so the chips read in both themes.
+ */
 export const SEGMENT_META: Record<ClientSegment, { label: string; className: string }> = {
-  NEW: { label: 'Новый', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
-  RETURNING: { label: 'Возвращается', className: 'bg-violet-500/10 text-violet-600 border-violet-500/20' },
-  LOYAL: { label: 'Постоянный', className: 'bg-green-500/10 text-green-600 border-green-500/20' },
-  LAPSED: { label: 'Давно не был', className: 'bg-gray-500/10 text-gray-600 border-gray-500/20' },
+  NEW: { label: 'Новый', className: 'bg-blue-500/10 text-blue-700 border-blue-500/20 dark:text-blue-300' },
+  RETURNING: { label: 'Возвращается', className: 'bg-violet-500/10 text-violet-700 border-violet-500/20 dark:text-violet-300' },
+  LOYAL: { label: 'Постоянный', className: 'bg-green-500/10 text-green-700 border-green-500/20 dark:text-green-300' },
+  LAPSED: { label: 'Давно не был', className: 'bg-gray-500/10 text-gray-600 border-gray-500/20 dark:text-gray-300' },
 }
 
+/** Risk is ORDINAL (low → high), so it rides the semantic state tokens. */
 export const RISK_META: Record<ClientRiskLevel, { label: string; className: string }> = {
-  LOW: { label: 'Низкий', className: 'bg-green-500/10 text-green-600 border-green-500/20' },
-  MEDIUM: { label: 'Средний', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
-  HIGH: { label: 'Высокий', className: 'bg-red-500/10 text-red-600 border-red-500/20' },
+  LOW: { label: 'Низкий', className: 'bg-state-success/10 text-state-success border-state-success/20' },
+  MEDIUM: { label: 'Средний', className: 'bg-state-warning/10 text-state-warning border-state-warning/20' },
+  HIGH: { label: 'Высокий', className: 'bg-state-error/10 text-state-error border-state-error/20' },
 }
 
 export const SORT_OPTIONS: { value: ClientSort; label: string }[] = [

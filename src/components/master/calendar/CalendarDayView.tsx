@@ -425,14 +425,16 @@ export function CalendarDayView({
                   'absolute left-0 right-1 z-20 rounded-lg border-2 border-dashed pointer-events-none',
                   candidateConflict
                     ? 'border-state-error/70 bg-state-error/10'
-                    : 'border-emerald-500/70 bg-emerald-500/10',
+                    : 'border-state-success/70 bg-state-success/10',
                 )}
                 style={{ top: `${candidateTopPx}px`, height: `${active.height}px` }}
               >
                 <span
                   className={cn(
                     'absolute -top-2.5 left-1 rounded-full px-1.5 py-0.5 text-2xs font-semibold leading-none text-white shadow-sm whitespace-nowrap',
-                    candidateConflict ? 'bg-state-error' : 'bg-emerald-600',
+                    // Solid pill carries white label text — keep an explicit dark pair
+                    // rather than a state token (the dark token is too light for white).
+                    candidateConflict ? 'bg-state-error' : 'bg-emerald-600 dark:bg-emerald-700',
                   )}
                 >
                   {/* FROM = the raw booking start — the SAME anchor candidateFor/commit

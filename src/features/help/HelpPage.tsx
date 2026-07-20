@@ -69,7 +69,7 @@ const TOPICS: Topic[] = [
     title: 'Запись и бронирование',
     description: 'Как записаться, отменить или перенести визит к мастеру.',
     href: '/help-center',
-    gradient: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.06) 0%, rgba(192, 132, 252, 0.04) 100%)',
+    gradient: 'linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.06) 0%, rgba(var(--raw-violet-glow-rgb), 0.04) 100%)',
     icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>,
   },
   {
@@ -84,7 +84,7 @@ const TOPICS: Topic[] = [
     title: 'Аккаунт и профиль',
     description: 'Вход, настройки, привязка Telegram, удаление аккаунта.',
     href: '/help-center',
-    gradient: 'linear-gradient(145deg, rgba(192, 132, 252, 0.06) 0%, rgba(var(--raw-violet-rgb), 0.03) 100%)',
+    gradient: 'linear-gradient(145deg, rgba(var(--raw-violet-glow-rgb), 0.06) 0%, rgba(var(--raw-violet-rgb), 0.03) 100%)',
     icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>,
   },
   {
@@ -109,7 +109,7 @@ export function HelpPage() {
       <div className="pointer-events-none fixed inset-0 -z-20" style={{ background: [
         'radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%)',
         'radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%)',
-        'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(192, 132, 252, 0.10) 0%, transparent 50%)',
+        'radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.10) 0%, transparent 50%)',
         'radial-gradient(ellipse 80% 50% at 70% 100%, rgba(var(--raw-violet-rgb), 0.04) 0%, transparent 50%)',
         'linear-gradient(180deg, var(--wash-1) 0%, var(--wash-2) 15%, var(--wash-3) 30%, var(--q-surface-base) 55%, var(--q-surface-base) 100%)',
       ].join(', ') }} />
@@ -224,7 +224,7 @@ export function HelpPage() {
             </Link>
             <a
               href="mailto:hello@qleex.com"
-              className="rounded-full border border-[#D4D0E0] bg-card px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
+              className="rounded-full border border-border-rest bg-card px-8 py-3.5 text-sm font-bold text-foreground transition-colors hover:border-border-focus hover:bg-surface-tinted"
             >
               hello@qleex.com
             </a>

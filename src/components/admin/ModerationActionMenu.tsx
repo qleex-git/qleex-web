@@ -69,7 +69,7 @@ function itemToneClass(severity: ModerationActionSeverity): string {
     case 'positive':
       return 'text-state-success focus:text-state-success'
     case 'warning':
-      return 'text-amber-600 focus:text-amber-600 dark:text-amber-400 dark:focus:text-amber-400'
+      return 'text-amber-700 focus:text-amber-700 dark:text-amber-400 dark:focus:text-amber-400'
     default:
       return ''
   }
@@ -82,9 +82,9 @@ function buttonTone(severity: ModerationActionSeverity): {
 } {
   switch (severity) {
     case 'positive':
-      return { variant: 'default', className: 'bg-state-success text-white hover:bg-state-success/90' }
+      return { variant: 'default', className: 'bg-state-success-solid text-white hover:bg-state-success-solid/90' }
     case 'warning':
-      return { variant: 'outline', className: 'text-amber-600 border-amber-300 hover:bg-amber-50 dark:text-amber-400 dark:border-amber-500/40 dark:hover:bg-amber-500/10' }
+      return { variant: 'outline', className: 'text-amber-700 border-amber-300 hover:bg-amber-50 dark:text-amber-400 dark:border-amber-500/40 dark:hover:bg-amber-500/10' }
     case 'danger':
       return { variant: 'destructive', className: '' }
     default:
@@ -171,7 +171,7 @@ export function ModerationActionMenu({ subject, userId, masterId, variant, onDon
             <AlertDialogCancel>Отмена</AlertDialogCancel>
             <Button
               variant={active?.severity === 'danger' ? 'destructive' : 'default'}
-              className={active?.severity === 'positive' ? 'bg-state-success text-white hover:bg-state-success/90' : undefined}
+              className={active?.severity === 'positive' ? 'bg-state-success-solid text-white hover:bg-state-success-solid/90' : undefined}
               disabled={pending}
               onClick={() => { if (active) void run(active) }}
             >

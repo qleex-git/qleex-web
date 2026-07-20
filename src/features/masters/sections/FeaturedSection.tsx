@@ -15,10 +15,10 @@ import type { MasterProfileSummary } from '@/types/api'
 /* ── Vitrine gradient palette ────────────────────────────────────── */
 
 const VITRINE_GRADIENTS = [
-  'linear-gradient(160deg, var(--raw-violet) 0%, #9F7AEA 40%, var(--raw-gold) 100%)',
-  'linear-gradient(160deg, var(--raw-dark) 0%, var(--raw-text-deep) 45%, var(--raw-violet) 100%)',
-  'linear-gradient(160deg, var(--raw-gold) 0%, var(--raw-gold) 35%, var(--raw-violet) 100%)',
-  'linear-gradient(160deg, #4C1D95 0%, var(--raw-violet) 50%, #C084FC 100%)',
+  'var(--gradient-vitrine-1)',
+  'var(--gradient-vitrine-2)',
+  'var(--gradient-vitrine-3)',
+  'var(--gradient-vitrine-4)',
 ]
 
 /* ── Types ────────────────────────────────────────────────────────── */

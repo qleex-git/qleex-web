@@ -162,7 +162,7 @@ function IndividualAnalyticsPage() {
                       {s.completionRate != null ? (
                         <span className={cn(
                           'font-medium',
-                          s.completionRate >= 80 ? 'text-state-success' : s.completionRate >= 50 ? 'text-amber-600' : 'text-state-error',
+                          s.completionRate >= 80 ? 'text-state-success' : s.completionRate >= 50 ? 'text-state-warning' : 'text-state-error',
                         )}>
                           {Math.round(s.completionRate)}%
                         </span>
@@ -204,7 +204,7 @@ function IndividualAnalyticsPage() {
                   {s.completionRate != null && (
                     <span className={cn(
                       'font-medium',
-                      s.completionRate >= 80 ? 'text-state-success' : s.completionRate >= 50 ? 'text-amber-600' : 'text-state-error',
+                      s.completionRate >= 80 ? 'text-state-success' : s.completionRate >= 50 ? 'text-state-warning' : 'text-state-error',
                     )}>
                       {Math.round(s.completionRate)}%
                     </span>

@@ -37,7 +37,7 @@ export function BookingChatViewer({ bookingId }: { bookingId: string }) {
       {open && (
         <div className="mt-3 space-y-2">
           {isLoading && <div className="h-16 rounded-xl motion-shimmer" />}
-          {isError && <p className="text-sm text-red-500">Не удалось загрузить переписку</p>}
+          {isError && <p className="text-sm text-state-error">Не удалось загрузить переписку</p>}
           {!isLoading && !isError && (data?.length ?? 0) === 0 && (
             <p className="text-sm text-text-muted">Переписки нет</p>
           )}

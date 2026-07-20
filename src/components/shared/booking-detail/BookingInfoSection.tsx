@@ -96,7 +96,7 @@ export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProp
             <Badge
               data-testid="risk-level"
               variant={booking.client.riskLevel === 'HIGH' ? 'destructive' : 'secondary'}
-              className={cn('text-xs', booking.client.riskLevel === 'MEDIUM' && 'bg-amber-500/10 text-amber-600 border-amber-500/20')}
+              className={cn('text-xs', booking.client.riskLevel === 'MEDIUM' && 'bg-state-warning/10 text-state-warning border-state-warning/20')}
             >
               {booking.client.riskLevel === 'HIGH' ? 'Высокий риск' : 'Есть замечания'}
             </Badge>
@@ -115,7 +115,7 @@ export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProp
           </Badge>
         )}
         {booking.client?.signals?.includes('returning_client') && !booking.client.signals.includes('trusted_regular') && (
-          <Badge data-testid="signal-returning" className="text-xs bg-blue-500/10 text-blue-600 border-blue-500/20">
+          <Badge data-testid="signal-returning" className="text-xs bg-state-info/10 text-state-info border-state-info/20">
             Уже был у вас
           </Badge>
         )}
@@ -133,15 +133,15 @@ export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProp
         )}
 
         {booking.client?.actionHint && (
-          <p data-testid="detail-action-hint" className="text-xs text-amber-600 font-medium">
+          <p data-testid="detail-action-hint" className="text-xs text-state-warning font-medium">
             {booking.client.actionHint}
           </p>
         )}
 
         {booking.client?.alert && (
-          <div data-testid="crm-alert" className="flex items-start gap-2 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2">
-            <AlertTriangle size={14} className="text-amber-600 mt-0.5 shrink-0" />
-            <p className="text-xs text-amber-700 dark:text-amber-400">{booking.client.alert}</p>
+          <div data-testid="crm-alert" className="flex items-start gap-2 rounded-lg bg-state-warning/10 border border-state-warning/20 px-3 py-2">
+            <AlertTriangle size={14} className="text-state-warning mt-0.5 shrink-0" />
+            <p className="text-xs text-state-warning">{booking.client.alert}</p>
           </div>
         )}
 
@@ -168,7 +168,7 @@ export function BookingInfoSection({ booking, userRole }: BookingInfoSectionProp
         {booking.client?.internalRating != null && (
           <div data-testid="crm-rating" className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map((s) => (
-              <Star key={s} size={14} className={cn(s <= booking.client!.internalRating! ? 'text-amber-400 fill-amber-400' : 'text-text-muted/30')} />
+              <Star key={s} size={14} className={cn(s <= booking.client!.internalRating! ? 'text-accent fill-accent' : 'text-text-muted/30')} />
             ))}
           </div>
         )}

@@ -90,9 +90,9 @@ function SummaryChip({
     <div className="flex items-center gap-2.5 rounded-xl border border-border-rest bg-card px-3 py-2 min-w-fit">
       <div className={cn(
         'flex h-7 w-7 items-center justify-center rounded-lg',
-        variant === 'success' && 'bg-emerald-50 text-emerald-600',
-        variant === 'warning' && 'bg-amber-50 text-amber-600',
-        variant === 'danger' && 'bg-red-50 text-red-500',
+        variant === 'success' && 'bg-state-success/10 text-state-success',
+        variant === 'warning' && 'bg-state-warning/10 text-state-warning',
+        variant === 'danger' && 'bg-state-error/10 text-state-error',
         variant === 'default' && 'bg-surface-tinted text-primary',
       )}>
         <Icon size={14} />

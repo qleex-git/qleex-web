@@ -348,7 +348,7 @@ export function CityAutocomplete({
                   <MapPin size={14} className="shrink-0 text-foreground/30" />
                   <span className="flex-1">{c.name}</span>
                   {c.region && <span className="text-xs text-foreground/40">{c.region}</span>}
-                  {c.isPopular && <Star size={12} className="shrink-0 text-amber-400" fill="currentColor" />}
+                  {c.isPopular && <Star size={12} className="shrink-0 text-accent" fill="currentColor" />}
                 </div>
               ))}
               {suggestions.length === 0 && (

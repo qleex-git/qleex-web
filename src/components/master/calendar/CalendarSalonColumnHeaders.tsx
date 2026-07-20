@@ -21,14 +21,14 @@ interface CalendarSalonColumnHeadersProps {
 }
 
 function workloadColor(pct: number): string {
-  if (pct < 60) return 'text-emerald-500'
-  if (pct <= 85) return 'text-amber-500'
+  if (pct < 60) return 'text-state-success'
+  if (pct <= 85) return 'text-state-warning'
   return 'text-state-error'
 }
 
 function workloadBarColor(pct: number): string {
-  if (pct < 60) return 'bg-emerald-500'
-  if (pct <= 85) return 'bg-amber-500'
+  if (pct < 60) return 'bg-state-success'
+  if (pct <= 85) return 'bg-state-warning'
   return 'bg-state-error'
 }
 
@@ -46,13 +46,13 @@ export function CalendarSalonColumnHeaders({ columns, minColumnWidth }: Calendar
           key={col.salonMasterId ?? 'unassigned'}
           className={cn(
             'flex flex-1 items-center justify-center gap-1.5 py-2 text-center',
-            col.isUnassigned && 'bg-amber-50/50',
+            col.isUnassigned && 'bg-state-warning/10',
             i > 0 && 'border-l border-border-rest/20',
           )}
           style={{ minWidth: `${minColumnWidth}px` }}
         >
           {col.isUnassigned ? (
-            <Inbox size={14} className="text-amber-600" />
+            <Inbox size={14} className="text-state-warning" />
           ) : col.avatarUrl ? (
             <Image
               src={col.avatarUrl}
@@ -69,7 +69,7 @@ export function CalendarSalonColumnHeaders({ columns, minColumnWidth }: Calendar
           <div className="flex flex-col items-start">
             <span className={cn(
               'text-xs font-semibold leading-tight truncate max-w-[80px]',
-              col.isUnassigned ? 'text-amber-700' : 'text-foreground',
+              col.isUnassigned ? 'text-state-warning' : 'text-foreground',
             )}>
               {col.isUnassigned ? 'Нераспред.' : col.displayName.split(' ')[0]}
             </span>

@@ -5,7 +5,7 @@ export interface RoleMeta {
 }
 
 const ROLE_REGISTRY: Record<string, RoleMeta> = {
-  CLIENT:      { label: 'Клиент',       badgeVariant: 'outline',      colorClass: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300' },
+  CLIENT:      { label: 'Клиент',       badgeVariant: 'outline',      colorClass: 'bg-muted text-foreground/70' },
   MASTER:      { label: 'Мастер',       badgeVariant: 'secondary',    colorClass: 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300' },
   ADMIN:       { label: 'Админ',        badgeVariant: 'destructive',  colorClass: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' },
   SUPPORT:     { label: 'Поддержка',    badgeVariant: 'default',      colorClass: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' },
@@ -16,7 +16,7 @@ const ROLE_REGISTRY: Record<string, RoleMeta> = {
 const FALLBACK_ROLE: RoleMeta = {
   label: 'Неизвестно',
   badgeVariant: 'outline',
-  colorClass: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300',
+  colorClass: 'bg-muted text-foreground/70',
 }
 
 /** Returns meta for a user role with safe fallback for unknown values */

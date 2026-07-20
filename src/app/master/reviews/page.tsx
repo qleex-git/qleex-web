@@ -97,7 +97,7 @@ function ReviewSummaryHeader({ summary }: { summary: ReviewSummary }) {
           <p className="font-display text-4xl font-bold leading-none text-foreground">{avg != null ? avg.toFixed(1) : '—'}</p>
           <div className="mt-1.5 flex justify-center gap-0.5">
             {[1, 2, 3, 4, 5].map((s) => (
-              <Star key={s} size={12} className={cn('shrink-0', s <= Math.round(avg ?? 0) ? 'fill-amber-400 text-amber-400' : 'text-border-rest')} />
+              <Star key={s} size={12} className={cn('shrink-0', s <= Math.round(avg ?? 0) ? 'fill-accent text-accent' : 'text-border-rest')} />
             ))}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">{summary.totalCount} отз.</p>
@@ -109,9 +109,9 @@ function ReviewSummaryHeader({ summary }: { summary: ReviewSummary }) {
             return (
               <div key={star} className="flex items-center gap-2 text-xs">
                 <span className="w-2 text-right text-muted-foreground">{star}</span>
-                <Star size={9} className="shrink-0 fill-amber-400 text-amber-400" />
+                <Star size={9} className="shrink-0 fill-accent text-accent" />
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-tinted">
-                  <div className="h-full rounded-full bg-amber-400" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
                 </div>
                 <span className="w-6 text-right tabular-nums text-muted-foreground">{c}</span>
               </div>

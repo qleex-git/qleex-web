@@ -15,7 +15,7 @@ export function BookingFunnelCard({ from, to }: { from: string; to: string }) {
   return (
     <AnalyticsCard title="Воронка бронирования (по сессиям)">
       {isLoading && <div className="h-40 rounded-xl motion-shimmer" />}
-      {isError && <p className="text-sm text-red-500">Не удалось загрузить</p>}
+      {isError && <p className="text-sm text-state-error">Не удалось загрузить</p>}
       {data && data.steps.every((s) => s.count === 0) && (
         <p className="text-sm text-text-muted">Событий пока нет</p>
       )}

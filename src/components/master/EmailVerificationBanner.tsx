@@ -17,13 +17,13 @@ export function EmailVerificationBanner() {
   if (!user || user.email || dismissed) return null
 
   return (
-    <div className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200/50 bg-amber-50 px-4 py-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100">
-        <Mail size={18} className="text-amber-600" />
+    <div className="mb-4 flex items-center gap-3 rounded-2xl border border-state-warning/30 bg-state-warning/10 px-4 py-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-state-warning/15">
+        <Mail size={18} className="text-state-warning" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-amber-900">Добавьте email</p>
-        <p className="text-xs text-amber-700/70">Для уведомлений и восстановления доступа</p>
+        <p className="text-sm font-semibold text-state-warning">Добавьте email</p>
+        <p className="text-xs text-foreground/60">Для уведомлений и восстановления доступа</p>
       </div>
       <Link
         href="/master/profile"
@@ -33,7 +33,7 @@ export function EmailVerificationBanner() {
       </Link>
       <button
         onClick={() => setDismissed(true)}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full text-amber-400 hover:bg-amber-100 hover:text-amber-600 transition-colors"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-state-warning/70 hover:bg-state-warning/15 hover:text-state-warning transition-colors"
         aria-label="Закрыть"
       >
         <X size={16} />

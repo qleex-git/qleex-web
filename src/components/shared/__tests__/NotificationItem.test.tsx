@@ -63,7 +63,7 @@ describe('NotificationItem', () => {
     expect(iconWrapper).toBeInTheDocument()
   })
 
-  it('TIP_RECEIVED renders green icon background', () => {
+  it('TIP_RECEIVED renders success icon background', () => {
     const tipNotif: InboxNotification = {
       ...base,
       type: 'TIP_RECEIVED',
@@ -72,11 +72,11 @@ describe('NotificationItem', () => {
       entityType: 'PAYMENT',
     }
     const { container } = render(<NotificationItem notification={tipNotif} onClick={vi.fn()} />)
-    const iconWrapper = container.querySelector('[class*="bg-green"]')
+    const iconWrapper = container.querySelector('[class*="bg-state-success"]')
     expect(iconWrapper).toBeInTheDocument()
   })
 
-  it('REBOOK_REMINDER renders violet icon background', () => {
+  it('REBOOK_REMINDER renders primary icon background', () => {
     const rebookNotif = {
       ...base,
       type: 'REBOOK_REMINDER' as InboxNotification['type'],
@@ -86,12 +86,12 @@ describe('NotificationItem', () => {
       entityId: 'm1',
     }
     const { container } = render(<NotificationItem notification={rebookNotif} onClick={vi.fn()} />)
-    const iconWrapper = container.querySelector('[class*="bg-violet"]')
+    const iconWrapper = container.querySelector('[class*="bg-primary"]')
     expect(iconWrapper).toBeInTheDocument()
     expect(screen.getByText('Давно не были у Мастер!')).toBeInTheDocument()
   })
 
-  it('WAITLIST_AVAILABLE renders teal bell icon', () => {
+  it('WAITLIST_AVAILABLE renders success bell icon', () => {
     const waitlistNotif = {
       ...base,
       type: 'WAITLIST_AVAILABLE' as InboxNotification['type'],
@@ -101,7 +101,7 @@ describe('NotificationItem', () => {
       entityId: 'm1',
     }
     const { container } = render(<NotificationItem notification={waitlistNotif} onClick={vi.fn()} />)
-    const iconWrapper = container.querySelector('[class*="bg-teal"]')
+    const iconWrapper = container.querySelector('[class*="bg-state-success"]')
     expect(iconWrapper).toBeInTheDocument()
     expect(screen.getByText('Появился свободный слот!')).toBeInTheDocument()
   })

@@ -33,11 +33,11 @@ export function ModerationBanner({
   if (status !== 'PENDING') return null
 
   return (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex gap-3" data-testid="moderation-banner-pending">
-      <Clock size={20} className="shrink-0 text-amber-600 mt-0.5" />
+    <div className="rounded-2xl border border-state-warning/30 bg-state-warning/10 p-4 flex gap-3" data-testid="moderation-banner-pending">
+      <Clock size={20} className="shrink-0 text-state-warning mt-0.5" />
       <div className="space-y-1">
-        <p className="font-semibold text-amber-800">Профиль на проверке</p>
-        <p className="text-sm text-amber-700">
+        <p className="font-semibold text-state-warning">Профиль на проверке</p>
+        <p className="text-sm text-foreground/70">
           Обычно проверяем в течение 1 рабочего дня. После одобрения профиль появится в каталоге.
           Вы можете продолжать редактировать профиль.
         </p>

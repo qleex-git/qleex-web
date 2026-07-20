@@ -28,13 +28,13 @@ export function ModerationStatusCard({ profile }: { profile: MasterProfile }) {
   return (
     <div
       data-testid="moderation-status-pending"
-      className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5"
+      className="rounded-2xl border border-state-warning/30 bg-state-warning/10 p-5"
     >
       <div className="flex items-center gap-2">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-state-warning/15 text-state-warning">
           <Clock size={16} />
         </span>
-        <h2 className="font-display text-lg font-semibold text-amber-900">Профиль на проверке</h2>
+        <h2 className="font-display text-lg font-semibold text-state-warning">Профиль на проверке</h2>
       </div>
 
       {/* Status timeline — Submitted → Under review → Live in catalog. */}
@@ -45,8 +45,8 @@ export function ModerationStatusCard({ profile }: { profile: MasterProfile }) {
       </ol>
 
       {/* What they can do meanwhile — operational, not motivational. */}
-      <div className="mt-4 rounded-xl border border-amber-200/70 bg-white/70 p-3">
-        <p className="text-xs font-semibold text-amber-900">Пока идёт проверка:</p>
+      <div className="mt-4 rounded-xl border border-state-warning/25 bg-card/70 p-3">
+        <p className="text-xs font-semibold text-foreground">Пока идёт проверка:</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <MeanwhileLink href="/master/services" label="Проверить услуги и цены" />
           <MeanwhileLink href="/master/portfolio" label="Загрузить портфолио" />
@@ -59,7 +59,7 @@ export function ModerationStatusCard({ profile }: { profile: MasterProfile }) {
             <ChevronDown size={12} className={cn('transition-transform', previewOpen && 'rotate-180')} />
           </button>
         </div>
-        <p className="mt-2 text-xs text-amber-700/80">
+        <p className="mt-2 text-xs text-foreground/60">
           Ссылку и QR-код можно будет отправлять клиентам после публикации.
         </p>
         {previewOpen && (
@@ -86,7 +86,7 @@ function TimelineStep({
       <span
         className={cn(
           'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full',
-          state === 'done' && 'bg-state-success text-white',
+          state === 'done' && 'bg-state-success-solid text-white',
           state === 'active' && 'bg-amber-500 text-white',
           state === 'todo' && 'border border-border-rest bg-card text-foreground/30',
         )}

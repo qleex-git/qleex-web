@@ -109,7 +109,7 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client, onBook }
               data-testid="client-card-reliability"
               className={cn(
                 'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs',
-                reliability.reliabilityRisk === 'HIGH' ? 'bg-state-error/5 text-state-error' : 'bg-amber-50 text-amber-700',
+                reliability.reliabilityRisk === 'HIGH' ? 'bg-state-error/5 text-state-error' : 'bg-state-warning/10 text-state-warning',
               )}
             >
               <AlertTriangle size={13} className="shrink-0" />

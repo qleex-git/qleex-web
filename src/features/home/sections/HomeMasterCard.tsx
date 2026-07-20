@@ -18,11 +18,11 @@ import type { MasterProfileSummary } from '@/types/api'
 /* ── Gradient fallbacks ──────────────────────────────────────────── */
 
 const GRADIENTS = [
-  'linear-gradient(135deg, var(--raw-violet) 0%, #A78BFA 100%)',
-  'linear-gradient(135deg, var(--raw-dark) 0%, var(--raw-text-deep) 100%)',
-  'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)',
-  'linear-gradient(135deg, #9333EA 0%, #C084FC 100%)',
-  'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)',
+  'var(--gradient-avatar-1)',
+  'var(--gradient-avatar-2)',
+  'var(--gradient-avatar-3)',
+  'var(--gradient-avatar-4)',
+  'var(--gradient-avatar-5)',
 ]
 
 /* ── Component ────────────────────────────────────────────────────── */
@@ -120,7 +120,7 @@ export function HomeMasterCard({
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/15 to-transparent" />
 
         {master.onVacation ? (
-          <div className="pointer-events-none z-10 absolute left-3 top-3 rounded-full bg-state-error/90 px-2.5 py-1 text-2xs font-bold text-white">
+          <div className="pointer-events-none z-10 absolute left-3 top-3 rounded-full bg-state-error-solid/90 px-2.5 py-1 text-2xs font-bold text-white">
             В отпуске
           </div>
         ) : newBadge && (

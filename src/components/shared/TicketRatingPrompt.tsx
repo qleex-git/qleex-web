@@ -47,7 +47,7 @@ export function TicketRatingPrompt({ ticketId }: { ticketId: string }) {
             onClick={() => setScore(n)}
             className="p-0.5"
           >
-            <Star size={28} className={score >= n ? 'fill-amber-400 text-amber-400' : 'text-text-muted'} />
+            <Star size={28} className={score >= n ? 'fill-accent text-accent' : 'text-text-muted'} />
           </button>
         ))}
       </div>

@@ -45,7 +45,7 @@ export function PredictedRebookingCard({
       {overdueByDays != null && overdueByDays > 0 && (
         <p
           data-testid="overdue"
-          className={cn('text-sm font-medium flex items-center gap-1.5 text-red-600')}
+          className={cn('text-sm font-medium flex items-center gap-1.5 text-state-error')}
         >
           <AlertTriangle size={14} className="shrink-0" />
           Просрочка: {overdueByDays} дней

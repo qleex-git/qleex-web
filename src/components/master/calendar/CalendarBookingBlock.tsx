@@ -17,11 +17,11 @@ import {
 } from 'lucide-react'
 
 const STATUS_DOT: Record<BookingStatus, string> = {
-  PENDING: 'bg-amber-500',
-  CONFIRMED: 'bg-emerald-500',
+  PENDING: 'bg-state-warning',
+  CONFIRMED: 'bg-state-success',
   CLIENT_ARRIVED: 'bg-primary',
   COMPLETED: 'bg-text-muted',
-  CANCELLED: 'bg-red-400',
+  CANCELLED: 'bg-state-error',
   NO_SHOW: 'bg-text-muted',
 }
 
@@ -158,9 +158,9 @@ export function CalendarBookingBlock({ block, topPx, heightPx, onSelect, isDragg
             {block.clientName && (
               <div className="flex items-center gap-1 min-w-0">
                 {block.clientSegment === 'NEW' ? (
-                  <Sparkles size={9} className="shrink-0 text-blue-500" />
+                  <Sparkles size={9} className="shrink-0 text-blue-500 dark:text-blue-400" />
                 ) : block.clientSegment === 'LOYAL' ? (
-                  <Star size={9} className="shrink-0 text-amber-500 fill-amber-500" />
+                  <Star size={9} className="shrink-0 text-accent fill-accent" />
                 ) : (
                   <User size={9} className="shrink-0 text-foreground/40" />
                 )}
@@ -299,32 +299,32 @@ function BadgeIcon({ badge, chatCount }: { badge: Badge; chatCount?: number }) {
     case 'risk-high':
       return <ShieldAlert size={size} className="text-state-error shrink-0" />
     case 'risk-medium':
-      return <ShieldAlert size={size} className="text-amber-500 shrink-0" />
+      return <ShieldAlert size={size} className="text-state-warning shrink-0" />
     case 'payment-failed':
       return <CreditCard size={size} className="text-state-error shrink-0" />
     case 'payment-pending':
-      return <CreditCard size={size} className="text-amber-500 shrink-0" />
+      return <CreditCard size={size} className="text-state-warning shrink-0" />
     case 'payment-ok':
-      return <CircleCheck size={size} className="text-emerald-500 shrink-0" />
+      return <CircleCheck size={size} className="text-state-success shrink-0" />
     case 'chat':
       return (
         <span className="relative shrink-0">
-          <MessageCircle size={size} className="text-blue-500" />
+          <MessageCircle size={size} className="text-state-info" />
           {(chatCount ?? 0) > 0 && (
-            <span className="absolute -top-1 -right-1.5 flex h-3 min-w-3 items-center justify-center rounded-full bg-state-error px-0.5 text-2xs font-bold text-white leading-none">
+            <span className="absolute -top-1 -right-1.5 flex h-3 min-w-3 items-center justify-center rounded-full bg-state-error-solid px-0.5 text-2xs font-bold text-white leading-none">
               {chatCount! > 9 ? '9+' : chatCount}
             </span>
           )}
         </span>
       )
     case 'intake':
-      return <ClipboardList size={size} className="text-amber-500 shrink-0" />
+      return <ClipboardList size={size} className="text-state-warning shrink-0" />
     case 'recurring':
       return <Repeat size={size} className="text-primary/60 shrink-0" />
     case 'walk-in':
       return <Footprints size={size} className="text-foreground/45 shrink-0" aria-label="Запись вживую" />
     case 'alert':
-      return <AlertTriangle size={size} className="text-amber-500 shrink-0" />
+      return <AlertTriangle size={size} className="text-state-warning shrink-0" />
     default:
       return null
   }

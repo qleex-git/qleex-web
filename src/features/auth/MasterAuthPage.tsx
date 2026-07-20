@@ -458,7 +458,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   <span className="font-display block text-3xl font-bold text-white">Qleex</span>
                   <div className="mt-2">
                     <span className="inline-block rounded-md px-2 py-0.5 text-xs font-bold uppercase tracking-wider"
-                      style={{ background: 'linear-gradient(135deg, var(--raw-gold) 0%, #F0D78C 100%)', color: 'var(--raw-dark)' }}>Master</span>
+                      style={{ background: 'var(--gradient-gold)', color: 'var(--raw-dark)' }}>Master</span>
                   </div>
                   <p className="mt-2 text-sm text-white/40">Портал для мастеров красоты</p>
                 </div>

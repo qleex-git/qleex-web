@@ -41,13 +41,20 @@ import type { Booking } from '@/types/api'
 
 const ROLES = ['CLIENT', 'MASTER', 'SUPPORT', 'FINANCE', 'ADMIN', 'SUPER_ADMIN'] as const
 
-const ROLE_COLORS: Record<string, string> = {
-  CLIENT: 'bg-gray-100 text-gray-700',
-  MASTER: 'bg-violet-100 text-violet-700',
-  ADMIN: 'bg-red-100 text-red-700',
-  SUPPORT: 'bg-blue-100 text-blue-700',
-  FINANCE: 'bg-amber-100 text-amber-700',
-  SUPER_ADMIN: 'bg-red-100 text-red-800',
+/**
+ * Auth-provider → chip colour, for the identity list.
+ *
+ * This map used to be keyed by ROLE names while the only call site indexes it
+ * with `identity.provider` (EMAIL / PHONE / TELEGRAM / GOOGLE / APPLE), so every
+ * lookup silently fell through to the neutral fallback and the whole table was
+ * dead. Providers are categorical — the hue is what tells them apart at a glance.
+ */
+const PROVIDER_COLORS: Record<string, string> = {
+  EMAIL: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+  PHONE: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  TELEGRAM: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
+  GOOGLE: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+  APPLE: 'bg-muted text-foreground/70',
 }
 
 export default function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -162,7 +169,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                 const needsVerify = (i.provider === 'EMAIL' || i.provider === 'PHONE') && !i.verified
                 return (
                   <div key={i.provider} className="flex items-center gap-2">
-                    <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${ROLE_COLORS[i.provider] ?? 'bg-surface-tinted text-text-muted'}`}>
+                    <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${PROVIDER_COLORS[i.provider] ?? 'bg-muted text-foreground/60'}`}>
                       {i.provider}
                     </span>
                     <span className="text-sm">{i.value}</span>
@@ -698,12 +705,12 @@ function FeaturedSection({ masterProfileId, featured }: { masterProfileId: strin
 }
 
 const BOOKING_STATUS_META: Record<string, { label: string; className: string }> = {
-  PENDING:        { label: 'Ожидает',       className: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' },
-  CONFIRMED:      { label: 'Подтверждена',  className: 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300' },
-  CLIENT_ARRIVED: { label: 'Клиент пришёл', className: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' },
-  COMPLETED:      { label: 'Завершена',     className: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300' },
-  CANCELLED:      { label: 'Отменена',      className: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' },
-  NO_SHOW:        { label: 'Неявка',        className: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' },
+  PENDING:        { label: 'Ожидает',       className: 'bg-state-warning/10 text-state-warning' },
+  CONFIRMED:      { label: 'Подтверждена',  className: 'bg-state-success/10 text-state-success' },
+  CLIENT_ARRIVED: { label: 'Клиент пришёл', className: 'bg-state-info/10 text-state-info' },
+  COMPLETED:      { label: 'Завершена',     className: 'bg-muted text-foreground/60' },
+  CANCELLED:      { label: 'Отменена',      className: 'bg-state-error/10 text-state-error' },
+  NO_SHOW:        { label: 'Неявка',        className: 'bg-state-error/10 text-state-error' },
 }
 
 function MasterBookingsSection({ masterId }: { masterId: string }) {
@@ -731,7 +738,7 @@ function MasterBookingsSection({ masterId }: { masterId: string }) {
       ) : (
         <div className="divide-y">
           {upcoming.map((b) => {
-            const meta = BOOKING_STATUS_META[b.status] ?? { label: b.status, className: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300' }
+            const meta = BOOKING_STATUS_META[b.status] ?? { label: b.status, className: 'bg-muted text-foreground/60' }
             return (
               <div key={b.id} className="flex items-center justify-between gap-3 py-2 first:pt-0">
                 <div className="min-w-0 text-sm">

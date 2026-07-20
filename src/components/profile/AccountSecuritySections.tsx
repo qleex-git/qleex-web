@@ -194,7 +194,7 @@ export function AccountSecuritySections() {
 
         {user.email && step === 'email' && (
           <form onSubmit={handleSubmitNewEmail} className="mt-4 space-y-3" noValidate>
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 flex gap-2">
+            <div className="rounded-xl border border-state-warning/20 bg-state-warning/10 p-3 text-xs text-state-warning flex gap-2">
               <AlertCircle size={14} className="shrink-0 mt-0.5" />
               <p>После смены на старый адрес придёт письмо с возможностью отмены в течение 24 часов. Между сменами действует ограничение 48 часов.</p>
             </div>

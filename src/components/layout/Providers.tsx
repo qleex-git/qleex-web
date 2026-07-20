@@ -11,6 +11,7 @@ import { ConsentBanner } from '@/components/consent/ConsentBanner'
 import { MotionProvider } from '@/components/shared/MotionProvider'
 import { AuthSheetHost } from '@/components/auth/AuthSheetHost'
 import { ChatRealtimeMount } from '@/components/shared/ChatRealtimeMount'
+import { ThemeColorSync } from '@/components/shared/ThemeColorSync'
 import { ReacceptanceModal } from '@/components/legal/ReacceptanceModal'
 import { track } from '@/lib/analytics'
 import { HostContextProvider } from '@/hooks/useHostContext'
@@ -314,6 +315,7 @@ export function Providers({
               </MotionProvider>
             </Suspense>
             {isClientHost && <ConsentBanner />}
+            <ThemeColorSync />
             <AuthSheetHost />
             <ReacceptanceModal />
             <ChatRealtimeMount />

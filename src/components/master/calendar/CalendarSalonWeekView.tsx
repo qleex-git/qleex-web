@@ -219,14 +219,14 @@ function DesktopWeekView({
                     key={mc.salonMasterId ?? 'unassigned'}
                     className={cn(
                       'flex items-center justify-center gap-0.5 py-1',
-                      mc.isUnassigned && 'bg-amber-50/50',
+                      mc.isUnassigned && 'bg-state-warning/10',
                       i > 0 && 'border-l border-border-rest/10',
                     )}
                     style={{ width: `${MIN_SUB_COLUMN_WIDTH}px` }}
                     title={mc.displayName}
                   >
                     {mc.isUnassigned ? (
-                      <Inbox size={10} className="text-amber-600" />
+                      <Inbox size={10} className="text-state-warning" />
                     ) : mc.avatarUrl ? (
                       <Image src={mc.avatarUrl} alt="" width={16} height={16} className="h-4 w-4 rounded-full object-cover" />
                     ) : (
@@ -236,7 +236,7 @@ function DesktopWeekView({
                     )}
                     <span className={cn(
                       'text-xs font-medium truncate max-w-[50px]',
-                      mc.isUnassigned ? 'text-amber-700' : 'text-foreground/70',
+                      mc.isUnassigned ? 'text-state-warning' : 'text-foreground/70',
                     )}>
                       {mc.isUnassigned ? 'Нр' : mc.displayName.split(' ')[0]}
                     </span>
@@ -317,7 +317,7 @@ const MasterSubColumn = memo(function MasterSubColumn({
     <div
       className={cn(
         'relative',
-        mc.isUnassigned && 'bg-amber-50/20',
+        mc.isUnassigned && 'bg-state-warning/5',
         showBorder && 'border-l border-border-rest/10',
       )}
       style={{ width: `${MIN_SUB_COLUMN_WIDTH}px`, height: `${gridConfig.heightPx}px` }}
@@ -413,8 +413,13 @@ function computeNonWorkingRanges(
 }
 
 const MASTER_COLOR_CLASSES = [
-  'bg-violet-600', 'bg-blue-600', 'bg-emerald-600', 'bg-amber-600', 'bg-red-600',
-  'bg-cyan-600', 'bg-orange-800', 'bg-indigo-600', 'bg-pink-700', 'bg-lime-600',
+  // Categorical per-master hues — same hue in both themes, one step lighter in
+  // dark so the fill keeps its punch against the dark surface.
+  'bg-violet-600 dark:bg-violet-500', 'bg-blue-600 dark:bg-blue-500',
+  'bg-emerald-600 dark:bg-emerald-500', 'bg-amber-600 dark:bg-amber-500',
+  'bg-red-600 dark:bg-red-500', 'bg-cyan-600 dark:bg-cyan-500',
+  'bg-orange-800 dark:bg-orange-600', 'bg-indigo-600 dark:bg-indigo-500',
+  'bg-pink-700 dark:bg-pink-500', 'bg-lime-600 dark:bg-lime-500',
 ]
 
 function buildMasterColors(columns: SalonCalendarColumn[]): Map<string | null, string> {

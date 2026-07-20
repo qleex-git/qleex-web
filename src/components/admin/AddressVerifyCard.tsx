@@ -57,7 +57,7 @@ export function AddressVerifyCard({
         <span
           className={
             'rounded-full px-2 py-0.5 text-xs font-medium ' +
-            (needsVerification ? 'bg-state-warning/15 text-state-warning' : 'bg-green-100 text-green-700')
+            (needsVerification ? 'bg-state-warning/15 text-state-warning' : 'bg-state-success/15 text-state-success')
           }
         >
           {needsVerification ? 'Нужно подтвердить' : 'Подтверждён'}
@@ -168,7 +168,7 @@ function SnapDialog({
             onChange={setPicked}
           />
           {!coordsValid && (picked?.address?.length ?? 0) > 0 && (
-            <p className="text-xs text-amber-600">Поставьте точку на карте — для сохранения нужны координаты.</p>
+            <p className="text-xs text-state-warning">Поставьте точку на карте — для сохранения нужны координаты.</p>
           )}
           <label htmlFor="snap-reason" className="block text-sm">
             Причина <span className="text-state-error" aria-hidden>*</span>
@@ -180,7 +180,7 @@ function SnapDialog({
               "нажмите Сохранить", but a SNAP override also needs an audit reason — without this hint the
               greyed-out Save button (address already confirmed) reads as a bug. */}
           {coordsValid && addressValid && !reasonValid && (
-            <p className="text-xs text-amber-600">
+            <p className="text-xs text-state-warning">
               Укажите причину (минимум 5 символов), чтобы сохранить — действие попадёт в аудит.
             </p>
           )}

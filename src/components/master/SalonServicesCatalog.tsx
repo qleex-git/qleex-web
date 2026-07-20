@@ -101,7 +101,7 @@ function ServiceCard({ service, onEdit }: { service: SalonServiceData; onEdit: (
         <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">{service.price.toLocaleString('ru-RU')} ₽</span>
           <span className="flex items-center gap-1"><Clock size={11} />{service.durationMinutes} мин</span>
-          {service.autoConfirm && <span className="text-emerald-600">Автоподтв.</span>}
+          {service.autoConfirm && <span className="text-state-success">Автоподтв.</span>}
         </div>
       </div>
       <button
@@ -244,7 +244,7 @@ function ServiceFormSheet({
           <button
             onClick={handleDelete}
             disabled={remove.isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium text-red-500 hover:bg-red-50 transition-colors"
+            className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium text-state-error hover:bg-state-error/10 transition-colors"
           >
             <Trash2 size={14} />
             {remove.isPending ? 'Удаляем...' : 'Деактивировать услугу'}

@@ -25,7 +25,7 @@ export function BookingSourceCard({ from, to }: { from: string; to: string }) {
   return (
     <AnalyticsCard title="Источники записей">
       {isLoading && <div className="h-40 rounded-xl motion-shimmer" />}
-      {isError && <p className="text-sm text-red-500">Не удалось загрузить</p>}
+      {isError && <p className="text-sm text-state-error">Не удалось загрузить</p>}
       {data && data.bySource.length === 0 && <p className="text-sm text-text-muted">Нет данных</p>}
       {data && data.bySource.length > 0 && (
         <>

@@ -65,7 +65,7 @@ export function TeamChatSheet({ open, onOpenChange }: TeamChatSheetProps) {
               <div className={cn(
                 'max-w-[80%] rounded-2xl px-3 py-2 space-y-0.5',
                 msg.isMine ? 'bg-primary text-white' : 'bg-surface-tinted text-foreground',
-                msg.isQuickAction && !msg.isMine && 'border border-amber-200 bg-amber-50',
+                msg.isQuickAction && !msg.isMine && 'border border-state-warning/25 bg-state-warning/10',
               )}>
                 {!msg.isMine && (
                   <p className={cn('text-2xs font-medium', msg.isMine ? 'text-white/70' : 'text-foreground/50')}>

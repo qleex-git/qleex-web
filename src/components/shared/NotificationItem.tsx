@@ -19,13 +19,16 @@ function renderIcon(type: string) {
 }
 
 function getIconBg(type: string) {
-  if (type === 'WAITLIST_AVAILABLE') return 'bg-teal-500/10 text-teal-600'
-  if (type === 'TIP_RECEIVED') return 'bg-green-500/10 text-green-600'
-  if (type === 'REBOOK_REMINDER') return 'bg-violet-500/10 text-violet-600'
+  // Collapsed from 7 fixed Tailwind palette families (teal/green/violet/amber/
+  // yellow/blue-600, none of which flipped in dark) onto the theme-aware token
+  // set: success / primary / warning / gold / info — all AA on the dark ground.
+  if (type === 'WAITLIST_AVAILABLE') return 'bg-state-success/10 text-state-success'
+  if (type === 'TIP_RECEIVED') return 'bg-state-success/10 text-state-success'
+  if (type === 'REBOOK_REMINDER') return 'bg-primary/10 text-primary'
   if (type.startsWith('BOOKING_') || type === 'AUTO_NO_SHOW') return 'bg-primary/10 text-primary'
-  if (type.startsWith('REMINDER_')) return 'bg-amber-500/10 text-amber-600'
-  if (type === 'REVIEW_CREATED' || type === 'REVIEW_REPLY') return 'bg-yellow-500/10 text-yellow-600'
-  return 'bg-blue-500/10 text-blue-600'
+  if (type.startsWith('REMINDER_')) return 'bg-state-warning/10 text-state-warning'
+  if (type === 'REVIEW_CREATED' || type === 'REVIEW_REPLY') return 'bg-surface-gold text-text-gold'
+  return 'bg-state-info/10 text-state-info'
 }
 
 function formatRelativeTime(dateStr: string) {

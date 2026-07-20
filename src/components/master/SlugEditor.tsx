@@ -179,7 +179,7 @@ export function SlugEditor({ slug, onUpdated }: SlugEditorProps) {
             <span className="text-text-muted">Проверяем...</span>
           )}
           {checkStatus.type === 'available' && (
-            <span className="text-green-600">
+            <span className="text-state-success">
               Доступен
               {checkStatus.normalized && checkStatus.normalized !== value && (
                 <span className="text-text-muted ml-1">

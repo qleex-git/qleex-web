@@ -2,8 +2,8 @@ import type { LucideIcon } from 'lucide-react'
 import { Shield, Star } from 'lucide-react'
 
 export const BADGE_CONFIG: Record<string, { icon: LucideIcon; label: string; className: string }> = {
-  experienced: { icon: Shield, label: 'Опытный', className: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
-  top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
+  experienced: { icon: Shield, label: 'Опытный', className: 'bg-state-info/10 text-state-info border-transparent' },
+  top_rated: { icon: Star, label: 'Топ рейтинг', className: 'bg-surface-gold text-text-gold border-transparent' },
 }
 
 export function initials(name: string) {

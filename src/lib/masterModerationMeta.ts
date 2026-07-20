@@ -12,14 +12,26 @@ export interface MasterModerationMeta {
  * `status` stays ACTIVE while moderation is PENDING/REJECTED/BLOCKED).
  */
 const REGISTRY: Record<MasterModerationStatus, MasterModerationMeta> = {
-  DRAFT:    { label: 'Черновик профиля',     colorClass: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300' },
-  PENDING:  { label: 'Мастер на проверке',  colorClass: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' },
-  APPROVED: { label: 'Мастер одобрен',      colorClass: 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300' },
-  PAUSED:   { label: 'На паузе',            colorClass: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' },
-  REJECTED: { label: 'Мастер отклонён',     colorClass: 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300' },
-  BLOCKED:  { label: 'Мастер заблокирован', colorClass: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300' },
+  DRAFT:    { label: 'Черновик профиля',     colorClass: 'bg-muted text-foreground/60' },
+  PENDING:  { label: 'Мастер на проверке',  colorClass: 'bg-state-warning/10 text-state-warning' },
+  APPROVED: { label: 'Мастер одобрен',      colorClass: 'bg-state-success/10 text-state-success' },
+  PAUSED:   { label: 'На паузе',            colorClass: 'bg-state-warning/10 text-state-warning' },
+  // REJECTED is reversible (resubmit) → warning; BLOCKED is the terminal
+  // punitive state and keeps sole ownership of the error colour.
+  REJECTED: { label: 'Мастер отклонён',     colorClass: 'bg-state-warning/10 text-state-warning' },
+  BLOCKED:  { label: 'Мастер заблокирован', colorClass: 'bg-state-error/10 text-state-error' },
 }
 
+/**
+ * Status → badge classes only. Re-exported as `MOD_STATUS_COLORS` from
+ * `master-profile-ui` — it used to be a hand-maintained (and light-mode-only)
+ * copy of this table, which drifted; deriving it keeps one source of truth.
+ */
+export const MASTER_MODERATION_COLORS: Record<MasterModerationStatus, string> =
+  Object.fromEntries(
+    Object.entries(REGISTRY).map(([status, meta]) => [status, meta.colorClass]),
+  ) as Record<MasterModerationStatus, string>
+
 export function getMasterModerationMeta(status: MasterModerationStatus): MasterModerationMeta {
-  return REGISTRY[status] ?? { label: status, colorClass: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300' }
+  return REGISTRY[status] ?? { label: status, colorClass: 'bg-muted text-foreground/60' }
 }

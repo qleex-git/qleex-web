@@ -44,7 +44,7 @@ export function TimeBlocksSection({
                 className={cn(
                   'flex flex-col items-center rounded-xl p-1 sm:p-1.5 text-xs sm:text-xs border transition-colors min-h-[52px]',
                   hasBlocks
-                    ? 'border-amber-400/40 bg-amber-50/60 hover:bg-amber-50'
+                    ? 'border-state-warning/40 bg-state-warning/10 hover:bg-state-warning/15'
                     : 'border-transparent hover:bg-surface-tinted',
                 )}
               >
@@ -54,9 +54,9 @@ export function TimeBlocksSection({
                 {hasBlocks && (
                   <div className="mt-1 w-full space-y-0.5">
                     {blocks.map((block) => (
-                      <div key={block.id} className="flex items-center gap-0.5 rounded-md bg-amber-100/80 px-0.5 py-px">
-                        <Clock size={8} className="shrink-0 text-amber-600/60 hidden sm:block" />
-                        <span className="flex-1 truncate text-2xs sm:text-xs font-medium text-amber-800">
+                      <div key={block.id} className="flex items-center gap-0.5 rounded-md bg-state-warning/15 px-0.5 py-px">
+                        <Clock size={8} className="shrink-0 text-state-warning/60 hidden sm:block" />
+                        <span className="flex-1 truncate text-2xs sm:text-xs font-medium text-state-warning">
                           {formatBlockTime(block.startsAt)}
                         </span>
                       </div>
