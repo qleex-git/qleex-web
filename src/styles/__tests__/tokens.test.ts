@@ -126,14 +126,46 @@ describe('Design Token Integrity', () => {
     const rootDecl = toMap(declarationsIn(css, ':root {'))
     const darkDecl = toMap(declarationsIn(css, '.dark {'))
 
-    it.each(expectedSemantic)('%s references a foundation token (var(--raw-*))', (token) => {
+    it.each(expectedSemantic)('%s is declared in :root', (token) => {
       // Scoped to :root on purpose. Matching the whole file would let a .dark
       // override that hardcodes a colour pass on the strength of the correct
       // :root declaration — which is exactly how 21 raw hex literals lived in
       // .dark undetected until the 2026-07-21 audit.
-      const value = rootDecl[token]
-      expect(value, `${token} must be declared in :root`).toBeDefined()
-      expect(value).toMatch(/^var\(--raw-/)
+      expect(rootDecl[token], `${token} must be declared in :root`).toBeDefined()
+    })
+
+    // Blanket, NOT an enumerated list — deliberately mirroring the .dark rule
+    // below. The list above is an anti-vacuity floor (these specific tokens
+    // must exist); it must never be the thing that decides WHICH tokens get
+    // checked. That asymmetry is exactly how `--q-star-empty: #CBC3DA` lived
+    // in :root undetected: the token was added in the 2026-07-20 colour audit,
+    // was never appended to the enumeration, and so was never checked at all —
+    // while its .dark half was caught and correctly written as a var().
+    // 19 enumerated vs 30 declared is not a gate.
+    it('no --q-* in :root hardcodes a colour', () => {
+      const declared = Object.entries(rootDecl).filter(([token]) => token.startsWith('--q-'))
+      expect(declared.length, 'anti-vacuity: :root should declare ~30 --q-* tokens').toBeGreaterThan(25)
+
+      const offenders = declared
+        .filter(([, value]) => !value.startsWith('var('))
+        .map(([token, value]) => `${token}: ${value}`)
+
+      expect(
+        offenders,
+        `:root must reference the foundation ramp (--raw-*), not inline colours:\n  ${offenders.join('\n  ')}`,
+      ).toEqual([])
+    })
+
+    it('every foundation token :root points at is actually declared', () => {
+      const refs = Object.entries(rootDecl)
+        .filter(([token]) => token.startsWith('--q-'))
+        .map(([, value]) => /^var\((--[\w-]+)\)/.exec(value)?.[1])
+        .filter((name): name is string => Boolean(name))
+
+      expect(refs.length).toBeGreaterThan(25)
+      for (const name of refs) {
+        expect(rootDecl[name], `${name} is referenced by :root but never declared`).toBeDefined()
+      }
     })
 
     // The semantic layer must never carry a colour itself — in EITHER theme.

@@ -31,7 +31,15 @@ const BANNED_PATTERNS = [
 const SKIP_DIRS = ['__tests__', '__snapshots__', 'test', 'node_modules', '.next', 'e2e', 'concepts']
 const SKIP_FILES = ['tokens.test.ts', 'token-enforcement.test.ts', 'TOKENS.md']
 
-/** Files with documented exceptions */
+/**
+ * Files with documented exceptions.
+ *
+ * Intentionally a SUPERSET of HEX_EXEMPT in scripts/check-design-tokens.mjs —
+ * do not "sync" the two. This list is binary (an unlisted file with raw hex
+ * fails the suite), so it must cover every tolerated file, migratable or not.
+ * That script counts ratcheting debt instead, so it lists only the files that
+ * physically cannot resolve a `var()`. See its HEX_EXEMPT comment.
+ */
 const EXCEPTION_FILES = new Set([
   // globals.css defines the foundation tokens themselves
   'src/app/globals.css',

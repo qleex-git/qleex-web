@@ -204,6 +204,10 @@
      border fade. rest < interactive < focus now holds in both themes, and
      src/styles/__tests__/token-contrast.test.ts pins it. */
   --raw-violet-muted: #D9D1E6;
+  /* Empty-star glyph, light half of the pair whose dark half is
+     --raw-dark-star-empty. Deliberately weaker than --raw-violet-muted: a
+     border hairline and an unfilled glyph want different weights. */
+  --raw-star-empty: #CBC3DA;
   --raw-violet-border-interactive: #CEC3E4;
   --raw-gold-light: #FBF7EE;
   --raw-gold-border: #EDE4CF;
@@ -326,7 +330,7 @@
      (--raw-dark-star-empty) read comparably in both themes — 1.70:1 light,
      2.02:1 dark against the card — so the "3 of 5" affordance survives a
      theme switch. */
-  --q-star-empty: #CBC3DA;
+  --q-star-empty: var(--raw-star-empty);
 
   /* Ink for content sitting ON the gold accent fill. --q-accent is brand gold
      and deliberately does NOT flip, so its ink must not flip either — and it

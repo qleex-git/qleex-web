@@ -237,13 +237,38 @@ const RULE_LABEL = {
  *     stylesheet and no `.dark` class reach it, so it hand-rolls a
  *     prefers-color-scheme <style> block out of literals.
  *
- * Mirrors EXCEPTION_FILES in src/styles/__tests__/token-enforcement.test.ts;
- * keep the two lists in step.
+ *   - middleware's unknown-host reject body is built in the edge runtime, which
+ *     serves that HTML with no stylesheet attached at all.
+ *   - ShareAssetsCard paints the master story image onto a <canvas>, styledQr
+ *     builds SVG gradient stops, and MapView hands the service-radius colour to
+ *     a maplibre `paint` spec. Canvas pixels, SVG stops and maplibre specs all
+ *     take a literal colour string; none of the three can resolve a CSS custom
+ *     property.
+ *
+ * NOT a mirror of EXCEPTION_FILES in
+ * src/styles/__tests__/token-enforcement.test.ts — an earlier version of this
+ * comment claimed that, and it was wrong. The two lists CANNOT be equal because
+ * they feed different mechanisms: that test is a binary pass/fail ("this file
+ * holds no raw hex"), so every tolerated file must be listed there or the suite
+ * goes red. This script instead counts debt against a per-file frozen baseline,
+ * where a tolerated-but-migratable file is better left IN the count so it keeps
+ * ratcheting down. So EXCEPTION_FILES is the superset, and this set is only its
+ * "physically cannot resolve a var()" core.
+ *
+ * The difference is therefore load-bearing, and the test for whether a file
+ * belongs here is NOT "is it in EXCEPTION_FILES" but the criterion above: could
+ * this consumer read a CSS custom property at all? `features/home/constants.ts`,
+ * `MasterSidebar.tsx`, `chartPalette.ts` and `profile/stats/page.tsx` all could
+ * (SVG `fill` and CSS gradients both accept `var()`), so they stay as debt.
  */
 const HEX_EXEMPT = new Set([
   'src/app/layout.tsx',
   'src/components/shared/ThemeColorSync.tsx',
   'src/app/global-error.tsx',
+  'src/middleware.ts',
+  'src/components/master/ShareAssetsCard.tsx',
+  'src/lib/qr/styledQr.ts',
+  'src/components/shared/MapView.tsx',
 ]);
 
 /**
