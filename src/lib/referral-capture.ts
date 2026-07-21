@@ -69,16 +69,33 @@ export function isReferralDomainRejection(err: unknown): boolean {
  * Read `?ref=` out of a query string and persist it. Returns the normalised code
  * or `null` when the param is absent or malformed.
  *
- * Last click wins: a visitor who follows a second invite link before signing up
- * is attributed to the person whose link they actually arrived on. An absent
- * `ref` never clears an earlier capture — the signup itself navigates away from
- * the landing URL.
+ * FIRST click wins: once a valid code is pending, a later DIFFERENT code does not
+ * replace it. Last-click-wins is cookie-stuffing bait — anyone able to get a
+ * visitor through one more URL (an ad, a redirect, a comment link) could park
+ * their own `?ref=` in front of organic traffic and take the genuine referrer's
+ * attribution. The person who actually introduced the visitor is the one who
+ * sent the first link, so that capture is the one that survives.
+ *
+ * An expired or corrupt capture is NOT a capture — it is replaced, which is also
+ * what keeps the store self-healing. Re-seeing the SAME code is a no-op (the
+ * retention window stays anchored to the first click). An absent `ref` never
+ * clears an earlier capture — the signup itself navigates away from the landing
+ * URL.
+ *
+ * Returns the code that is now pending (which, on a hijack attempt, is the
+ * EARLIER one), or `null` when the param is absent or malformed.
  */
 export function captureReferralCode(search: string): string | null {
   const raw = new URLSearchParams(search).get('ref')
   if (!raw) return null
   const code = raw.trim().toUpperCase()
   if (!REFERRAL_CODE_PATTERN.test(code)) return null
+
+  // `readPendingReferralCode` already drops anything expired / corrupt / malformed,
+  // so a non-null answer here is a live first click that must be defended.
+  const pending = readPendingReferralCode()
+  if (pending) return pending
+
   try {
     const payload: StoredCapture = { code, at: Date.now() }
     localStorage.setItem(PENDING_REFERRAL_STORAGE_KEY, JSON.stringify(payload))

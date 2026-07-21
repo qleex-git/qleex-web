@@ -296,7 +296,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
                 </div>
                 <div className="flex justify-center gap-2" onPaste={otp.onPaste}>
                   {otp.values.map((v, i) => (
-                    <input key={i} ref={el => { otp.refs.current[i] = el }} type="text" inputMode="numeric" maxLength={1} value={v} aria-label={`Цифра ${i + 1} кода подтверждения`}
+                    <input key={i} ref={el => { otp.refs.current[i] = el }} type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={1} value={v} aria-label={`Цифра ${i + 1} кода подтверждения`}
                       onChange={e => otp.onChange(i, e.target.value)} onKeyDown={e => otp.onKeyDown(i, e)} autoFocus={i === 0} // eslint-disable-line jsx-a11y/no-autofocus
                       className="h-12 w-10 rounded-lg border border-border-rest text-center text-lg font-bold text-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-foreground/20" />
                   ))}

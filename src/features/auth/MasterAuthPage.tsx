@@ -417,6 +417,10 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
             type="text"
             aria-label={`Цифра OTP ${i + 1}`}
             inputMode="numeric"
+            // SMS / email code autofill (iOS + Android + Chrome) — the client sheet
+            // already hints it; the staff surfaces hand-roll their own boxes and were
+            // missing it, so autofill silently did nothing here.
+            autoComplete="one-time-code"
             maxLength={1}
             value={val}
             onChange={e => handlers.onChange(i, e.target.value)}

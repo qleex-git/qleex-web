@@ -76,12 +76,27 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
   const href = linkSource ? `${baseHref}?source=${linkSource}` : baseHref
 
   return (
+    // A11y: the card is a mouse-convenience click TARGET, not a control.
+    // It used to be role="button" + tabIndex={0} while also containing the
+    // real <a> around the master name → two tab stops to the same URL and a
+    // "button" announced as the parent of a link. The anchor stays (it is the
+    // only crawlable path from the catalog into the profile, i.e. the SEO link
+    // equity), so the redundant widget semantics on the wrapper go instead.
+    //
+    // Why NOT the stretched-overlay variant of the link-overlay pattern: the
+    // image zone is a swipeable portfolio carousel (MasterCardPortfolio). An
+    // absolutely-positioned anchor spanning the card would sit on top of it and
+    // swallow the drag/swipe pointer sequence, and every nested control
+    // (favorite, slot chips, «Записаться») would need a z-index rescue. Dropping
+    // role/tabIndex/onKeyDown achieves the same "one announced control" result
+    // with zero stacking risk, and keeps the existing stopPropagation contract
+    // of the nested buttons meaningful (they still must not bubble into the
+    // wrapper's router.push).
+    //
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- keyboard users get the real <a> on the name (and the «Записаться» button); the wrapper must NOT be a second tab stop to the same href
     <div
       data-testid={`master-card-${master.id}`}
-      role="button"
-      tabIndex={0}
       onClick={() => router.push(href)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); router.push(href) } }}
       onAnimationEnd={() => markSeen(master.id)}
       onPointerEnter={() => { if (!slowConnection) router.prefetch(href) }}
       onFocus={() => { if (!slowConnection) router.prefetch(href) }}

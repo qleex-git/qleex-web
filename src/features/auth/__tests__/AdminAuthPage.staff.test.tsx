@@ -55,6 +55,25 @@ describe('AdminAuthPage — 2-step staff login', () => {
     await waitFor(() => expect(screen.getByText('Код подтверждения')).toBeInTheDocument())
   })
 
+  it('hints SMS/email code autofill on every OTP digit box', async () => {
+    mockStaffLogin.mockResolvedValue({
+      data: { data: { otpRequired: true, preAuthToken: 'pat-123' } },
+    } as never)
+
+    render(<AdminAuthPage returnTo="/admin" />)
+    fireEvent.change(screen.getByTestId('admin-email-input'), { target: { value: 'admin@qleex.com' } })
+    fireEvent.change(screen.getByTestId('admin-password-input'), { target: { value: 'Secret123!xx' } })
+    fireEvent.click(screen.getByText('Войти'))
+    await waitFor(() => expect(screen.getByText('Код подтверждения')).toBeInTheDocument())
+
+    const digits = screen.getAllByLabelText(/^Цифра \d кода подтверждения$/)
+    expect(digits).toHaveLength(6)
+    for (const input of digits) {
+      expect(input).toHaveAttribute('autocomplete', 'one-time-code')
+      expect(input).toHaveAttribute('inputmode', 'numeric')
+    }
+  })
+
   it('routes an enrolled (WEBAUTHN) user to the passkey step, then verifies the assertion', async () => {
     mockStaffLogin.mockResolvedValue({
       data: { data: { otpRequired: true, preAuthToken: 'pat-wa', mfaMethod: 'WEBAUTHN' } },

@@ -147,6 +147,54 @@ describe('MasterCard', () => {
     expect(nestedLinks).toHaveLength(0)
   })
 
+  /* ── a11y: one announced navigation control per card ──────────────
+     The card root used to be role="button" + tabIndex={0} AND contain a real
+     <a> around the name → two tab stops to the same destination, and a
+     "button" announced as the parent of a link. The anchor is load-bearing
+     for SEO (it is the only crawlable path to the profile) so it stays; the
+     redundant widget role on the wrapper goes. */
+
+  it('keeps the master name as a real <a href> (crawlable path to the profile)', () => {
+    const { container } = render(<MasterCard master={master} />)
+    const nameLink = container.querySelector('[data-testid="master-card-name"] a')
+    expect(nameLink).not.toBeNull()
+    expect(nameLink).toHaveAttribute('href', '/masters/m1')
+    expect(nameLink).toHaveTextContent('Мария Петрова')
+  })
+
+  it('exposes exactly ONE control pointing at the profile URL', () => {
+    const { container } = render(<MasterCard master={master} />)
+    const card = screen.getByTestId('master-card-m1')
+    // The wrapper is no longer an announced/focusable widget…
+    expect(card).not.toHaveAttribute('role')
+    expect(card).not.toHaveAttribute('tabindex')
+    // …so the anchor is the single tab stop that navigates to the profile.
+    expect(container.querySelectorAll('a[href="/masters/m1"]')).toHaveLength(1)
+  })
+
+  it('the whole card is still clickable by mouse', async () => {
+    const user = userEvent.setup()
+    render(<MasterCard master={master} />)
+    await user.click(screen.getByTestId('master-card-m1'))
+    expect(mockPush).toHaveBeenCalledWith('/masters/m1')
+  })
+
+  it('a click on the name link does not ALSO fire the card handler (no double navigation)', () => {
+    const { container } = render(<MasterCard master={master} />)
+    const nameLink = container.querySelector('[data-testid="master-card-name"] a')!
+    fireEvent.click(nameLink)
+    // stopPropagation on the anchor keeps the wrapper's router.push out of it —
+    // the <a> performs the navigation itself.
+    expect(mockPush).not.toHaveBeenCalled()
+  })
+
+  it('still prefetches when focus lands inside the card (focus bubbles from the anchor)', () => {
+    const { container } = render(<MasterCard master={master} />)
+    const nameLink = container.querySelector('[data-testid="master-card-name"] a')!
+    fireEvent.focus(nameLink, { bubbles: true })
+    expect(mockPrefetch).toHaveBeenCalledWith('/masters/m1')
+  })
+
   it('button skeleton has h-11 height class', () => {
     // Verify the MasterCard button inherits the new default (no size="sm")
     render(<MasterCard master={master} />)
