@@ -1,31 +1,45 @@
 /**
  * Bridge types — friendly aliases over auto-generated schema.
  *
- * Source: src/openapi.yaml  (committed, from Spring Boot springdoc-openapi)
+ * Source: src/openapi.json  (committed, from Spring Boot springdoc-openapi)
  * Generated: src/types/api-generated.ts  (committed, run `npm run gen:api`)
  *
  * To update after backend DTO changes:
  *   npm run gen:schema   # needs running backend
- *   npm run gen:api      # offline, reads openapi.yaml
+ *   npm run gen:api      # offline, reads openapi.json
  *   # if new types added — add aliases below
- *   git add src/openapi.yaml src/types/api-generated.ts src/types/api.ts
+ *   git add src/openapi.json src/types/api-generated.ts src/types/api.ts
+ *
+ * Anything hand-written below must be one of three things, and say which:
+ * a re-widening for the Springdoc nullable gotcha (use `Nullable`), a genuine
+ * NARROWING the schema cannot express (bare `string` for a Kotlin enum), or a
+ * field the backend has not published yet. A verbatim copy of a generated field
+ * is none of those — delete it, it can only diverge.
  */
 
 import type { components } from './api-generated'
 
+/**
+ * Re-widen generated fields the backend sends as an explicit `null` — Springdoc
+ * types a nullable Kotlin field as merely *optional*, so the generated shape is
+ * `T | undefined` and never carries the null.
+ *
+ * The obvious `Gen & { x?: T | null }` does NOT work: TS intersects the two
+ * property types and `(T | undefined) & (T | null | undefined)` distributes down
+ * to `T | undefined` — the `| null` is silently discarded the moment the field
+ * goes native. Omit-then-re-add is the only shape that survives regeneration.
+ */
+type Nullable<T, K extends keyof T> = Omit<T, K> & { [P in K]?: T[P] | null }
+
 // ─── Core entities ────────────────────────────────────────────────────────────
 
 /**
- * Extended with `uiState` until the next `npm run gen:schema` regenerates
- * UserDto (V67 added `users.ui_state` JSONB column + PATCH /me/ui-state).
- * Once regen runs the OpenAPI schema will carry `uiState` natively and this
- * intersection becomes redundant — keep the alias type, drop the intersect.
+ * `uiState` (V67 `users.ui_state` JSONB + PATCH /me/ui-state) is native in the
+ * generated UserDto now — no intersection needed. Values stay `unknown`:
+ * forward-compatible, the backend can add keys without an FE regen and
+ * useUiState's Zod schema is `.passthrough()`.
  */
-export type User = components['schemas']['UserDto'] & {
-  /** Per-account UI dismissals + preferences. Forward-compatible — backend
-   *  can add keys without FE regen; useUiState's Zod schema is `.passthrough()`. */
-  uiState?: Record<string, unknown>
-}
+export type User = components['schemas']['UserDto']
 
 /**
  * Two-stage registration flow (`app.auth.split-consent.enabled=true`):
@@ -57,54 +71,54 @@ export type TokenResponse        = components['schemas']['TokenResponseDto'] & {
   claimableStub?: ClaimableStub
 }
 export type CreateBookingDto     = components['schemas']['CreateBookingDto']
-export type UpsertMasterProfileDto = components['schemas']['UpsertMasterProfileDto'] & {
-  // V83 «шаг записи». Optional and preserve-on-omit server-side: omitting it (or
-  // sending null) leaves the stored value alone, like bufferMinutes /
-  // minAdvanceMinutes. Only 5/10/15/20/30/60 are accepted — anything else 400s.
-  // Manual widening until the next `npm run gen:schema` (needs a live backend).
-  slotStepMinutes?: number
+// V83 «шаг записи» (`slotStepMinutes` / `slotType`) is native here now. Both stay
+// optional and preserve-on-omit server-side: omitting one leaves the stored value
+// alone, like bufferMinutes / minAdvanceMinutes. The 5/10/15/20/30/60 whitelist is
+// a runtime 400, not expressible in the schema — see SLOT_STEP_VALUES.
+export type UpsertMasterProfileDto = components['schemas']['UpsertMasterProfileDto']
+/** Phase 5 privacy-gated geo fields — null when the booking is PENDING/CANCELLED/NO_SHOW. */
+export type BookingMaster        = Nullable<
+  components['schemas']['BookingMasterDto'],
+  'address' | 'latitude' | 'longitude' | 'shortAddress' | 'landmark' | 'accessNotes'
+> & {
+  // Narrowing: Springdoc emits bare `string` for this Kotlin enum.
+  precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
 }
-// unreadChatCount, chatAvailable, chatWritable, overdue are now in generated BookingDto.
-// Nullable Kotlin fields not reflected by Springdoc (sends null, not absent) still need
-// explicit `| null` widening here (Springdoc Kotlin nullable gotcha).
-export type Booking              = components['schemas']['BookingDto'] & {
-  chatWritableUntil?: string | null
-  salonMasterId?: string | null
-  salonMasterName?: string | null
-  arrivedAt?: string | null
-  elapsedMinutes?: number | null
-  // T0.3 — booking origin (DIRECT/SEARCH/WALK_IN/RECURRING/SALON/…); widen until openapi regenerates.
-  source?: string | null
-  // Phase 5 privacy-gated geo fields — null when booking is PENDING/CANCELLED/NO_SHOW.
-  master: components['schemas']['BookingDto']['master'] & {
-    address?: string | null
-    latitude?: number | null
-    longitude?: number | null
-    shortAddress?: string | null
-    landmark?: string | null
-    accessNotes?: Record<string, unknown> | null
-    precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
-  }
+// unreadChatCount, chatAvailable, chatWritable, overdue and `source` are all native
+// in the generated BookingDto now. Nullable Kotlin fields Springdoc renders as merely
+// optional still need the `| null` re-applied — hence `Nullable`, not an intersection.
+export type Booking              = Omit<
+  Nullable<
+    components['schemas']['BookingDto'],
+    'chatWritableUntil' | 'salonMasterId' | 'salonMasterName' | 'arrivedAt' | 'elapsedMinutes'
+  >,
+  'master'
+> & {
+  master: BookingMaster
 }
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']
-export type Salon                = components['schemas']['SalonDto'] & {
-  description?: string | null
+export type Salon                = Nullable<
+  components['schemas']['SalonDto'],
+  | 'description'
+  | 'address'
+  | 'shortAddress'
+  | 'city'
+  | 'latitude'
+  | 'longitude'
+  | 'geoSource'
+  | 'geoUpdatedAt'
+  | 'landmark'
+  | 'confidence'
+  | 'accessNotes'
+> & {
+  // Still absent from the generated SalonDto (soft-delete lifecycle + admin flag).
   deletionRequestedAt?: string | null
   deletionFinalizedAt?: string | null
   isActive?: boolean
-  // Phase 3 geo fields — widen until openapi.yaml re-generates.
-  address?: string | null
-  shortAddress?: string | null
-  city?: string | null
-  latitude?: number | null
-  longitude?: number | null
+  // Narrowings — Springdoc emits bare `string` for both Kotlin enums.
   precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
   geoSource?: 'MANUAL' | 'BROWSER' | 'GEOCODER' | 'IMPORT' | null
-  geoUpdatedAt?: string | null
-  landmark?: string | null
-  confidence?: number | null
-  accessNotes?: Record<string, unknown> | null
 }
 
 /** Карточка салона в публичном каталоге (GET /public/salons). */
@@ -112,88 +126,87 @@ export type SalonListing = components['schemas']['SalonListingDto']
 
 // ─── Master profile ───────────────────────────────────────────────────────────
 
-// Extend generated type with volatile enrichment fields (Springdoc Kotlin nullable gotcha)
-export type MasterProfileSummary = components['schemas']['MasterProfileSummaryDto'] & {
-  nextSlotAt?: string
-  timezone?: string
-  distanceKm?: number
-  // Chat-reply responsiveness (gated ≥5 samples). Native after the next OpenAPI regen.
-  chatResponseMinutes?: number
-  latitude?: number
-  longitude?: number
-  // Location OS (Phase 2+). Once openapi.yaml re-generates these become part of
-  // the base schema; until then they widen the bridge type for new UI.
-  precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
-  shortAddress?: string
-  landmark?: string | null
-  confidence?: number | null
+// nextSlotAt, timezone, distanceKm, chatResponseMinutes, latitude, longitude,
+// shortAddress and portfolioPreview are all native in the generated DTO now.
+export type MasterProfileSummary = Nullable<
+  components['schemas']['MasterProfileSummaryDto'],
   // Tiered search (category+q): 1 service-name match, 2 same-city category, 3 other city.
-  // Becomes native after the next OpenAPI regen.
-  matchTier?: number | null
-  // Up to a few public portfolio image URLs for the mobile card carousel. Omitted
-  // (undefined) when the master has no public photos → card shows the gradient
-  // placeholder. Becomes native after the next OpenAPI regen.
-  portfolioPreview?: string[]
+  'landmark' | 'matchTier'
+> & {
+  // Narrowing — Springdoc emits bare `string` for this Kotlin enum.
+  precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
+  // Still absent from the generated summary DTO (present on MasterProfileDto only).
+  confidence?: number | null
 }
 /** Paginated slot-accurate availability catalog (GET /public/masters/availability). */
 export type MasterCatalogPage = components['schemas']['MasterCatalogPage'] & {
   items: MasterProfileSummary[]
 }
-export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
-  profileType?: 'INDIVIDUAL' | 'SALON_OWNER'
-  chatResponseMinutes?: number
-  deletionRequestedAt?: string | null
-  deletionFinalizedAt?: string | null
+/**
+ * Owner-view fields the backend *nulls out* on the public / generalised path
+ * (`maxBookingsPerDay`, `slotStepMinutes`, `slotType`, moderation reasons, geo
+ * precision extras). Springdoc renders them as plain optionals, so the `| null`
+ * has to be re-applied through `Nullable` — see the helper's note on why an
+ * intersection would drop it.
+ */
+export type MasterProfile        = Nullable<
+  components['schemas']['MasterProfileDto'],
+  | 'accessNotes'
+  | 'landmark'
+  | 'confidence'
+  | 'moderationReasonCategory'
+  | 'moderationReasonNote'
+  | 'taxStatusDeclaredAt'
+  | 'maxBookingsPerDay'
+  | 'slotStepMinutes'
+  | 'slotType'
+> & {
   // NB: the own-profile self-pause flag is `active` (from MasterProfileDto, @JsonProperty("active")),
   // NOT `isActive` — that key only exists on AdminMasterProfileDto. Don't re-add an `isActive?` here.
-  // Location OS (Phase 2+) — see comment above.
+  // Still absent from the generated schema (soft-delete lifecycle, not on MasterProfileDto).
+  deletionRequestedAt?: string | null
+  deletionFinalizedAt?: string | null
+  // ── Narrowings. Springdoc emits bare `string` for these Kotlin enums, so the
+  //    literal unions below are STRICTER than the generated shape, not a copy of
+  //    it. Keep them until the backend annotates the DTOs.
+  profileType?: 'INDIVIDUAL' | 'SALON_OWNER'
   precisionLevel?: 'EXACT' | 'GENERALIZED' | 'AREA' | 'NONE'
-  shortAddress?: string
-  accessNotes?: Record<string, string | null> | null
-  landmark?: string | null
-  confidence?: number | null
-  // Address moderation grade (Phase 1 BE). Owner/admin view only; public view
-  // is always VERIFIED. OpenAPI regen will subsume this.
+  /** Address moderation grade (Phase 1 BE). Owner/admin view only; public view is always VERIFIED. */
   addressVerification?: 'VERIFIED' | 'NEEDS_VERIFICATION'
-  // Profile moderation (admin approval before public). Populated ONLY on the
-  // master's own private endpoint (GET /app/masters/me); nulled on the public
-  // path. OpenAPI regen will subsume these.
+  /** Profile moderation. Populated ONLY on GET /app/masters/me; nulled on the public path. */
   moderationStatus?: 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'BLOCKED'
-  moderationReasonCategory?: string | null
-  moderationReasonNote?: string | null
-  // V41 — tax status declaration. OpenAPI snapshot regen will subsume these
-  // once the next gen:schema run lands; manual extension keeps the master-
-  // signup wizard typed in the meantime.
+  /** V41 — tax status declaration. */
   taxStatus?: 'NOT_SET' | 'NPD' | 'IP' | 'OOO'
-  innMasked?: string
-  innVerified?: boolean
-  taxStatusDeclaredAt?: string | null
-  // feature #13 — anti-burnout daily booking cap (null = no limit). Owner-view only (nulled on
-  // the public path, backend-side). Native after the next OpenAPI regen.
-  maxBookingsPerDay?: number | null
-  // V83 «шаг записи» — minutes between two candidate slot starts (5/10/15/20/30/60, default 15).
-  // Always a number on GET /app/masters/me; nulled on the public/generalised view exactly like
-  // maxBookingsPerDay. Manual widening until the next `npm run gen:schema` (needs a live backend).
-  slotStepMinutes?: number | null
-  // Slot-generation strategy, same endpoint as slotStepMinutes and same owner-view-only nulling.
-  // FIXED = even grid from the window start (the step applies); PACKED = candidates anchored on the
-  // ends of existing bookings + buffer (the step is NOT read). Manual widening until gen:schema.
-  slotType?: SlotType | null
+  /** Access notes are a free-form string map; generated schema only says `unknown` values. */
+  accessNotes?: Record<string, string | null> | null
 }
 
 /**
  * Slot-generation strategy. Wire-level literals; never rendered — see
- * `SlotStepSelector` for the master-facing wording.
+ * `SlotStepSelector` for the master-facing wording. FIXED = even grid from the
+ * window start (the step applies); PACKED = candidates anchored on the ends of
+ * existing bookings + buffer (the step is NOT read).
+ *
+ * Sourced from SalonMasterDto, the one schema where the field is required and
+ * therefore non-optional.
  */
-export type SlotType = 'FIXED' | 'PACKED'
+export type SlotType = components['schemas']['SalonMasterDto']['slotType']
 
-/** Body of `PUT /app/masters/me/slot-step` and `PUT /app/salons/me/salon-masters/{id}/slot-step`. */
-export interface UpdateSlotStepRequest {
-  /** REQUIRED — 5/10/15/20/30/60. Missing / null / off-list is a 400, not a no-op. */
-  slotStepMinutes: number
-  /** Optional — omitted leaves the stored strategy alone. Unknown value is a 400. */
-  slotType?: SlotType
-}
+/**
+ * Body of `PUT /app/masters/me/slot-step` and
+ * `PUT /app/salons/me/salon-masters/{id}/slot-step`.
+ *
+ * `slotStepMinutes` is REQUIRED (5/10/15/20/30/60 — missing / null / off-list is
+ * a 400, not a no-op); `slotType` is optional and preserve-on-omit. The two
+ * generated DTOs are structurally identical — asserted below so a future backend
+ * divergence surfaces as a compile error instead of a runtime 400.
+ */
+export type UpdateSlotStepRequest = components['schemas']['SetSlotStepDto']
+/** Compile-time guard: `never` here means the two slot-step bodies have diverged. */
+export type AssertSlotStepBodiesMatch = [
+  components['schemas']['SetSalonMasterSlotStepDto'] extends UpdateSlotStepRequest ? true : never,
+  UpdateSlotStepRequest extends components['schemas']['SetSalonMasterSlotStepDto'] ? true : never,
+]
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']
 export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']
@@ -232,18 +245,17 @@ export type SlugCheck            = components['schemas']['SlugCheckDto']
 
 // ─── CRM (T2-4) ────────────────────────────────────────────────────────────────
 
-export type ClientNote           = components['schemas']['ClientNoteDto'] & {
-  formula?: string | null
-  formulaUpdatedAt?: string | null
-}
+export type ClientNote           = Nullable<
+  components['schemas']['ClientNoteDto'],
+  'formula' | 'formulaUpdatedAt'
+>
 export type CrmTag               = components['schemas']['TagDto']
-export type MasterClient         = components['schemas']['MasterClientDto'] & {
-  smartLabels?: string[]
-  hasFormula?: boolean
-  lastSalonMasterName?: string | null
-  /** Most-recent COMPLETED service id — preselected by «Записать» (added BE-side; not yet in codegen). */
-  lastServiceId?: string | null
-}
+// smartLabels / hasFormula are native (and required) in the generated DTO now.
+// `lastServiceId` = most-recent COMPLETED service id, preselected by «Записать».
+export type MasterClient         = Nullable<
+  components['schemas']['MasterClientDto'],
+  'lastSalonMasterName' | 'lastServiceId'
+>
 
 // ─── Retention / «Возврат клиентов» (Батч 3 — not yet in codegen) ─────────────
 /** Master win-back dashboard summary. Money in RUBLES. */

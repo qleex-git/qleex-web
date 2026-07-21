@@ -2900,6 +2900,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/favorites/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addFavoritesBulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/favorites/enriched": {
         parameters: {
             query?: never;
@@ -4484,6 +4500,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/slot-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateSlotStep"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/slug": {
         parameters: {
             query?: never;
@@ -5492,6 +5524,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/referrals/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/referrals/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/reviews/upload-url": {
         parameters: {
             query?: never;
@@ -5869,6 +5933,22 @@ export interface paths {
         };
         get?: never;
         put: operations["replaceSalonMasterServices"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/salon-masters/{id}/slot-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setSalonMasterSlotStep"];
         post?: never;
         delete?: never;
         options?: never;
@@ -6260,6 +6340,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/phone/request": {
         parameters: {
             query?: never;
@@ -6606,6 +6702,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["trackPublic"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/landings/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["landingSummary"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7878,6 +7990,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseBulkFavoritesResultDto: {
+            data?: components["schemas"]["BulkFavoritesResultDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseChatInboxPageDto: {
             data?: components["schemas"]["ChatInboxPageDto"];
             details?: {
@@ -7940,6 +8062,16 @@ export interface components {
         };
         ApiResponseCityWaitlistSubscriptionDto: {
             data?: components["schemas"]["CityWaitlistSubscriptionDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseClaimReferralResultDto: {
+            data?: components["schemas"]["ClaimReferralResultDto"];
             details?: {
                 [key: string]: string;
             };
@@ -8310,6 +8442,16 @@ export interface components {
         };
         ApiResponseInventoryItemDto: {
             data?: components["schemas"]["InventoryItemDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseLandingSummaryDto: {
+            data?: components["schemas"]["LandingSummaryDto"];
             details?: {
                 [key: string]: string;
             };
@@ -9269,6 +9411,16 @@ export interface components {
         };
         ApiResponseModerationQueueDto: {
             data?: components["schemas"]["ModerationQueueDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseMyReferralDto: {
+            data?: components["schemas"]["MyReferralDto"];
             details?: {
                 [key: string]: string;
             };
@@ -10601,6 +10753,9 @@ export interface components {
             /** Format: date */
             date: string;
         };
+        BulkAddFavoritesRequest: {
+            masterIds: string[];
+        };
         BulkCategoryResultDto: {
             /** @enum {string} */
             category: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
@@ -10614,6 +10769,17 @@ export interface components {
         BulkConsentDto: {
             /** @enum {string} */
             preset: "ACCEPT_ALL" | "REJECT_NON_ESSENTIAL" | "REDUCED_STATS_ONLY";
+        };
+        BulkFavoriteRejection: {
+            /** Format: uuid */
+            masterId: string;
+            /** @enum {string} */
+            reason: "NOT_FOUND" | "NOT_AVAILABLE" | "LIMIT_REACHED";
+        };
+        BulkFavoritesResultDto: {
+            added: string[];
+            rejected: components["schemas"]["BulkFavoriteRejection"][];
+            skipped: string[];
         };
         BulkSetCategoryDto: {
             /** @enum {string} */
@@ -10775,6 +10941,7 @@ export interface components {
             availability: "SUPPORTED_WITH_SUPPLY" | "SUPPORTED_NO_SUPPLY";
             id: string;
             name: string;
+            namePrepositional: string;
             popular: boolean;
             region?: string;
             slug: string;
@@ -10785,6 +10952,7 @@ export interface components {
             geonameId?: number;
             id: string;
             name: string;
+            namePrepositional: string;
             popular: boolean;
             region?: string;
             slug: string;
@@ -10823,6 +10991,15 @@ export interface components {
             id: string;
             query?: string;
             subscribed: boolean;
+        };
+        ClaimReferralRequestDto: {
+            code: string;
+        };
+        ClaimReferralResultDto: {
+            friendDiscountLabel: string;
+            spendable: boolean;
+            /** @enum {string} */
+            status: "ATTRIBUTED" | "QUALIFIED" | "REWARDED" | "REJECTED";
         };
         ClaimableStubDto: {
             /** Format: int32 */
@@ -11069,11 +11246,8 @@ export interface components {
             durationMinutes: number;
             /** Format: int64 */
             price: number;
-            /**
-             * Format: int32
-             * @description Rebooking cadence in DAYS. Optional — null means "not declared", never a guess.
-             */
-            rebookIntervalDays?: number | null;
+            /** Format: int32 */
+            rebookIntervalDays?: number;
             title: string;
         };
         CreatePromoCodeDto: {
@@ -11451,6 +11625,7 @@ export interface components {
             paymentsEnabled: boolean;
             phoneAuthEnabled: boolean;
             phoneManagementEnabled: boolean;
+            referralEnabled: boolean;
             telegramMiniAppEnabled: boolean;
             turnstileEnabled: boolean;
         };
@@ -11628,7 +11803,7 @@ export interface components {
             columns: components["schemas"]["InspectColumnDto"][];
             fields: components["schemas"]["ImportFieldDto"][];
             /** @enum {string} */
-            format: "CSV" | "XLSX" | "VCARD" | "GOOGLE_CONTACTS" | "MANUAL";
+            format: "CSV" | "XLSX" | "XLS" | "VCARD" | "GOOGLE_CONTACTS" | "MANUAL";
             /** Format: int32 */
             headerRow: number;
             headerRowCandidates: number[];
@@ -11821,6 +11996,45 @@ export interface components {
             chat: boolean;
             giftCards: boolean;
             payments: boolean;
+        };
+        LandingCategoryDto: {
+            id: string;
+            name: string;
+            /** Format: int32 */
+            order: number;
+        };
+        LandingCityDto: {
+            id: string;
+            name: string;
+            namePrepositional: string;
+            slug: string;
+        };
+        LandingSummaryDto: {
+            /** Format: double */
+            avgRating?: number;
+            category?: components["schemas"]["LandingCategoryDto"];
+            city?: components["schemas"]["LandingCityDto"];
+            /** Format: int32 */
+            completedBookingCount?: number;
+            hasSupply: boolean;
+            /** Format: int32 */
+            masterCount: number;
+            /** Format: int32 */
+            priceFromRubles?: number;
+            /** Format: int32 */
+            priceMedianRubles?: number;
+            /** Format: int32 */
+            reviewCount: number;
+            /** Format: int32 */
+            serviceCount: number;
+            topServices: components["schemas"]["LandingTopServiceDto"][];
+        };
+        LandingTopServiceDto: {
+            /** Format: int32 */
+            masterCount: number;
+            name: string;
+            /** Format: int32 */
+            priceFromRubles?: number;
         };
         LandmarkOptionDto: {
             name: string;
@@ -12124,6 +12338,10 @@ export interface components {
             serviceRadiusKm?: number;
             services: components["schemas"]["MasterServiceDto"][];
             shortAddress?: string;
+            /** Format: int32 */
+            slotStepMinutes?: number;
+            /** @enum {string} */
+            slotType?: "FIXED" | "PACKED";
             slug?: string;
             socialInstagram?: string;
             socialTelegram?: string;
@@ -12265,11 +12483,8 @@ export interface components {
             id: string;
             /** Format: int64 */
             price: number;
-            /**
-             * Format: int32
-             * @description Rebooking cadence in DAYS. Null = the master has not declared one.
-             */
-            rebookIntervalDays?: number | null;
+            /** Format: int32 */
+            rebookIntervalDays?: number;
             /** Format: int32 */
             sortOrder: number;
             title: string;
@@ -12385,6 +12600,20 @@ export interface components {
             /** Format: date-time */
             startsAt: string;
             validateOnly: boolean;
+        };
+        MyReferralDto: {
+            code: string;
+            friendDiscountLabel: string;
+            /** Format: int32 */
+            invitedCount: number;
+            /** Format: int32 */
+            qualifiedCount: number;
+            rewardDiscountLabel: string;
+            /** Format: int32 */
+            rewardedCount: number;
+            rewards: components["schemas"]["ReferralRewardDto"][];
+            rewardsSpendable: boolean;
+            shareUrl: string;
         };
         NotificationAnalyticsDto: {
             byChannel: components["schemas"]["ChannelBreakdown"][];
@@ -13077,6 +13306,13 @@ export interface components {
             /** Format: int32 */
             intervalWeeks: number;
         };
+        ReferralRewardDto: {
+            code: string;
+            discountLabel: string;
+            spendable: boolean;
+            /** Format: date-time */
+            validUntil?: string;
+        };
         RefreshRequestDto: {
             deviceId?: string;
             refreshToken: string;
@@ -13533,6 +13769,10 @@ export interface components {
             schedule: components["schemas"]["SalonMasterScheduleDto"][];
             services: components["schemas"]["SalonMasterServiceDto"][];
             /** Format: int32 */
+            slotStepMinutes: number;
+            /** @enum {string} */
+            slotType: "FIXED" | "PACKED";
+            /** Format: int32 */
             sortOrder: number;
             /** Format: date */
             vacationEnd?: string;
@@ -13894,6 +14134,12 @@ export interface components {
             expiresAt?: string;
             reason: string;
         };
+        SetSalonMasterSlotStepDto: {
+            /** Format: int32 */
+            slotStepMinutes: number;
+            /** @enum {string} */
+            slotType?: "FIXED" | "PACKED";
+        };
         SetSalonMasterVacationResultDto: {
             /** Format: int32 */
             affectedBookingsCount: number;
@@ -13905,6 +14151,12 @@ export interface components {
         };
         SetServiceMaterialsDto: {
             materials: components["schemas"]["ServiceMaterialLine"][];
+        };
+        SetSlotStepDto: {
+            /** Format: int32 */
+            slotStepMinutes: number;
+            /** @enum {string} */
+            slotType?: "FIXED" | "PACKED";
         };
         SetStaffPasswordDto: {
             password: string;
@@ -14623,6 +14875,10 @@ export interface components {
             /** Format: int32 */
             serviceRadiusKm?: number;
             shortAddress?: string;
+            /** Format: int32 */
+            slotStepMinutes?: number;
+            /** @enum {string} */
+            slotType?: "FIXED" | "PACKED";
             socialInstagram?: string;
             socialTelegram?: string;
             socialTiktok?: string;
@@ -15555,6 +15811,8 @@ export interface operations {
                 from?: string;
                 to?: string;
                 q?: string;
+                refKey?: string;
+                refId?: string;
             };
             header?: never;
             path?: never;
@@ -19369,6 +19627,30 @@ export interface operations {
             };
         };
     };
+    addFavoritesBulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkAddFavoritesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBulkFavoritesResultDto"];
+                };
+            };
+        };
+    };
     getFavoritesEnriched: {
         parameters: {
             query?: never;
@@ -22314,6 +22596,30 @@ export interface operations {
             };
         };
     };
+    updateSlotStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSlotStepDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
+                };
+            };
+        };
+    };
     updateSlug: {
         parameters: {
             query?: never;
@@ -23880,6 +24186,50 @@ export interface operations {
             };
         };
     };
+    claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimReferralRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClaimReferralResultDto"];
+                };
+            };
+        };
+    };
+    me_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMyReferralDto"];
+                };
+            };
+        };
+    };
     getUploadUrl: {
         parameters: {
             query?: never;
@@ -24565,6 +24915,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListSalonMasterServiceDto"];
+                };
+            };
+        };
+    };
+    setSalonMasterSlotStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSalonMasterSlotStepDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonMasterDto"];
                 };
             };
         };
@@ -25285,6 +25661,30 @@ export interface operations {
             };
         };
     };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
     requestPhoneOtp: {
         parameters: {
             query?: never;
@@ -25821,6 +26221,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponse"];
+                };
+            };
+        };
+    };
+    landingSummary: {
+        parameters: {
+            query?: {
+                city?: string;
+                category?: "HAIRCUTS" | "COLORING" | "MANICURE" | "PEDICURE" | "BROWS" | "LASHES" | "MAKEUP" | "MASSAGE" | "COSMETOLOGY" | "HAIR_REMOVAL" | "TATTOO" | "OTHER";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseLandingSummaryDto"];
                 };
             };
         };

@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control'
+import type { SlotType as WireSlotType } from '@/types/api'
 
 /**
  * The six cadences the backend accepts. Mirrors
@@ -24,8 +25,11 @@ export function isSlotStep(value: unknown): value is number {
  * Wire vocabulary ONLY — neither literal is ever shown to a master (see the copy
  * below, and the test that greps the rendered text for them).
  */
-export const SLOT_TYPE_VALUES = ['FIXED', 'PACKED'] as const
-export type SlotType = (typeof SLOT_TYPE_VALUES)[number]
+export type SlotType = WireSlotType
+export const SLOT_TYPE_VALUES = ['FIXED', 'PACKED'] as const satisfies readonly SlotType[]
+/** Compile-time guard: `never` here means the runtime list lost a wire literal. */
+export type AssertSlotTypeListComplete =
+  SlotType extends (typeof SLOT_TYPE_VALUES)[number] ? true : never
 /** What the engine did before the mode existed — an even grid. */
 export const SLOT_TYPE_DEFAULT: SlotType = 'FIXED'
 

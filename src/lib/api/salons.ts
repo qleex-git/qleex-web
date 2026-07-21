@@ -17,9 +17,11 @@ import type {
   SetVacationRequest,
   TimeBlock,
   SalonMasterDetailStats,
-  SlotType,
   UpdateSlotStepRequest,
 } from '@/types/api'
+import type { components } from '@/types/api-generated'
+
+type SalonMasterDto = components['schemas']['SalonMasterDto']
 
 export const salonsApi = {
   getById: (id: string) =>
@@ -190,10 +192,13 @@ export interface SalonMasterData {
   bio?: string | null
   sortOrder: number
   bufferMinutes: number
-  /** Per-salon-master «шаг записи» (5/10/15/20/30/60). Always present on the owner list. */
-  slotStepMinutes: number
-  /** Slot-generation strategy; null until the backend has ever written one. */
-  slotType?: SlotType | null
+  /**
+   * Per-salon-master «шаг записи» (5/10/15/20/30/60) and slot-generation strategy.
+   * Unlike MasterProfileDto these are NOT masked on any view — SalonMasterDto is
+   * owner-only — so both are required and non-null, straight off the generated DTO.
+   */
+  slotStepMinutes: SalonMasterDto['slotStepMinutes']
+  slotType: SalonMasterDto['slotType']
   vacationStart?: string | null
   vacationEnd?: string | null
   onVacation: boolean

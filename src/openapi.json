@@ -1688,6 +1688,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseBulkFavoritesResultDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BulkFavoritesResultDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseChatInboxPageDto": {
         "properties": {
           "data": {
@@ -1866,6 +1895,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/CityWaitlistSubscriptionDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseClaimReferralResultDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ClaimReferralResultDto"
           },
           "details": {
             "additionalProperties": {
@@ -2939,6 +2997,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/InventoryItemDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseLandingSummaryDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LandingSummaryDto"
           },
           "details": {
             "additionalProperties": {
@@ -5934,6 +6021,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/ModerationQueueDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseMyReferralDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MyReferralDto"
           },
           "details": {
             "additionalProperties": {
@@ -9874,6 +9990,23 @@
         ],
         "type": "object"
       },
+      "BulkAddFavoritesRequest": {
+        "properties": {
+          "masterIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array"
+          }
+        },
+        "required": [
+          "masterIds"
+        ],
+        "type": "object"
+      },
       "BulkCategoryResultDto": {
         "properties": {
           "category": {
@@ -9927,6 +10060,57 @@
         },
         "required": [
           "preset"
+        ],
+        "type": "object"
+      },
+      "BulkFavoriteRejection": {
+        "properties": {
+          "masterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "NOT_FOUND",
+              "NOT_AVAILABLE",
+              "LIMIT_REACHED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "masterId",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "BulkFavoritesResultDto": {
+        "properties": {
+          "added": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/BulkFavoriteRejection"
+            },
+            "type": "array"
+          },
+          "skipped": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "added",
+          "rejected",
+          "skipped"
         ],
         "type": "object"
       },
@@ -10472,6 +10656,9 @@
           "name": {
             "type": "string"
           },
+          "namePrepositional": {
+            "type": "string"
+          },
           "popular": {
             "type": "boolean"
           },
@@ -10491,6 +10678,7 @@
           "id",
           "popular",
           "name",
+          "namePrepositional",
           "slug",
           "timezone"
         ],
@@ -10506,6 +10694,9 @@
             "type": "string"
           },
           "name": {
+            "type": "string"
+          },
+          "namePrepositional": {
             "type": "string"
           },
           "popular": {
@@ -10525,6 +10716,7 @@
           "id",
           "popular",
           "name",
+          "namePrepositional",
           "slug",
           "timezone"
         ],
@@ -10635,6 +10827,44 @@
           "createdAt",
           "id",
           "subscribed"
+        ],
+        "type": "object"
+      },
+      "ClaimReferralRequestDto": {
+        "properties": {
+          "code": {
+            "maxLength": 32,
+            "minLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "ClaimReferralResultDto": {
+        "properties": {
+          "friendDiscountLabel": {
+            "type": "string"
+          },
+          "spendable": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "ATTRIBUTED",
+              "QUALIFIED",
+              "REWARDED",
+              "REJECTED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "friendDiscountLabel",
+          "spendable",
+          "status"
         ],
         "type": "object"
       },
@@ -11413,6 +11643,12 @@
           "price": {
             "format": "int64",
             "minimum": 0,
+            "type": "integer"
+          },
+          "rebookIntervalDays": {
+            "format": "int32",
+            "maximum": 365,
+            "minimum": 1,
             "type": "integer"
           },
           "title": {
@@ -12445,6 +12681,8 @@
             "type": "string"
           },
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "email": {
@@ -12700,6 +12938,9 @@
           "phoneManagementEnabled": {
             "type": "boolean"
           },
+          "referralEnabled": {
+            "type": "boolean"
+          },
           "telegramMiniAppEnabled": {
             "type": "boolean"
           },
@@ -12714,6 +12955,7 @@
           "paymentsEnabled",
           "phoneAuthEnabled",
           "phoneManagementEnabled",
+          "referralEnabled",
           "telegramMiniAppEnabled",
           "turnstileEnabled"
         ],
@@ -13342,6 +13584,7 @@
             "enum": [
               "CSV",
               "XLSX",
+              "XLS",
               "VCARD",
               "GOOGLE_CONTACTS",
               "MANUAL"
@@ -14031,6 +14274,124 @@
         ],
         "type": "object"
       },
+      "LandingCategoryDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "order"
+        ],
+        "type": "object"
+      },
+      "LandingCityDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "namePrepositional": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "namePrepositional",
+          "slug"
+        ],
+        "type": "object"
+      },
+      "LandingSummaryDto": {
+        "properties": {
+          "avgRating": {
+            "format": "double",
+            "type": "number"
+          },
+          "category": {
+            "$ref": "#/components/schemas/LandingCategoryDto"
+          },
+          "city": {
+            "$ref": "#/components/schemas/LandingCityDto"
+          },
+          "completedBookingCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "hasSupply": {
+            "type": "boolean"
+          },
+          "masterCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "priceFromRubles": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "priceMedianRubles": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "reviewCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "serviceCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "topServices": {
+            "items": {
+              "$ref": "#/components/schemas/LandingTopServiceDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "hasSupply",
+          "masterCount",
+          "reviewCount",
+          "serviceCount",
+          "topServices"
+        ],
+        "type": "object"
+      },
+      "LandingTopServiceDto": {
+        "properties": {
+          "masterCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "priceFromRubles": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "masterCount",
+          "name"
+        ],
+        "type": "object"
+      },
       "LandmarkOptionDto": {
         "properties": {
           "name": {
@@ -14293,8 +14654,6 @@
       "MagicLinkVerifyDto": {
         "properties": {
           "deviceId": {
-            "maxLength": 256,
-            "minLength": 0,
             "type": "string"
           },
           "registrationData": {
@@ -14953,6 +15312,17 @@
           "shortAddress": {
             "type": "string"
           },
+          "slotStepMinutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "slotType": {
+            "enum": [
+              "FIXED",
+              "PACKED"
+            ],
+            "type": "string"
+          },
           "slug": {
             "type": "string"
           },
@@ -15400,6 +15770,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "rebookIntervalDays": {
+            "format": "int32",
+            "type": "integer"
+          },
           "sortOrder": {
             "format": "int32",
             "type": "integer"
@@ -15771,6 +16145,55 @@
         ],
         "type": "object"
       },
+      "MyReferralDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "friendDiscountLabel": {
+            "type": "string"
+          },
+          "invitedCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "qualifiedCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "rewardDiscountLabel": {
+            "type": "string"
+          },
+          "rewardedCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "rewards": {
+            "items": {
+              "$ref": "#/components/schemas/ReferralRewardDto"
+            },
+            "type": "array"
+          },
+          "rewardsSpendable": {
+            "type": "boolean"
+          },
+          "shareUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "friendDiscountLabel",
+          "invitedCount",
+          "qualifiedCount",
+          "rewardDiscountLabel",
+          "rewardedCount",
+          "rewards",
+          "rewardsSpendable",
+          "shareUrl"
+        ],
+        "type": "object"
+      },
       "NotificationAnalyticsDto": {
         "properties": {
           "byChannel": {
@@ -15912,6 +16335,8 @@
       "OAuthLoginDto": {
         "properties": {
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "idToken": {
@@ -17063,6 +17488,8 @@
             "type": "string"
           },
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "phone": {
@@ -17901,9 +18328,34 @@
         ],
         "type": "object"
       },
+      "ReferralRewardDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "discountLabel": {
+            "type": "string"
+          },
+          "spendable": {
+            "type": "boolean"
+          },
+          "validUntil": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "discountLabel",
+          "spendable"
+        ],
+        "type": "object"
+      },
       "RefreshRequestDto": {
         "properties": {
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "refreshToken": {
@@ -17961,6 +18413,8 @@
             "type": "boolean"
           },
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "marketingOptIn": {
@@ -19319,6 +19773,17 @@
             },
             "type": "array"
           },
+          "slotStepMinutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "slotType": {
+            "enum": [
+              "FIXED",
+              "PACKED"
+            ],
+            "type": "string"
+          },
           "sortOrder": {
             "format": "int32",
             "type": "integer"
@@ -19341,6 +19806,8 @@
           "reviewCount",
           "schedule",
           "services",
+          "slotStepMinutes",
+          "slotType",
           "sortOrder"
         ],
         "type": "object"
@@ -20480,6 +20947,25 @@
         ],
         "type": "object"
       },
+      "SetSalonMasterSlotStepDto": {
+        "properties": {
+          "slotStepMinutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "slotType": {
+            "enum": [
+              "FIXED",
+              "PACKED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "slotStepMinutes"
+        ],
+        "type": "object"
+      },
       "SetSalonMasterVacationResultDto": {
         "properties": {
           "affectedBookingsCount": {
@@ -20532,6 +21018,25 @@
         },
         "required": [
           "materials"
+        ],
+        "type": "object"
+      },
+      "SetSlotStepDto": {
+        "properties": {
+          "slotStepMinutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "slotType": {
+            "enum": [
+              "FIXED",
+              "PACKED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "slotStepMinutes"
         ],
         "type": "object"
       },
@@ -20853,6 +21358,8 @@
       "StaffLoginDto": {
         "properties": {
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "email": {
@@ -20908,6 +21415,8 @@
             "type": "string"
           },
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "preAuthToken": {
@@ -20985,6 +21494,8 @@
       "StaffRecoveryLoginDto": {
         "properties": {
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "preAuthToken": {
@@ -21045,6 +21556,8 @@
             "type": "string"
           },
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "preAuthToken": {
@@ -21648,6 +22161,8 @@
       "TelegramAuthDto": {
         "properties": {
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "initData": {
@@ -21710,6 +22225,8 @@
             "type": "string"
           },
           "deviceId": {
+            "maxLength": 128,
+            "minLength": 0,
             "type": "string"
           },
           "registrationData": {
@@ -22908,6 +23425,17 @@
           "shortAddress": {
             "maxLength": 200,
             "minLength": 0,
+            "type": "string"
+          },
+          "slotStepMinutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "slotType": {
+            "enum": [
+              "FIXED",
+              "PACKED"
+            ],
             "type": "string"
           },
           "socialInstagram": {
@@ -24919,6 +25447,22 @@
           {
             "in": "query",
             "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refKey",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refId",
             "required": false,
             "schema": {
               "type": "string"
@@ -30891,6 +31435,36 @@
         ]
       }
     },
+    "/api/v1/app/favorites/bulk": {
+      "post": {
+        "operationId": "addFavoritesBulk",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkAddFavoritesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBulkFavoritesResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "favorite-controller"
+        ]
+      }
+    },
     "/api/v1/app/favorites/enriched": {
       "get": {
         "operationId": "getFavoritesEnriched",
@@ -35051,6 +35625,36 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/slot-step": {
+      "put": {
+        "operationId": "updateSlotStep",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSlotStepDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMasterProfileDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/slug": {
       "put": {
         "operationId": "updateSlug",
@@ -36961,6 +37565,56 @@
         ]
       }
     },
+    "/api/v1/app/referrals/claim": {
+      "post": {
+        "operationId": "claim",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimReferralRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseClaimReferralResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "referral-controller"
+        ]
+      }
+    },
+    "/api/v1/app/referrals/me": {
+      "get": {
+        "operationId": "me_1",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMyReferralDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "referral-controller"
+        ]
+      }
+    },
     "/api/v1/app/reviews/upload-url": {
       "post": {
         "operationId": "getUploadUrl",
@@ -37980,6 +38634,47 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseListSalonMasterServiceDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "salon-controller"
+        ]
+      }
+    },
+    "/api/v1/app/salons/me/salon-masters/{id}/slot-step": {
+      "put": {
+        "operationId": "setSalonMasterSlotStep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSalonMasterSlotStepDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSalonMasterDto"
                 }
               }
             },
@@ -39052,6 +39747,36 @@
         ]
       }
     },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "auth-controller"
+        ]
+      }
+    },
     "/api/v1/auth/phone/request": {
       "post": {
         "operationId": "requestPhoneOtp",
@@ -39737,6 +40462,58 @@
         },
         "tags": [
           "analytics-event-controller"
+        ]
+      }
+    },
+    "/api/v1/public/landings/summary": {
+      "get": {
+        "operationId": "landingSummary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "enum": [
+                "HAIRCUTS",
+                "COLORING",
+                "MANICURE",
+                "PEDICURE",
+                "BROWS",
+                "LASHES",
+                "MAKEUP",
+                "MASSAGE",
+                "COSMETOLOGY",
+                "HAIR_REMOVAL",
+                "TATTOO",
+                "OTHER"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseLandingSummaryDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "landing-aggregate-controller"
         ]
       }
     },
