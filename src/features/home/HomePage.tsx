@@ -11,6 +11,8 @@ import { useScrollY } from '@/features/home/hooks'
 import { SALONS } from '@/features/home/constants'
 import { HomeTopBar } from '@/features/home/HomeTopBar'
 import { HeroSection } from '@/features/home/sections/HeroSection'
+import { SocialProofSection } from '@/features/home/sections/SocialProofSection'
+import type { LandingSummary } from '@/lib/api/landing-summary'
 import { CategoriesSection } from '@/features/home/sections/CategoriesSection'
 import { RecommendedSection } from '@/features/home/sections/RecommendedSection'
 import { NewMastersSection } from '@/features/home/sections/NewMastersSection'
@@ -25,7 +27,7 @@ import { FooterSection } from '@/features/home/sections/FooterSection'
 const REC_PER_PAGE = 3
 const REC_TOTAL_PAGES = Math.ceil(SALONS.length / REC_PER_PAGE)
 
-export default function HomePage() {
+export default function HomePage({ socialProof = null }: { socialProof?: LandingSummary | null }) {
   const scrollY = useScrollY()
   const router = useRouter()
 
@@ -116,6 +118,10 @@ export default function HomePage() {
           fadeIn={fadeIn}
         />
 
+        {/* Real aggregate counters, fetched server-side in app/page.tsx. Each chip has a
+            volume floor and disappears below it; the strip disappears when none clears. */}
+        <SocialProofSection summary={socialProof} />
+
         <CategoriesSection />
 
         {/* Phase 7 — location-aware discovery. Silent when user hasn't
@@ -138,7 +144,9 @@ export default function HomePage() {
 
         <HowItWorksSection />
 
-        <CtaBannerSection />
+        {/* One CTA slot, two mutually exclusive occupants: master acquisition for
+            anonymous visitors, the referral invite for signed-in ones. */}
+        <CtaBannerSection isAuthenticated={isAuthenticated} />
 
         <FaqSection />
 

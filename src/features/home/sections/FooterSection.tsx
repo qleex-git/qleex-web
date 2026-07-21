@@ -42,6 +42,11 @@ export function FooterSection() {
                 { label: 'Услуги', href: '/categories' },
                 { label: 'Города', href: '/cities' },
                 { label: 'Салоны', href: '/salons' },
+                // «Отзывы» → /reviews is deliberately NOT listed (product decision
+                // 2026-07-21): the public review wall is built and still routable, but it
+                // stays unpromoted until review volume is sufficient. Do NOT "fix" this by
+                // re-adding the link on its own — re-link it here and in CLIENT_NAV_ANON
+                // (src/lib/routes.ts) together with the flag flip.
                 { label: 'Помощь', href: '/help' },
               ].map(link => (
                 <li key={link.label}>

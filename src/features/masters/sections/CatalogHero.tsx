@@ -7,6 +7,7 @@ import { GradientText } from '@/components/shared/GradientText'
 import { CategoryChip } from '@/components/shared/CategoryChip'
 import { pluralMasters } from '@/features/masters/constants'
 import { CATEGORY_OPTIONS } from '@/lib/categories'
+import { resolveCityPrepositional } from '@/stores/city'
 import type { ServiceCategory } from '@/types/api'
 
 /* ── Animated counter ─────────────────────────────────────────────── */
@@ -74,6 +75,11 @@ export function CatalogHero({
   const [searchFocused, setSearchFocused] = useState(false)
   const animatedCount = useCountUp(masterCount ?? 0)
   const hasCount = masterCount != null && masterCount > 0
+  // `cityName` — ИМЕНИТЕЛЬНЫЙ падеж (им же фильтруется каталог и адресуется
+  // карта). Строка ниже стоит после «в», поэтому здесь нужен предложный:
+  // «в Екатеринбурге», не «в Екатеринбург». Неизвестный город возвращается
+  // как есть — текст останется прежним, а не пустым.
+  const cityIn = resolveCityPrepositional(cityName) ?? cityName
 
   return (
     <section className="relative pb-9 pt-11 sm:pb-10 sm:pt-14">
@@ -101,7 +107,7 @@ export function CatalogHero({
                   <span className="font-display text-2xl font-bold tabular-nums text-primary">
                     {animatedCount.toLocaleString('ru-RU')}
                   </span>
-                  {' '}{pluralMasters(masterCount)} красоты в {cityName} ждут вас
+                  {' '}{pluralMasters(masterCount)} красоты в {cityIn} ждут вас
                 </p>
               )}
             </div>

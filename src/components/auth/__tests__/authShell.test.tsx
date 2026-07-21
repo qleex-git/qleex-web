@@ -20,7 +20,9 @@ vi.mock('@/hooks/useAuthFlow', () => ({
 }))
 
 vi.mock('@/hooks/useHostContext', () => ({ useHostContext: () => 'client' }))
-vi.mock('@/hooks/useTelegramApp', () => ({ useTMA: () => ({ isTMA: false }) }))
+// Mutable so the "not offered inside the Mini App" guard can be exercised.
+const mockIsTMA = vi.fn(() => false)
+vi.mock('@/hooks/useTelegramApp', () => ({ useTMA: () => ({ isTMA: mockIsTMA() }) }))
 vi.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: () => true }))
 
 vi.mock('@/components/ui/sheet', () => ({
@@ -44,8 +46,9 @@ vi.mock('@/components/auth/steps', () => ({
     lastIdentifierProps = props
     return React.createElement('div', { 'data-testid': 'identifier-step' }, 'Identifier')
   },
+  // One OTP step for every channel now (email/phone/telegram) — the former
+  // AuthTelegramOtpStep was folded into AuthOtpStep 2026-07-21.
   AuthOtpStep: () => React.createElement('div', null, 'OTP'),
-  AuthTelegramOtpStep: () => React.createElement('div', null, 'Telegram'),
   AuthNameStep: () => React.createElement('div', null, 'Name'),
 }))
 
@@ -82,6 +85,18 @@ describe('AuthSheet', () => {
       expect(lastIdentifierProps.telegram?.available).toBe(true)
     } finally {
       mockIsTelegramAuthEnabled.mockReturnValue(false)
+    }
+  })
+
+  it('never offers Telegram login inside the Telegram Mini App (auto-auth already applies)', () => {
+    mockIsTelegramAuthEnabled.mockReturnValue(true)
+    mockIsTMA.mockReturnValue(true)
+    try {
+      render(<AuthSheet open={true} onOpenChange={vi.fn()} registrationContext="CLIENT" onComplete={null} />)
+      expect(lastIdentifierProps.telegram?.available).toBe(false)
+    } finally {
+      mockIsTelegramAuthEnabled.mockReturnValue(false)
+      mockIsTMA.mockReturnValue(false)
     }
   })
 })

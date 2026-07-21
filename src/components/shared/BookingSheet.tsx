@@ -24,12 +24,13 @@ import {
 import { useBookingFlow } from '@/components/shared/booking-steps/useBookingFlow'
 import { EmailAddDialog } from '@/components/email/EmailAddDialog'
 import { WaitlistSheet } from '@/components/shared/WaitlistSheet'
-import { isWaitlistEnabled } from '@/lib/features'
+import { isWaitlistEnabled, isReferralEnabled } from '@/lib/features'
 import { masterFullAddress } from '@/lib/location/master-address'
-import { useAuthStore } from '@/stores/auth'
+import { useWaitlistLateAuth } from '@/hooks/useWaitlistLateAuth'
 import type { MasterProfile } from '@/types/api'
 import type { Step } from '@/components/shared/booking-steps/types'
 import { useState, useRef, useEffect, type RefObject } from 'react'
+import { useRouter } from 'next/navigation'
 
 export function BookingSheet({
   master,
@@ -44,6 +45,7 @@ export function BookingSheet({
   triggerRef?: RefObject<HTMLElement | null>
   initialServiceId?: string
 }) {
+  const router = useRouter()
   const {
     currentStep,
     stepMotion,
@@ -63,11 +65,16 @@ export function BookingSheet({
     emailDialog,
   } = useBookingFlow({ master, open, onOpenChange, initialServiceId })
 
-  // T2.1 — offer «встать в очередь» from the no-slots state (flag-gated, authenticated clients only;
-  // the join endpoint needs auth, so we don't dangle a button that would 401). Default OFF → dark.
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  // T2.1 — offer «встать в очередь» from the no-slots state.
+  //
+  // The auth term was REMOVED from this gate: hiding the CTA from anonymous visitors meant the
+  // people most likely to be discovering this master had no way to signal demand at all. The
+  // endpoint does require a user (WaitlistEntry.client is nullable=false; WaitlistController takes
+  // a non-null @AuthenticationPrincipal), so instead of dangling a button that 401s we defer the
+  // sign-in to the tap — the same C1 late-auth pattern as the slot-pick commit point.
   const [waitlistOpen, setWaitlistOpen] = useState(false)
-  const canJoinWaitlist = isWaitlistEnabled() && isAuthenticated && !!waitlistContext
+  const { withAuth } = useWaitlistLateAuth()
+  const canJoinWaitlist = isWaitlistEnabled() && !!waitlistContext
 
   // Merged date+time step: bring the inline slot list into view once a date is chosen.
   const slotSectionRef = useRef<HTMLDivElement>(null)
@@ -124,7 +131,7 @@ export function BookingSheet({
                   <h3 className="mb-3 font-display text-base font-semibold text-foreground">Выберите время</h3>
                   <BookingStepSlot
                     {...slotStep}
-                    onJoinWaitlist={canJoinWaitlist ? () => setWaitlistOpen(true) : undefined}
+                    onJoinWaitlist={canJoinWaitlist ? () => withAuth(() => setWaitlistOpen(true)) : undefined}
                   />
                 </div>
               )}
@@ -164,6 +171,9 @@ export function BookingSheet({
                 endsAt: slotStep.selectedSlot.endsAt,
                 address: masterFullAddress(master) ?? undefined,
               } : undefined}
+              // Opt-in: only wired when the referral surface exists, so the button can
+              // never lead to a notFound() page.
+              onInviteFriend={isReferralEnabled() ? () => { onOpenChange(false); router.push('/profile/referrals') } : undefined}
               className={stepMotion.className}
             />
           )}

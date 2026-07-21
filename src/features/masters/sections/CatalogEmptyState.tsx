@@ -2,6 +2,7 @@
 
 import { MapPin, Search } from 'lucide-react'
 import { CategoryIcon, getCategoryLabel, suggestCategories } from '@/lib/categories'
+import { resolveCityPrepositional } from '@/stores/city'
 import type { ServiceCategory } from '@/types/api'
 import { EmptyState } from '@/components/shared/EmptyState'
 
@@ -72,8 +73,13 @@ export function CatalogEmptyState({
     ? suggestCategories(query, { exclude: activeCategory })
     : []
 
+  // «в Москве», не «в Москва»: `cityName` приходит в именительном падеже (им
+  // фильтруется каталог), а заголовок — фраза с предлогом. Неизвестный город
+  // возвращается как есть — прежний текст вместо пустого.
+  const cityIn = cityName ? resolveCityPrepositional(cityName) ?? cityName : undefined
+
   const title = reason === 'no_supply'
-    ? cityName ? `Мастера в ${cityName} скоро появятся` : 'Мастера скоро появятся'
+    ? cityIn ? `Мастера в ${cityIn} скоро появятся` : 'Мастера скоро появятся'
     : 'Ничего не найдено'
 
   const subtitle = reason === 'no_supply'

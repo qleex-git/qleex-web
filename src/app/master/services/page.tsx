@@ -44,6 +44,12 @@ const schema = z.object({
   category: z.enum(SERVICE_CATEGORY_VALUES, { error: 'Выберите категорию' }),
   autoConfirm: z.boolean().optional(),
   aftercareText: z.string().max(1000, 'Максимум 1000 символов').optional().or(z.literal('')),
+  // Интервал перезаписи в ДНЯХ. Необязателен: пусто = «не задан», бэкенд не
+  // подставляет догадку. Нужен ретеншн-движку как запасной вариант для клиентов
+  // без собственной истории визитов (первый визит).
+  // Пустой input нормализуется в undefined через setValueAs при register (не
+  // valueAsNumber, который на пустой строке даёт NaN и роняет валидацию).
+  rebookIntervalDays: z.number().int().min(1, 'Минимум 1 день').max(365, 'Максимум 365 дней').optional(),
 })
 
 type FormData = z.infer<typeof schema>
@@ -65,13 +71,13 @@ export default function MasterServicesPage() {
 
   function openAdd() {
     setEditing(null)
-    reset({ title: '', price: 0, durationMinutes: 60, description: '', category: undefined, autoConfirm: false, aftercareText: '' })
+    reset({ title: '', price: 0, durationMinutes: 60, description: '', category: undefined, autoConfirm: false, aftercareText: '', rebookIntervalDays: undefined })
     setShowForm(true)
   }
 
   function openEdit(s: MasterService) {
     setEditing(s)
-    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', category: isServiceCategory(s.category) ? s.category : undefined, autoConfirm: s.autoConfirm, aftercareText: s.aftercareText ?? '' })
+    reset({ title: s.title, price: s.price, durationMinutes: s.durationMinutes, description: s.description ?? '', category: isServiceCategory(s.category) ? s.category : undefined, autoConfirm: s.autoConfirm, aftercareText: s.aftercareText ?? '', rebookIntervalDays: s.rebookIntervalDays ?? undefined })
     setShowForm(true)
   }
 
@@ -79,7 +85,7 @@ export default function MasterServicesPage() {
 
   const save = useMutation({
     mutationFn: (data: FormData) => {
-      const payload = { ...data, description: data.description?.trim() || undefined, category: data.category || undefined, aftercareText: data.aftercareText?.trim() || undefined }
+      const payload = { ...data, description: data.description?.trim() || undefined, category: data.category || undefined, aftercareText: data.aftercareText?.trim() || undefined, rebookIntervalDays: data.rebookIntervalDays ?? undefined }
       return editing ? mastersApi.updateService(editing.id, payload) : mastersApi.addService(payload)
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['master', 'me'] }); toast.success(editing ? 'Услуга обновлена' : 'Услуга добавлена'); closeForm() },
@@ -194,6 +200,15 @@ export default function MasterServicesPage() {
             <Field label="Рекомендации после визита" error={errors.aftercareText?.message} hint="Клиент получит сообщение через 30 мин после завершения">
               <FormTextarea {...register('aftercareText')} placeholder="Инструкции для клиента после визита" rows={3} maxLength={1000} />
               <p className="text-xs text-muted-foreground text-right">{(watch('aftercareText') ?? '').length}/1000</p>
+            </Field>
+            <Field label="Интервал перезаписи" error={errors.rebookIntervalDays?.message}
+              hint="Через сколько дней клиенту обычно пора повторить. Необязательно — напомним и новичкам после первого визита">
+              <div className="relative">
+                <FormInput data-testid="master-services-rebook-interval-input" {...register('rebookIntervalDays', { setValueAs: (v) => (v === '' || v === null || v === undefined ? undefined : Number(v)) })}
+                  type="number" inputMode="numeric" digitsOnly min={1} max={365} placeholder="напр. 21"
+                  error={!!errors.rebookIntervalDays} className="pr-16" />
+                <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">дн.</span>
+              </div>
             </Field>
             {/* Variants — only for existing services. Derive from the live cache, not the `editing`
                 snapshot taken at open-time, so create/update/delete reflect immediately. */}

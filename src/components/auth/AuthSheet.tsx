@@ -23,7 +23,6 @@ import type { AccountContext } from '@/lib/account-context'
 import {
   AuthIdentifierStep,
   AuthOtpStep,
-  AuthTelegramOtpStep,
   AuthClaimStubStep,
   AuthConsentStep,
   AuthNameStep,
@@ -249,7 +248,7 @@ export function AuthSheet({
 
       {flow.step === 'otp' && (
         <AuthOtpStep
-          identifier={flow.identifier}
+          channel={{ kind: flow.mode === 'phone' ? 'phone' : 'email', identifier: flow.identifier }}
           otpForm={flow.otpForm}
           loading={flow.loading}
           onSubmit={flow.submitOtp}
@@ -258,8 +257,13 @@ export function AuthSheet({
         />
       )}
 
+      {/* Same component, telegram channel. The identifier here is the opaque
+          sessionToken, so the channel union deliberately carries none — see
+          AuthOtpStep's OtpChannel doc. Step name stays 'telegram-otp' because
+          StepDots (above) maps it onto the shared OTP dot. */}
       {flow.step === 'telegram-otp' && (
-        <AuthTelegramOtpStep
+        <AuthOtpStep
+          channel={{ kind: 'telegram' }}
           otpForm={flow.otpForm}
           loading={flow.loading}
           onSubmit={flow.submitTelegramOtp}

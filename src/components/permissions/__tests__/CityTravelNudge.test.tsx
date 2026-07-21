@@ -28,12 +28,16 @@ vi.mock('@/hooks/usePermission', () => ({
   usePermission: () => ({ isGranted: granted }),
 }))
 vi.mock('@/lib/location/detect-city', () => ({ resolveCityFromPoint }))
-vi.mock('@/stores/city', () => {
+vi.mock('@/stores/city', async (importOriginal) => {
+  // Partial mock: only the store is stubbed. `cityPrepositional` is a pure
+  // lookup over the real declension table — mocking it would let the nudge
+  // assert grammar that doesn't exist in production.
+  const actual = await importOriginal<typeof import('@/stores/city')>()
   const snapshot = () => ({ selectedCity: selected, setCity })
   const useCityStore = Object.assign((sel: (s: unknown) => unknown) => sel(snapshot()), {
     getState: () => snapshot(),
   })
-  return { useCityStore }
+  return { ...actual, useCityStore }
 })
 
 function stubGeo(getCurrentPosition = vi.fn()) {
@@ -83,9 +87,9 @@ describe('CityTravelNudge', () => {
   it('shows the nudge when a different city is detected (granted + clarified TRUE)', async () => {
     await renderAndFlush()
     expect(screen.getByTestId('city-travel-nudge')).toBeInTheDocument()
-    expect(screen.getByText('Вы сейчас в Казань.')).toBeInTheDocument()
-    expect(screen.getByTestId('travel-nudge-switch')).toHaveTextContent('Переключить на Казань')
-    expect(screen.getByTestId('travel-nudge-stay')).toHaveTextContent('Остаться в Москва')
+    expect(screen.getByText('Вы сейчас в Казани.')).toBeInTheDocument()
+    expect(screen.getByTestId('travel-nudge-switch')).toHaveTextContent('Переключить: Казань')
+    expect(screen.getByTestId('travel-nudge-stay')).toHaveTextContent('Остаться в Москве')
   })
 
   it('stays hidden when the detected city equals the pinned city', async () => {

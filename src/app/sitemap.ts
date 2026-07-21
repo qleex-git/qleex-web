@@ -29,8 +29,11 @@ const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: Cha
   { path: '/categories', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/cities', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/salons', priority: 0.7, changeFrequency: 'daily' },
-  // '/reviews' temporarily hidden from the site (nav + sitemap) — see memory
-  // reviews-tab-hidden-2026-06-15. Route still resolves; restore when re-enabled.
+  // /reviews is DELIBERATELY not advertised (product decision 2026-07-21): the public
+  // review showcase is built and the route still renders, but it stays dark until review
+  // volume is sufficient. Do NOT "fix" this by uncommenting — a sitemap entry would push
+  // crawlers at a page we are intentionally not promoting.
+  // { path: '/reviews', priority: 0.5, changeFrequency: 'weekly' },
   { path: '/about', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/help', priority: 0.4, changeFrequency: 'monthly' },
   { path: '/legal', priority: 0.3, changeFrequency: 'yearly' },

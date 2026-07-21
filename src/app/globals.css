@@ -483,9 +483,16 @@
   --shadow-brand-hover-soft: 0 4px 24px rgba(var(--raw-violet-rgb), 0.10);
 
   /* ── Brand shadow scale ────────────────────────────────────────
-   * There were 24 distinct one-off `shadow-[0_Npx_Mpx_rgba(var(--raw-*-rgb),α)]`
-   * strings across the app for what is conceptually five steps — every new
-   * surface invented its own blur and alpha. This is the scale; the codemod
+   * NOTE — do NOT write an arbitrary shadow utility literally in this comment.
+   * Tailwind v4 scans this file for class candidates and does not skip comments:
+   * a bracketed `shadow-…` example containing a `--raw-` wildcard is picked up as
+   * a real candidate and emitted as invalid CSS, which fails the whole stylesheet
+   * with `Unexpected token Delim('*')` and 500s every route under `next dev`.
+   * Describe such utilities in words, as below. (Bit us 2026-07-21.)
+   *
+   * There were 24 distinct one-off arbitrary shadow utilities across the app —
+   * each inlining an rgba of a foundation-ramp channel token at its own blur and
+   * alpha — for what is conceptually five steps. This is the scale; the codemod
    * mapped each one-off onto its nearest step, so a handful of sites shifted
    * by ≤0.05 alpha or a few px of blur (imperceptible, and the point: the
    * elevation language is now finite and nameable).

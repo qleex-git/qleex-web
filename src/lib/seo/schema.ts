@@ -184,6 +184,55 @@ export function salonSchema(salon: Salon): JsonLdObject {
   })
 }
 
+/**
+ * Услуга SEO-посадочной как `Service` + `AggregateOffer`.
+ *
+ * Что здесь ЛЕГИТИМНО выразимо агрегатом посадочной и почему:
+ * - `offers.lowPrice` — минимальная цена по видимым услугам в этой выборке
+ *   (бэкенд считает её только по услугам С ценой; «цена по запросу» = 0 ₽ в
+ *   агрегат не попадает). Это ровно то, что значит `lowPrice`.
+ * - `offers.offerCount` — число активных предложений в выборке.
+ * - `areaServed` — город посадочной.
+ *
+ * Чего здесь НЕТ и не будет:
+ * - `highPrice`: у нас есть МЕДИАНА, а не максимум. Медиана в поле «высшая
+ *   цена» — прямая ложь в структурированных данных, поэтому `AggregateOffer`
+ *   остаётся односторонним.
+ * - `aggregateRating`: schema.org требует, чтобы рейтинг описывал ОДИН
+ *   оцениваемый объект. Посадочная агрегирует десятки независимых мастеров;
+ *   повесив 4.8 на этот узел, мы бы утверждали, что так оценена услуга Qleex.
+ *   Рейтинг остаётся на карточках мастеров (`masterSchema`), где он и заработан.
+ *
+ * Вызывающий обязан не звать это при `priceFromRubles == null` — узел без
+ * `lowPrice` не несёт ничего сверх H1.
+ */
+export function landingServiceSchema(input: {
+  name: string
+  url: string
+  lowPrice: number
+  offerCount?: number
+  areaServed?: string
+  serviceType?: string
+}): JsonLdObject {
+  return compact({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: input.name,
+    url: input.url.startsWith('http') ? input.url : `${SITE_URL}${input.url}`,
+    serviceType: input.serviceType || undefined,
+    areaServed: input.areaServed
+      ? { '@type': 'City', name: input.areaServed }
+      : undefined,
+    provider: { '@id': ORG_ID },
+    offers: compact({
+      '@type': 'AggregateOffer',
+      priceCurrency: 'RUB',
+      lowPrice: input.lowPrice,
+      offerCount: isPositiveFinite(input.offerCount) ? input.offerCount : undefined,
+    }),
+  })
+}
+
 export function faqSchema(items: { q: string; a: string }[]): JsonLdObject {
   return {
     '@context': 'https://schema.org',

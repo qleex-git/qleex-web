@@ -444,8 +444,18 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'qleex.com', path: '/inventory', expected: { ruleId: 'deny-reject', kind: 'reject', status: 404 } },
   // Real client routes must STILL pass through (not collide with the denylist).
   { host: 'qleex.com', path: '/about', expected: { ruleId: 'fallback', kind: 'next' } },
+  // /reviews — the public social-proof wall. On the CLIENT host it must resolve to the
+  // client page (src/app/reviews). It is UNLINKED from the nav (dark 2026-07-21) but must
+  // stay routable, so this case guards the client arm of the host-split against denylist drift.
   { host: 'qleex.com', path: '/reviews', expected: { ruleId: 'fallback', kind: 'next' } },
   { host: 'qleex.com', path: '/notifications', expected: { ruleId: 'fallback', kind: 'next' } },
+  // Referral programme (/profile/referrals) — authed CLIENT surface. It is NOT a payment
+  // route (the invite/reward promo codes live behind their own honesty copy), so it must
+  // stay reachable in Offline Settlement Mode unlike /profile/promo-codes.
+  { host: 'qleex.com', path: '/profile/referrals', expected: { ruleId: 'fallback', kind: 'next' } },
+  { host: 'master.qleex.com', path: '/profile/referrals', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/profile/referrals' } },
+  { host: 'admin.qleex.com', path: '/profile/referrals', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
+  { host: 'support.qleex.com', path: '/profile/referrals', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
 
   // ── Master host ──────────────────────────────────────────────────
   // Rewrite: 8 short routes
@@ -456,6 +466,13 @@ const ROUTE_MATRIX: RouteCase[] = [
   { host: 'master.qleex.com', path: '/bookings', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/bookings' } },
   { host: 'master.qleex.com', path: '/portfolio', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/portfolio' } },
   { host: 'master.qleex.com', path: '/profile', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/profile' } },
+  // /reviews is host-polymorphic: client host → the public showcase page (case above),
+  // master host → the master's own reviews inbox. Neither enabling nor re-darkening the
+  // public wall may repoint the master short-path; these cases pin both arms together.
+  { host: 'master.qleex.com', path: '/reviews', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/reviews' } },
+  // Admin/support own no /reviews surface — they fall through to the dashboard redirect.
+  { host: 'admin.qleex.com', path: '/reviews', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
+  { host: 'support.qleex.com', path: '/reviews', expected: { ruleId: 'fallback', kind: 'redirect', status: 302, location: '/dashboard' } },
   { host: 'master.qleex.com', path: '/salon', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/salon' } },
   // Sidebar pages that previously fell through to the /dashboard fallback.
   { host: 'master.qleex.com', path: '/team-chat', expected: { ruleId: 'rewrite', kind: 'rewrite', destination: '/master/team-chat' } },
@@ -827,6 +844,9 @@ describe('isPaymentPath — host-scoped payment routes', () => {
     ['client', '/profile/gift-cards', true],
     ['client', '/bookings/payment-return', true],
     ['client', '/profile', false],
+    // The referral page shows the invite link + honest "reward not spendable yet" copy —
+    // it must stay reachable while payments are off, so it is deliberately NOT a payment path.
+    ['client', '/profile/referrals', false],
     ['client', '/bookings', false],
     ['client', '/', false],
     ['client', '/dashboard', false], // fallback path, must never match
@@ -1109,6 +1129,17 @@ describe('getClientNavModel — state-aware client bottom-nav (audit #3)', () =>
     expect(auth.more.map((t) => t.href)).toEqual(['/notifications', '/profile'])
   })
 
+  it('does NOT link /reviews from either nav state (dark by product decision 2026-07-21)', () => {
+    // The public review wall is built and the route still resolves (see ROUTE_MATRIX),
+    // but it is deliberately unpromoted until review volume is sufficient. This pins the
+    // decision so a future "the page exists, why isn't it in the nav?" fix is caught.
+    for (const authed of [false, true]) {
+      const model = getClientNavModel(authed)
+      expect(model.primary.map((t) => t.href)).not.toContain('/reviews')
+      expect(model.more.map((t) => t.href)).not.toContain('/reviews')
+    }
+  })
+
   it('the two auth states produce different primary bars', () => {
     const anon = getClientNavModel(false).primary.map((t) => t.href)
     const auth = getClientNavModel(true).primary.map((t) => t.href)
@@ -1125,6 +1156,8 @@ describe('getClientRootPaths', () => {
     // Anon primaries — the audit #3 regression: these were missing from the header's
     // hard-coded set, so logged-out visitors got a back arrow (and /salons a blank
     // centre) on their primary tabs. Deriving from the nav model fixes it at the source.
+    // '/reviews' is NOT here: it is no longer a nav destination (dark 2026-07-21), and
+    // getClientRootPaths is derived from the nav model, so it must not appear.
     for (const p of ['/masters', '/salons', '/categories', '/help-center', '/about']) {
       expect(roots.has(p)).toBe(true)
     }

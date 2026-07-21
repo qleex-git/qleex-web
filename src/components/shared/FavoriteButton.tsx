@@ -2,8 +2,6 @@
 
 import { Heart } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useAuthStore } from '@/stores/auth'
-import { useAuthSheetStore } from '@/stores/auth-sheet'
 import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
 import { toast } from 'sonner'
 
@@ -16,27 +14,37 @@ interface FavoriteButtonProps {
 }
 
 export function FavoriteButton({ masterId, masterName, size = 'sm', source = 'card', variant = 'icon' }: FavoriteButtonProps) {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  const openAuth = useAuthSheetStore((s) => s.openAuth)
   const { data: favoriteIds } = useFavoriteIds()
   const toggle = useToggleFavorite()
 
   const isFavorite = favoriteIds?.has(masterId) ?? false
 
+  function announceAdded() {
+    const name = masterName ? `${masterName} — м` : 'М'
+    toast.success(`${name}астер добавлен в избранное`)
+  }
+
+  // No auth branch here — and that is the point.
+  //
+  // This used to intercept an anonymous tap, open the auth sheet, and replay the
+  // favourite after login (carefully NOT as a blind toggle: re-firing on an
+  // account that already had the master would have REMOVED it). Guest favourites
+  // subsume that: the tap now persists to localStorage immediately, so nothing
+  // is pending and nothing can be lost, and `useFavorites` folds the device's
+  // picks into the account at login as a UNION — the same non-destructive rule,
+  // generalised from one master to all of them. `useToggleFavorite` routes to
+  // localStorage or to the API depending on the session; the button only ever
+  // expresses "flip this one".
   function handleClick(e: React.MouseEvent) {
     e.stopPropagation()
     e.preventDefault()
 
-    if (!isAuthenticated) {
-      openAuth()
-      return
-    }
-
     toggle.mutate({ masterId, isFavorite, source })
 
-    if (!isFavorite) {
-      const name = masterName ? `${masterName} — м` : 'М'
-      toast.success(`${name}астер добавлен в избранное`)
+    // `guestCapReached` means the add was refused and the hook already told the
+    // visitor why — confirming "added!" on top of that would be a lie.
+    if (!isFavorite && !toggle.guestCapReached) {
+      announceAdded()
     }
   }
 

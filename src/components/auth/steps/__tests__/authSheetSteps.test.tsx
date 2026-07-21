@@ -18,18 +18,22 @@ vi.mock('@/components/shared/GradientText', () => ({
   GradientText: ({ children }: { children: React.ReactNode }) => React.createElement('span', null, children),
 }))
 
-import { AuthOtpStep, AuthTelegramOtpStep, AuthNameStep } from '..'
+// AuthOtpStep is now the single OTP step for every channel; the telegram
+// variant is the same component with `channel={{ kind: 'telegram' }}`.
+// Channel-level behaviour is covered in AuthOtpStep.unified.test.tsx — these
+// two cases are kept as-is so the original assertions keep running.
+import { AuthOtpStep, AuthNameStep } from '..'
 
 const noopResend = () => Promise.resolve()
 
 function OtpWrapper({ onSubmit, onBack }: { onSubmit: (d: { code: string }) => void; onBack: () => void }) {
   const form = useForm({ defaultValues: { code: '' } })
-  return React.createElement(AuthOtpStep, { identifier: 'test@mail.ru', otpForm: form, loading: false, onSubmit, onBack, onResend: noopResend })
+  return React.createElement(AuthOtpStep, { channel: { kind: 'email' as const, identifier: 'test@mail.ru' }, otpForm: form, loading: false, onSubmit, onBack, onResend: noopResend })
 }
 
 function TelegramWrapper({ onSubmit, onBack }: { onSubmit: (d: { code: string }) => void; onBack: () => void }) {
   const form = useForm({ defaultValues: { code: '' } })
-  return React.createElement(AuthTelegramOtpStep, { otpForm: form, loading: false, onSubmit, onBack, onResend: noopResend })
+  return React.createElement(AuthOtpStep, { channel: { kind: 'telegram' as const }, otpForm: form, loading: false, onSubmit, onBack, onResend: noopResend })
 }
 
 describe('AuthOtpStep (sheet)', () => {
@@ -45,7 +49,7 @@ describe('AuthOtpStep (sheet)', () => {
   })
 })
 
-describe('AuthTelegramOtpStep (sheet)', () => {
+describe('AuthOtpStep — telegram channel (sheet)', () => {
   it('renders Telegram OTP content', () => {
     render(<TelegramWrapper onSubmit={vi.fn()} onBack={vi.fn()} />)
     const text = document.body.textContent ?? ''

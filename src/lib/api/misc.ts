@@ -1,4 +1,5 @@
 import { api } from './helpers'
+import type { BulkFavoritesOutcome } from '../guest-favorites'
 import type {
   ApiResponse,
   MasterProfileSummary,
@@ -67,6 +68,14 @@ export const favoritesApi = {
 
   add: (masterId: string) =>
     api.post<ApiResponse<null>>(`/app/favorites/${masterId}`),
+
+  /**
+   * Bulk add — one transaction, one cache eviction, one milestone pass server-side.
+   * Always 200 with per-id verdicts (a merge must not fail wholesale because one
+   * master was deleted or banned). Capped at 100 ids; more is a 400.
+   */
+  addBulk: (masterIds: string[]) =>
+    api.post<ApiResponse<BulkFavoritesOutcome>>('/app/favorites/bulk', { masterIds }),
 
   remove: (masterId: string) =>
     api.delete<ApiResponse<null>>(`/app/favorites/${masterId}`),

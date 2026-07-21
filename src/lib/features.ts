@@ -373,6 +373,25 @@ export function isGeoAutoDetectEnabled(): boolean {
   return process.env.NEXT_PUBLIC_GEO_AUTO_DETECT_ENABLED !== 'false'
 }
 
+/**
+ * Referral programme — `/profile/referrals`, the profile entry point, the booking-success
+ * CTA and the `?ref=CODE` capture + post-login claim.
+ *
+ * **Default OFF, and deliberately so** — unlike the reviews/waitlist flags that were
+ * flipped on 2026-07-21. The invite and reward promo codes are ordinary promo codes, and
+ * `PromoCodeService` refuses to apply ANY promo code while `app.payments.enabled=false`
+ * (`paymentMode != FULL_CARD`). The machinery is complete and the graph is built, but the
+ * reward cannot be spent yet — shipping the surface lit would advertise a discount the
+ * product cannot honour today. Flip it on together with the payments rail.
+ *
+ * Build-time only (NEXT_PUBLIC_*). The runtime kill-switch is the backend
+ * `app.referral.enabled`, which 409s both endpoints regardless of a stale frontend, and is
+ * mirrored to clients as `referralEnabled` on `GET /api/v1/public/config`.
+ */
+export function isReferralEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_REFERRAL_ENABLED === 'true'
+}
+
 /** Whether payment mode selector should be shown to the user.
  *  Off in Offline Settlement Mode regardless of FULL_CARD flag. */
 export function canSelectPaymentMode(): boolean {

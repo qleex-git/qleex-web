@@ -3,17 +3,49 @@
 import Link from 'next/link'
 import { CrossDomainLink } from '@/components/shared/CrossDomainLink'
 import { useHostContext } from '@/hooks/useHostContext'
+import { useMyReferral } from '@/hooks/useReferral'
+import { isReferralEnabled } from '@/lib/features'
+import { HomeReferralBanner } from '@/features/home/sections/HomeReferralBanner'
 
-export function CtaBannerSection() {
+interface CtaBannerSectionProps {
+  /** Hydration-gated auth flag, passed down from HomePage (never re-derived here). */
+  readonly isAuthenticated?: boolean
+}
+
+/**
+ * The homepage's ONE full-width CTA banner slot, between «Как это работает» and the FAQ.
+ *
+ * Two mutually exclusive occupants — deliberately never stacked, because two competing
+ * full-bleed CTAs in a row is how a landing page stops converting either of them:
+ *
+ *  - **Anonymous visitor → master acquisition** («Вы мастер?»). A master signing up is a
+ *    brand-new user, so this is exactly the audience for it.
+ *  - **Signed-in visitor → referral** ({@link HomeReferralBanner}). They are already
+ *    acquired as a client; the highest-value next action is bringing someone else in,
+ *    and unlike the master CTA it is personalised (they own a code). Requires
+ *    `isReferralEnabled()` (build-time flag, dark by default) AND authentication.
+ *
+ * The referral read is gated through `useMyReferral(enabled)`, so an anonymous visitor
+ * or a dark flag costs zero requests. If that read is loading or fails, the slot falls
+ * back to the master CTA rather than going blank — a homepage section that silently
+ * disappears on a network hiccup is worse than the banner it replaced.
+ */
+export function CtaBannerSection({ isAuthenticated = false }: CtaBannerSectionProps) {
   const hostCtx = useHostContext()
   // Acquisition banner belongs only on the public client home. Show on
   // client/dev (mirrors layout's showClientChrome) — NOT on master/admin/
   // support: the "Узнать больше" link points to the client-host /business, a
   // cross-context path that 404s on staff hosts.
-  const showMasterCta = hostCtx === 'client' || hostCtx === 'dev'
+  const onClientHost = hostCtx === 'client' || hostCtx === 'dev'
+
+  const referralEligible = onClientHost && isAuthenticated && isReferralEnabled()
+  const { data: referral } = useMyReferral(referralEligible)
+  const showReferral = referralEligible && !!referral
+  const showMasterCta = onClientHost && !showReferral
 
   return (
     <>
+      {showReferral && <HomeReferralBanner data={referral} />}
       {showMasterCta && (
         <section
           className="py-16 text-center sm:py-24"

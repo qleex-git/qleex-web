@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useAuthStore } from '@/stores/auth'
-import { isTelegramNotificationsEnabled, isPhoneAuthEnabled } from '@/lib/features'
+import { isTelegramNotificationsEnabled, isPhoneAuthEnabled, isReferralEnabled } from '@/lib/features'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Card } from '@/components/ui/card'
 import Link from 'next/link'
@@ -14,7 +14,7 @@ import {
   // БЕЗОПАСНОСТЬ
   Mail,
   // АКТИВНОСТЬ
-  CalendarDays, BarChart3, Heart, Tag,
+  CalendarDays, BarChart3, Heart, Tag, Gift,
   // УВЕДОМЛЕНИЯ
   Bell,
   // ПРИВАТНОСТЬ
@@ -209,6 +209,13 @@ export default function ProfilePage() {
         <NavCard href="/favorites" icon={Heart} title="Избранное" subtitle="Мастера и услуги" />
         {showPromos && (
           <NavCard href="/profile/promo-codes" icon={Tag} title="Промокоды и сертификаты" subtitle="Активные и история" />
+        )}
+        {/* Referral programme — gated on NEXT_PUBLIC_REFERRAL_ENABLED (default OFF until the
+            payments rail is live; the reward is a promo code and promo codes are refused
+            while payments are off). Deliberately NOT gated on showPromos: the invite link
+            and the invitation graph work today, only the discount is dormant. */}
+        {isReferralEnabled() && (
+          <NavCard href="/profile/referrals" icon={Gift} title="Приглашайте друзей" subtitle="Личная ссылка и ваши награды" />
         )}
       </div>
 

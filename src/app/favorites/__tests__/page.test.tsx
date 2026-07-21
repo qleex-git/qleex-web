@@ -16,8 +16,10 @@ vi.mock('@/hooks/useRequireAuth', () => ({
 
 let mockFavorites: FavoriteMasterCard[] | undefined
 let mockIsLoading = false
+let mockGuestMasters: { id: string; displayName: string; city: string; slug?: string }[] | undefined
 vi.mock('@/hooks/useFavorites', () => ({
   useFavoritesListEnriched: () => ({ data: mockFavorites, isLoading: mockIsLoading }),
+  useGuestFavoriteMasters: () => ({ data: mockGuestMasters, isLoading: false }),
   useFavoriteIds: () => ({ data: new Set<string>() }),
   useToggleFavorite: () => ({ mutate: vi.fn() }),
 }))
@@ -26,9 +28,11 @@ vi.mock('@/hooks/useBookings', () => ({
   useBookings: () => ({ data: undefined }),
 }))
 
+let mockIsAuthenticated = true
+let mockHydrated = true
 vi.mock('@/stores/auth', () => ({
-  useAuthStore: vi.fn((selector: (s: { isAuthenticated: boolean }) => unknown) =>
-    selector({ isAuthenticated: true })
+  useAuthStore: vi.fn((selector: (s: { isAuthenticated: boolean; hydrated: boolean }) => unknown) =>
+    selector({ isAuthenticated: mockIsAuthenticated, hydrated: mockHydrated })
   ),
 }))
 
@@ -46,6 +50,9 @@ beforeEach(() => {
   mockFavorites = undefined
   mockIsLoading = false
   mockIsReady = true
+  mockIsAuthenticated = true
+  mockHydrated = true
+  mockGuestMasters = []
 })
 
 describe('FavoritesPage', () => {
@@ -88,5 +95,37 @@ describe('FavoritesPage', () => {
     mockIsReady = false
     const { container } = render(<FavoritesPage />)
     expect(container.innerHTML).toBe('')
+  })
+
+  it('renders nothing until the auth store has rehydrated (no guest-view flash)', () => {
+    mockHydrated = false
+    const { container } = render(<FavoritesPage />)
+    expect(container.innerHTML).toBe('')
+  })
+
+  describe('anonymous visitor', () => {
+    beforeEach(() => {
+      mockIsAuthenticated = false
+    })
+
+    it('shows the guest picks instead of bouncing to auth', () => {
+      mockGuestMasters = [{ id: 'm1', displayName: 'Мария', city: 'Москва' }]
+      render(<FavoritesPage />)
+      expect(screen.getByTestId('guest-favorites-list')).toBeInTheDocument()
+      expect(screen.getByText('Мария')).toBeInTheDocument()
+    })
+
+    it('nudges (does not force) sign-in when there are guest picks', () => {
+      mockGuestMasters = [{ id: 'm1', displayName: 'Мария', city: 'Москва' }]
+      render(<FavoritesPage />)
+      expect(screen.getByTestId('guest-favorites-signin')).toBeInTheDocument()
+    })
+
+    it('shows the same empty state when nothing is saved', () => {
+      mockGuestMasters = []
+      render(<FavoritesPage />)
+      expect(screen.getByTestId('favorites-empty')).toBeInTheDocument()
+      expect(screen.queryByTestId('guest-favorites-nudge')).not.toBeInTheDocument()
+    })
   })
 })

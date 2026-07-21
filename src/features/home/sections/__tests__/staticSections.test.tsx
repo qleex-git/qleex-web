@@ -11,13 +11,13 @@ vi.mock('@/hooks/useScrollReveal', () => ({ useScrollReveal: () => ({ ref: { cur
 vi.mock('@/stores/auth-sheet', () => ({ useAuthSheetStore: vi.fn((sel) => sel ? sel({ openAuth: vi.fn() }) : { openAuth: vi.fn() }) }))
 vi.mock('@/hooks/useHostContext', () => ({ useHostContext: () => 'client' }))
 vi.mock('@/stores/city', () => ({
-  useCityStore: vi.fn(() => ({ selectedCity: { id: 'ekb', name: 'Екатеринбург' } })),
+  useCityStore: vi.fn(() => ({ selectedCity: { id: 'ekb', name: 'Екатеринбург', slug: 'ekaterinburg' } })),
 }))
 vi.mock('@/lib/api', () => ({
-  mastersApi: { list: vi.fn().mockResolvedValue({ data: { success: true, data: [] } }) },
+  mastersApi: { list: vi.fn() },
 }))
 
-import { CollectionsSection } from '../CollectionsSection'
+import { mastersApi } from '@/lib/api'
 import { HowItWorksSection } from '../HowItWorksSection'
 import { FaqSection } from '../FaqSection'
 import { CtaBannerSection } from '../CtaBannerSection'
@@ -32,16 +32,13 @@ function renderWithQuery(ui: React.ReactElement) {
 
 beforeEach(() => {
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  vi.mocked(mastersApi.list).mockReset()
 })
 
-describe('CollectionsSection', () => {
-  it('renders nothing until real collections exist (hidden, not a blurred "Скоро" preview)', () => {
-    // Collections ship hidden (return null) until real, routable collections
-    // exist — instead of the old permanently-blurred "Скоро" grid.
-    const { container } = renderWithQuery(<CollectionsSection />)
-    expect(container).toBeEmptyDOMElement()
-  })
-})
+/* CollectionsSection moved out of this file: it is no longer a "static/near-static"
+ * section — its probes are viewport-gated, so it needs an IntersectionObserver
+ * fixture. Full coverage (request budget, supply degradation, a11y) now lives in
+ * `CollectionsSection.test.tsx`. */
 
 describe('HowItWorksSection', () => {
   it('renders step timeline', () => {
@@ -60,8 +57,10 @@ describe('FaqSection', () => {
 })
 
 describe('CtaBannerSection', () => {
+  // Needs the query provider now: the slot reads the referral programme (disabled
+  // for an anonymous visitor, but the hook is still mounted).
   it('renders CTA banner for masters', () => {
-    render(<CtaBannerSection />)
+    renderWithQuery(<CtaBannerSection />)
     const text = document.body.textContent ?? ''
     expect(text).toMatch(/мастер|стать|подключ/i)
   })

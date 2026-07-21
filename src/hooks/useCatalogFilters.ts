@@ -74,9 +74,18 @@ export interface UseCatalogFiltersOptions {
    * of truth and overrides this fallback — see {@link useCatalogFilters}.
    */
   fallbackCityName: string
+  /**
+   * Category the SURFACE itself is about, when it is not in the URL — the SEO
+   * landings carry it in the PATH (`/categories/manicure`, `/moscow/manicure`),
+   * not as `?category=`. Without this the landing's own client query dropped
+   * the category entirely: the page promised «Маникюр» and then fetched (and
+   * showed) every master in the catalog. `?category=` still wins when present,
+   * so switching a chip works exactly as before.
+   */
+  fallbackCategory?: ServiceCategory
 }
 
-export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions) {
+export function useCatalogFilters({ fallbackCityName, fallbackCategory }: UseCatalogFiltersOptions) {
   const searchParams = useSearchParams()
   const router = useRouter()
 
@@ -106,7 +115,8 @@ export function useCatalogFilters({ fallbackCityName }: UseCatalogFiltersOptions
   const debouncedQuery = useDebounce(query.trim(), 300)
 
   /* ── URL -> filters ── */
-  const urlFilters = parseFiltersFromParams(searchParams)
+  const parsed = parseFiltersFromParams(searchParams)
+  const urlFilters = { ...parsed, category: parsed.category ?? fallbackCategory }
   const nearbyActive = urlFilters.latitude != null && urlFilters.longitude != null
   const activeFilterCount = countActiveFilters(urlFilters)
 

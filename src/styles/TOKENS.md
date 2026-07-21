@@ -141,9 +141,14 @@ partner has to keep up.
 | `--shadow-elevated` | `0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04)` | Subtle card lift |
 | `--shadow-lifted` | `0 8px 24px rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.04)` | Hover state, prominent cards |
 
-**Brand shadow scale.** There were 24 one-off
-`shadow-[0_Npx_Mpx_rgba(var(--raw-*-rgb),α)]` strings for what is five steps;
-use a step, don't invent an alpha.
+**Brand shadow scale.** There were 24 one-off arbitrary shadow utilities — each
+inlining an rgba of a foundation-ramp channel token at its own blur and alpha —
+for what is five steps; use a step, don't invent an alpha.
+
+> Written in words on purpose: Tailwind v4 scans this file for class candidates,
+> so spelling such a utility out literally (brackets + a `--raw-` wildcard) makes
+> it a real candidate that compiles to invalid CSS and 500s every route under
+> `next dev`. Don't paste one back in.
 
 | Token | Purpose |
 |-------|---------|

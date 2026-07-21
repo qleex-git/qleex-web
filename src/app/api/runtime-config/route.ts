@@ -19,6 +19,7 @@ import {
   isContentEnabled,
   isDemandEnabled,
   isPackageIssueEnabled,
+  isReferralEnabled,
 } from '@/lib/features'
 
 /**
@@ -68,6 +69,9 @@ export async function GET() {
       contentEnabled: isContentEnabled(),
       demandEnabled: isDemandEnabled(),
       packageIssueEnabled: isPackageIssueEnabled(),
+      // Dark by default until the payments rail is live — the reward is a promo code
+      // and promo codes are refused while payments are off.
+      referralEnabled: isReferralEnabled(),
     },
     {
       headers: {

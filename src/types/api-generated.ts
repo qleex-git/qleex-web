@@ -11069,6 +11069,11 @@ export interface components {
             durationMinutes: number;
             /** Format: int64 */
             price: number;
+            /**
+             * Format: int32
+             * @description Rebooking cadence in DAYS. Optional — null means "not declared", never a guess.
+             */
+            rebookIntervalDays?: number | null;
             title: string;
         };
         CreatePromoCodeDto: {
@@ -12260,6 +12265,11 @@ export interface components {
             id: string;
             /** Format: int64 */
             price: number;
+            /**
+             * Format: int32
+             * @description Rebooking cadence in DAYS. Null = the master has not declared one.
+             */
+            rebookIntervalDays?: number | null;
             /** Format: int32 */
             sortOrder: number;
             title: string;

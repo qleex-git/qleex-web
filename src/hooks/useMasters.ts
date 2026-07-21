@@ -1,6 +1,6 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
-import type { MasterCatalogPage, MasterProfile, ServiceCategory } from '@/types/api'
+import type { MasterCatalogPage, MasterProfile, MasterProfileSummary, ServiceCategory } from '@/types/api'
 
 export type ListingType = 'all' | 'master' | 'salon'
 
@@ -53,12 +53,26 @@ export function normalizeFilters(f: MasterFilters): Record<string, unknown> {
   return result
 }
 
-export function useMastersList(filters: MasterFilters, options?: { enabled?: boolean }) {
+export function useMastersList(
+  filters: MasterFilters,
+  options?: {
+    enabled?: boolean
+    /**
+     * Список, уже полученный сервером под ЭТОТ ЖЕ ключ (SSR посадочных и
+     * `/masters`). Кладётся в кэш синхронно — в отличие от `setQueryData` в
+     * эффекте, работает и на сервере, поэтому карточки попадают в первичный
+     * HTML. Передавать ТОЛЬКО когда ключ совпадает с серверным запросом —
+     * см. `resolveSsrSeed`, который это и проверяет.
+     */
+    initialData?: MasterProfileSummary[]
+  },
+) {
   const normalized = normalizeFilters(filters)
   const listingType = filters.listingType ?? 'all'
   return useQuery({
     queryKey: ['masters', normalized, listingType],
     queryFn: () => mastersApi.list(filters).then((r) => r.data.data ?? []),
+    initialData: options?.initialData,
     select: (data) => {
       if (listingType === 'salon') return data.filter(m => m.salonId != null)
       if (listingType === 'master') return data.filter(m => m.salonId == null)

@@ -1,26 +1,25 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { publicFetch } from '@/lib/server/public-api'
+import { fetchLandingData } from '@/lib/api/landing-cache'
 import { isIndexableHost } from '@/lib/seo/host-gate'
-import {
-  CATEGORY_OPTIONS,
-  categoryToSlug,
-  slugToCategory,
-  getCategoryLabel,
-} from '@/lib/categories'
-import { FALLBACK_CITIES } from '@/stores/city'
-import type { MasterProfileSummary } from '@/types/api'
+import { categoryToSlug, slugToCategory, getCategoryLabel } from '@/lib/categories'
 import { SeoCatalogLanding } from '@/features/landing/SeoCatalogLanding'
+import {
+  categoryByCityLinks,
+  otherCategoryLinks,
+  categoryFaq,
+  usableSummary,
+} from '@/features/landing/landingContent'
 
 // Динамический рендер (как у /masters): publicFetch ходит no-store, а
 // isIndexableHost читает headers() → ISR/static невозможны. generateStaticParams
 // и route-level revalidate тут были бы no-op (+гоняли бы бэкенд на билде), поэтому
 // их нет — страница рендерится on-demand и валидирует slug в рантайме.
-
-/** Каталог категории по всей РФ. null/пусто → no-index (тонкий контент). */
-function fetchCategoryMasters(category: string) {
-  return publicFetch<MasterProfileSummary[]>(`/masters?category=${category}`)
-}
+//
+// Кэшируется не рендер, а ДАННЫЕ: `fetchLandingData` (см. `@/lib/api/landing-cache`)
+// заворачивает каталог + агрегат в `unstable_cache` с TTL и тегами. Ключ —
+// область посадочной, поэтому `generateMetadata` и сам компонент читают ОДНУ
+// запись: два обращения к бэкенду вместо четырёх, а на горячем ключе — ноль.
 
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> },
@@ -30,9 +29,9 @@ export async function generateMetadata(
   if (!category) return { title: 'Страница не найдена — Qleex', robots: 'noindex, nofollow' }
 
   const label = getCategoryLabel(category)
-  // Тот же fetch, что и в компоненте — Next дедуплицирует идентичные fetch в
-  // рамках одного запроса, так что лишнего обращения к бэкенду нет.
-  const masters = await fetchCategoryMasters(category)
+  // Та же запись кэша, что и у компонента (ключ = область), поэтому лишнего
+  // обращения к бэкенду нет.
+  const { masters } = await fetchLandingData({ category })
   const empty = !masters || masters.length === 0
 
   return {
@@ -53,44 +52,28 @@ export default async function CategoryLandingPage(
   if (!category) notFound()
 
   const label = getCategoryLabel(category)
-  const masters = await fetchCategoryMasters(category)
+  // Каталог и агрегат внутри `fetchLandingData` идут ПАРАЛЛЕЛЬНО (обогащение не
+  // должно удлинять TTFB) и не блокируют рендер: на любой ошибке — null.
+  const { masters, summary } = await fetchLandingData({ category })
+  // Тот же гейт, что и на остальных посадочных (`usableSummary`).
+  const enrichment = usableSummary(summary, masters)
   const emitSchema = await isIndexableHost()
-
-  // Перелинковка: эта же категория в популярных городах (город × категория).
-  const cityLinks = FALLBACK_CITIES.filter((c) => c.isPopular).map((c) => ({
-    name: `${label} — ${c.name}`,
-    href: `/${c.slug}/${categoryToSlug(category)}`,
-  }))
-
-  // …и соседние категории (все услуги).
-  const categoryLinks = CATEGORY_OPTIONS.filter((c) => c.value !== category).map((c) => ({
-    name: c.label,
-    href: `/categories/${categoryToSlug(c.value)}`,
-  }))
 
   return (
     <SeoCatalogLanding
       h1={`${label} — запись к мастеру онлайн`}
+      summary={enrichment}
+      scope={{ category }}
+      labels={{ categoryLabel: label }}
+      canonicalPath={`/categories/${categoryToSlug(category)}`}
       intro={`Найдите мастера по категории «${label.toLowerCase()}» с онлайн-записью: смотрите портфолио, цены и отзывы, выбирайте свободный слот и записывайтесь за минуту — без звонков.`}
       breadcrumb={[
         { name: 'Главная', url: '/' },
         { name: 'Услуги', url: '/categories' },
         { name: label, url: `/categories/${categoryToSlug(category)}` },
       ]}
-      related={[
-        { heading: `${label} по городам`, links: cityLinks },
-        { heading: 'Другие услуги', links: categoryLinks },
-      ]}
-      faq={[
-        {
-          q: `Как записаться к мастеру по услуге «${label.toLowerCase()}»?`,
-          a: 'Выберите мастера, нужную услугу и свободное время в его расписании — запись подтверждается онлайн, звонить не нужно.',
-        },
-        {
-          q: 'Сколько стоит услуга?',
-          a: `Цены указаны в карточке каждого мастера: у разных специалистов «${label.toLowerCase()}» стоит по-разному. Итоговую сумму вы видите до подтверждения записи.`,
-        },
-      ]}
+      related={[categoryByCityLinks(category, label), otherCategoryLinks(category)]}
+      faq={categoryFaq(label, enrichment)}
       initialQuery={{ category }}
       initialData={masters}
       emitSchema={emitSchema}

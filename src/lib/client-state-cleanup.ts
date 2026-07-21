@@ -27,6 +27,11 @@ const LEGACY_LS_KEYS_TO_DELETE: readonly string[] = [
   // Push opt-in is device-scoped; clearing it stops the next account from being
   // silently re-subscribed to the previous user's endpoint on a shared device.
   'qleex.push.optedIn',
+  // Guest favourites (see lib/guest-favorites.ts). The login-time merge clears them
+  // on success, but a merge whose POSTs failed keeps them on purpose so nothing is
+  // lost on retry. That residue must not outlive the session: without this, the next
+  // person to sign in on a shared device inherits the previous visitor's picks.
+  'qleex-guest-favorites',
 ] as const
 
 /**

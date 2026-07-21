@@ -161,6 +161,31 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "ruleId": "fallback",
   },
   {
+    "input": "qleex.com/profile/referrals",
+    "kind": "next",
+    "ruleId": "fallback",
+  },
+  {
+    "destination": "/master/profile/referrals",
+    "input": "master.qleex.com/profile/referrals",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "input": "admin.qleex.com/profile/referrals",
+    "kind": "redirect",
+    "location": "/dashboard",
+    "ruleId": "fallback",
+    "status": 302,
+  },
+  {
+    "input": "support.qleex.com/profile/referrals",
+    "kind": "redirect",
+    "location": "/dashboard",
+    "ruleId": "fallback",
+    "status": 302,
+  },
+  {
     "destination": "/master/dashboard",
     "input": "master.qleex.com/dashboard",
     "kind": "rewrite",
@@ -201,6 +226,26 @@ exports[`snapshot > route matrix snapshot 1`] = `
     "input": "master.qleex.com/profile",
     "kind": "rewrite",
     "ruleId": "rewrite",
+  },
+  {
+    "destination": "/master/reviews",
+    "input": "master.qleex.com/reviews",
+    "kind": "rewrite",
+    "ruleId": "rewrite",
+  },
+  {
+    "input": "admin.qleex.com/reviews",
+    "kind": "redirect",
+    "location": "/dashboard",
+    "ruleId": "fallback",
+    "status": 302,
+  },
+  {
+    "input": "support.qleex.com/reviews",
+    "kind": "redirect",
+    "location": "/dashboard",
+    "ruleId": "fallback",
+    "status": 302,
   },
   {
     "destination": "/master/salon",

@@ -56,7 +56,7 @@ describe('CatalogEmptyState — funnel', () => {
       />,
     )
 
-    expect(screen.getByText(/Мастера в Казань скоро появятся/)).toBeInTheDocument()
+    expect(screen.getByText(/Мастера в Казани скоро появятся/)).toBeInTheDocument()
     expect(screen.queryByTestId('empty-reset')).toBeNull()
 
     const notify = screen.getByTestId('empty-notify')

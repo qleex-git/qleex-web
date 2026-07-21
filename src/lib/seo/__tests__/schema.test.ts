@@ -8,6 +8,7 @@ import {
   masterSchema,
   salonSchema,
   faqSchema,
+  landingServiceSchema,
   masterCanonicalUrl,
   SITE_URL,
 } from '../schema'
@@ -175,5 +176,47 @@ describe('faqSchema', () => {
       name: 'Как записаться?',
       acceptedAnswer: { '@type': 'Answer', text: 'Через каталог.' },
     })
+  })
+})
+
+describe('landingServiceSchema', () => {
+  const base = {
+    name: 'Ногти в Москве',
+    url: '/moscow/nails',
+    lowPrice: 1500,
+    offerCount: 48,
+    areaServed: 'Москва',
+    serviceType: 'Ногти',
+  }
+
+  it('Service + односторонний AggregateOffer с абсолютным url', () => {
+    const s = landingServiceSchema(base)
+    expect(s['@type']).toBe('Service')
+    expect(s.url).toBe(`${SITE_URL}/moscow/nails`)
+    expect(s.areaServed).toMatchObject({ '@type': 'City', name: 'Москва' })
+    expect(s.offers).toEqual({
+      '@type': 'AggregateOffer',
+      priceCurrency: 'RUB',
+      lowPrice: 1500,
+      offerCount: 48,
+    })
+  })
+
+  it('НЕ выдумывает highPrice и aggregateRating', () => {
+    const s = landingServiceSchema(base)
+    expect((s.offers as Record<string, unknown>).highPrice).toBeUndefined()
+    expect(s.aggregateRating).toBeUndefined()
+  })
+
+  it('offerCount 0 / отсутствует — поле опускается целиком', () => {
+    const s = landingServiceSchema({ ...base, offerCount: 0 })
+    expect((s.offers as Record<string, unknown>).offerCount).toBeUndefined()
+    expect((s.offers as Record<string, unknown>).lowPrice).toBe(1500)
+  })
+
+  it('без города — areaServed отсутствует, а не пустой', () => {
+    const s = landingServiceSchema({ name: 'Ногти', url: '/categories/nails', lowPrice: 900 })
+    expect(s.areaServed).toBeUndefined()
+    expect(s.serviceType).toBeUndefined()
   })
 })

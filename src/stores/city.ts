@@ -5,6 +5,15 @@ import { CITY_COOKIE, CLARIFIED_COOKIE, writeCityCookieClient } from '@/lib/city
 export interface City {
   id: string
   name: string
+  /**
+   * `name` in the Russian prepositional case — the form that belongs after «в»
+   * («в Москве», not «в Москва»). Served by the backend
+   * (`CityDto.namePrepositional` / `/cities/manifest`).
+   *
+   * Optional because payloads cached before the field shipped won't carry it —
+   * read it through {@link cityPrepositional}, never directly.
+   */
+  namePrepositional?: string
   slug: string
   timezone: string
   region?: string | null
@@ -110,6 +119,124 @@ export const FALLBACK_CITIES: City[] = [
   { id: 'kurgan', name: 'Курган', slug: 'kurgan', timezone: 'Asia/Yekaterinburg', isPopular: false },
   { id: 'nizhnevartovsk', name: 'Нижневартовск', slug: 'nizhnevartovsk', timezone: 'Asia/Yekaterinburg', isPopular: false },
 ]
+
+/**
+ * SSR/offline mirror of the backend prepositional-case overlay
+ * (`CityPrepositionalNames` in
+ * `Qleex/src/main/kotlin/com/qleex/common/config/CityRegistry.kt`).
+ *
+ * The backend is the SOURCE OF TRUTH — anything rendered from a live
+ * `/cities` payload uses `City.namePrepositional`. This map only serves the
+ * bootstrap path (`FALLBACK_CITIES`, which is what the SEO landings render
+ * from) and payloads cached before the field shipped.
+ *
+ * Drift guard: `src/stores/__tests__/city.prepositional.test.ts` fails when a
+ * `FALLBACK_CITIES` entry has no form here. Keep the two files in lockstep the
+ * same way `backend-city-ids.json` is kept.
+ */
+export const CITY_PREPOSITIONAL: Record<string, string> = {
+  moscow: 'Москве',
+  spb: 'Санкт-Петербурге',
+  novosibirsk: 'Новосибирске',
+  ekaterinburg: 'Екатеринбурге',
+  kazan: 'Казани',
+  'nizhny-novgorod': 'Нижнем Новгороде',
+  chelyabinsk: 'Челябинске',
+  samara: 'Самаре',
+  ufa: 'Уфе',
+  rostov: 'Ростове-на-Дону',
+  omsk: 'Омске',
+  krasnodar: 'Краснодаре',
+  voronezh: 'Воронеже',
+  perm: 'Перми',
+  volgograd: 'Волгограде',
+  tyumen: 'Тюмени',
+  krasnoyarsk: 'Красноярске',
+  barnaul: 'Барнауле',
+  tolyatti: 'Тольятти', // indeclinable
+  saratov: 'Саратове',
+  orenburg: 'Оренбурге',
+  izhevsk: 'Ижевске',
+  ulyanovsk: 'Ульяновске',
+  tomsk: 'Томске',
+  kemerovo: 'Кемерове', // literary norm declines -ово (gramota.ru)
+  novokuznetsk: 'Новокузнецке',
+  magnitogorsk: 'Магнитогорске',
+  'nizhny-tagil': 'Нижнем Тагиле',
+  yaroslavl: 'Ярославле',
+  surgut: 'Сургуте',
+  sochi: 'Сочи', // indeclinable
+  makhachkala: 'Махачкале',
+  ryazan: 'Рязани',
+  irkutsk: 'Иркутске',
+  tula: 'Туле',
+  penza: 'Пензе',
+  lipetsk: 'Липецке',
+  kirov: 'Кирове',
+  cheboksary: 'Чебоксарах',
+  kursk: 'Курске',
+  tver: 'Твери',
+  bryansk: 'Брянске',
+  ivanovo: 'Иванове', // literary norm declines -ово (gramota.ru)
+  belgorod: 'Белгороде',
+  vladimir: 'Владимире',
+  kaluga: 'Калуге',
+  smolensk: 'Смоленске',
+  murmansk: 'Мурманске',
+  arkhangelsk: 'Архангельске',
+  astrakhan: 'Астрахани',
+  stavropol: 'Ставрополе',
+  khabarovsk: 'Хабаровске',
+  vladivostok: 'Владивостоке',
+  kaliningrad: 'Калининграде',
+  yakutsk: 'Якутске',
+  chita: 'Чите',
+  petropavlovsk: 'Петропавловске-Камчатском',
+  tambov: 'Тамбове',
+  kostroma: 'Костроме',
+  petrozavodsk: 'Петрозаводске',
+  'veliky-novgorod': 'Великом Новгороде',
+  pskov: 'Пскове',
+  vologda: 'Вологде',
+  saransk: 'Саранске',
+  'yoshkar-ola': 'Йошкар-Оле',
+  simferopol: 'Симферополе',
+  sevastopol: 'Севастополе',
+  orel: 'Орле', // Орёл: ё drops, е is fluent
+  novorossiysk: 'Новороссийске',
+  kurgan: 'Кургане',
+  nizhnevartovsk: 'Нижневартовске',
+}
+
+/**
+ * The city name to put after «в». Backend field first, local mirror second,
+ * nominative last.
+ *
+ * The last fallback is grammatically wrong for an unmapped city, and that is
+ * the intended trade: a landing page reading «в Урюпинск» is a copy defect;
+ * one reading «в » or throwing is an outage.
+ */
+export function cityPrepositional(city: CityNamed): string {
+  return city.namePrepositional || CITY_PREPOSITIONAL[city.id] || city.name
+}
+
+/**
+ * The minimum a caller must hold to render a city name — deliberately narrower
+ * than {@link City} so SEO copy helpers accept SSR route params and test
+ * fixtures without dragging `timezone` along.
+ */
+export type CityNamed = Pick<City, 'id' | 'name' | 'namePrepositional'>
+
+/**
+ * Resolve a URL/profile city token (id | slug | name) to its prepositional
+ * form. Unknown tokens come back verbatim — same contract as
+ * {@link resolveCityName}.
+ */
+export function resolveCityPrepositional(token: string | null | undefined): string | undefined {
+  if (!token) return undefined
+  const city = findCityByToken(token)
+  return city ? cityPrepositional(city) : token
+}
 
 /** Default = Moscow (highest-traffic, lowest UX cost on misdetection). */
 // Wave 11a — FALLBACK_CITIES is a non-empty constant list (Moscow first).

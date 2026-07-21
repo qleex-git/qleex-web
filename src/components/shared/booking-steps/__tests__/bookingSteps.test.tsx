@@ -136,6 +136,37 @@ describe('BookingStepDone', () => {
     if (goBtn) fireEvent.click(goBtn)
     expect(onGo).toHaveBeenCalled()
   })
+
+  // Demand capture at the highest-intent moment. The CTA is opt-in: flows that cannot
+  // restart a booking (salon) must not show a dead button.
+  it('does not offer «записаться ещё раз» when the flow cannot restart', () => {
+    render(wrap(<BookingStepDone masterId="m1" onClose={vi.fn()} onGoToBookings={vi.fn()} />))
+    expect(screen.queryByTestId('booking-done-again-btn')).not.toBeInTheDocument()
+  })
+
+  it('offers «записаться ещё раз» and calls back when the flow can restart', () => {
+    const onAgain = vi.fn()
+    render(
+      wrap(<BookingStepDone masterId="m1" onClose={vi.fn()} onGoToBookings={vi.fn()} onBookAgain={onAgain} />),
+    )
+    fireEvent.click(screen.getByTestId('booking-done-again-btn'))
+    expect(onAgain).toHaveBeenCalled()
+  })
+
+  // Referral CTA — same opt-in contract as onBookAgain: no prop, no button.
+  it('does not offer «пригласить друга» when the flow does not wire it', () => {
+    render(wrap(<BookingStepDone masterId="m1" onClose={vi.fn()} onGoToBookings={vi.fn()} />))
+    expect(screen.queryByTestId('booking-done-referral-btn')).not.toBeInTheDocument()
+  })
+
+  it('offers «пригласить друга» and calls back when the flow wires it', () => {
+    const onInvite = vi.fn()
+    render(
+      wrap(<BookingStepDone masterId="m1" onClose={vi.fn()} onGoToBookings={vi.fn()} onInviteFriend={onInvite} />),
+    )
+    fireEvent.click(screen.getByTestId('booking-done-referral-btn'))
+    expect(onInvite).toHaveBeenCalled()
+  })
 })
 
 /* ── BookingStepVariant ──────────────────────────────────────────── */

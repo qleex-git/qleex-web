@@ -1,4 +1,4 @@
-import type { CollectionData, FaqItem, SalonData } from './types'
+import type { FaqItem, SalonData } from './types'
 
 export const SALONS: readonly SalonData[] = [
   {
@@ -62,26 +62,11 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
 ] as const
 
-export const COLLECTIONS: readonly CollectionData[] = [
-  {
-    title: 'Лучшие барберы',
-    desc: 'Топ мужских мастеров по рейтингу',
-    filter: { category: 'HAIRCUTS', q: 'барбер', sort: 'RATING' },
-    gradient: 'var(--gradient-showcase-5)',
-  },
-  {
-    title: 'Премиум-маникюр',
-    desc: 'Nail-арт, японский маникюр, покрытие',
-    filter: { category: 'MANICURE', sort: 'RATING' },
-    gradient: 'var(--gradient-showcase-3)',
-  },
-  {
-    title: 'SPA выходного дня',
-    desc: 'Массаж, обёртывания, уход за кожей',
-    filter: { category: 'MASSAGE', sort: 'RATING' },
-    gradient: 'var(--gradient-showcase-2)',
-  },
-] as const
+/* `COLLECTIONS` (category-restating tiles: «Лучшие барберы», «Премиум-маникюр»,
+ * «SPA выходного дня») was removed here — it had no consumers left after the
+ * curated saved searches moved to `@/features/home/collections` (HOME_COLLECTIONS),
+ * and a second, unprobed, category-duplicating list is exactly the drift the
+ * probe-before-render rule exists to prevent. */
 
 /* Чипы «Популярные услуги» — POPULAR_SERVICES в '@/lib/categories'
    (каждая услуга прибита к категории; ссылки строит categoryHref). */

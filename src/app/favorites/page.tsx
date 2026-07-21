@@ -12,6 +12,8 @@ import { track } from '@/lib/analytics'
 import { PullToRefreshWrapper } from '@/components/shared/PullToRefreshWrapper'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth'
+import { GuestFavoritesView } from './GuestFavoritesView'
 import type { FavoriteMasterCard as FavoriteMasterCardType, MasterProfileSummary } from '@/types/api'
 
 type SortBy = 'added' | 'visited'
@@ -27,7 +29,32 @@ function sortCards(cards: FavoriteMasterCardType[], sortBy: SortBy): FavoriteMas
   })
 }
 
+/**
+ * Favourites is no longer an authenticated-only page.
+ *
+ * A visitor's picks live on their device until they sign in, so `/favorites`
+ * has to be reachable while anonymous — otherwise the guest store would be
+ * write-only. The split is at the component boundary (not with a conditional
+ * hook) because the two views have genuinely different data sources: the
+ * account view fetches the enriched, booking-aware cards and keeps the auth
+ * guard; the guest view resolves public profiles for the ids on the device.
+ *
+ * `isAuthenticated` is the same optimistic flag `useFavoriteIds` /
+ * `useToggleFavorite` route on, so the page and its hearts can never disagree
+ * about which store they are reading. The `hydrated` gate prevents a signed-in
+ * user from seeing a flash of the guest view before the persisted auth state
+ * is rehydrated.
+ */
 export default function FavoritesPage() {
+  const hydrated = useAuthStore((s) => s.hydrated)
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+
+  if (!hydrated) return null
+  if (!isAuthenticated) return <GuestFavoritesView />
+  return <AuthedFavoritesView />
+}
+
+function AuthedFavoritesView() {
   const isReady = useRequireAuth()
   const { data: favorites, isLoading, refetch } = useFavoritesListEnriched()
   const { data: bookings } = useBookings(isReady)

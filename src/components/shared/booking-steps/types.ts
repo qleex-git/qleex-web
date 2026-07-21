@@ -119,6 +119,8 @@ export interface BookingFlowReturn {
     masterId: string
     onClose: () => void
     onGoToBookings: () => void
+    /** Undefined until a service is known — the CTA must never render as a dead end. */
+    onBookAgain?: () => void
   }
 
   showCloseAlert: boolean

@@ -1,9 +1,8 @@
 'use client'
 
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useQueryClient } from '@tanstack/react-query'
-import { useMastersList, useMastersAvailability, normalizeFilters, type MasterFilters } from '@/hooks/useMasters'
+import { useMastersList, useMastersAvailability } from '@/hooks/useMasters'
 import { useVirtualizedGrid } from '@/hooks/useVirtualizedGrid'
 import { useCityStore, findCityByToken } from '@/stores/city'
 import { useCatalogFilters } from '@/hooks/useCatalogFilters'
@@ -33,8 +32,10 @@ import { FeaturedSection } from './sections/FeaturedSection'
 import { CatalogEmptyState } from './sections/CatalogEmptyState'
 import { CatalogSplitView } from './sections/CatalogSplitView'
 
+import { resolveSsrSeed, type InitialQuery } from './ssrSeed'
+
 import dynamic from 'next/dynamic'
-import type { MasterSort, MasterProfileSummary, ServiceCategory } from '@/types/api'
+import type { MasterProfileSummary } from '@/types/api'
 
 const LazyCatalogMapView = dynamic(
   () => import('./sections/CatalogMapView').then((m) => ({ default: m.CatalogMapView })),
@@ -43,21 +44,18 @@ const LazyCatalogMapView = dynamic(
 
 /* ── Types (keep — SSR page.tsx depends on these exports) ──────── */
 
-export interface InitialQuery {
-  city?: string
-  q?: string
-  sort?: MasterSort
-  category?: ServiceCategory
-  /** Явный opt-in ярусной выдачи (чипы главной) — SSR-фетч должен совпадать с клиентским. */
-  tiered?: boolean
-}
+// Живёт в ./ssrSeed (чистый модуль, тестируется без React); ре-экспорт держим,
+// потому что на него ссылаются серверные page.tsx и SeoCatalogLanding.
+export type { InitialQuery } from './ssrSeed'
 
 interface Props {
   readonly initialQuery: InitialQuery
   readonly initialData: MasterProfileSummary[] | null
   /**
    * Встроен в SEO-обвязку (`SeoCatalogLanding`), у которой уже есть свой H1.
-   * Прячет собственный заголовок Hero, чтобы на странице не было двух H1.
+   * Прячет собственный заголовок Hero, чтобы на странице не было двух H1,
+   * и — важнее — объявляет, что ОБЛАСТЬ ВЫДАЧИ задаёт сам маршрут посадочной
+   * (город из пути / «вся РФ»), а не город из глобального стора.
    */
   readonly embedded?: boolean
 }
@@ -65,7 +63,6 @@ interface Props {
 /* ── Component ─────────────────────────────────────────────────── */
 
 export function MastersCatalogPage({ initialQuery, initialData, embedded = false }: Props) {
-  const queryClient = useQueryClient()
   const { selectedCity, setCity } = useCityStore()
   const router = useRouter()
   const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -74,9 +71,25 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
   const fabHidden = !isDesktop && scrollDir === 'down'
 
   /* ── Filters hook ── */
-  // City: the URL `?city=` (set by home links / the TopBar picker) wins;
-  // `selectedCity` is only the fallback when the URL has no city.
-  const filters = useCatalogFilters({ fallbackCityName: selectedCity.name })
+  // City: the URL `?city=` (set by home links / the TopBar picker) always wins.
+  // The FALLBACK differs by surface:
+  //   • /masters — the store city (geo/cookie-derived personal default);
+  //   • SEO landing (`embedded`) — the city the ROUTE is about, or "" for the
+  //     all-Russia category landing.
+  // Before this, a landing always fell back to the store city: /cities/moscow
+  // opened by a user whose store said Kazan server-rendered a Moscow H1 over a
+  // Kazan master list, and /categories/manicure silently narrowed the "по всей
+  // РФ" page to one city. The path IS the scope — the store must not override it.
+  const landingCityName = embedded
+    ? (initialQuery.city ? findCityByToken(initialQuery.city)?.name ?? initialQuery.city : '')
+    : undefined
+  const filters = useCatalogFilters({
+    fallbackCityName: landingCityName ?? selectedCity.name,
+    // Та же история для КАТЕГОРИИ: у посадочной она в пути, а не в `?category=`,
+    // поэтому клиентский запрос её терял и /categories/manicure под заголовком
+    // «Маникюр» показывал вообще всех мастеров.
+    fallbackCategory: embedded ? initialQuery.category : undefined,
+  })
   const cityName = filters.cityName
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   // City-supply demand-capture sheet (empty-catalog «no supply» funnel).
@@ -105,51 +118,24 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
 
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid')
 
-  /* ── SSR cache seeding ── */
-  const seededRef = useRef(false)
-  useEffect(() => {
-    if (seededRef.current || !initialData) return
-    // Only seed when the URL pins a city. Without `?city=`, the server fetched
-    // an all-city list while the client query is keyed on the store city name —
-    // the seed key could never match, or worse collide and flash all-city data
-    // under a city key. Skip and let the client fetch the correct city list.
-    if (!initialQuery.city) { seededRef.current = true; return }
-
-    // The server fetch only applies city/q/sort/category (see masters/page.tsx
-    // `buildFetchPath`). If the URL also carries client-only filters
-    // (price/rating/geo/availableToday), the SSR list is unfiltered for those —
-    // seeding it under the client's key would briefly show wrong results, so
-    // skip and let the client fetch the correctly-filtered list.
-    const f = filters.urlFilters
-    const hasClientOnlyFilters =
-      f.priceMin != null || f.priceMax != null || f.minRating != null ||
-      f.availableToday === true || f.latitude != null || f.longitude != null
-    if (hasClientOnlyFilters) { seededRef.current = true; return }
-
-    // Mirror EXACTLY the key useMastersList builds on first paint:
-    // ['masters', normalizeFilters(filters), listingType]. useDebounce seeds
-    // its initial value synchronously so debouncedQuery === the URL `q` here.
-    //
-    // City: resolve from `initialQuery.city` (the value the server actually
-    // fetched under), NOT `cityName`. SEO landing pages pass the city as a PATH
-    // param (`initialQuery.city`) with no `?city=` query, so `cityName` falls
-    // back to the store city — keying the seed under the wrong city and bleeding
-    // it into /masters. `findCityByToken` maps the slug/token to the backend
-    // name (matching the server fetch); fall back to the raw token, then
-    // `cityName` only when initialQuery.city is absent.
-    const seedCity = findCityByToken(initialQuery.city)?.name ?? initialQuery.city
-    const serverFilters: MasterFilters = {
-      city: seedCity,
-      q: initialQuery.q,
-      sort: initialQuery.sort ?? 'DEFAULT',
-      category: initialQuery.category,
-    }
-    queryClient.setQueryData(
-      ['masters', normalizeFilters(serverFilters), 'all'],
-      initialData,
-    )
-    seededRef.current = true
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  /* ── SSR seeding (synchronous — runs on the SERVER too) ── */
+  // Previously this was a `queryClient.setQueryData` inside `useEffect`. Effects
+  // never run during server rendering, so the first HTML held skeletons and the
+  // SEO landings shipped a page with no masters on it — the whole point of this
+  // change. `resolveSsrSeed` is a pure key-equality check; when it matches, the
+  // list goes in as react-query `initialData`, which is placed in the cache
+  // synchronously under the CURRENT key, server and client alike.
+  const ssrSeed = useMemo(
+    () =>
+      resolveSsrSeed({
+        initialQuery,
+        initialData,
+        clientFilters: filters.masterFilters,
+        listingType: 'all',
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [initialQuery, initialData, JSON.stringify(filters.masterFilters)],
+  )
 
   /* ── Availability mode (slot-accurate date/time filter) ── */
   const availabilityEnabled = isMastersAvailabilityEnabled()
@@ -176,7 +162,10 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
   /* ── Data fetching ── */
   // Exactly one query is active: availability mode disables the plain list, and
   // useMastersAvailability is itself disabled without a date.
-  const listQuery = useMastersList(filters.masterFilters, { enabled: !availabilityMode })
+  const listQuery = useMastersList(filters.masterFilters, {
+    enabled: !availabilityMode,
+    initialData: ssrSeed,
+  })
 
   const masters = availabilityMode ? availPageData?.items : listQuery.data
   const isLoading = availabilityMode ? availabilityQuery.isLoading : listQuery.isLoading
@@ -225,13 +214,23 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
   )
 
   /* ── Virtualization ── */
+  // Held off until AFTER hydration. With SSR data present the list is no longer
+  // "loading" on the first render, so the virtualizer would activate on the
+  // client immediately while the server (no `window`, hence inactive) emitted
+  // the full grid — a guaranteed hydration mismatch. It also matters for SEO:
+  // the first HTML carries EVERY card, not just the ~9 in the viewport.
+  // One extra client render swaps in the virtualized grid; scroll restoration
+  // and the row measurements are unaffected.
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
+
   const grid = useVirtualizedGrid<MasterProfileSummary>({
     items: rest,
     // Tier dividers split the list into separate grids — incompatible with the
     // row-chunked virtualizer. Plain grid ONLY when dividers will actually
     // render (≥2 tier groups); a single-tier result keeps virtualization +
     // scroll restoration.
-    enabled: !isLoading && !(tieredMode && tierGroups.length > 1),
+    enabled: hydrated && !isLoading && !(tieredMode && tierGroups.length > 1),
   })
 
   /* ── Search analytics ── */

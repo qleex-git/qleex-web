@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { Metadata } from 'next'
 import type { MasterProfile } from '@/types/api'
+import { resolveCityPrepositional } from '@/stores/city'
 
 /**
  * Generate metadata for a master profile page.
@@ -16,8 +17,11 @@ export function masterMetadata(master: MasterProfile, pageUrl: string): Metadata
     ?.map((s: { title: string }) => s.title)
     ?.join(', ')
 
+  // Предложный падеж — обе строки стоят после «в». Город вне реестра
+  // возвращается как есть (прежний текст, а не пустая meta-description).
+  const inCity = resolveCityPrepositional(master.city) ?? master.city
   const description = master.bio
-    || (topServices ? `${topServices} в ${master.city}` : `Мастер красоты в ${master.city}`)
+    || (topServices ? `${topServices} в ${inCity}` : `Мастер красоты в ${inCity}`)
 
   const canonical = master.slug
     ? `https://qleex.com/m/${master.slug}`
@@ -50,7 +54,8 @@ export function masterMetadata(master: MasterProfile, pageUrl: string): Metadata
 export function salonMetadata(
   salon: { id?: string; name: string; description?: string | null; city?: string | null; isActive?: boolean },
 ): Metadata {
-  const description = salon.description || `Салон красоты ${salon.name}${salon.city ? ` в ${salon.city}` : ''}`
+  const salonCityIn = salon.city ? resolveCityPrepositional(salon.city) ?? salon.city : null
+  const description = salon.description || `Салон красоты ${salon.name}${salonCityIn ? ` в ${salonCityIn}` : ''}`
   // Self-canonical on the id route (no vanity-slug route for salons) so filtered
   // variants don't read as duplicates — parity with masterMetadata.
   const canonical = salon.id ? `https://qleex.com/salons/${salon.id}` : undefined

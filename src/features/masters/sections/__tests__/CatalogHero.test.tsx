@@ -37,7 +37,7 @@ describe('CatalogHero', () => {
   it('renders master count text', () => {
     renderHero({ masterCount: 123 })
     // The count animates, just check that the city text is present
-    expect(screen.getByText(/красоты в Екатеринбург ждут вас/)).toBeInTheDocument()
+    expect(screen.getByText(/красоты в Екатеринбурге ждут вас/)).toBeInTheDocument()
   })
 
   it('does not show count when masterCount is 0 or undefined', () => {
@@ -98,7 +98,7 @@ describe('CatalogHero', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
     expect(screen.queryByText('Каталог мастеров')).not.toBeInTheDocument()
     // … but the functional bits remain.
-    expect(screen.getByText(/красоты в Екатеринбург ждут вас/)).toBeInTheDocument()
+    expect(screen.getByText(/красоты в Екатеринбурге ждут вас/)).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Стрижка, маникюр, массаж...')).toBeInTheDocument()
     expect(screen.getByLabelText('Показать карту')).toBeInTheDocument()
   })

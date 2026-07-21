@@ -542,6 +542,15 @@ export function useBookingFlow({
       masterId: master.id,
       onClose: () => { reset(); onOpenChange(false) },
       onGoToBookings: () => { reset(); onOpenChange(false); router.push('/bookings') },
+      // Pre-book the next visit without leaving the sheet: keep the service the visitor
+      // just booked, drop the consumed date+slot, and land back on the date step. Only
+      // offered once a service is actually known, so the button is never a dead end.
+      onBookAgain: service ? () => {
+        track('rebook_from_success', { masterId: master.id, serviceId: service.id })
+        setSlot(null)
+        setDate(today())
+        setStep('date')
+      } : undefined,
     },
 
     showCloseAlert,

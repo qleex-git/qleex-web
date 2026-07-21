@@ -6,6 +6,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { masterSchema, breadcrumbSchema } from '@/lib/seo/schema'
 import { isIndexableHost } from '@/lib/seo/host-gate'
 import { publicFetchMasterBySlug } from '@/lib/server/public-api'
+import { resolveCityPrepositional } from '@/stores/city'
 
 type FetchResult = MasterProfile | { _redirect: string } | null
 
@@ -34,8 +35,12 @@ export async function generateMetadata(
     ?.map((s) => s.title)
     ?.join(', ')
 
+  // `master.city` — свободный текст из профиля в именительном падеже. Обе
+  // строки ниже стоят после «в», поэтому склоняем; город вне реестра
+  // возвращается как есть (прежний текст, а не пустая meta-description).
+  const inCity = resolveCityPrepositional(master.city) ?? master.city
   const description = master.bio
-    || (topServices ? `${topServices} в ${master.city}` : `Мастер красоты в ${master.city}`)
+    || (topServices ? `${topServices} в ${inCity}` : `Мастер красоты в ${inCity}`)
 
   const canonicalUrl = `https://qleex.com/m/${slug}`
 

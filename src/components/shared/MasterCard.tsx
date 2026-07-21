@@ -7,6 +7,7 @@
 
 import { useEffect } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMotion } from '@/components/shared/MotionProvider'
 import { useSeenIds } from '@/hooks/useSeenIds'
@@ -159,8 +160,17 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
+              {/* Имя — НАСТОЯЩАЯ ссылка, а не только onClick на карточке.
+                  Карточка целиком остаётся кликабельной (role="button" +
+                  router.push), но без единого <a href> у краулера не было НИ
+                  ОДНОГО пути с посадочной на профиль мастера: страницы
+                  индексировались, а вес на профили не передавался. Клик по
+                  имени не должен всплывать в обработчик карточки — иначе
+                  навигация уходит дважды. */}
               <p data-testid="master-card-name" className="min-w-0 flex-1 truncate font-display text-base font-bold leading-tight text-foreground sm:text-lg">
-                {master.displayName}
+                <Link href={href} onClick={(e) => e.stopPropagation()} className="outline-none hover:underline focus-visible:underline">
+                  {master.displayName}
+                </Link>
               </p>
               {master.averageRating != null && master.reviewCount > 0 && (
                 <div className="flex shrink-0 items-center gap-1">

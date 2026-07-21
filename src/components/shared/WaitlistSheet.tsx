@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TimeInput } from '@/components/master/TimeInput'
 import { useAddToWaitlist, useClaimWaitlist, useRemoveFromWaitlist, useWaitlist } from '@/hooks/useWaitlist'
@@ -21,6 +22,15 @@ interface MasterSlotWaitlistProps {
   serviceId: string
   serviceName: string
   desiredDate: string
+  /**
+   * Let the visitor change the day inside the sheet, seeded from `desiredDate`.
+   *
+   * Opt-in and OFF by default so the BookingSheet contract is untouched: there the day is
+   * already chosen on the date step, so it stays a read-only echo. The master-PROFILE entry
+   * point has no date step at all — without this the visitor could only ever queue for the
+   * seeded day, which makes the surface close to useless.
+   */
+  dateEditable?: boolean
 }
 
 /** City-supply demand capture: «сообщить, когда в городе появятся мастера». */
@@ -107,25 +117,35 @@ function MasterSlotWaitlistSheet({
   serviceId,
   serviceName,
   desiredDate,
+  dateEditable = false,
 }: MasterSlotWaitlistProps) {
   const { data: entries } = useWaitlist()
   const addMutation = useAddToWaitlist()
   const removeMutation = useRemoveFromWaitlist()
   const claimMutation = useClaimWaitlist()
 
+  // When the day is editable the seed is only the INITIAL value; `date` below is the
+  // single source of truth for both the dedup lookup and the submitted payload.
+  const [date, setDate] = useState(desiredDate)
+  useEffect(() => { setDate(desiredDate) }, [desiredDate])
+  const effectiveDate = dateEditable ? date : desiredDate
+
   const existingEntry = entries?.find(
-    (e) => e.masterId === masterId && e.serviceId === serviceId && e.desiredDate === desiredDate,
+    (e) => e.masterId === masterId && e.serviceId === serviceId && e.desiredDate === effectiveDate,
   )
 
   const [timeFrom, setTimeFrom] = useState('')
   const [timeTo, setTimeTo] = useState('')
 
   const handleJoin = () => {
+    // The backend column is NOT NULL (`waitlist_entries.desired_date`) and the DTO field is
+    // @NotNull — an emptied native date input must never reach the API.
+    if (!effectiveDate) return
     addMutation.mutate(
       {
         masterId,
         serviceId,
-        desiredDate,
+        desiredDate: effectiveDate,
         ...(timeFrom && timeTo ? { desiredTimeFrom: timeFrom, desiredTimeTo: timeTo } : {}),
       },
       { onSuccess: () => onOpenChange(false) },
@@ -149,10 +169,30 @@ function MasterSlotWaitlistSheet({
           <p>
             <span className="text-text-muted">Услуга:</span> {serviceName}
           </p>
-          <p>
-            <span className="text-text-muted">Дата:</span> {desiredDate}
-          </p>
+          {!dateEditable && (
+            <p>
+              <span className="text-text-muted">Дата:</span> {desiredDate}
+            </p>
+          )}
         </div>
+
+        {dateEditable && (
+          <div>
+            <Label htmlFor="waitlist-date" className="text-xs">
+              Желаемая дата
+            </Label>
+            <div className="mt-1">
+              <Input
+                id="waitlist-date"
+                data-testid="waitlist-date"
+                type="date"
+                value={date}
+                min={desiredDate}
+                onChange={(e) => setDate(e.target.value)}
+              />
+            </div>
+          </div>
+        )}
 
         {existingEntry ? (
           <div className="space-y-3">

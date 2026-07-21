@@ -115,6 +115,16 @@ jobs:
             NEXT_PUBLIC_PHONE_MANAGEMENT_ENABLED=${{ secrets.NEXT_PUBLIC_PHONE_MANAGEMENT_ENABLED || '' }}
             NEXT_PUBLIC_IDENTITY_MANAGEMENT_ENABLED=${{ secrets.NEXT_PUBLIC_IDENTITY_MANAGEMENT_ENABLED || '' }}
             NEXT_PUBLIC_OAUTH_IDENTITY_CONNECT_ENABLED=${{ secrets.NEXT_PUBLIC_OAUTH_IDENTITY_CONNECT_ENABLED || '' }}
+            # Telegram web login — DARK by default (absent secret → '' → false).
+            # The Telegram-first UI is BUILT AND FINISHED (auth-modal restructure with
+            # Telegram as the primary CTA on the identifier step + the unified OTP step,
+            # merged and tested). It is deliberately NOT exposed yet — product decision
+            # 2026-07-21. Do NOT "fix" this by restoring a 'true' fallback.
+            # Setting the repo secret NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED='true' is ALL that
+            # is needed to expose it: there is no backend kill switch (BE /auth/telegram*
+            # is always shipped), so this build-arg IS the switch.
+            # NB blast radius beyond auth: this flag also un-hides the «Открыть Telegram-бот»
+            # CTA on the home hero and the Telegram row in connected accounts.
             NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED=${{ secrets.NEXT_PUBLIC_TELEGRAM_AUTH_ENABLED || '' }}
             NEXT_PUBLIC_PAYMENTS_ENABLED=${{ secrets.NEXT_PUBLIC_PAYMENTS_ENABLED || '' }}
             NEXT_PUBLIC_FULL_CARD_ENABLED=${{ secrets.NEXT_PUBLIC_FULL_CARD_ENABLED || '' }}
@@ -132,12 +142,26 @@ jobs:
             NEXT_PUBLIC_TAX_ENABLED=${{ secrets.NEXT_PUBLIC_TAX_ENABLED || '' }}
             NEXT_PUBLIC_CONTENT_ENABLED=${{ secrets.NEXT_PUBLIC_CONTENT_ENABLED || '' }}
             NEXT_PUBLIC_DEMAND_ENABLED=${{ secrets.NEXT_PUBLIC_DEMAND_ENABLED || '' }}
+            # Public /reviews showcase — DARK by default (absent secret → '' → false).
+            # The wall is BUILT and the BE /public/reviews/showcase endpoint is live, but
+            # the surface stays hidden because review volume is not yet sufficient for a
+            # convincing public social-proof page — product decision 2026-07-21. Do NOT
+            # "fix" this by restoring a 'true' fallback; set the repo secret
+            # NEXT_PUBLIC_PUBLIC_REVIEWS_ENABLED='true' when the volume is there.
             NEXT_PUBLIC_PUBLIC_REVIEWS_ENABLED=${{ secrets.NEXT_PUBLIC_PUBLIC_REVIEWS_ENABLED || '' }}
             NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED=${{ secrets.NEXT_PUBLIC_PACKAGE_ISSUE_ENABLED || '' }}
             NEXT_PUBLIC_CLIENT_IMPORT_ENABLED=${{ secrets.NEXT_PUBLIC_CLIENT_IMPORT_ENABLED || '' }}
             NEXT_PUBLIC_CALENDAR_SYNC_ENABLED=${{ secrets.NEXT_PUBLIC_CALENDAR_SYNC_ENABLED || '' }}
-            NEXT_PUBLIC_WAITLIST_ENABLED=${{ secrets.NEXT_PUBLIC_WAITLIST_ENABLED || '' }}
+            # Waitlist UI is ON by default since 2026-07-21 (the backend engine was already
+            # enabled; only the UI was dark). Fallback is 'true' so an unset secret cannot
+            # silently re-dark the surface — set the secret to 'false' to roll back.
+            NEXT_PUBLIC_WAITLIST_ENABLED=${{ secrets.NEXT_PUBLIC_WAITLIST_ENABLED || 'true' }}
             NEXT_PUBLIC_RECURRING_BREAKS_ENABLED=${{ secrets.NEXT_PUBLIC_RECURRING_BREAKS_ENABLED || '' }}
+            # Referral programme — DARK by default (absent secret → '' → false), deliberately
+            # unlike the waitlist/reviews flags above. The reward is a promo code and promo
+            # codes are refused while payments are off, so the surface must not promise a
+            # discount that cannot be spent. Turn on with app.referral.enabled + payments.
+            NEXT_PUBLIC_REFERRAL_ENABLED=${{ secrets.NEXT_PUBLIC_REFERRAL_ENABLED || '' }}
             NEXT_PUBLIC_COMMIT_SHA=${{ steps.vars.outputs.tag }}
 
       # Trivy IMAGE scan: blocks deploy if pushed image has HIGH/CRITICAL

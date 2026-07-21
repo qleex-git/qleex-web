@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import HomePage from '@/features/home/HomePage'
+import { fetchLandingSummary } from '@/lib/api/landing-summary'
 
 // Canonical главной — корень. Title/description наследуются из layout default
 // (брендовый заголовок + богатое описание для сниппета выдачи).
@@ -14,7 +15,13 @@ export const metadata: Metadata = {
  * скрывает его визуально, не пряча от краулера. Видимый герой имеет собственный
  * заголовок внутри HomePage.
  */
-export default function Page() {
+export default async function Page() {
+  // Nationwide aggregate for the social-proof strip. Fetched here, on the server, so the
+  // busiest page pays zero client requests for it and the figures land in the first HTML.
+  // `fetchLandingSummary` returns null on any failure or shape violation, and the strip
+  // renders nothing for a null — an unreachable aggregate must never break the home page.
+  const socialProof = await fetchLandingSummary({})
+
   return (
     <>
       <header className="sr-only">
@@ -25,7 +32,7 @@ export default function Page() {
           портфолио и свободное время — без звонков.
         </p>
       </header>
-      <HomePage />
+      <HomePage socialProof={socialProof} />
     </>
   )
 }

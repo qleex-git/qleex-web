@@ -253,10 +253,10 @@ export const mastersApi = {
       partnerCertConfigured: boolean
     }>>('/app/masters/me/fns/bind'),
 
-  addService: (data: { title: string; price: number; durationMinutes: number; category?: ServiceCategory; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
+  addService: (data: { title: string; price: number; durationMinutes: number; category?: ServiceCategory; description?: string; autoConfirm?: boolean; aftercareText?: string; rebookIntervalDays?: number }) =>
     api.post<ApiResponse<MasterService>>('/app/masters/me/services', data),
 
-  updateService: (id: string, data: { title: string; price: number; durationMinutes: number; category?: ServiceCategory; description?: string; autoConfirm?: boolean; aftercareText?: string }) =>
+  updateService: (id: string, data: { title: string; price: number; durationMinutes: number; category?: ServiceCategory; description?: string; autoConfirm?: boolean; aftercareText?: string; rebookIntervalDays?: number }) =>
     api.put<ApiResponse<MasterService>>(`/app/masters/me/services/${id}`, data),
 
   deleteService: (id: string, force = false) =>

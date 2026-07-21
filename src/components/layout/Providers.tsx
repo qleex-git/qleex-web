@@ -11,6 +11,7 @@ import { ConsentBanner } from '@/components/consent/ConsentBanner'
 import { MotionProvider } from '@/components/shared/MotionProvider'
 import { AuthSheetHost } from '@/components/auth/AuthSheetHost'
 import { ChatRealtimeMount } from '@/components/shared/ChatRealtimeMount'
+import { ReferralCaptureMount } from '@/components/shared/ReferralCaptureMount'
 import { ThemeColorSync } from '@/components/shared/ThemeColorSync'
 import { ReacceptanceModal } from '@/components/legal/ReacceptanceModal'
 import { track } from '@/lib/analytics'
@@ -319,6 +320,10 @@ export function Providers({
             <AuthSheetHost />
             <ReacceptanceModal />
             <ChatRealtimeMount />
+            {/* `?ref=CODE` capture + post-login claim. Client host only: the referral
+                programme is a CLIENT/MASTER surface and the staff sub-sites must never
+                write an attribution capture. Headless — renders nothing. */}
+            {isClientHost && <ReferralCaptureMount />}
             <Toaster richColors position="top-center" />
           </ThemeBoundary>
         </QueryClientProvider>

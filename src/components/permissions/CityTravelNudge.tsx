@@ -9,7 +9,7 @@ import { isGpsCityDetectEnabled } from '@/lib/features'
 import { resolveCityFromPoint } from '@/lib/location/detect-city'
 import { trackTravelNudge } from '@/lib/location/analytics'
 import { CLARIFIED_COOKIE, type ClarifiedState } from '@/lib/city-cookie'
-import { useCityStore, type City } from '@/stores/city'
+import { useCityStore, cityPrepositional, type City } from '@/stores/city'
 import { cn } from '@/lib/utils'
 
 /**
@@ -204,7 +204,7 @@ export function CityTravelNudge() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-base font-semibold leading-snug text-foreground">
-              Вы сейчас в {detectedCity.name}.
+              Вы сейчас в {cityPrepositional(detectedCity)}.
             </p>
             <p className="mt-0.5 text-xs text-text-muted">
               Показать мастеров здесь?
@@ -219,7 +219,12 @@ export function CityTravelNudge() {
             data-testid="travel-nudge-switch"
             className="flex-1 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98]"
           >
-            Переключить на {detectedCity.name}
+            {/* «Переключить: Казань», а не «Переключить на Казань»: это
+                ВИНИТЕЛЬНЫЙ падеж («на Казань» / «на Москву»), таблицы которого
+                у нас нет и заводить её ради одной кнопки незачем. Двоеточие
+                снимает падеж — имя остаётся в именительном и читается
+                правильно для любого города. */}
+            Переключить: {detectedCity.name}
           </button>
           <button
             type="button"
@@ -227,7 +232,7 @@ export function CityTravelNudge() {
             data-testid="travel-nudge-stay"
             className="flex-1 rounded-full border border-border-rest bg-surface-base px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-tinted"
           >
-            Остаться в {selectedCity.name}
+            Остаться в {cityPrepositional(selectedCity)}
           </button>
         </div>
       </div>

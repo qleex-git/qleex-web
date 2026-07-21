@@ -1,7 +1,7 @@
 'use client'
 
 import { FavoritePrompt } from '@/components/shared/FavoritePrompt'
-import { Check, CalendarPlus } from 'lucide-react'
+import { Check, CalendarPlus, CalendarClock, Gift } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 /** Appointment summary rendered on the success screen + source for the .ics export. */
@@ -36,6 +36,19 @@ interface BookingStepDoneProps {
    * Defaults to `true` — the master flow is unchanged.
    */
   showFavoritePrompt?: boolean
+  /**
+   * Pre-book the next visit while intent is at its peak. Optional on purpose: a flow that
+   * cannot restart a booking (the salon flow) omits it rather than render a dead button.
+   * No cadence is suggested — the model has no per-service repeat interval, and guessing
+   * one from a single visit would be fiction. The visitor picks the date.
+   */
+  onBookAgain?: () => void
+  /**
+   * Invite-a-friend CTA. Same opt-in contract as [onBookAgain]: the flow passes it only
+   * when the referral surface is actually reachable (NEXT_PUBLIC_REFERRAL_ENABLED), so the
+   * success screen never renders a button that leads to a 404.
+   */
+  onInviteFriend?: () => void
 }
 
 // RFC 5545 date-time in UTC: 20250615T100000Z.
@@ -78,7 +91,7 @@ function downloadCalendar(appt: BookingDoneAppointment) {
   URL.revokeObjectURL(url)
 }
 
-export function BookingStepDone({ masterId, className, onClose, onGoToBookings, appointment, showFavoritePrompt = true }: BookingStepDoneProps) {
+export function BookingStepDone({ masterId, className, onClose, onGoToBookings, appointment, showFavoritePrompt = true, onBookAgain, onInviteFriend }: BookingStepDoneProps) {
   return (
     <div key="done" data-testid="booking-done" className={cn('flex flex-col items-center py-8', className)}>
       {/* Celebration zone — gradient checkmark with decorative blobs */}
@@ -165,6 +178,31 @@ export function BookingStepDone({ masterId, className, onClose, onGoToBookings, 
 
       {/* Buttons */}
       <div className="flex w-full flex-col gap-3">
+        {onBookAgain && (
+          <button
+            type="button"
+            data-testid="booking-done-again-btn"
+            onClick={onBookAgain}
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-3.5 text-base font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted"
+          >
+            <CalendarClock size={16} />
+            Записаться ещё раз
+          </button>
+        )}
+        {/* Peak-goodwill moment for an invite. No discount is promised here on purpose —
+            the referral page is where the reward's real (currently dormant) state is
+            explained, and a success screen is the wrong place for a caveat paragraph. */}
+        {onInviteFriend && (
+          <button
+            type="button"
+            data-testid="booking-done-referral-btn"
+            onClick={onInviteFriend}
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-border-interactive py-3.5 text-base font-medium text-text-secondary transition-colors hover:border-border-focus hover:bg-surface-tinted"
+          >
+            <Gift size={16} />
+            Пригласить друга
+          </button>
+        )}
         <button
           data-testid="booking-done-bookings-btn"
           className="w-full rounded-full bg-foreground py-3.5 text-base font-bold text-background transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"

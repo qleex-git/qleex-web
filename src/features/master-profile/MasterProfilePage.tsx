@@ -46,6 +46,7 @@ import {
 import { TrustBar } from './sections/TrustBar'
 import { PortfolioStrip } from './sections/PortfolioStrip'
 import { ServicesSection } from './sections/ServicesSection'
+import { ProfileWaitlistCta } from './sections/ProfileWaitlistCta'
 import { ReviewsSection } from './sections/ReviewsSection'
 import { StickyBookingBar } from './sections/StickyBookingBar'
 import { SimilarMasters } from './sections/SimilarMasters'
@@ -138,12 +139,19 @@ export function MasterProfilePage({
   /* ── Handlers ────────────────────────────────────────────────────── */
   const handleBack = () => { router.back() }
 
-  const handleBook = useCallback(() => {
-    if (selectedServiceId) { setBookingOpen(true); return }
+  // "Pick a service first" affordance — scroll the services section into view and shake it.
+  // Extracted so the waitlist CTA reuses the exact same nudge as «Записаться» instead of
+  // growing a second, divergent service picker.
+  const promptServiceSelection = useCallback(() => {
     servicesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     setShakeServices(true)
     setTimeout(() => setShakeServices(false), 600)
-  }, [selectedServiceId, setBookingOpen])
+  }, [])
+
+  const handleBook = useCallback(() => {
+    if (selectedServiceId) { setBookingOpen(true); return }
+    promptServiceSelection()
+  }, [selectedServiceId, setBookingOpen, promptServiceSelection])
 
   const handleSelectService = (serviceId: string) => {
     setSelectedServiceId(prev => prev === serviceId ? null : serviceId)
@@ -496,6 +504,17 @@ export function MasterProfilePage({
                   portfolio={master.portfolio}
                 />
               </div>
+
+              {/* Waitlist — demand signal for a fully-booked master. Uses the SAME
+                  selectedServiceId as «Записаться» (serviceId is NOT NULL backend-side),
+                  and renders for anonymous visitors too (late-auth on tap). */}
+              <ProfileWaitlistCta
+                masterId={masterId}
+                masterDisplayName={master.displayName}
+                services={activeServices}
+                selectedServiceId={selectedServiceId}
+                onNeedService={promptServiceSelection}
+              />
             </div>
 
             {/* ═══ REVIEWS ═══ */}

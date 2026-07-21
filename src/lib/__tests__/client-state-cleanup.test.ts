@@ -107,6 +107,16 @@ describe('clearUserScopedClientState', () => {
     expect(resetPushSubscriptionOnLogout).toHaveBeenCalledOnce()
   })
 
+  // Guest favourites are merged into the account at login and cleared on success —
+  // but a merge whose POSTs failed deliberately KEEPS them on the device for retry.
+  // On a shared device that residue would otherwise merge into whoever signs in next.
+  it('clears guest favourites so a failed-merge residue cannot follow the next account', () => {
+    expect(__LEGACY_LS_KEYS_TO_DELETE).toContain('qleex-guest-favorites')
+    localStorage.setItem('qleex-guest-favorites', JSON.stringify({ v: 1, items: [{ id: 'm1', at: Date.now() }] }))
+    clearUserScopedClientState()
+    expect(localStorage.getItem('qleex-guest-favorites')).toBeNull()
+  })
+
   it('survives localStorage throwing (private mode / quota)', () => {
     const original = Storage.prototype.removeItem
     Storage.prototype.removeItem = () => {

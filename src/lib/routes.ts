@@ -142,6 +142,12 @@ const CLIENT_NAV_ANON: ClientNavModel = {
   // «Войти» CTA the component renders via `moreExtra`.
   more: [
     { href: '/about', label: 'О сервисе', requiresAuth: false },
+    // /reviews is DELIBERATELY NOT LINKED here (product decision 2026-07-21). The public
+    // social-proof wall is built, tested and still routable (see CLIENT short-path handling
+    // and the master-host /reviews → /master/reviews rewrite, both unchanged) — it is simply
+    // not promoted until review volume is sufficient to make the wall convincing.
+    // Do NOT "fix" this by re-adding a nav entry; flip NEXT_PUBLIC_PUBLIC_REVIEWS_ENABLED
+    // and re-link here + in the client footer together when the volume is there.
   ],
 }
 

@@ -1,6 +1,6 @@
 import { publicFetch } from '@/lib/server/public-api'
 import { MastersCatalogPage, type InitialQuery } from '@/features/masters/MastersCatalogPage'
-import { resolveCityName, findCityByToken } from '@/stores/city'
+import { resolveCityName, resolveCityPrepositional, findCityByToken } from '@/stores/city'
 import { parseCategoryParam } from '@/lib/categories'
 import type { MasterProfileSummary, MasterSort } from '@/types/api'
 import type { Metadata } from 'next'
@@ -61,14 +61,16 @@ export async function generateMetadata(
   const isFiltered = !!(query.q || query.category || sp.date)
 
   // Display the human city NAME, not the URL slug (`ekaterinburg` → «Екатеринбург»).
-  const cityName = query.city ? resolveCityName(query.city) : undefined
+  // Оба заголовка ниже — фразы с предлогом «в», поэтому нужен ПРЕДЛОЖНЫЙ падеж
+  // («в Екатеринбурге», не «в Екатеринбург»); см. `cityPrepositional`.
+  const inCity = query.city ? resolveCityPrepositional(query.city) : undefined
 
-  const title = cityName
-    ? `Мастера красоты в ${cityName} — Qleex`
+  const title = inCity
+    ? `Мастера красоты в ${inCity} — Qleex`
     : 'Мастера красоты — Qleex'
 
-  const description = cityName
-    ? `Запись к мастерам красоты в ${cityName}. Маникюр, причёски, макияж и другие услуги.`
+  const description = inCity
+    ? `Запись к мастерам красоты в ${inCity}. Маникюр, причёски, макияж и другие услуги.`
     : 'Мгновенная запись к мастерам красоты. Маникюр, причёски, макияж, брови и ресницы.'
 
   // Canonical: фильтрованные виды (noindex) консолидируем на голый каталог.

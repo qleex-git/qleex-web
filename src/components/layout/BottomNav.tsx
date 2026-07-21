@@ -17,6 +17,10 @@ const ICONS: Record<string, React.ElementType> = {
   '/categories': LayoutGrid,
   '/help-center': HelpCircle,
   '/about': Info,
+  // No '/reviews' entry on purpose: the public review wall is deliberately unlinked from
+  // the client nav (product decision 2026-07-21 — review volume not yet sufficient), so an
+  // icon here would be dead config. Re-add `'/reviews': Star` together with the nav entry
+  // in routes.ts if/when the showcase is exposed.
   '/bookings': CalendarDays,
   '/chats': MessageSquare,
   '/favorites': Heart,

@@ -4,6 +4,7 @@
 
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { isReferralEnabled } from '@/lib/features'
 import Image from 'next/image'
 import { ResponsiveSheet } from './ResponsiveSheet'
 import { StepProgressBar, BookingStepDone, BookingStepDate } from '@/components/shared/booking-steps'
@@ -495,6 +496,9 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
               }}
               onClose={() => onOpenChange(false)}
               onGoToBookings={() => { onOpenChange(false); router.push('/bookings') }}
+              // Opt-in, exactly like the master flow: wired only when the referral surface
+              // exists, so the button is never dead.
+              onInviteFriend={isReferralEnabled() ? () => { onOpenChange(false); router.push('/profile/referrals') } : undefined}
             />
           )
         })()}
