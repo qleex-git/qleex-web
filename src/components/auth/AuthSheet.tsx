@@ -108,8 +108,13 @@ function AuthShellMobile({ open, onOpenChange, step, children }: { open: boolean
       // checkboxes, a date picker — not a list. A drag that begins on it is
       // overwhelmingly a mis-swipe while typing, and the cost of reading it as
       // "dismiss" is a discarded auth funnel (and, upstream, a discarded
-      // booking). Dragging therefore lives on the grabber and the step-dots
-      // strip only. The close button, Escape and the overlay are untouched.
+      // booking). Dragging therefore lives on vaul's grabber ALONE: the
+      // step-dots strip goes through BottomSheet's `stickyTop`, which is
+      // unconditionally `data-vaul-no-drag`, so the sheet does not follow a
+      // thumb started on the dots either. That is the safer of the two — the
+      // dots sit right under the grabber, where a mis-swipe is likeliest — so
+      // it is the comment that was wrong, not the behaviour. The close button,
+      // Escape and the overlay are untouched.
       dragFromHandleOnly
       onInteractOutside={keepOpenForCaptcha}
       // Pinned above the scroller, so the progress dots stay visible on the

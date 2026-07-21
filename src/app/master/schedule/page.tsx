@@ -383,11 +383,11 @@ export default function MasterSchedulePage() {
       date: dateStr,
       message: `${formatDate(dateStr)} — выходной`,
       optimistic: optimisticEntry(dateStr, 'DAY_OFF'),
-      commit: () =>
-        upsertException.mutate(
-          { date: dateStr, type: 'DAY_OFF' },
-          { onError: (err) => handleMutationError(err, 'Ошибка сохранения') },
-        ),
+      // `mutateAsync`, not `mutate`: the hook needs the rejection to roll the
+      // calendar back to server truth — a failed save that only toasts would
+      // leave the date painted «выходной» while it stays bookable.
+      commit: () => upsertException.mutateAsync({ date: dateStr, type: 'DAY_OFF' }),
+      errorMessage: 'Не удалось сделать день выходным',
     })
   }
 
@@ -400,10 +400,8 @@ export default function MasterSchedulePage() {
       // requires both times, end > start and a ≥30-минут window (the calendar
       // blocks Save before we get here).
       commit: () =>
-        upsertException.mutate(
-          { date: dateStr, type: 'CUSTOM_HOURS', startTime, endTime },
-          { onError: (err) => handleMutationError(err) },
-        ),
+        upsertException.mutateAsync({ date: dateStr, type: 'CUSTOM_HOURS', startTime, endTime }),
+      errorMessage: 'Не удалось сохранить особые часы',
     })
   }
 
@@ -426,8 +424,8 @@ export default function MasterSchedulePage() {
       date: dateStr,
       message: `${formatDate(dateStr)} — обычный рабочий день`,
       optimistic: (prev) => prev.filter((e) => e.date !== dateStr),
-      commit: () =>
-        deleteException.mutate(existing.id, { onError: () => toast.error('Ошибка удаления') }),
+      commit: () => deleteException.mutateAsync(existing.id),
+      errorMessage: 'Не удалось вернуть обычный рабочий день',
     })
   }
 

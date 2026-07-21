@@ -64,10 +64,20 @@ export function RecurringBreaksSection() {
   const deleteRef = useRef(deleteBreak)
   useEffect(() => { deleteRef.current = deleteBreak })
 
+  const unhide = useCallback((id: string) => {
+    setHidden((prev) => { const next = new Set(prev); next.delete(id); return next })
+  }, [])
+
   const commitDelete = useCallback((id: string) => {
     if (!timers.current.delete(id)) return
-    deleteRef.current.mutate(id)
-  }, [])
+    // The row was hidden on a PROMISE that the server would drop the break. If
+    // the DELETE fails the break is still there — blocking that window — so the
+    // row has to come back. A toast beside a row that stayed hidden would
+    // confirm and deny the same action at once, and the master would treat a
+    // blocked window as free. (`useDeleteRecurringBreak`'s own onError says
+    // «Не удалось удалить перерыв» — no second toast here, one is enough.)
+    deleteRef.current.mutate(id, { onError: () => unhide(id) })
+  }, [unhide])
 
   const undoDelete = useCallback((id: string) => {
     const timer = timers.current.get(id)
@@ -75,8 +85,8 @@ export function RecurringBreaksSection() {
     clearTimeout(timer)
     timers.current.delete(id)
     toast.dismiss(id)
-    setHidden((prev) => { const next = new Set(prev); next.delete(id); return next })
-  }, [])
+    unhide(id)
+  }, [unhide])
 
   const requestDelete = (id: string) => {
     if (timers.current.has(id)) return

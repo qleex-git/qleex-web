@@ -37,10 +37,42 @@ export interface Leak {
   classes: string[]
 }
 
+/**
+ * Every class string the child's `className` can contribute, flattened.
+ *
+ * A bare literal (`className="flex …"`) is the easy half. The half this gate
+ * missed for a while is the repo's STANDARD form — `className={cn('flex
+ * items-center gap-3', cond && 'gap-1')}` — where the utilities live in
+ * arguments of a call, possibly several of them, possibly in ternary branches.
+ * So: take the whole braced expression (brace-balanced, so `${…}` inside a
+ * template literal doesn't cut it short) and harvest EVERY string literal in
+ * it. Over-collecting is the safe direction for a gate — a conditional class
+ * still reaches the DOM in the branch that sets it.
+ */
+function classNameLiterals(attrs: string): string {
+  const at = attrs.indexOf('className=')
+  if (at === -1) return ''
+  const rest = attrs.slice(at + 'className='.length)
+  const LITERALS = /(["'`])((?:\\.|(?!\1)[\s\S])*)\1/g
+
+  if (!rest.startsWith('{')) {
+    // className="…" / className='…' — the first literal only; anything after it
+    // belongs to the NEXT attribute.
+    return LITERALS.exec(rest)?.[2] ?? ''
+  }
+  let depth = 0
+  let end = rest.length
+  for (let i = 0; i < rest.length; i++) {
+    if (rest[i] === '{') depth++
+    else if (rest[i] === '}' && --depth === 0) { end = i; break }
+  }
+  return [...rest.slice(1, end).matchAll(LITERALS)].map((m) => m[2]).join(' ')
+}
+
 export function findAsChildLayoutLeaks(source: string): Leak[] {
   const leaks: Leak[] = []
   for (const match of source.matchAll(CARD_ASCHILD_CHILD)) {
-    const className = /className=\{?["`']([^"`']*)/.exec(match[2] ?? '')?.[1] ?? ''
+    const className = classNameLiterals(match[2] ?? '')
     const classes = className
       .split(/\s+/)
       .filter(Boolean)
@@ -61,6 +93,33 @@ describe('findAsChildLayoutLeaks (detector)', () => {
     expect(leaks).toHaveLength(1)
     expect(leaks[0]!.child).toBe('label')
     expect(leaks[0]!.classes).toEqual(expect.arrayContaining(['flex', 'items-center', 'gap-3']))
+  })
+
+  /**
+   * The form the detector used to walk straight past: this repo composes almost
+   * every className through `cn(...)`, so `className={cn('flex items-center …')}`
+   * — not a bare literal — is THE shape that produces the leak this gate exists
+   * for. Matching only `className={"…` made the gate pass by not looking.
+   */
+  it('flags the leak when the classes are inside cn() — the repo’s standard form', () => {
+    const viaCn = `
+      <Card asChild variant="tinted" padding="none">
+        <div className={cn('flex items-center gap-3 px-4', selected && 'bg-primary/10')}>
+      `
+    const leaks = findAsChildLayoutLeaks(viaCn)
+    expect(leaks).toHaveLength(1)
+    expect(leaks[0]!.child).toBe('div')
+    expect(leaks[0]!.classes).toEqual(expect.arrayContaining(['flex', 'items-center', 'gap-3']))
+  })
+
+  it('reads every literal segment of cn(), not just the first', () => {
+    const viaCn = `
+      <Card asChild>
+        <button className={cn('rounded-xl px-3', isWide ? 'grid grid-cols-2' : 'text-sm')}>
+      `
+    const leaks = findAsChildLayoutLeaks(viaCn)
+    expect(leaks).toHaveLength(1)
+    expect(leaks[0]!.classes).toEqual(expect.arrayContaining(['grid']))
   })
 
   it('allows a child that brings no layout of its own (the safe convention)', () => {

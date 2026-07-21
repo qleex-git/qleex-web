@@ -69,7 +69,33 @@ describe('RecurringBreaksSection', () => {
     expect(screen.queryByText('13:00–14:00')).not.toBeInTheDocument() // optimistically hidden
 
     act(() => { vi.advanceTimersByTime(5000) })
-    expect(h.deleteMutate).toHaveBeenCalledWith('b1')
+    expect(h.deleteMutate).toHaveBeenCalledWith('b1', expect.objectContaining({ onError: expect.any(Function) }))
+    vi.useRealTimers()
+  })
+
+  /**
+   * The optimistic hide is a PROMISE about server state. If the deferred DELETE
+   * comes back 409/500 the break is still on the server — the row must come back,
+   * or the master reads a booked window as free. A toast alone (the hook's «Не
+   * удалось удалить перерыв») next to a row that stayed hidden is worse than no
+   * optimism at all: it confirms and denies the same action at once.
+   */
+  it('restores the hidden row when the deferred DELETE fails', () => {
+    vi.useFakeTimers()
+    h.deleteMutate.mockImplementation((_id: string, opts?: { onError?: (e: unknown) => void }) => {
+      opts?.onError?.(new Error('409'))
+    })
+    h.state.breaks = [{ id: 'b1', dayOfWeek: 'MONDAY', startTime: '13:00', endTime: '14:00' }]
+    render(<RecurringBreaksSection />)
+    fireEvent.click(screen.getByRole('button', { name: /Удалить перерыв/ }))
+    expect(screen.queryByText('13:00–14:00')).not.toBeInTheDocument()
+
+    act(() => { vi.advanceTimersByTime(5000) })
+
+    expect(h.deleteMutate).toHaveBeenCalledTimes(1)
+    // Back on screen — the window is blocked on the server, so it must read blocked here.
+    expect(screen.getByText('13:00–14:00')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Удалить перерыв Пн 13:00–14:00/ })).toBeInTheDocument()
     vi.useRealTimers()
   })
 

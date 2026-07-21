@@ -194,8 +194,17 @@ export interface SalonMasterData {
   bufferMinutes: number
   /**
    * Per-salon-master «шаг записи» (5/10/15/20/30/60) and slot-generation strategy.
-   * Unlike MasterProfileDto these are NOT masked on any view — SalonMasterDto is
-   * owner-only — so both are required and non-null, straight off the generated DTO.
+   * Both are `required` on the generated DTO — never null — which is why they are
+   * typed straight off it.
+   *
+   * ⚠️ That is a schema fact, NOT a privacy one: `SalonMasterDto` is not
+   * owner-only. `GET /public/salons/{salonId}/masters` returns the very same DTO
+   * (see openapi.json), so unlike `MasterProfileDto` — which masks its
+   * scheduling internals on the public view — these two fields go out
+   * unmasked to anonymous callers. Harmless today only because nothing public
+   * READS them. Before rendering `slotType` / `slotStepMinutes` in a public
+   * salon card, decide deliberately that the salon's booking-engine settings
+   * are meant to be public; don't infer it from this type.
    */
   slotStepMinutes: SalonMasterDto['slotStepMinutes']
   slotType: SalonMasterDto['slotType']
