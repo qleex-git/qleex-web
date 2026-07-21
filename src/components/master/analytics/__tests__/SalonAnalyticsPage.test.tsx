@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import React from 'react'
 
 vi.mock('@/hooks/useSalonAnalytics', () => ({
@@ -44,6 +45,20 @@ vi.mock('@/components/admin/analytics/AnalyticsBarChart', () => ({
 
 import { SalonAnalyticsPage } from '../SalonAnalyticsPage'
 import { useSalonAnalyticsPage } from '@/hooks/useSalonAnalytics'
+
+const IDLE_STATE = {
+  stats: { data: null, isLoading: false, isError: false, refetch: vi.fn() },
+  services: { data: null, isLoading: false },
+  peakTimes: { data: null, isLoading: false },
+  clientMix: { data: null, isLoading: false },
+  occupancy: { data: null, isLoading: false },
+  isLoading: false,
+  isError: false,
+}
+
+beforeEach(() => {
+  vi.mocked(useSalonAnalyticsPage).mockReturnValue(IDLE_STATE as never)
+})
 
 describe('SalonAnalyticsPage', () => {
   it('shows "Нет данных" when stats data is null', () => {
@@ -91,5 +106,45 @@ describe('SalonAnalyticsPage', () => {
     expect(screen.getByTestId('date-picker')).toBeInTheDocument()
     const text = document.body.textContent ?? ''
     expect(text).toContain('42')
+  })
+
+  /**
+   * Фаза 4 — обе заглушки были голыми `<p className="py-12 text-center">` мимо
+   * системы: страничная пустота обязана быть `EmptyState` с настоящим выходом,
+   * а не абзацем-тупиком.
+   */
+  describe('empty / error states go through EmptyState', () => {
+    it('renders the empty state as EmptyState with a real way forward', () => {
+      render(<SalonAnalyticsPage />)
+      const el = screen.getByTestId('salon-analytics-empty')
+      expect(el).toBeInTheDocument()
+      const cta = screen.getByRole('link', { name: /календар/i })
+      expect(cta).toHaveAttribute('href', '/master/calendar')
+    })
+
+    it('renders the error state as EmptyState with a retry that refetches', async () => {
+      const refetch = vi.fn()
+      vi.mocked(useSalonAnalyticsPage).mockReturnValue({
+        stats: { data: null, isLoading: false, isError: true, refetch },
+        services: { data: null, isLoading: false },
+        peakTimes: { data: null, isLoading: false },
+        clientMix: { data: null, isLoading: false },
+        occupancy: { data: null, isLoading: false },
+        isLoading: false,
+        isError: true,
+      } as never)
+
+      render(<SalonAnalyticsPage />)
+
+      expect(screen.getByTestId('salon-analytics-error')).toBeInTheDocument()
+      expect(screen.queryByTestId('salon-analytics-empty')).not.toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: /повторить/i }))
+      expect(refetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps the date-range picker reachable in both states', () => {
+      render(<SalonAnalyticsPage />)
+      expect(screen.getByTestId('date-picker')).toBeInTheDocument()
+    })
   })
 })

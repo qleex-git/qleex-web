@@ -137,6 +137,24 @@ describe('Master Inventory Page', () => {
     expect(mockSetMaterials).not.toHaveBeenCalled()
   })
 
+  /**
+   * Фаза 4 — таб-пиллы склада: `px-3 py-1.5` ≈ 30px по высоте, ниже 44px-порога
+   * для пальца, и внутри горизонтального скроллера без подсказки края. Табов
+   * четыре и число фиксировано → перенос по строкам.
+   */
+  it('stock tabs carry the 44px coarse-pointer floor and wrap instead of scrolling', async () => {
+    mockGetItems.mockResolvedValue({ data: { success: true, data: [item] } } as never)
+
+    await act(async () => { render(<MasterInventoryPage />, { wrapper }) })
+
+    const tab = await screen.findByRole('button', { name: 'Остатки' })
+    expect(tab.className).toContain('[@media(pointer:coarse)]:min-h-11')
+
+    const bar = tab.parentElement as HTMLElement
+    expect(bar.className).toMatch(/flex-wrap/)
+    expect(bar.className).not.toMatch(/overflow-x-auto/)
+  })
+
   it('switches to the «Поставщики» tab and shows its add form', async () => {
     mockGetItems.mockResolvedValue({ data: { success: true, data: [item] } } as never)
     vi.mocked(mastersApi.getSuppliers).mockResolvedValue([] as never)

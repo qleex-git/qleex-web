@@ -22,6 +22,7 @@ import type { SalonCalendarColumn } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { Inbox } from 'lucide-react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { GridEdgeHint, useSyncedGridScroll } from './gridScroll'
 
 const MIN_SUB_COLUMN_WIDTH = 80
 
@@ -184,11 +185,12 @@ function DesktopWeekView({
 }: DesktopWeekViewProps) {
   const dayWidth = mastersCount * MIN_SUB_COLUMN_WIDTH
   const totalWidth = 52 + 7 * dayWidth // time labels + 7 days
+  const { headerRef, onBodyScroll, canScrollX, scrollRegionProps } = useSyncedGridScroll(scrollRef, 'Недельная сетка по мастерам')
 
   return (
-    <div className="hidden md:flex flex-1 flex-col overflow-hidden">
-      {/* Day headers + master sub-headers */}
-      <div className="overflow-x-auto scrollbar-none">
+    <div className="relative hidden md:flex flex-1 flex-col overflow-hidden">
+      {/* Day headers + master sub-headers — driven by the scroll of the body (see gridScroll). */}
+      <div ref={headerRef} data-testid="salon-week-headers" className="overflow-hidden">
         <div className="flex border-b border-border-rest/30 bg-surface-base" style={{ minWidth: `${totalWidth}px` }}>
           <div className="w-[52px] shrink-0" />
           {processedDays.map((day) => (
@@ -249,7 +251,14 @@ function DesktopWeekView({
       </div>
 
       {/* Grid body */}
-      <div ref={scrollRef} className="flex-1 overflow-auto" style={{ scrollBehavior: 'smooth' }}>
+      <div
+        ref={scrollRef}
+        data-testid="salon-week-body"
+        onScroll={onBodyScroll}
+        {...scrollRegionProps}
+        className="flex-1 overflow-auto"
+        style={{ scrollBehavior: 'smooth' }}
+      >
         <div
           className="relative"
           style={{ height: `${gridConfig.heightPx}px`, minWidth: `${totalWidth}px` }}
@@ -296,6 +305,8 @@ function DesktopWeekView({
           {hasToday && <NowLine startHour={gridConfig.startHour} endHour={gridConfig.endHour} />}
         </div>
       </div>
+
+      {canScrollX && <GridEdgeHint testId="salon-week-body-hint" descriptionId={scrollRegionProps['aria-describedby']} />}
     </div>
   )
 }

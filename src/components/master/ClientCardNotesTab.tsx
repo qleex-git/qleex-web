@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import { useClientNote, useUpsertClientNote } from '@/hooks/useClientCrm'
 import { Copy, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Textarea } from '@/components/ui/textarea'
 
 interface ClientCardNotesTabProps {
   clientId: string
@@ -124,11 +125,11 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
         <label htmlFor="client-note-notes" className="text-xs font-semibold text-foreground/50 uppercase tracking-wide mb-1 block">
           Заметки
         </label>
-        <textarea
+        <Textarea
           id="client-note-notes"
           aria-label="Заметки"
           data-testid="notes-textarea"
-          className="w-full rounded-lg border border-border-rest bg-card px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 min-h-[120px]"
+          className="min-h-[120px]"
           rows={5}
           maxLength={2000}
           placeholder="Предпочтения, особенности, история..."
@@ -159,11 +160,11 @@ function ClientCardNotesInner({ clientId }: ClientCardNotesTabProps) {
             </button>
           )}
         </div>
-        <textarea
+        <Textarea
           id="client-note-formula"
           aria-label="Формула / Рецептура"
           data-testid="formula-textarea"
-          className="w-full rounded-lg border border-border-rest bg-card px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/20 min-h-[80px] font-mono"
+          className="min-h-[80px] font-mono"
           rows={3}
           maxLength={5000}
           placeholder="Состав окрашивания, рецептура, особенности ухода..."

@@ -30,7 +30,9 @@ function renderWithCtx(ctx = 'dev') {
 }
 
 const openMore = () =>
-  fireEvent.click(screen.getByRole('button', { name: /Дополнительные разделы/ }))
+  // WCAG 2.5.3: the trigger's accessible name now starts with its visible
+  // label instead of replacing it (see BottomNavShell).
+  fireEvent.click(screen.getByRole('button', { name: /Ещё/ }))
 
 // audit #3: the client bar is 4 primary tabs + «Ещё», and it is state-aware —
 // an anonymous visitor gets a browse-first public row (never a login wall),

@@ -170,8 +170,18 @@ function AdminAuditContent() {
 
   const filterContent = (
     <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3">
-      <select value={action} onChange={(e) => setFilter('action', e.target.value)}
-        className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-sm">
+      {/*
+        Deliberately native. `filterContent` is handed to <FilterDrawer>, which
+        renders it TWICE — inline on desktop and inside a ResponsiveSheet
+        (Radix Drawer) on mobile. A Radix Select here would mount two portalled
+        listboxes for one logical control and would fight the sheet's own drag
+        gesture. Native keeps one control, the OS wheel picker on touch, and
+        `<optgroup>` — which the Radix listbox cannot express as cheaply.
+        Height/font floors: h-11 below md, plus the 16px coarse-pointer rule in
+        globals.css.
+      */}
+      <select value={action} onChange={(e) => setFilter('action', e.target.value)} aria-label="Действие"
+        className="h-11 w-full rounded-lg border bg-surface-base px-3 text-sm md:h-8 md:w-auto">
         <option value="">Все действия</option>
         {groupedActions.map(([cat, list]) => (
           <optgroup key={cat} label={CATEGORY_LABEL[cat]}>
@@ -179,8 +189,8 @@ function AdminAuditContent() {
           </optgroup>
         ))}
       </select>
-      <select value={entityType} onChange={(e) => setFilter('entityType', e.target.value)}
-        className="w-full md:w-auto rounded-lg border bg-surface-base px-3 py-1.5 text-sm">
+      <select value={entityType} onChange={(e) => setFilter('entityType', e.target.value)} aria-label="Тип сущности"
+        className="h-11 w-full rounded-lg border bg-surface-base px-3 text-sm md:h-8 md:w-auto">
         <option value="">Все типы</option>
         {ENTITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
       </select>

@@ -12,6 +12,7 @@ import { ClientCardPhotosTab } from '@/components/master/ClientCardPhotosTab'
 import { useClientNote, useUpsertClientNote, useClientReliability } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META } from '@/lib/crm'
 import { cn } from '@/lib/utils'
+import { Textarea } from '@/components/ui/textarea'
 import { useCallback, useState, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
 import { AlertTriangle, CalendarPlus, MessageCircle } from 'lucide-react'
@@ -238,11 +239,14 @@ function ClientCardAlertField({ clientId }: { clientId: string }) {
       <label htmlFor="client-card-alert-input" className="mb-1 flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-state-error/80">
         <AlertTriangle size={11} /> Предупреждение
       </label>
-      <textarea
+      <Textarea
         id="client-card-alert-input"
         aria-label="Предупреждение"
         data-testid="alert-textarea"
-        className="min-h-[56px] w-full resize-none rounded-lg border border-state-error/20 bg-state-error/5 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-state-error/30"
+        // Alert field: intentionally reads as a warning surface, so the error
+        // tint overrides the neutral one from the primitive. Same border/bg
+        // groups, so tailwind-merge evicts the defaults cleanly.
+        className="min-h-14 border-state-error/20 bg-state-error/5 hover:border-state-error/40 hover:bg-state-error/5 focus:bg-state-error/5"
         rows={2}
         maxLength={500}
         placeholder="Аллергия, противопоказания, важные заметки..."
@@ -284,7 +288,7 @@ function IssuePackageSection({ clientId }: { clientId: string }) {
           data-testid="issue-package-select"
           value={selected}
           onChange={(e) => setSelected(e.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+          className="min-h-11 min-w-0 flex-1 rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
         >
           <option value="">Выберите абонемент</option>
           {active.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.sessionsTotal} сеансов</option>)}

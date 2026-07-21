@@ -147,15 +147,18 @@ export function SalonClientsPage() {
       </div>
 
       {/* Segment filters */}
+      {/* Фаза 4 — см. master/clients/page.tsx: пять фиксированных пиллов-контролов
+          переносятся по строкам вместо невидимого скролла, плюс 44px-floor.
+          Градиент края уехал вместе со скроллером — подсказывать больше нечего. */}
       <div className="relative">
-        <div className="flex gap-1.5 overflow-x-auto scrollbar-none pb-1">
+        <div className="flex flex-wrap gap-1.5 pb-1">
           {SEGMENT_FILTERS.map((f) => (
             <button
               key={f.value}
               data-testid="segment-filter"
               onClick={() => { setSegment(f.value as ClientSegment | ''); updateUrl({ segment: f.value }) }}
               className={cn(
-                'shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all',
+                'inline-flex items-center rounded-full px-4 py-2 text-sm font-medium transition-all [@media(pointer:coarse)]:min-h-11',
                 segment === f.value
                   ? 'bg-primary text-white'
                   : 'border border-border-rest bg-card text-text-secondary hover:bg-surface-tinted',
@@ -165,7 +168,6 @@ export function SalonClientsPage() {
             </button>
           ))}
         </div>
-        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-surface-base to-transparent" />
       </div>
 
       {/* Sort */}

@@ -21,6 +21,13 @@ import { CATEGORY_OPTIONS } from '@/lib/categories'
 import { SERVICE_TEMPLATES, type ServiceTemplate } from '@/lib/master-onboarding/service-templates'
 import { SPECIALIZATIONS_BY_CATEGORY } from '@/lib/master-specializations'
 import { loadDraft, saveDraft, clearDraft, type OnboardingDraft } from '@/lib/master-onboarding/draft'
+import { TimeInput } from '@/components/master/TimeInput'
+import { Card } from '@/components/ui/card'
+import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control'
+import {
+  DAYS as WEEK_DAYS, defaultSchedule, scheduleToSlots, summarizeSlots, validateWeeklySchedule,
+  type Schedule, type ScheduleSlot,
+} from '@/app/master/schedule/schedule-utils'
 import type { ServiceCategory, UpsertMasterProfileDto } from '@/types/api'
 import { Loader2, Check, ArrowLeft, Share2, LayoutDashboard, MapPin, Rocket } from 'lucide-react'
 
@@ -99,6 +106,13 @@ export default function MasterOnboardingPage() {
   const [customServices, setCustomServices] = useState<CustomService[]>([])
   const [addedTitles, setAddedTitles] = useState<Set<string>>(new Set())
   const [selectedPreset, setSelectedPreset] = useState<number | null>(0)
+  // Расписание: одинаковые часы во все выбранные дни (пресет) ИЛИ настройка по дням.
+  // The per-day option is the whole point of the toggle — masters never discovered
+  // that the schedule CAN differ per weekday, because onboarding only ever seeded a
+  // uniform preset and the cabinet editor looked like the same thing.
+  const [scheduleMode, setScheduleMode] = useState<'same' | 'perDay'>('same')
+  const [daySchedule, setDaySchedule] = useState<Schedule>(defaultSchedule)
+  const [scheduleError, setScheduleError] = useState<string | null>(null)
   const [address, setAddress] = useState('')
   const [coords, setCoords] = useState<{ lat?: number; lng?: number }>({})
   const [geoSource, setGeoSource] = useState<UpsertMasterProfileDto['geoSource']>(undefined)
@@ -372,17 +386,56 @@ export default function MasterOnboardingPage() {
     go(4, 'next')
   }
 
-  // ── Step 4: schedule preset → replaceSchedule ──
+  // ── Step 4: schedule (preset ИЛИ по дням) → replaceSchedule ──
+
+  /** Slots the chosen preset would save. */
+  function presetSlots(index: number | null): ScheduleSlot[] {
+    const preset = index == null ? undefined : SCHEDULE_PRESETS[index]
+    if (!preset) return []
+    return preset.days.map((d) => ({ dayOfWeek: d, startTime: preset.start, endTime: preset.end }))
+  }
+
+  /** Switch to per-day editing, seeded from the preset the master already picked. */
+  function enablePerDayMode() {
+    setScheduleError(null)
+    setScheduleMode((prev) => {
+      if (prev === 'perDay') return prev
+      const slots = presetSlots(selectedPreset ?? 0)
+      const next = defaultSchedule()
+      // Seed the preset hours onto EVERY day, enabling only the preset's days:
+      // switching Сб on afterwards then continues the same working hours instead
+      // of silently dropping to the 09:00–18:00 placeholder.
+      const first = slots[0]
+      if (first) {
+        for (const { key } of WEEK_DAYS) {
+          next[key] = { enabled: false, startTime: first.startTime, endTime: first.endTime }
+        }
+      }
+      for (const slot of slots) {
+        next[slot.dayOfWeek] = { enabled: true, startTime: slot.startTime, endTime: slot.endTime }
+      }
+      setDaySchedule(next)
+      return 'perDay'
+    })
+  }
+
   async function saveScheduleStep() {
-    if (selectedPreset == null) {
+    const slots = scheduleMode === 'same' ? presetSlots(selectedPreset) : scheduleToSlots(daySchedule)
+    if (scheduleMode === 'perDay') {
+      const validation = validateWeeklySchedule(daySchedule)
+      if (!validation.valid) {
+        setScheduleError(validation.error)
+        return
+      }
+    }
+    if (slots.length === 0) {
       go(5, 'skip')
       return
     }
-    const preset = SCHEDULE_PRESETS[selectedPreset]
-    if (!preset) { go(5, 'skip'); return }
+    setScheduleError(null)
     setBusy(true)
     try {
-      await mastersApi.replaceSchedule(preset.days.map((d) => ({ dayOfWeek: d, startTime: preset.start, endTime: preset.end })))
+      await mastersApi.replaceSchedule(slots)
       go(5, 'next')
     } catch {
       toast.error('Не удалось сохранить расписание. Попробуйте ещё раз')
@@ -677,15 +730,113 @@ export default function MasterOnboardingPage() {
 
         {/* ── Step 4: schedule ── */}
         {step === 4 && (
-          <Section title="Когда вы работаете?" subtitle="Выберите типовой график — детально настроите позже">
-            <div className="space-y-2">
-              {SCHEDULE_PRESETS.map((p, i) => (
-                <button key={p.label} onClick={() => setSelectedPreset(i)} className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-sm ${selectedPreset === i ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/80 hover:bg-surface-tinted'}`}>
-                  <span className={`flex size-5 items-center justify-center rounded-full border ${selectedPreset === i ? 'border-primary bg-primary text-white' : 'border-border-rest'}`}>{selectedPreset === i && <Check size={12} />}</span>
-                  {p.label}
-                </button>
-              ))}
-            </div>
+          <Section title="Когда вы работаете?" subtitle="Одинаковые часы во все дни или свои часы на каждый день — поменять можно в любой момент">
+            {/* Явный выбор режима. Без него мастер не догадывался, что часы вообще
+                могут отличаться по дням, и потом не находил, где это менять. */}
+            {/* Shared radiogroup primitive. The hand-rolled track this replaces
+                carried no role and no aria-pressed at all — for a screen reader
+                the chosen mode simply did not exist. `enablePerDayMode` does
+                more than set state (it seeds the per-day rows), so the handler
+                branches instead of calling a single setter. */}
+            <SegmentedControl
+              aria-label="Режим расписания"
+              variant="enclosed"
+              fill="equal"
+              value={scheduleMode}
+              onValueChange={(v) => {
+                if (v === 'same') { setScheduleMode('same'); setScheduleError(null) }
+                else enablePerDayMode()
+              }}
+            >
+              <SegmentedControlItem value="same">Одинаково во все дни</SegmentedControlItem>
+              <SegmentedControlItem value="perDay">Настроить по дням</SegmentedControlItem>
+            </SegmentedControl>
+
+            {scheduleMode === 'same' ? (
+              <div className="space-y-2">
+                {SCHEDULE_PRESETS.map((p, i) => (
+                  <button key={p.label} onClick={() => setSelectedPreset(i)} className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-sm ${selectedPreset === i ? 'border-primary bg-primary/8 text-primary' : 'border-border-rest text-foreground/80 hover:bg-surface-tinted'}`}>
+                    <span className={`flex size-5 items-center justify-center rounded-full border ${selectedPreset === i ? 'border-primary bg-primary text-white' : 'border-border-rest'}`}>{selectedPreset === i && <Check size={12} />}</span>
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              // Deliberately single-window per day: onboarding is a hand-rolled
+              // editor (not ScheduleWeeklyEditor), and split days («+ интервал»)
+              // are a refinement, not a prerequisite for being bookable. Adding
+              // them here would put a second, diverging implementation of the
+              // split-day rules in the funnel whose only job is to get the master
+              // live; /master/schedule owns that the moment onboarding ends.
+              <div className="space-y-2">
+                {WEEK_DAYS.map(({ key, label }) => {
+                  const day = daySchedule[key]!
+                  const setDay = (patch: Partial<typeof day>) => {
+                    setScheduleError(null)
+                    setDaySchedule((prev) => ({ ...prev, [key]: { ...prev[key]!, ...patch } }))
+                  }
+                  return (
+                    <Card
+                      key={key}
+                      variant={day.enabled ? 'flat' : 'tinted'}
+                      padding="none"
+                      className="flex-row items-center gap-3 p-3"
+                    >
+                      <button
+                        role="switch"
+                        aria-checked={day.enabled}
+                        aria-label={`Включить ${label}`}
+                        onClick={() => setDay({ enabled: !day.enabled })}
+                        className="inline-flex min-h-[var(--tap)] shrink-0 cursor-pointer items-center"
+                      >
+                        <span className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${day.enabled ? 'bg-primary' : 'bg-muted-foreground/20'}`}>
+                          <span className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transition ${day.enabled ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
+                        </span>
+                      </button>
+                      <span className={`w-6 text-sm font-medium ${day.enabled ? '' : 'text-foreground/40'}`}>{label}</span>
+                      {day.enabled ? (
+                        <div className="ml-auto flex items-center gap-1.5">
+                          <TimeInput value={day.startTime} aria-label={`Начало рабочего дня, ${label}`} onChange={(v) => setDay({ startTime: v })} className="w-[88px]" />
+                          <span className="text-sm text-foreground/30">—</span>
+                          <TimeInput value={day.endTime} aria-label={`Конец рабочего дня, ${label}`} onChange={(v) => setDay({ endTime: v })} className="w-[88px]" />
+                        </div>
+                      ) : (
+                        <span className="ml-auto text-xs text-foreground/40">Выходной</span>
+                      )}
+                    </Card>
+                  )
+                })}
+              </div>
+            )}
+
+            {/* Честное превью: ровно те слоты, которые уйдут на сервер. */}
+            {/* This preview IS the argument for the choice above, and it changes
+                without any navigation — announce it (same pattern as the
+                slot-step example / SlugEditor). It was silent before. */}
+            <Card
+              variant="tinted"
+              padding="none"
+              data-testid="onboarding-schedule-preview"
+              role="status"
+              aria-live="polite"
+              className="px-3.5 py-2.5 text-sm text-foreground/70"
+            >
+              {(() => {
+                const lines = summarizeSlots(scheduleMode === 'same' ? presetSlots(selectedPreset) : scheduleToSlots(daySchedule))
+                if (lines.length === 0) return <span>Пока не выбрано ни одного рабочего дня — клиенты не смогут записаться.</span>
+                return (
+                  <>
+                    <span className="block text-xs font-medium uppercase tracking-wide text-foreground/40">Будет сохранено</span>
+                    {lines.map((line) => <span key={line} className="mt-0.5 block">{line}</span>)}
+                  </>
+                )
+              })()}
+            </Card>
+
+            {scheduleError && (
+              <p data-testid="onboarding-schedule-error" role="alert" className="text-sm text-state-error">{scheduleError}</p>
+            )}
+
             <div className="flex gap-2">
               {/* Soft-guard: a master with no schedule is un-bookable. Confirm before skipping. */}
               <GhostButton onClick={() => setSkipScheduleOpen(true)}>Пропустить</GhostButton>
@@ -780,14 +931,14 @@ export default function MasterOnboardingPage() {
               <h1 className="font-display text-2xl font-semibold text-foreground">Профиль готов! 🎉</h1>
               <p className="mt-1 text-sm text-foreground/50">Мы проверим его и опубликуем в каталоге — обычно в течение 1 рабочего дня. После публикации клиенты смогут вас найти и записаться.</p>
             </div>
-            <div className="rounded-2xl border border-border-rest bg-card p-4 text-left">
+            <Card variant="flat" padding="sm" className="text-left">
               <p className="mb-2 text-sm font-medium text-foreground/70">Что улучшит профиль:</p>
               <ul className="space-y-1.5 text-sm text-foreground/60">
                 <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Добавьте фото работ</li>
                 <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Заполните описание и услуги</li>
                 <li className="flex items-center gap-2"><Share2 size={14} className="text-primary" /> Поделитесь ссылкой на запись</li>
               </ul>
-            </div>
+            </Card>
             <div className="flex flex-col gap-2">
               <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-base font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Перейти в кабинет</Link>
               <Link href="/portfolio" className="flex items-center justify-center gap-2 rounded-xl border border-border-rest px-4 py-3 text-base font-medium text-foreground/80 hover:bg-surface-tinted"><Share2 size={16} /> Добавить фото работ</Link>
@@ -800,14 +951,14 @@ export default function MasterOnboardingPage() {
               <h1 className="font-display text-2xl font-semibold text-foreground">Почти готово</h1>
               <p className="mt-1 text-sm text-foreground/50">Добавьте услуги и расписание, чтобы вас опубликовали. Сейчас профиль сохранён как черновик — закончите настройку в кабинете, и мы отправим его на проверку.</p>
             </div>
-            <div className="rounded-2xl border border-border-rest bg-card p-4 text-left">
+            <Card variant="flat" padding="sm" className="text-left">
               <p className="mb-2 text-sm font-medium text-foreground/70">Что нужно для публикации:</p>
               <ul className="space-y-1.5 text-sm text-foreground/60">
                 <li className="flex items-center gap-2"><Check size={14} className="text-foreground/30" /> Услуги</li>
                 <li className="flex items-center gap-2"><Check size={14} className="text-foreground/30" /> Расписание</li>
                 <li className="flex items-center gap-2"><Check size={14} className="text-foreground/30" /> Адрес или зона выезда</li>
               </ul>
-            </div>
+            </Card>
             <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-base font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Закончить в кабинете</Link>
           </div>
         ))}
@@ -822,11 +973,11 @@ export default function MasterOnboardingPage() {
                 {city ? `Qleex пока не работает в городе «${city}».` : 'Qleex пока не работает в вашем городе.'} Мы сохранили вашу заявку и добавим ваш профиль в каталог, как только запустим город — и напишем вам на почту.
               </p>
             </div>
-            <div className="rounded-2xl border border-border-rest bg-card p-4 text-left">
+            <Card variant="flat" padding="sm" className="text-left">
               <p className="text-sm text-foreground/60">
                 Хотите ускорить запуск? Расскажите о Qleex знакомым мастерам из вашего города — чем больше заявок, тем быстрее мы откроемся.
               </p>
-            </div>
+            </Card>
             <Link href="/dashboard" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-base font-medium text-white hover:bg-primary/90"><LayoutDashboard size={16} /> Перейти в кабинет</Link>
           </div>
         )}

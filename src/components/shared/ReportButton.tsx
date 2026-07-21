@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { abuseApi } from '@/lib/api/misc'
 import { useAuthStore } from '@/stores/auth'
 
@@ -83,14 +84,13 @@ export function ReportButton({ targetType, contextId, className }: ReportButtonP
               <DialogTitle>Пожаловаться</DialogTitle>
               <DialogDescription>Опишите, что не так. Модераторы рассмотрят жалобу.</DialogDescription>
             </DialogHeader>
-            <textarea
+            <Textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               maxLength={2000}
               rows={4}
               aria-label="Причина жалобы"
               placeholder="Причина жалобы…"
-              className="w-full resize-none rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             />
             {mutation.isError && (
               <p className="text-sm text-state-error">Не удалось отправить. Попробуйте позже.</p>

@@ -1,15 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import React from 'react'
 
 const h = vi.hoisted(() => ({
   createMutate: vi.fn(),
   deleteMutate: vi.fn(),
-  state: { breaks: [] as Array<{ id: string; dayOfWeek: string; startTime: string; endTime: string }> },
+  refetch: vi.fn(),
+  state: {
+    breaks: [] as Array<{ id: string; dayOfWeek: string; startTime: string; endTime: string }>,
+    isLoading: false,
+    isError: false,
+  },
 }))
 
 vi.mock('@/hooks/useRecurringBreaks', () => ({
-  useRecurringBreaks: () => ({ data: h.state.breaks, isLoading: false }),
+  useRecurringBreaks: () => ({
+    data: h.state.breaks,
+    isLoading: h.state.isLoading,
+    isError: h.state.isError,
+    isFetching: false,
+    refetch: h.refetch,
+  }),
   useCreateRecurringBreak: () => ({ mutate: h.createMutate, isPending: false }),
   useDeleteRecurringBreak: () => ({ mutate: h.deleteMutate, isPending: false }),
 }))
@@ -19,6 +30,8 @@ import { RecurringBreaksSection } from '../RecurringBreaksSection'
 beforeEach(() => {
   vi.clearAllMocks()
   h.state.breaks = []
+  h.state.isLoading = false
+  h.state.isError = false
 })
 
 describe('RecurringBreaksSection', () => {
@@ -26,7 +39,7 @@ describe('RecurringBreaksSection', () => {
     h.state.breaks = [{ id: 'b1', dayOfWeek: 'MONDAY', startTime: '13:00:00', endTime: '14:00:00' }]
     render(<RecurringBreaksSection />)
     expect(screen.getByText('13:00–14:00')).toBeInTheDocument() // seconds trimmed
-    expect(screen.getByRole('button', { name: 'Удалить перерыв' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Удалить перерыв Пн 13:00–14:00/ })).toBeInTheDocument()
   })
 
   it('creates a break for the selected weekday with the chosen window and HH:mm times', () => {
@@ -41,11 +54,53 @@ describe('RecurringBreaksSection', () => {
     })
   })
 
-  it('deletes a break by id', () => {
+  /**
+   * Deleting a break OPENS that time for booking. It used to fire instantly with
+   * no confirmation and no way back; now it is deferred behind a 5s undo window
+   * (the `useDeferredCancel` shape), so the DELETE must NOT have gone out yet.
+   */
+  it('defers the delete behind an undo window instead of firing it immediately', () => {
+    vi.useFakeTimers()
     h.state.breaks = [{ id: 'b1', dayOfWeek: 'MONDAY', startTime: '13:00', endTime: '14:00' }]
     render(<RecurringBreaksSection />)
-    fireEvent.click(screen.getByRole('button', { name: 'Удалить перерыв' }))
+    fireEvent.click(screen.getByRole('button', { name: /Удалить перерыв/ }))
+
+    expect(h.deleteMutate).not.toHaveBeenCalled()
+    expect(screen.queryByText('13:00–14:00')).not.toBeInTheDocument() // optimistically hidden
+
+    act(() => { vi.advanceTimersByTime(5000) })
     expect(h.deleteMutate).toHaveBeenCalledWith('b1')
+    vi.useRealTimers()
+  })
+
+  describe('thin states — the section used to render NOTHING for all three', () => {
+    it('shows a skeleton while loading, never a bare «нет перерывов»', () => {
+      h.state.isLoading = true
+      render(<RecurringBreaksSection />)
+      expect(screen.getByTestId('recurring-breaks-loading')).toBeInTheDocument()
+      expect(screen.queryByTestId('recurring-breaks-empty')).not.toBeInTheDocument()
+    })
+
+    it('shows an announced error with a retry when the list fails to load', () => {
+      h.state.isError = true
+      render(<RecurringBreaksSection />)
+      const error = screen.getByTestId('recurring-breaks-error')
+      expect(error).toHaveAttribute('role', 'alert')
+      fireEvent.click(screen.getByRole('button', { name: 'Повторить' }))
+      expect(h.refetch).toHaveBeenCalled()
+    })
+
+    it('says «Перерывов пока нет» in words when the list is genuinely empty', () => {
+      render(<RecurringBreaksSection />)
+      expect(screen.getByTestId('recurring-breaks-empty')).toHaveTextContent('Перерывов пока нет')
+    })
+  })
+
+  it('uses the shared 24h TimeInput, not the banned native picker', () => {
+    const { container } = render(<RecurringBreaksSection />)
+    expect(container.querySelector('input[type="time"]')).toBeNull()
+    expect(screen.getByLabelText(/Начало перерыва — часы/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Конец перерыва — минуты/)).toBeInTheDocument()
   })
 
   it('disables Добавить until a weekday is picked', () => {

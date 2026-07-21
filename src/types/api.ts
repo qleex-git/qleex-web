@@ -57,7 +57,13 @@ export type TokenResponse        = components['schemas']['TokenResponseDto'] & {
   claimableStub?: ClaimableStub
 }
 export type CreateBookingDto     = components['schemas']['CreateBookingDto']
-export type UpsertMasterProfileDto = components['schemas']['UpsertMasterProfileDto']
+export type UpsertMasterProfileDto = components['schemas']['UpsertMasterProfileDto'] & {
+  // V83 «шаг записи». Optional and preserve-on-omit server-side: omitting it (or
+  // sending null) leaves the stored value alone, like bufferMinutes /
+  // minAdvanceMinutes. Only 5/10/15/20/30/60 are accepted — anything else 400s.
+  // Manual widening until the next `npm run gen:schema` (needs a live backend).
+  slotStepMinutes?: number
+}
 // unreadChatCount, chatAvailable, chatWritable, overdue are now in generated BookingDto.
 // Nullable Kotlin fields not reflected by Springdoc (sends null, not absent) still need
 // explicit `| null` widening here (Springdoc Kotlin nullable gotcha).
@@ -165,6 +171,28 @@ export type MasterProfile        = components['schemas']['MasterProfileDto'] & {
   // feature #13 — anti-burnout daily booking cap (null = no limit). Owner-view only (nulled on
   // the public path, backend-side). Native after the next OpenAPI regen.
   maxBookingsPerDay?: number | null
+  // V83 «шаг записи» — minutes between two candidate slot starts (5/10/15/20/30/60, default 15).
+  // Always a number on GET /app/masters/me; nulled on the public/generalised view exactly like
+  // maxBookingsPerDay. Manual widening until the next `npm run gen:schema` (needs a live backend).
+  slotStepMinutes?: number | null
+  // Slot-generation strategy, same endpoint as slotStepMinutes and same owner-view-only nulling.
+  // FIXED = even grid from the window start (the step applies); PACKED = candidates anchored on the
+  // ends of existing bookings + buffer (the step is NOT read). Manual widening until gen:schema.
+  slotType?: SlotType | null
+}
+
+/**
+ * Slot-generation strategy. Wire-level literals; never rendered — see
+ * `SlotStepSelector` for the master-facing wording.
+ */
+export type SlotType = 'FIXED' | 'PACKED'
+
+/** Body of `PUT /app/masters/me/slot-step` and `PUT /app/salons/me/salon-masters/{id}/slot-step`. */
+export interface UpdateSlotStepRequest {
+  /** REQUIRED — 5/10/15/20/30/60. Missing / null / off-list is a 400, not a no-op. */
+  slotStepMinutes: number
+  /** Optional — omitted leaves the stored strategy alone. Unknown value is a 400. */
+  slotType?: SlotType
 }
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']

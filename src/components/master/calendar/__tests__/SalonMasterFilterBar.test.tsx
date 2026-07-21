@@ -48,4 +48,22 @@ describe('SalonMasterFilterBar', () => {
     fireEvent.click(screen.getByText('Все'))
     expect(onChange).toHaveBeenCalledWith(null)
   })
+
+  // M8 — these chips are CONTROLS. A horizontal scroller pushes masters past the
+  // right edge with no affordance, so on a phone a salon with 6 masters silently
+  // loses half its filters. They must wrap.
+  it('wraps master chips instead of scrolling horizontally', () => {
+    const { container } = render(
+      <SalonMasterFilterBar masters={masters} hasUnassigned={true} unassignedCount={2} selectedIds={null} onSelectionChange={vi.fn()} />,
+    )
+    const root = container.firstElementChild as HTMLElement
+    expect(root.className).not.toMatch(/overflow-x-auto/)
+    expect(root.className).toMatch(/flex-wrap/)
+  })
+
+  it('chips do not force their own width (no shrink-0 lock)', () => {
+    render(<SalonMasterFilterBar masters={masters} hasUnassigned={false} unassignedCount={0} selectedIds={null} onSelectionChange={vi.fn()} />)
+    const chip = screen.getByText('Анна').closest('button') as HTMLElement
+    expect(chip.className).not.toMatch(/shrink-0/)
+  })
 })

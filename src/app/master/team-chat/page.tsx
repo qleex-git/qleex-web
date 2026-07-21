@@ -103,13 +103,15 @@ export default function TeamChatPage() {
         </div>
 
         {/* Quick actions */}
-        <div className="flex gap-1.5 px-2 py-1.5 border-t border-border-rest overflow-x-auto scrollbar-none">
+        {/* Фаза 4 — три фиксированных quick-action контрола: перенос по строкам
+            вместо невидимого скролла + 44px-floor для пальца (см. ui/button.tsx). */}
+        <div className="flex flex-wrap gap-1.5 px-2 py-1.5 border-t border-border-rest">
           {QUICK_ACTIONS.map(qa => (
             <button
               key={qa.key}
               onClick={() => handleQuickAction(qa.key, qa.label)}
               disabled={sendMutation.isPending}
-              className="flex shrink-0 items-center gap-1 rounded-full border border-border-rest bg-card px-2.5 py-2 text-xs font-medium text-foreground/60 hover:bg-surface-tinted transition-colors disabled:opacity-50"
+              className="flex items-center gap-1 rounded-full border border-border-rest bg-card px-2.5 py-2 text-xs font-medium text-foreground/60 hover:bg-surface-tinted transition-colors disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
             >
               <qa.icon size={10} />
               {qa.label}

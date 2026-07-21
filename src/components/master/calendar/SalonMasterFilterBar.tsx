@@ -71,13 +71,16 @@ export function SalonMasterFilterBar({
   }
 
   return (
-    <div className="flex items-center gap-2 overflow-x-auto px-1 pb-2 pt-1 scrollbar-none">
+    // M8 — these chips are CONTROLS, not decoration: a horizontal scroller pushes
+    // masters past the right edge with no affordance, so a salon with six masters
+    // silently loses half of its filters on a phone. Wrap instead.
+    <div className="flex flex-wrap items-center gap-2 px-1 pb-2 pt-1">
       {/* "Все" chip */}
       <button
         type="button"
         onClick={toggleAll}
         className={cn(
-          'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+          'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
           isAllSelected
             ? 'bg-primary text-white'
             : 'bg-surface-tinted text-foreground hover:bg-surface-tinted/80',
@@ -93,7 +96,7 @@ export function SalonMasterFilterBar({
           type="button"
           onClick={() => toggleId(UNASSIGNED_KEY)}
           className={cn(
-            'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+            'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
             isActive(UNASSIGNED_KEY)
               ? 'bg-amber-700 text-white dark:bg-amber-600'
               : 'bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25',
@@ -114,7 +117,7 @@ export function SalonMasterFilterBar({
           type="button"
           onClick={() => toggleId(m.id)}
           className={cn(
-            'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+            'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
             isActive(m.id)
               ? 'bg-primary text-white'
               : 'bg-surface-tinted text-foreground hover:bg-surface-tinted/80',

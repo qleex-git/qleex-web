@@ -1,12 +1,7 @@
 'use client'
 
 import { useState, useMemo, useRef, useEffect } from 'react'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+import { BottomSheet } from '@/components/shared/BottomSheet'
 import {
   Popover,
   PopoverContent,
@@ -162,44 +157,54 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus, v
     setPickerQuery('')
   }
 
-  /* ── Country list content (shared between Sheet and Popover) ── */
+  /* ── Country picker pieces ────────────────────────────────────────
+     Search field and rows are separate so the two containers can place them
+     differently: the desktop Popover stacks them in one static box, while the
+     mobile Drawer pins the field above its own scroller (a search field that
+     scrolls away with the results is the reason people give up on long
+     pickers). */
+  const countrySearchField = (
+    <div className="relative">
+      <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+      <input
+        ref={pickerSearchRef}
+        value={pickerQuery}
+        onChange={(e) => setPickerQuery(e.target.value)}
+        placeholder="Поиск страны..."
+        aria-label="Поиск страны"
+        className="h-11 w-full rounded-xl border border-border-interactive bg-surface-base pl-9 pr-3 text-sm outline-none focus:border-border-focus"
+      />
+    </div>
+  )
+
+  const countryRows =
+    filteredCountries.length === 0 ? (
+      <p className="py-6 text-center text-xs text-text-muted">Не найдено</p>
+    ) : (
+      filteredCountries.map((c) => (
+        <button
+          key={c.iso}
+          onClick={() => selectCountry(c)}
+          className={cn(
+            'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-tinted',
+            country?.iso === c.iso && 'bg-surface-tinted text-primary'
+          )}
+        >
+          <CountryFlag iso={c.iso} className="h-4 w-6 shrink-0" />
+          <span className="flex-1 truncate text-foreground">{c.name}</span>
+          <span className="shrink-0 text-xs text-text-muted">{c.dialCode}</span>
+        </button>
+      ))
+    )
+
   const countryListContent = (
     <>
-      <div className="px-4 pb-2">
-        <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-          <input
-            ref={pickerSearchRef}
-            value={pickerQuery}
-            onChange={(e) => setPickerQuery(e.target.value)}
-            placeholder="Поиск страны..."
-            aria-label="Поиск страны"
-            className="h-11 w-full rounded-xl border border-border-interactive bg-surface-base pl-9 pr-3 text-sm outline-none focus:border-border-focus"
-          />
-        </div>
-      </div>
+      <div className="px-4 pb-2">{countrySearchField}</div>
       <div
         className="max-h-[280px] overflow-y-auto overscroll-contain px-2 pb-2"
         onWheel={(e) => e.stopPropagation()}
       >
-        {filteredCountries.length === 0 ? (
-          <p className="py-6 text-center text-xs text-text-muted">Не найдено</p>
-        ) : (
-          filteredCountries.map((c) => (
-            <button
-              key={c.iso}
-              onClick={() => selectCountry(c)}
-              className={cn(
-                'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-tinted',
-                country?.iso === c.iso && 'bg-surface-tinted text-primary'
-              )}
-            >
-              <CountryFlag iso={c.iso} className="h-4 w-6 shrink-0" />
-              <span className="flex-1 truncate text-foreground">{c.name}</span>
-              <span className="shrink-0 text-xs text-text-muted">{c.dialCode}</span>
-            </button>
-          ))
-        )}
+        {countryRows}
       </div>
     </>
   )
@@ -320,16 +325,23 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus, v
         )}
       </div>
 
-      {/* Mobile: Country picker Sheet */}
+      {/* Mobile: country picker as a bottom sheet.
+          `nested` because this opens from inside the auth sheet: vaul's plain
+          Root would let this drag propagate to the parent drawer and would tear
+          both down on dismiss. NestedRoot keeps the two drag surfaces separate
+          and scales the parent back instead. */}
       {!isDesktop && (
-        <Sheet open={pickerOpen} onOpenChange={(open) => { setPickerOpen(open); if (!open) setPickerQuery('') }}>
-          <SheetContent side="bottom" className="max-h-[70svh] rounded-t-3xl" showCloseButton={false}>
-            <SheetHeader>
-              <SheetTitle className="font-display">Выберите страну</SheetTitle>
-            </SheetHeader>
-            {countryListContent}
-          </SheetContent>
-        </Sheet>
+        <BottomSheet
+          open={pickerOpen}
+          onOpenChange={(open) => { setPickerOpen(open); if (!open) setPickerQuery('') }}
+          nested
+          title="Выберите страну"
+          className="data-[vaul-drawer-direction=bottom]:max-h-[70svh]"
+          bodyClassName="px-2"
+          stickyTop={<div className="px-4 pb-2">{countrySearchField}</div>}
+        >
+          {countryRows}
+        </BottomSheet>
       )}
     </div>
   )

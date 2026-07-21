@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { useReplyToReview } from '@/hooks/useReviews'
 import { Loader2 } from 'lucide-react'
 
@@ -25,7 +26,7 @@ export function ReviewReplyForm({ reviewId }: ReviewReplyFormProps) {
       <p className="text-xs text-text-muted">
         Ответ будет опубликован под отзывом и виден клиентам
       </p>
-      <textarea
+      <Textarea
         value={text}
         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setText(e.target.value)}
         placeholder="Ваш ответ на отзыв..."
@@ -33,7 +34,6 @@ export function ReviewReplyForm({ reviewId }: ReviewReplyFormProps) {
         maxLength={500}
         disabled={isPending}
         rows={3}
-        className="w-full resize-none rounded-xl border bg-surface-base px-3 py-2 text-sm placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
       />
       <div className="flex items-center justify-between">
         <span className="text-xs text-text-muted">{text.length}/500</span>

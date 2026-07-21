@@ -12,6 +12,7 @@ import {
   HOUR_HEIGHT_PX,
 } from './calendar-utils'
 import type { ProcessedDay } from './CalendarSalonWeekView'
+import { GridEdgeHint, useSyncedGridScroll } from './gridScroll'
 
 /**
  * Phase C4.2 — extracted from CalendarSalonWeekView 590-LoC monolith.
@@ -42,11 +43,12 @@ export function CalendarMobileWeekView({
   masterColors,
 }: CalendarMobileWeekViewProps) {
   const dayWidth = 120
+  const { headerRef, onBodyScroll, canScrollX, scrollRegionProps } = useSyncedGridScroll(scrollRef, 'Недельная сетка расписания')
 
   return (
-    <div className="md:hidden flex flex-1 flex-col overflow-hidden">
-      {/* Day headers */}
-      <div className="overflow-x-auto scrollbar-none">
+    <div className="relative md:hidden flex flex-1 flex-col overflow-hidden">
+      {/* Day headers — driven by the scroll of the body, never scrolled on their own. */}
+      <div ref={headerRef} data-testid="mobile-week-headers" className="overflow-hidden">
         <div className="flex border-b border-border-rest/30 bg-surface-base" style={{ minWidth: `${52 + 7 * dayWidth}px` }}>
           <div className="w-11 shrink-0" />
           {processedDays.map((day) => (
@@ -73,7 +75,14 @@ export function CalendarMobileWeekView({
       </div>
 
       {/* Grid body */}
-      <div ref={scrollRef} className="flex-1 overflow-auto" style={{ scrollBehavior: 'smooth' }}>
+      <div
+        ref={scrollRef}
+        data-testid="mobile-week-body"
+        onScroll={onBodyScroll}
+        {...scrollRegionProps}
+        className="flex-1 overflow-auto"
+        style={{ scrollBehavior: 'smooth' }}
+      >
         <div
           className="relative"
           style={{ height: `${gridConfig.heightPx}px`, minWidth: `${52 + 7 * dayWidth}px` }}
@@ -146,6 +155,8 @@ export function CalendarMobileWeekView({
           {hasToday && <NowLine startHour={gridConfig.startHour} endHour={gridConfig.endHour} />}
         </div>
       </div>
+
+      {canScrollX && <GridEdgeHint testId="mobile-week-body-hint" descriptionId={scrollRegionProps['aria-describedby']} />}
     </div>
   )
 }

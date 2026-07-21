@@ -24,6 +24,26 @@ describe('buildProfileSchema displayName', () => {
   })
 })
 
+/**
+ * The slot-step block that used to live here is gone with the field: «шаг
+ * записи» is edited on /master/schedule through its own endpoint, so this
+ * schema must NOT validate (or carry) a competing copy of it. Absence is the
+ * assertion — a stray value is stripped rather than shipped.
+ */
+describe('buildProfileSchema slotStepMinutes — no longer part of this form', () => {
+  const base = { city: 'Москва', address: 'ул. Тверская, 1', displayName: 'Мастер' }
+
+  it('parses without the field', () => {
+    expect(buildProfileSchema().safeParse(base).success).toBe(true)
+  })
+
+  it('does not carry a slot step through into the parsed output', () => {
+    const r = buildProfileSchema().safeParse({ ...base, slotStepMinutes: 30 })
+    expect(r.success).toBe(true)
+    if (r.success) expect('slotStepMinutes' in r.data).toBe(false)
+  })
+})
+
 describe('buildProfileSchema location (address OR service radius)', () => {
   const base = { city: 'Москва', displayName: 'Мастер' }
 

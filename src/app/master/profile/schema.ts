@@ -42,6 +42,10 @@ export function buildProfileSchema() {
     tags: z.array(z.string()).optional(),
     minAdvanceMinutes: z.union([z.number().int().min(0).max(10080), z.nan().transform(() => undefined)]).optional(),
     maxAdvanceDays: z.union([z.number().int().min(1).max(365), z.nan().transform(() => undefined)]).optional(),
+    // «Шаг записи» is not part of this form any more — it is edited on
+    // /master/schedule through the targeted PUT /app/masters/me/slot-step.
+    // Keeping a field here would let this full-replace form write a second,
+    // competing copy of the same value.
   }).refine(
     // Bookable masters need a location: a street address OR a travel radius (выезд). Require at
     // least one so an at-home master with only a radius can save (the backend allows this).

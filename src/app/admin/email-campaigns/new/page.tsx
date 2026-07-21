@@ -9,6 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { emailCampaignsApi } from '@/lib/admin-email-campaigns-api'
 import { handleStaffError } from '@/lib/admin-api'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -38,8 +39,9 @@ const schema = z.object({
 
 type FormShape = z.infer<typeof schema>
 
-const textareaCls =
-  'w-full px-3 py-2 border rounded-xl font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary'
+/** Both fields hold source (HTML / JSON), so they keep the mono face; every
+ *  other aspect now comes from the `ui/textarea` primitive. */
+const textareaCls = 'font-mono'
 
 export default function NewEmailCampaignPage() {
   const router = useRouter()
@@ -147,11 +149,12 @@ export default function NewEmailCampaignPage() {
 
         <div>
           <Label htmlFor="bodyHtml">Содержимое (HTML)</Label>
-          <textarea
+          <Textarea
             id="bodyHtml"
             rows={10}
+            resize="vertical"
             className={textareaCls}
-            aria-invalid={!!form.formState.errors.bodyHtml}
+            error={!!form.formState.errors.bodyHtml}
             {...form.register('bodyHtml')}
           />
           {form.formState.errors.bodyHtml && (
@@ -167,11 +170,12 @@ export default function NewEmailCampaignPage() {
 
         <div>
           <Label htmlFor="audienceFilter">Фильтр аудитории (JSON)</Label>
-          <textarea
+          <Textarea
             id="audienceFilter"
             rows={6}
+            resize="vertical"
             className={textareaCls}
-            aria-invalid={!!form.formState.errors.audienceFilter}
+            error={!!form.formState.errors.audienceFilter}
             {...form.register('audienceFilter')}
           />
           {form.formState.errors.audienceFilter && (

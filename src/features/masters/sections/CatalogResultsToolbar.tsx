@@ -203,7 +203,7 @@ export function CatalogResultsToolbar({
             aria-label="Сортировка"
             value={currentSort}
             onChange={(e) => filters.handleFilterChange({ sort: e.target.value as MasterSort })}
-            className="appearance-none rounded-full border border-border-interactive bg-card py-2 pl-8 pr-8 text-sm font-medium text-foreground outline-none transition-colors hover:border-border-focus focus:border-border-focus"
+            className="min-h-11 appearance-none rounded-full border border-border-interactive bg-card py-2 pl-8 pr-8 text-sm font-medium text-foreground outline-none transition-colors hover:border-border-focus focus:border-border-focus"
           >
             {sortOptions.map((o) => (
               <option key={o.value} value={o.value}>

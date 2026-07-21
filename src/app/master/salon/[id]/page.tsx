@@ -15,6 +15,7 @@ import {
   useDeleteSalonMasterException,
   useSetSalonMasterVacation,
   useSetSalonMasterBuffer,
+  useSetSalonMasterSlotStep,
   useSalonMasterTimeBlocks,
   useCreateSalonMasterTimeBlock,
   useDeleteSalonMasterTimeBlock,
@@ -31,6 +32,15 @@ import { ScheduleWeeklyEditor } from '@/app/master/schedule/ScheduleWeeklyEditor
 import { TimeBlockSheet } from '@/components/master/TimeBlockSheet'
 import { SalonMasterServicesSheet } from '@/components/master/SalonMasterServicesSheet'
 import { StatCard } from '@/components/master/dashboard/shared'
+import { Section } from '@/components/master/MasterForm'
+import {
+  SlotStepSelector,
+  SLOT_STEP_DEFAULT,
+  SLOT_TYPE_DEFAULT,
+  isSlotStep,
+  isSlotType,
+  type SlotType,
+} from '@/components/master/SlotStepSelector'
 import { DAYS, defaultSchedule, todayStr, addDays, applyHoursToSchedule, WEEKDAY_KEYS, type Schedule, type ExceptionEntry } from '@/app/master/schedule/schedule-utils'
 import { useTodayDateString } from '@/hooks/useToday'
 import type { RevenueByDay, ScheduleExceptionType } from '@/types/api'
@@ -102,6 +112,36 @@ export default function SalonMasterDetailPage() {
     bufferTimerRef.current = setTimeout(() => setBuffer.mutate(val), 1500)
   }, [setBuffer])
   useEffect(() => () => { if (bufferTimerRef.current) clearTimeout(bufferTimerRef.current) }, [])
+
+  // ── Slot step + type ──
+  //
+  // Lives next to буфер because it is the same question («как меня можно
+  // записать»), and because the two interact: the «без окон» strategy anchors on
+  // booking ends PLUS this buffer. Until the backend grew
+  // `/salon-masters/{id}/slot-step`, a salon master had no step of its own at all
+  // — the owner could only tune буфер and hope.
+  const saveSlotStep = useSetSalonMasterSlotStep(smId)
+  const [slotStep, setSlotStep] = useState<number>(SLOT_STEP_DEFAULT)
+  const [slotType, setSlotType] = useState<SlotType>(SLOT_TYPE_DEFAULT)
+  const [slotSynced, setSlotSynced] = useState(false)
+
+  if (master && !slotSynced) {
+    setSlotSynced(true)
+    setSlotStep(isSlotStep(master.slotStepMinutes) ? master.slotStepMinutes : SLOT_STEP_DEFAULT)
+    setSlotType(isSlotType(master.slotType) ? master.slotType : SLOT_TYPE_DEFAULT)
+  }
+
+  // `slotStepMinutes` is required by the endpoint even when only the strategy
+  // moved, so both controls resend the pair.
+  const handleSlotStepSelect = useCallback((val: number) => {
+    setSlotStep(val)
+    saveSlotStep.mutate({ slotStepMinutes: val, slotType })
+  }, [saveSlotStep, slotType])
+
+  const handleSlotTypeSelect = useCallback((val: SlotType) => {
+    setSlotType(val)
+    saveSlotStep.mutate({ slotStepMinutes: slotStep, slotType: val })
+  }, [saveSlotStep, slotStep])
 
   // ── Exceptions ──
   const { data: exceptions } = useSalonMasterExceptions(smId)
@@ -316,8 +356,21 @@ export default function SalonMasterDetailPage() {
 
       <BufferSelector buffer={master.bufferMinutes} onSelect={handleBufferSelect} />
 
+      <Section title="Шаг записи" description="Как и через какие промежутки клиенту предлагается время">
+        <SlotStepSelector
+          value={slotStep}
+          onChange={handleSlotStepSelect}
+          slotType={slotType}
+          onSlotTypeChange={handleSlotTypeSelect}
+          disabled={saveSlotStep.isPending}
+        />
+      </Section>
+
+      {/* Фаза 4 — the exception calendar now pages by month off `today` instead
+          of taking a fixed 30-day list. Reuse the head of `calendarDays`: it is
+          already memoised against the midnight tick, so no second clock here. */}
       <ExceptionCalendar
-        calendarDays={calendarDays}
+        today={calendarDays[0] ?? todayStr()}
         exceptionMap={exceptionMap}
         onToggleDayOff={handleToggleDayOff}
       />

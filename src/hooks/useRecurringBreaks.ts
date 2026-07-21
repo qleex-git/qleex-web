@@ -28,14 +28,21 @@ export function useCreateRecurringBreak() {
   })
 }
 
-export function useDeleteRecurringBreak() {
+/**
+ * @param options.toastOnSuccess pass `false` when the CALLER already owns the
+ * feedback — the section defers the delete behind a 5s undo toast, and a second
+ * «Перерыв удалён» firing when the timer finally commits would announce the same
+ * removal twice, the second time with no way back.
+ */
+export function useDeleteRecurringBreak(options?: { toastOnSuccess?: boolean }) {
   const qc = useQueryClient()
+  const toastOnSuccess = options?.toastOnSuccess ?? true
   return useMutation({
     mutationFn: (id: string) => mastersApi.deleteRecurringBreak(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['master', 'recurring-breaks'] })
       qc.invalidateQueries({ queryKey: ['master', 'slots'] })
-      toast.success('Перерыв удалён')
+      if (toastOnSuccess) toast.success('Перерыв удалён')
     },
     onError: (err) => handleMutationError(err, 'Не удалось удалить перерыв'),
   })

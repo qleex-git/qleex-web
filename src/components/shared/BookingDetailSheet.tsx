@@ -37,6 +37,7 @@ const RebookAtCheckout = dynamic(
 )
 
 import { RequestReviewButton } from '@/components/master/RequestReviewButton'
+import { Textarea } from '@/components/ui/textarea'
 import { useCancelBooking, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
 import { useFavoriteIds, useToggleFavorite } from '@/hooks/useFavorites'
 import { track } from '@/lib/analytics'
@@ -405,11 +406,10 @@ function MasterNoteField({ bookingId, initialValue }: { bookingId: string; initi
     <div data-testid="master-note" className="space-y-1">
       {/* eslint-disable-next-line jsx-a11y/label-has-for */}
       <label htmlFor="booking-master-note" className="text-xs font-medium text-text-muted">Заметка к записи</label>
-      <textarea
+      <Textarea
         id="booking-master-note"
         aria-label="Заметка к записи"
         data-testid="master-note-input"
-        className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-ring"
         rows={2}
         maxLength={500}
         placeholder="Для себя — клиент не увидит"

@@ -51,7 +51,7 @@ export function BookingAssignmentSection({
             value={selectValue}
             onChange={handleChange}
             disabled={assign.isPending}
-            className="w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50 appearance-none cursor-pointer"
+            className="min-h-11 w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50 appearance-none cursor-pointer"
           >
             <option value="__unassigned__">Не назначен</option>
             {activeMasters.map((m: SalonMasterData) => (

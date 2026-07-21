@@ -9,8 +9,10 @@ import { AnalyticsLineChart } from '@/components/admin/analytics/AnalyticsLineCh
 import { AnalyticsBarChart } from '@/components/admin/analytics/AnalyticsBarChart'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { Section } from '@/components/master/MasterForm'
+import { Card } from '@/components/ui/card'
 import { SalonAnalyticsPage } from '@/components/master/analytics/SalonAnalyticsPage'
-import { CalendarDays, TrendingUp, Users, Star, CheckCircle, Repeat, Boxes, Wallet, Gauge } from 'lucide-react'
+import { EmptyState } from '@/components/shared/EmptyState'
+import { CalendarDays, TrendingUp, Users, Star, CheckCircle, Repeat, Boxes, Wallet, Gauge, AlertTriangle } from 'lucide-react'
 import { isInventoryEnabled } from '@/lib/features'
 import { cn } from '@/lib/utils'
 
@@ -40,7 +42,7 @@ export default function MasterAnalyticsPage() {
 
 function IndividualAnalyticsPage() {
   const range = useDateRange('30d')
-  const { data: dashboard, isLoading } = useMasterDashboard(range.from, range.to)
+  const { data: dashboard, isLoading, isError, refetch } = useMasterDashboard(range.from, range.to)
   const { data: services } = useMasterServiceBreakdown(range.from, range.to)
   const { data: peakTimes } = useMasterPeakTimes(range.from, range.to)
   const { data: occupancy } = useMasterOccupancy(range.from, range.to)
@@ -62,12 +64,47 @@ function IndividualAnalyticsPage() {
     )
   }
 
+  // Шапка остаётся на экране во всех трёх исходах: при ошибке и при пустоте
+  // DateRangePicker — единственный способ изменить период, и убирать его вместе
+  // с телом страницы значит запереть мастера в тупике.
+  const header = (
+    <div className="flex items-center justify-between">
+      <h1 className="font-display text-2xl font-bold text-foreground">Аналитика</h1>
+      <DateRangePicker {...range} />
+    </div>
+  )
+
+  // Отказ сети — НЕ «у вас нет записей». Раньше обе ситуации схлопывались в одну
+  // пустоту, и мастер читал сбой загрузки как факт про свой бизнес.
+  if (isError) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <EmptyState
+          data-testid="analytics-error"
+          size="default"
+          icon={<AlertTriangle size={20} className="text-state-error" />}
+          title="Не удалось загрузить аналитику"
+          description="Данные не пришли — это сбой связи, а не отсутствие записей. Ваши записи на месте."
+          primaryAction={{ label: 'Повторить', onClick: () => { void refetch() } }}
+          secondaryAction={{ label: 'Открыть записи', href: '/master/bookings' }}
+        />
+      </div>
+    )
+  }
+
   if (!dashboard) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <TrendingUp size={32} className="mb-3 text-foreground/20" />
-        <p className="text-base font-medium text-foreground/50">Нет данных за выбранный период</p>
-        <p className="mt-1 text-sm text-foreground/30">Данные появятся после первых записей</p>
+      <div className="space-y-6">
+        {header}
+        <EmptyState
+          data-testid="analytics-empty"
+          size="default"
+          icon={<TrendingUp size={20} className="text-text-muted" />}
+          title="За выбранный период записей не было"
+          description="Аналитика считается по записям. Заведите запись в календаре — или выберите другой период выше."
+          primaryAction={{ label: 'Открыть календарь', href: '/master/calendar' }}
+        />
       </div>
     )
   }
@@ -79,10 +116,7 @@ function IndividualAnalyticsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold text-foreground">Аналитика</h1>
-        <DateRangePicker {...range} />
-      </div>
+      {header}
 
       {/* ═══ KPI GRID — 2 rows ═══ */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -134,9 +168,11 @@ function IndividualAnalyticsPage() {
       {/* ═══ SERVICE BREAKDOWN — expanded table ═══ */}
       {services && services.services.length > 0 && (
         <Section title="Разбивка по услугам">
-          {/* Desktop: full table. Mobile: stacked cards (mirrors SalonAnalyticsPage) — a 9-col
-              table forces long horizontal scroll on a 320px screen otherwise. */}
-          <div className="hidden overflow-x-auto sm:block">
+          {/* M5 — desktop keeps the full table; below `md` it is a stack of cards, the same
+              split the «Записи» screen uses (`master/bookings`). The breakpoint is `md`, not
+              `sm`: with margin columns this is a 9-column table, and at 640–900px it still
+              overflowed sideways, which is the control-hiding failure M8 is about. */}
+          <div data-testid="service-breakdown-table" className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border-rest">
@@ -185,10 +221,15 @@ function IndividualAnalyticsPage() {
             </table>
           </div>
 
-          {/* Mobile stacked cards */}
-          <div className="space-y-2 sm:hidden">
+          {/* Mobile stacked cards — one card per service, carrying every column of the row. */}
+          <div data-testid="service-breakdown-cards" className="space-y-2 md:hidden">
             {services.services.map(s => (
-              <div key={s.serviceId} className="rounded-xl border border-border-rest p-3">
+              <Card
+                key={s.serviceId}
+                variant="flat"
+                padding="sm"
+                data-testid={`service-breakdown-card-${s.serviceId}`}
+              >
                 <div className="flex items-start justify-between gap-2">
                   <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{s.name}</p>
                   {s.avgRating != null && (
@@ -215,7 +256,7 @@ function IndividualAnalyticsPage() {
                   {showMargin && <span className="text-foreground/60">Себест. {Math.round(s.materialCostKopecks / 100).toLocaleString('ru-RU')} ₽</span>}
                   {showMargin && <span className={cn('font-medium', s.marginKopecks < 0 ? 'text-state-error' : 'text-foreground')}>Маржа {Math.round(s.marginKopecks / 100).toLocaleString('ru-RU')} ₽</span>}
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         </Section>

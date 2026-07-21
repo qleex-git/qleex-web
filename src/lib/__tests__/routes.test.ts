@@ -1116,6 +1116,18 @@ describe('getClientNavModel — state-aware client bottom-nav (audit #3)', () =>
     ])
   })
 
+  it('anon «Ещё» overflow is public too — the sheet has no auth interception', () => {
+    // BottomNav wires `onInterceptClick` onto the PRIMARY row only; the rows
+    // inside the «Ещё» drawer navigate straight through. That is safe purely
+    // because nothing gated is listed there. The moment a `requiresAuth: true`
+    // tab lands in the overflow it becomes a silent auth-wall bypass, so pin the
+    // invariant the comment in BottomNav.tsx relies on.
+    const anon = getClientNavModel(false)
+    // Guard against a vacuous `.every` if the overflow is ever emptied out.
+    expect(anon.more.length).toBeGreaterThan(0)
+    expect(anon.more.every((t) => t.requiresAuth === false)).toBe(true)
+  })
+
   it('authenticated model surfaces the personal tabs', () => {
     const auth = getClientNavModel(true)
     expect(auth.primary).toHaveLength(4)

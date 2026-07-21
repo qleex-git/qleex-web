@@ -10,6 +10,7 @@ vi.mock('@/lib/api', () => ({
     deleteException: vi.fn(),
     setVacation: vi.fn(),
     setBuffer: vi.fn(),
+    setSlotStep: vi.fn(),
     getTimeBlocks: vi.fn(),
     createTimeBlock: vi.fn(),
     deleteTimeBlock: vi.fn(),
@@ -25,6 +26,7 @@ import {
   useDeleteSalonMasterException,
   useSetSalonMasterVacation,
   useSetSalonMasterBuffer,
+  useSetSalonMasterSlotStep,
   useSalonMasterTimeBlocks,
   useCreateSalonMasterTimeBlock,
   useDeleteSalonMasterTimeBlock,
@@ -115,6 +117,27 @@ describe('useSetSalonMasterBuffer', () => {
       await result.current.mutateAsync(15)
     })
     expect(salonMastersApi.setBuffer).toHaveBeenCalledWith(SM_ID, 15)
+  })
+})
+
+describe('useSetSalonMasterSlotStep', () => {
+  it('sends step and type together to the salon-master endpoint', async () => {
+    vi.mocked(salonMastersApi.setSlotStep).mockResolvedValue(mkResp({}))
+    const { result } = renderHook(() => useSetSalonMasterSlotStep(SM_ID), { wrapper })
+    await act(async () => {
+      await result.current.mutateAsync({ slotStepMinutes: 30, slotType: 'PACKED' })
+    })
+    expect(salonMastersApi.setSlotStep).toHaveBeenCalledWith(SM_ID, { slotStepMinutes: 30, slotType: 'PACKED' })
+    expect(toast.success).toHaveBeenCalledWith('Настройки слотов сохранены')
+  })
+
+  it('surfaces a failure instead of silently keeping the old value on screen', async () => {
+    vi.mocked(salonMastersApi.setSlotStep).mockRejectedValue(new Error('400'))
+    const { result } = renderHook(() => useSetSalonMasterSlotStep(SM_ID), { wrapper })
+    await act(async () => {
+      try { await result.current.mutateAsync({ slotStepMinutes: 30 }) } catch { /* expected */ }
+    })
+    expect(toast.error).toHaveBeenCalledWith('Не удалось сохранить настройки слотов')
   })
 })
 

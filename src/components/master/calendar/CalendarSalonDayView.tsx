@@ -11,6 +11,7 @@ import {
 import { CalendarBookingBlock, CalendarOverflowBadge } from './CalendarBookingBlock'
 import { CalendarDragOverlay } from './CalendarDragOverlay'
 import { CalendarSalonColumnHeaders } from './CalendarSalonColumnHeaders'
+import { GridEdgeHint, useSyncedGridScroll } from './gridScroll'
 import { UNASSIGNED_KEY } from './SalonMasterFilterBar'
 import {
   toCalendarBlock, resolveOverlaps, computeGridConfig, getDayRange,
@@ -51,6 +52,7 @@ export function CalendarSalonDayView({
   onSlotClick,
 }: CalendarSalonDayViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const { headerRef, onBodyScroll, canScrollX, scrollRegionProps } = useSyncedGridScroll(scrollRef, 'Сетка дня по мастерам')
   const didScroll = useRef(false)
 
   const { start: dayStart, end: dayEnd } = getDayRange(date)
@@ -268,9 +270,9 @@ export function CalendarSalonDayView({
         },
       }}
     >
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Sticky column headers */}
-        <div className="overflow-x-auto scrollbar-none">
+      <div className="relative flex flex-1 flex-col overflow-hidden">
+        {/* Column headers — driven by the scroll of the body (see gridScroll). */}
+        <div ref={headerRef} data-testid="salon-day-headers" className="overflow-hidden">
           <CalendarSalonColumnHeaders
             columns={processed.map((proc) => ({
               salonMasterId: proc.column.salonMasterId,
@@ -285,7 +287,14 @@ export function CalendarSalonDayView({
         </div>
 
         {/* Scrollable grid body */}
-        <div ref={scrollRef} className="flex-1 overflow-auto" style={{ scrollBehavior: 'smooth' }}>
+        <div
+          ref={scrollRef}
+          data-testid="salon-day-body"
+          onScroll={onBodyScroll}
+          {...scrollRegionProps}
+          className="flex-1 overflow-auto"
+          style={{ scrollBehavior: 'smooth' }}
+        >
           <div
             className="relative"
             style={{
@@ -333,6 +342,8 @@ export function CalendarSalonDayView({
             {isToday && <NowLine startHour={gridConfig.startHour} endHour={gridConfig.endHour} />}
           </div>
         </div>
+
+        {canScrollX && <GridEdgeHint testId="salon-day-body-hint" descriptionId={scrollRegionProps['aria-describedby']} />}
       </div>
 
       {/* Drag overlay */}

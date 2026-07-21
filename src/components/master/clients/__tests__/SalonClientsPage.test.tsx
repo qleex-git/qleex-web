@@ -75,6 +75,22 @@ describe('SalonClientsPage', () => {
     expect(screen.getByText('Анна')).toBeInTheDocument()
   })
 
+  /** Фаза 4 — те же сегмент-пиллы, что и на индивидуальном экране клиентов. */
+  it('segment pills carry the 44px coarse-pointer floor', () => {
+    render(<SalonClientsPage />, { wrapper })
+    for (const f of screen.getAllByTestId('segment-filter')) {
+      expect(f.className).toContain('[@media(pointer:coarse)]:min-h-11')
+    }
+  })
+
+  it('segment pills wrap instead of scrolling out of sight', () => {
+    render(<SalonClientsPage />, { wrapper })
+    const bar = screen.getAllByTestId('segment-filter')[0]!.parentElement as HTMLElement
+    expect(bar.className).toMatch(/flex-wrap/)
+    expect(bar.className).not.toMatch(/overflow-x-auto/)
+    expect(bar.className).not.toMatch(/scrollbar-none/)
+  })
+
   /**
    * The staff filter is a Radix Select, which forbids an empty-string item value, so
    * "Все мастера" rides a `__all__` sentinel. That sentinel is a rendering detail — it

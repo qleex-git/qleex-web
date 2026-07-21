@@ -14,6 +14,7 @@ import type {
   MasterService,
   MasterServiceBreakdown,
   MasterStats,
+  UpdateSlotStepRequest,
   InventoryItem,
   UpsertInventoryItem,
   ServiceMaterial,
@@ -208,6 +209,19 @@ export const mastersApi = {
    */
   updateMaxBookingsPerDay: (maxBookingsPerDay: number) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me/max-bookings-per-day', { maxBookingsPerDay }),
+
+  /**
+   * Targeted «шаг записи» update (V83). Same targeted-endpoint rationale as
+   * updateBuffer — this is what lets the control live on /master/schedule next
+   * to буфер and лимит записей instead of inside the full-replace profile form.
+   * The field is REQUIRED here (unlike the preserve-on-omit upsert): the call
+   * exists to set it, so null is a 400, not a no-op.
+   *
+   * `slotType` rides the SAME endpoint and stays optional/preserve-on-omit —
+   * `{ slotStepMinutes: 30 }` alone is still a valid body.
+   */
+  updateSlotStep: (payload: UpdateSlotStepRequest) =>
+    api.put<ApiResponse<MasterProfile>>('/app/masters/me/slot-step', payload),
 
   /**
    * V41 — Master signup wizard step «выбор формы регистрации». Sets

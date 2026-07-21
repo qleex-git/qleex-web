@@ -1,22 +1,33 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Trash2, Plus, Clock } from 'lucide-react'
+import { toast } from 'sonner'
 import { useRecurringBreaks, useCreateRecurringBreak, useDeleteRecurringBreak } from '@/hooks/useRecurringBreaks'
+import { TimeInput } from '@/components/master/TimeInput'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { DAYS } from './schedule-utils'
 import type { WeekdayKey } from '@/types/api'
 
 const DAY_LABELS: Record<string, string> = Object.fromEntries(DAYS.map((d) => [d.key, d.label]))
+const UNDO_MS = 5000
 
 /**
  * T1.5 — «Повторяющиеся перерывы». Lists the master's recurring weekly breaks and lets them add one
  * across several weekdays at once (e.g. lunch Mon–Fri). The window is subtracted from bookable slots.
- * Rendered on /master/schedule only when isRecurringBreaksEnabled() (dark-launch).
+ *
+ * Rendered on /master/schedule behind `isRecurringBreaksEnabled()`, which is
+ * **default-ON since the Фаза-4 schedule pass** — the dark-launch is over. The
+ * flag survives as an emergency kill-switch only
+ * (`NEXT_PUBLIC_RECURRING_BREAKS_ENABLED=false`); the authoritative gate is the
+ * backend property, which 404s the endpoints regardless of the frontend.
  */
 export function RecurringBreaksSection() {
-  const { data: breaks = [], isLoading } = useRecurringBreaks()
+  const { data: breaks = [], isLoading, isError, refetch, isFetching } = useRecurringBreaks()
   const createBreak = useCreateRecurringBreak()
-  const deleteBreak = useDeleteRecurringBreak()
+  // The section owns the feedback (deferred undo below) — the hook must not
+  // toast a second, un-undoable «Перерыв удалён» when the timer commits.
+  const deleteBreak = useDeleteRecurringBreak({ toastOnSuccess: false })
 
   const [days, setDays] = useState<Set<WeekdayKey>>(new Set())
   const [start, setStart] = useState('13:00')
@@ -41,6 +52,55 @@ export function RecurringBreaksSection() {
     )
   }
 
+  // ── Deferred delete with undo ──
+  //
+  // Deleting a break OPENS that time for booking, so a mis-tap can hand out a
+  // slot the master is not there for — and there was no confirmation and no way
+  // back. Same shape as `useDeferredCancel` / `useDeferredException`: hide the
+  // row immediately, run the DELETE only when the 5s window elapses, and let
+  // undo simply drop the timer (no API call at all).
+  const [hidden, setHidden] = useState<Set<string>>(new Set())
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
+  const deleteRef = useRef(deleteBreak)
+  useEffect(() => { deleteRef.current = deleteBreak })
+
+  const commitDelete = useCallback((id: string) => {
+    if (!timers.current.delete(id)) return
+    deleteRef.current.mutate(id)
+  }, [])
+
+  const undoDelete = useCallback((id: string) => {
+    const timer = timers.current.get(id)
+    if (!timer) return
+    clearTimeout(timer)
+    timers.current.delete(id)
+    toast.dismiss(id)
+    setHidden((prev) => { const next = new Set(prev); next.delete(id); return next })
+  }, [])
+
+  const requestDelete = (id: string) => {
+    if (timers.current.has(id)) return
+    setHidden((prev) => new Set(prev).add(id))
+    timers.current.set(id, setTimeout(() => commitDelete(id), UNDO_MS))
+    toast.success('Перерыв удалён', {
+      id,
+      action: { label: 'Отменить', onClick: () => undoDelete(id) },
+      duration: UNDO_MS,
+    })
+  }
+
+  // Mount-once (everything in refs): a pending delete must be committed on a
+  // real unmount rather than silently dropped when the master navigates away.
+  useEffect(() => {
+    const queue = timers.current
+    return () => {
+      for (const [id, timer] of queue) { clearTimeout(timer); deleteRef.current.mutate(id) }
+      queue.clear()
+    }
+  }, [])
+
+  const visibleBreaks = breaks.filter((b) => !hidden.has(b.id))
+
   return (
     <div className="rounded-2xl border border-border-rest bg-card p-4" data-testid="recurring-breaks-section">
       <p className="text-sm font-semibold text-foreground">Повторяющиеся перерывы</p>
@@ -48,9 +108,46 @@ export function RecurringBreaksSection() {
         Например, обед каждый будний день — это время не предлагается для записи.
       </p>
 
-      {!isLoading && breaks.length > 0 && (
+      {/*
+        Three states that all used to render as NOTHING — «перерывов нет» —
+        which is how a master ends up creating a duplicate of a break that is
+        merely still loading, or that failed to load. Loading is a shimmer,
+        failure says so and offers a retry, and «пусто» says it in words.
+      */}
+      {isLoading && (
+        <div className="mt-3 space-y-1.5" data-testid="recurring-breaks-loading">
+          <div className="h-9 w-full rounded-xl motion-shimmer" />
+          <div className="h-9 w-2/3 rounded-xl motion-shimmer" />
+        </div>
+      )}
+
+      {!isLoading && isError && (
+        <p role="alert" data-testid="recurring-breaks-error" className="mt-3 flex flex-wrap items-center gap-2 text-sm text-state-error">
+          Не удалось загрузить перерывы.
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="min-h-[var(--tap)] font-semibold text-primary hover:underline disabled:opacity-50"
+          >
+            {isFetching ? 'Загружаем…' : 'Повторить'}
+          </button>
+        </p>
+      )}
+
+      {!isLoading && !isError && visibleBreaks.length === 0 && (
+        <EmptyState
+          size="inline"
+          title="Перерывов пока нет"
+          description="Добавьте первый ниже — например, обед с 13:00 до 14:00."
+          data-testid="recurring-breaks-empty"
+          className="mt-3"
+        />
+      )}
+
+      {!isLoading && !isError && visibleBreaks.length > 0 && (
         <ul className="mt-3 space-y-1.5">
-          {breaks.map((b) => (
+          {visibleBreaks.map((b) => (
             <li
               key={b.id}
               className="flex items-center justify-between gap-2 rounded-xl bg-surface-tinted px-3 py-2"
@@ -63,9 +160,8 @@ export function RecurringBreaksSection() {
               </span>
               <button
                 type="button"
-                onClick={() => deleteBreak.mutate(b.id)}
-                disabled={deleteBreak.isPending}
-                aria-label="Удалить перерыв"
+                onClick={() => requestDelete(b.id)}
+                aria-label={`Удалить перерыв ${DAY_LABELS[b.dayOfWeek] ?? b.dayOfWeek} ${b.startTime.slice(0, 5)}–${b.endTime.slice(0, 5)}`}
                 className="shrink-0 rounded-lg p-1.5 text-state-error transition-colors hover:bg-state-error/10 disabled:opacity-50"
               >
                 <Trash2 size={15} />
@@ -99,20 +195,20 @@ export function RecurringBreaksSection() {
         </div>
         <div className="flex items-center gap-2">
           <Clock size={14} className="text-muted-foreground" />
-          <input
-            type="time"
+          {/* TimeInput, not <input type="time"> — the native picker renders
+              12h AM/PM on some iOS Safari / non-WebKit locales (see globals.css). */}
+          <TimeInput
             value={start}
-            onChange={(e) => setStart(e.target.value)}
+            onChange={setStart}
             aria-label="Начало перерыва"
-            className="rounded-lg border border-border-rest px-2 py-1.5 text-sm"
+            className="w-[88px]"
           />
           <span className="text-foreground/50">–</span>
-          <input
-            type="time"
+          <TimeInput
             value={end}
-            onChange={(e) => setEnd(e.target.value)}
+            onChange={setEnd}
             aria-label="Конец перерыва"
-            className="rounded-lg border border-border-rest px-2 py-1.5 text-sm"
+            className="w-[88px]"
           />
           <button
             type="button"

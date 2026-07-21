@@ -105,10 +105,19 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
               }
             >
               {tag.name}
+              {/* M4: the ✕ was a bare 12px glyph. On coarse pointers it becomes a
+                  real 44px box — not an overlapping pseudo-element, because
+                  chips sit 6px apart and an invisible expanded area would steal
+                  a neighbour's tap and remove the WRONG tag.
+                  `-my-1.5` keeps that 44px hit box while capping what it does to
+                  the layout: the margin box is 44−12 = 32px, so the chip grows
+                  to ~32px on touch instead of a bloated 44px, and the 6px the
+                  button overflows on each side lands exactly in the row gap —
+                  never on top of another chip. Desktop is untouched. */}
               <button
                 type="button"
                 data-testid="remove-tag"
-                className="hover:opacity-70"
+                className="-mr-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-70 [@media(pointer:coarse)]:-my-1.5 [@media(pointer:coarse)]:size-11"
                 onClick={() => removeTag.mutate({ clientId, tagId: tag.id })}
                 aria-label={`Убрать тег ${tag.name}`}
               >

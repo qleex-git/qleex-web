@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import type { ExpenseCategory, FinanceJournalEntry, JournalEntryType } from '@/types/api'
 
 const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
@@ -340,15 +341,20 @@ function ExpensesSection({ from, to }: { from: string; to: string }) {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-medium text-state-error">−{formatKopecks(ex.amountKopecks)}</span>
-                  <button
+                  {/* Destructive + previously a bare ~16px hit box (M4). The
+                      canonical icon-sm button keeps the desktop footprint (32px)
+                      and applies the 44px floor on coarse pointers. */}
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => remove.mutate(ex.id)}
                     disabled={remove.isPending}
                     aria-label="Удалить расход"
-                    className="text-text-muted hover:text-state-error disabled:opacity-50"
+                    className="shrink-0 text-text-muted hover:text-state-error"
                   >
                     <Trash2 size={16} />
-                  </button>
+                  </Button>
                 </div>
               </li>
             ))}

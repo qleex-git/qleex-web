@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { useCreateTicket } from '@/hooks/useTickets'
 import type { TicketCategory, TicketSource, TicketType } from '@/types/api'
 
@@ -99,14 +100,13 @@ export function CreateTicketForm({ bookingId, bookingLabel, source, onSuccess }:
         <span className="text-sm font-medium">{scenario.label}</span>
       </div>
 
-      <textarea
+      <Textarea
         aria-label="Сообщение"
         data-testid="ticket-message"
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         placeholder={scenario.placeholder}
         rows={5}
-        className="w-full rounded-xl border border-input bg-surface-base px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
         required
       />
 

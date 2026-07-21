@@ -319,13 +319,20 @@ export function isWaitlistEnabled(): boolean {
 
 /**
  * Recurring breaks (T1.5): the master schedule «Повторяющиеся перерывы» section (e.g. lunch every
- * weekday). Default OFF. Build-time only (NEXT_PUBLIC_*) → flipping needs a FE rebuild; it is NOT the
- * kill-switch. The server-side gate is the backend `app.scheduling.recurring-breaks.enabled`
- * (env `APP_SCHEDULING_RECURRING_BREAKS_ENABLED`), which 404s the endpoints AND keeps the slot-engine
- * expansion inert regardless of a stale frontend. Turn both on together; verify via `/api/runtime-config`.
+ * weekday).
+ *
+ * **Default ON since the Фаза-4 schedule pass** — the dark-launch is over: the backend gate
+ * `app.scheduling.recurring-breaks.enabled` is already `true` on prod (`application-prod.yml`), the
+ * endpoints, the slice expander and the slot-engine subtraction all ship, and the UI section is
+ * complete. Only an emergency kill-switch remains (`NEXT_PUBLIC_RECURRING_BREAKS_ENABLED=false`).
+ *
+ * Build-time only (NEXT_PUBLIC_*) → flipping needs a FE rebuild; it is NOT the real kill-switch. The
+ * authoritative gate stays server-side: with the backend property off the controller 404s AND the
+ * expansion stays inert regardless of what the frontend renders. If the backend is ever turned off,
+ * turn this off in the same deploy. Verify the deployed value via `/api/runtime-config`.
  */
 export function isRecurringBreaksEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_RECURRING_BREAKS_ENABLED === 'true'
+  return process.env.NEXT_PUBLIC_RECURRING_BREAKS_ENABLED !== 'false'
 }
 
 /**

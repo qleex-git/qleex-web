@@ -160,6 +160,28 @@ describe('ClientsPage', () => {
     })
   })
 
+  /**
+   * Фаза 4 — сегмент-пиллы: `px-4 py-2 text-sm` ≈ 36px, ниже 44px-порога для
+   * пальца, и жили в невидимом горизонтальном скроллере (`overflow-x-auto
+   * scrollbar-none`) — контролы, уезжающие за правый край без единого признака.
+   * Их пять и число фиксировано → перенос по строкам, как у SalonMasterFilterBar.
+   */
+  it('segment pills carry the 44px coarse-pointer floor', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    const filters = await screen.findAllByTestId('segment-filter')
+    for (const f of filters) {
+      expect(f.className).toContain('[@media(pointer:coarse)]:min-h-11')
+    }
+  })
+
+  it('segment pills wrap instead of scrolling out of sight', async () => {
+    await act(async () => { render(<ClientsPage />, { wrapper }) })
+    const bar = (await screen.findAllByTestId('segment-filter'))[0]!.parentElement as HTMLElement
+    expect(bar.className).toMatch(/flex-wrap/)
+    expect(bar.className).not.toMatch(/overflow-x-auto/)
+    expect(bar.className).not.toMatch(/scrollbar-none/)
+  })
+
   it('has sort select', async () => {
     await act(async () => { render(<ClientsPage />, { wrapper }) })
     await waitFor(() => {

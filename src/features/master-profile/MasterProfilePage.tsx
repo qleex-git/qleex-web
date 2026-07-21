@@ -5,24 +5,12 @@
 import { useEffect, useRef, useMemo, useState, useCallback } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { BookingSheet } from '@/components/shared/BookingSheet'
 import { ReviewCard } from '@/components/shared/ReviewCard'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { ChevronLeft, MapPin, Clock, ShieldCheck, ChevronDown, Sparkles, Share2, Navigation2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useViewerContext } from '@/hooks/useViewerContext'
 import { track } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
@@ -38,7 +26,6 @@ import {
   useMasterProfileData,
   DAY_SHORT,
   DAY_ORDER,
-  trimSeconds,
   initials,
   BADGE_LABELS,
 } from '@/hooks/useMasterProfileData'
@@ -80,7 +67,6 @@ export function MasterProfilePage({
   initialServiceId,
 }: MasterProfilePageProps) {
   const router = useRouter()
-  const isDesktop = useMediaQuery('(min-width: 1024px)')
   // When the mobile contextual header is on, IT owns the back affordance below
   // md — so hide this page's own floating back button there to avoid a duplicate
   // (it still shows ≥md, where TopBar has no per-page back).
@@ -99,7 +85,7 @@ export function MasterProfilePage({
   const {
     previewReviews,
     activeServices,
-    scheduleMap,
+    scheduleHours,
     todayKey,
     lastActiveLabel,
     isOnline,
@@ -173,7 +159,8 @@ export function MasterProfilePage({
       <p className={variant === 'mobile' ? 'p-4 text-sm text-text-muted' : 'text-sm text-text-muted'}>Не указано</p>
     ) : (
       DAY_ORDER.map((day, i) => {
-        const entry = scheduleMap.get(day)
+        // Все окна дня одной строкой — у мастера может быть разрыв в середине дня.
+        const entry = scheduleHours.get(day)
         const isToday = day === todayKey
         return (
           <div key={day} className={cn(
@@ -187,7 +174,7 @@ export function MasterProfilePage({
             !isToday && !entry && 'text-text-placeholder',
           )}>
             <span>{DAY_SHORT[day]}</span>
-            {entry ? <span>{trimSeconds(entry.startTime)} – {trimSeconds(entry.endTime)}</span> : <span className="italic">Выходной</span>}
+            {entry ? <span>{entry}</span> : <span className="italic">Выходной</span>}
           </div>
         )
       })
@@ -567,30 +554,22 @@ export function MasterProfilePage({
         onBook={handleBook}
       />
 
-      {/* ═══ ALL REVIEWS — Dialog / Sheet ═══ */}
-      {isDesktop ? (
-        <Dialog open={reviewsOpen} onOpenChange={setReviewsOpen}>
-          <DialogContent className="max-h-[80svh] max-w-lg overflow-y-auto rounded-2xl border border-border-rest p-0">
-            <DialogHeader className="px-6 pb-2 pt-6">
-              <DialogTitle className="font-display text-lg">{master.reviewCount > (reviews?.length ?? 0) ? `Отзывы — показаны последние ${reviews?.length ?? 0} из ${master.reviewCount}` : `Отзывы (${reviews?.length ?? 0})`}</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 px-6 pb-6">
-              {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
-            </div>
-          </DialogContent>
-        </Dialog>
-      ) : (
-        <Sheet open={reviewsOpen} onOpenChange={setReviewsOpen}>
-          <SheetContent side="bottom" className="max-h-[85svh] overflow-y-auto rounded-t-3xl">
-            <SheetHeader>
-              <SheetTitle className="font-display text-lg">{master.reviewCount > (reviews?.length ?? 0) ? `Отзывы — показаны последние ${reviews?.length ?? 0} из ${master.reviewCount}` : `Отзывы (${reviews?.length ?? 0})`}</SheetTitle>
-            </SheetHeader>
-            <div className="space-y-3 px-4 pb-[calc(1rem+var(--sai-bottom))]">
-              {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
-            </div>
-          </SheetContent>
-        </Sheet>
-      )}
+      {/* ═══ ALL REVIEWS ═══
+          Was a hand-rolled Dialog/Sheet ternary; ResponsiveSheet is the same
+          split done once and adds drag-dismiss, focus restore and open/close
+          analytics on top. */}
+      <ResponsiveSheet
+        open={reviewsOpen}
+        onOpenChange={setReviewsOpen}
+        title={master.reviewCount > (reviews?.length ?? 0)
+          ? `Отзывы — показаны последние ${reviews?.length ?? 0} из ${master.reviewCount}`
+          : `Отзывы (${reviews?.length ?? 0})`}
+        context="master_reviews"
+      >
+        <div className="space-y-3">
+          {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
+        </div>
+      </ResponsiveSheet>
 
       {/* ═══ BOOKING SHEET ═══ */}
       {master && (

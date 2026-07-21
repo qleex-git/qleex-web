@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { StarRating } from '@/components/shared/StarRating'
+import { Textarea } from '@/components/ui/textarea'
 import { ReviewPhotoStrip } from '@/components/shared/ReviewPhotoStrip'
 import { ReviewReplyForm } from './ReviewReplyForm'
 import { Pencil, Check, X, Loader2 } from 'lucide-react'
@@ -83,13 +84,12 @@ export function MasterReviewCard({ review }: { review: Review }) {
 
           {editing ? (
             <div className="space-y-2">
-              <textarea
+              <Textarea
                 value={editText}
                 aria-label="Редактировать ответ"
                 onChange={e => setEditText(e.target.value)}
                 maxLength={500}
                 rows={3}
-                className="w-full resize-none rounded-lg border border-border-rest bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
                 autoFocus // eslint-disable-line jsx-a11y/no-autofocus
               />
               <div className="flex gap-2">

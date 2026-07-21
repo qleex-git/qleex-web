@@ -57,7 +57,10 @@ export function CalendarDaySummary({ date, bookings, schedule }: CalendarDaySumm
   if (stats.total === 0) return null
 
   return (
-    <div className="flex items-center gap-4 overflow-x-auto py-2 px-1 no-scrollbar">
+    // M8 — three or four stat chips wrap onto a second row on a narrow screen.
+    // They are read-only readouts, so nothing is lost by reflowing; a sideways
+    // scroller silently cut «Загрузка» off the right edge of a 360px phone.
+    <div className="flex flex-wrap items-center gap-2 py-2 px-1">
       <SummaryChip icon={CalendarDays} label="Записи" value={String(stats.active)} sublabel={stats.total > stats.active ? `из ${stats.total}` : undefined} />
       <SummaryChip icon={Banknote} label="Выручка" value={`${stats.revenue.toLocaleString('ru-RU')} ₽`} />
       <SummaryChip icon={Clock} label="Занято" value={stats.hours > 0 ? `${stats.hours}ч ${stats.mins > 0 ? `${stats.mins}м` : ''}` : `${stats.mins}м`} />

@@ -120,6 +120,30 @@ describe('Master Portfolio Page', () => {
     expect(screen.getByText(/Перетащите фото за уголок/i)).toBeInTheDocument()
   })
 
+  // M4 — both overlay controls were size-9 (36px) with no coarse floor.
+  it('overlay controls (drag + delete) are 44px on coarse pointers', async () => {
+    const withPhotos = {
+      ...profileNoPhotos,
+      portfolio: [
+        { id: 'p1', url: 'https://cdn/1.jpg', thumbnailUrl: null, sortOrder: 0, moderationStatus: 'APPROVED' },
+        { id: 'p2', url: 'https://cdn/2.jpg', thumbnailUrl: null, sortOrder: 1, moderationStatus: 'APPROVED' },
+      ],
+    }
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: withPhotos } } as never)
+
+    await act(async () => {
+      render(<PortfolioPage />, { wrapper })
+    })
+
+    await waitFor(() => expect(screen.getAllByLabelText('Перетащить фото')).toHaveLength(2))
+    for (const handle of screen.getAllByLabelText('Перетащить фото')) {
+      expect(handle.className).toContain('[@media(pointer:coarse)]:size-11')
+    }
+    for (const del of screen.getAllByLabelText('Удалить фото')) {
+      expect(del.className).toContain('[@media(pointer:coarse)]:size-11')
+    }
+  })
+
   it('hides drag handles when there is a single photo', async () => {
     const onePhoto = {
       ...profileNoPhotos,

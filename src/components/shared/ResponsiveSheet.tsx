@@ -1,13 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerDescription,
-} from '@/components/ui/drawer'
+import { BottomSheet } from '@/components/shared/BottomSheet'
 import {
   Dialog,
   DialogContent,
@@ -92,23 +86,20 @@ export function ResponsiveSheet({
     )
   }
 
+  // Mobile: the shared bottom sheet. It owns the gesture/focus/scroll contract
+  // (drag-dismiss, focus-into-panel, a real scroller) so all 57 consumers of
+  // ResponsiveSheet inherit it from one place instead of each re-deriving it.
   return (
-    <Drawer open={open} onOpenChange={handleOpenChange}>
-      <DrawerContent
-        className="max-h-[min(85svh,720px)]"
-        onEscapeKeyDown={handleEscape}
-      >
-        <DrawerHeader className="flex flex-row items-center gap-2 pb-2">
-          {headerLeft}
-          <div>
-            <DrawerTitle>{title}</DrawerTitle>
-            {description && <DrawerDescription>{description}</DrawerDescription>}
-          </div>
-        </DrawerHeader>
-        <div className="overflow-y-auto overscroll-contain flex-1 px-4 pb-[calc(1rem+var(--sai-bottom))]">
-          {children}
-        </div>
-      </DrawerContent>
-    </Drawer>
+    <BottomSheet
+      open={open}
+      onOpenChange={handleOpenChange}
+      title={title}
+      description={description}
+      headerLeft={headerLeft}
+      className="data-[vaul-drawer-direction=bottom]:max-h-[min(85svh,720px)]"
+      onEscapeKeyDown={handleEscape}
+    >
+      {children}
+    </BottomSheet>
   )
 }

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Star } from 'lucide-react'
 import { ticketsApi } from '@/lib/api'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
 
 /** CSAT prompt shown to a ticket author once the ticket is resolved/closed. */
@@ -51,14 +52,13 @@ export function TicketRatingPrompt({ ticketId }: { ticketId: string }) {
           </button>
         ))}
       </div>
-      <textarea
+      <Textarea
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         aria-label="Комментарий к оценке"
         placeholder="Комментарий (необязательно)"
         maxLength={1000}
         rows={2}
-        className="w-full rounded-lg border bg-surface-base px-3 py-2 text-sm"
       />
       <Button onClick={submit} disabled={score < 1 || busy} className="rounded-xl">
         Отправить оценку

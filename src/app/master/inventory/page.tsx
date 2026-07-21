@@ -76,7 +76,11 @@ export default function MasterInventoryPage() {
     <div className="space-y-6">
       <PageHeader title="Склад" description="Материалы, приёмка, движения остатков и поставщики" />
 
-      <div className="flex gap-1 overflow-x-auto rounded-xl bg-surface-tinted/50 p-1">
+      {/* Фаза 4 — четыре фиксированных таба-контрола: перенос по строкам вместо
+          горизонтального скролла (на 360px «Поставщики» уезжал за край без
+          подсказки), `basis` держит сегментированный вид в 2×2. Плюс 44px-floor
+          для пальца — тем же приёмом, что в ui/button.tsx. */}
+      <div className="flex flex-wrap gap-1 rounded-xl bg-surface-tinted/50 p-1">
         {STOCK_TABS.map(([key, label]) => (
           <button
             key={key}
@@ -84,7 +88,7 @@ export default function MasterInventoryPage() {
             onClick={() => setTab(key)}
             aria-pressed={tab === key}
             className={cn(
-              'flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition',
+              'flex-1 basis-[calc(50%-0.25rem)] whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition sm:basis-0 [@media(pointer:coarse)]:min-h-11',
               tab === key ? 'bg-card text-foreground shadow-sm' : 'text-text-muted hover:text-foreground',
             )}
           >

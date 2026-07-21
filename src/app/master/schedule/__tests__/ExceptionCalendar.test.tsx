@@ -4,38 +4,35 @@ import React from 'react'
 
 import { ExceptionCalendar } from '../ExceptionCalendar'
 
-const calendarDays = [
-  '2025-06-09', '2025-06-10', '2025-06-11', '2025-06-12',
-  '2025-06-13', '2025-06-14', '2025-06-15',
-]
+// Фаза 4 — the window is no longer a caller-supplied 30-day list; the component
+// pages by calendar month off `today` (see ExceptionCalendar.month.test.tsx).
+const TODAY = '2025-06-09'
 
 describe('ExceptionCalendar', () => {
-  it('renders day buttons for each calendar day', () => {
+  it('renders a day button for every day of the month on show', () => {
     render(
       <ExceptionCalendar
-        calendarDays={calendarDays}
+        today={TODAY}
         exceptionMap={new Map()}
         onToggleDayOff={vi.fn()}
       />,
     )
-    // Should render 7 day buttons
-    const buttons = screen.getAllByRole('button')
-    expect(buttons.length).toBeGreaterThanOrEqual(7)
+    expect(screen.getByTestId('exc-day-2025-06-01')).toBeInTheDocument()
+    expect(screen.getByTestId('exc-day-2025-06-30')).toBeInTheDocument()
+    expect(screen.queryByTestId('exc-day-2025-07-01')).not.toBeInTheDocument()
   })
 
   it('calls onToggleDayOff when day button clicked', () => {
     const onToggle = vi.fn()
     render(
       <ExceptionCalendar
-        calendarDays={calendarDays}
+        today={TODAY}
         exceptionMap={new Map()}
         onToggleDayOff={onToggle}
       />,
     )
-    const buttons = screen.getAllByRole('button')
-    // Wave 11a — calendar renders 30 buttons; index 0 always present.
-    fireEvent.click(buttons[0]!)
-    expect(onToggle).toHaveBeenCalledWith('2025-06-09')
+    fireEvent.click(screen.getByTestId(`exc-day-${TODAY}`))
+    expect(onToggle).toHaveBeenCalledWith(TODAY)
   })
 
   it('styles day-off days differently', () => {
@@ -44,14 +41,11 @@ describe('ExceptionCalendar', () => {
     ])
     render(
       <ExceptionCalendar
-        calendarDays={calendarDays}
+        today={TODAY}
         exceptionMap={exceptions}
         onToggleDayOff={vi.fn()}
       />,
     )
-    // Day-off should have line-through or error styling
-    const dayButtons = screen.getAllByRole('button')
-    const dayOffBtn = dayButtons[1]! // June 10 = second day — index always present for 30-day grid.
-    expect(dayOffBtn.className).toMatch(/line-through|error|red/)
+    expect(screen.getByTestId('exc-day-2025-06-10').className).toMatch(/line-through|error|red/)
   })
 })

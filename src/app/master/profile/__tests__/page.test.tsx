@@ -139,6 +139,38 @@ describe('Master Profile Page', () => {
     expect(payload.tags).toEqual(['haircut', 'coloring'])
   })
 
+  /**
+   * «Шаг записи» moved to /master/schedule (targeted PUT /masters/me/slot-step).
+   * What matters HERE is the other half of that move: this form is a FULL
+   * REPLACE, so it must simply stop sending the field — omitting it is the
+   * documented preserve-on-omit path, and a profile save must not be able to
+   * clobber the value the master set on the schedule page.
+   */
+  it('no longer offers the slot step, and omits it from the full-replace payload', async () => {
+    const updateProfile = vi.mocked(mastersApi.updateProfile)
+    updateProfile.mockResolvedValue({ data: { data: profileData } } as never)
+    mockGetMyProfile.mockResolvedValue({
+      data: {
+        success: true,
+        data: { ...profileData, address: 'ул. Тверская, д. 1', slotStepMinutes: 30 },
+      },
+    } as never)
+
+    await act(async () => { render(<ProfilePage />, { wrapper }) })
+
+    const nameInput = await screen.findByDisplayValue('Анна')
+    expect(screen.queryByRole('radiogroup', { name: 'Шаг записи' })).not.toBeInTheDocument()
+
+    await act(async () => { fireEvent.change(nameInput, { target: { value: 'Анна Б' } }) })
+    const saveBtn = await screen.findByRole('button', { name: /Сохранить изменения/i })
+    await act(async () => { fireEvent.click(saveBtn) })
+
+    await waitFor(() => expect(updateProfile).toHaveBeenCalled())
+    const payload = (updateProfile.mock.calls[0]![0] ?? {}) as { slotStepMinutes?: number }
+    expect(payload.slotStepMinutes).toBeUndefined()
+    expect('slotStepMinutes' in payload).toBe(false)
+  })
+
   it('displays form fields (displayName, city select, bio)', async () => {
     mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import React from 'react'
 
 vi.mock('@dnd-kit/core', () => ({
@@ -65,6 +65,38 @@ describe('CalendarSalonDayView', () => {
   it('renders DnD context', () => {
     render(<CalendarSalonDayView date={new Date('2025-06-09')} columns={[sampleColumn] as never} filteredMasterIds={null} onSelectBooking={vi.fn()} />)
     expect(screen.getByTestId('dnd-context')).toBeInTheDocument()
+  })
+
+  // M8 — same rule as the week grid: the master-column timeline keeps its
+  // horizontal scroll (columns cannot reflow), but the header strip must not be
+  // a second, independently scrollable container that desyncs from the body.
+  it('header strip is not its own horizontal scroller', () => {
+    render(<CalendarSalonDayView date={new Date('2025-06-09')} columns={[sampleColumn] as never} filteredMasterIds={null} onSelectBooking={vi.fn()} />)
+    expect(screen.getByTestId('salon-day-headers').className).not.toMatch(/overflow-x-auto/)
+  })
+
+  it('scrolling the body carries the header strip with it', () => {
+    render(<CalendarSalonDayView date={new Date('2025-06-09')} columns={[sampleColumn] as never} filteredMasterIds={null} onSelectBooking={vi.fn()} />)
+    const body = screen.getByTestId('salon-day-body')
+    body.scrollLeft = 180
+    fireEvent.scroll(body)
+    expect(screen.getByTestId('salon-day-headers').scrollLeft).toBe(180)
+  })
+
+  // The hint must not promise content that is not there: a one-master salon fits on
+  // a desktop, and the gradient would advertise columns that do not exist.
+  it('hides the edge hint while the grid fits', () => {
+    render(<CalendarSalonDayView date={new Date('2025-06-09')} columns={[sampleColumn] as never} filteredMasterIds={null} onSelectBooking={vi.fn()} />)
+    expect(screen.queryByTestId('salon-day-body-hint')).not.toBeInTheDocument()
+  })
+
+  it('shows the edge hint once the grid is wider than its viewport', () => {
+    render(<CalendarSalonDayView date={new Date('2025-06-09')} columns={[sampleColumn] as never} filteredMasterIds={null} onSelectBooking={vi.fn()} />)
+    const body = screen.getByTestId('salon-day-body')
+    Object.defineProperty(body, 'clientWidth', { configurable: true, value: 400 })
+    Object.defineProperty(body, 'scrollWidth', { configurable: true, value: 1200 })
+    fireEvent.scroll(body)
+    expect(screen.getByTestId('salon-day-body-hint')).toBeInTheDocument()
   })
 
   it('shows empty state when no visible columns after filter', () => {

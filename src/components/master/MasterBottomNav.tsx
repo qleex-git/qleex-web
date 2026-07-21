@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { showPackagesUi, showPayoutUi } from '@/lib/payment-visibility'
+import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import {
   LayoutDashboard,
   Calendar,
@@ -25,6 +26,8 @@ import {
   Star,
   CalendarSync,
   ArrowLeftRight,
+  Activity,
+  PiggyBank,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -35,7 +38,7 @@ import { toCtxPath } from '@/lib/urls'
 import { useUnreadCount } from '@/hooks/useNotifications'
 import { useChatUnreadTotal } from '@/hooks/useChatInbox'
 import { usePendingBookingsCount } from '@/hooks/usePendingBookingsCount'
-import { isInventoryEnabled, isFinanceEnabled, isPayrollEnabled, isCalendarSyncEnabled } from '@/lib/features'
+import { isInventoryEnabled, isFinanceEnabled, isPayrollEnabled, isCalendarSyncEnabled, isDemandEnabled, isTaxEnabled } from '@/lib/features'
 
 // ── Individual Master ──
 
@@ -70,6 +73,11 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Аналитика и финансы', items: [
     { shortPath: '/analytics', icon: TrendingUp, label: 'Аналитика' },
     { shortPath: '/finance', icon: Coins, label: 'Финансы', visible: isFinanceEnabled() },
+    // Same order and gating as the desktop sidebar (MasterSidebar INDIVIDUAL_GROUPS):
+    // without these two the /demand and /tax pages exist and route, but are
+    // unreachable from a phone — the sheet is the only master nav on mobile.
+    { shortPath: '/demand', icon: Activity, label: 'Карта спроса', visible: isDemandEnabled() },
+    { shortPath: '/tax', icon: PiggyBank, label: 'Налоги', visible: isTaxEnabled() && isPaymentsEnabled() },
     { shortPath: '/payouts', icon: Wallet, label: 'Выплаты', visible: showPayoutUi() },
     { shortPath: '/fns-partner', icon: FileText, label: '«Мой налог»', visible: showPayoutUi() },
   ] },

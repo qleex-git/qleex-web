@@ -2,7 +2,28 @@
 
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { mastersApi } from '@/lib/api'
+import { mastersApi, bookingsApi } from '@/lib/api'
+import { Button } from '@/components/ui/button'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Section } from '@/components/master/MasterForm'
+import {
+  SlotStepSelector,
+  SLOT_STEP_DEFAULT,
+  SLOT_TYPE_DEFAULT,
+  isSlotStep,
+  isSlotType,
+  type SlotType,
+} from '@/components/master/SlotStepSelector'
+import type { UpdateSlotStepRequest } from '@/types/api'
 // Skeleton replaced with motion-shimmer
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
@@ -17,7 +38,14 @@ import { TimeBlockSheet } from '@/components/master/TimeBlockSheet'
 // F21 — `ScheduleExceptionType` was previously imported for the `as` casts
 // inline below; literals now narrow directly so the import is no longer
 // needed.
-import { DAYS, defaultSchedule, todayStr, addDays, applyHoursToSchedule, WEEKDAY_KEYS, type Schedule } from './schedule-utils'
+import {
+  DAYS, defaultSchedule, todayStr, addDays, applyHoursToSchedule, WEEKDAY_KEYS,
+  addDayInterval, removeDayInterval, setDayIntervalTime, scheduleToSlots,
+  bookingsOutsideSchedule, bookingsOnDate, bookingsOutsideWindow, formatAffectedBooking,
+  formatDate,
+  type Schedule, type ImpactBooking, type ExceptionEntry,
+} from './schedule-utils'
+import { useDeferredException } from './useDeferredException'
 import { ScheduleWeeklyEditor } from './ScheduleWeeklyEditor'
 import { BufferSelector } from './BufferSelector'
 import { MaxBookingsSelector } from './MaxBookingsSelector'
@@ -31,7 +59,7 @@ export default function MasterSchedulePage() {
   const qc = useQueryClient()
   const [schedule, setSchedule] = useState<Schedule>(defaultSchedule())
 
-  const { data: profile, isLoading } = useQuery({
+  const { data: profile, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ['master', 'me'],
     queryFn: () => mastersApi.getMyProfile().then((r) => r.data.data),
     staleTime: 30_000,
@@ -47,11 +75,24 @@ export default function MasterSchedulePage() {
   useEffect(() => {
     if (!profile?.schedule || scheduleDirty) return
     const next = defaultSchedule()
+    // A weekday can carry SEVERAL rows (split day) — the server returns one row
+    // per window. Collect them all, sort by start, first becomes the primary
+    // pair and the rest become extra windows. (Overwriting per row, as this used
+    // to do, silently showed only the last window of a split day.)
+    const byDay = new Map<string, { startTime: string; endTime: string }[]>()
     for (const slot of profile.schedule) {
-      next[slot.dayOfWeek] = {
+      const list = byDay.get(slot.dayOfWeek) ?? []
+      list.push({ startTime: slot.startTime, endTime: slot.endTime })
+      byDay.set(slot.dayOfWeek, list)
+    }
+    for (const [dayOfWeek, list] of byDay) {
+      const sorted = list.slice().sort((a, b) => a.startTime.localeCompare(b.startTime))
+      const [primary, ...extras] = sorted as [{ startTime: string; endTime: string }, ...typeof sorted]
+      next[dayOfWeek] = {
         enabled: true,
-        startTime: slot.startTime,
-        endTime: slot.endTime,
+        startTime: primary.startTime,
+        endTime: primary.endTime,
+        ...(extras.length > 0 ? { extraIntervals: extras } : {}),
       }
     }
     setSchedule(next)
@@ -74,26 +115,91 @@ export default function MasterSchedulePage() {
     return () => window.removeEventListener('beforeunload', handler)
   }, [scheduleDirty])
 
+  // ── Booking impact of a schedule change ──
+  //
+  // The weekly PUT auto-cancels every PENDING/CONFIRMED booking that no longer
+  // fits (server-side, irreversibly). To say WHICH ones instead of «может
+  // отменить», the page loads the same window the server scans: from now to
+  // `maxAdvanceDays` ahead — the exact `rangeEnd` of
+  // MasterScheduleCommandService.cancelBookingsOutsideNewSchedule. Anything
+  // beyond that horizon cannot be booked in the first place, so the list is
+  // complete for bookings (recurring SERIES are a separate entity — the dialog
+  // says so rather than pretending they are counted).
+  const impactHorizonDays = profile?.maxAdvanceDays ?? 30
+  const impactRange = useMemo(() => {
+    const from = new Date()
+    const to = new Date(from.getTime() + impactHorizonDays * 24 * 3600_000)
+    return { from: from.toISOString(), to: to.toISOString() }
+  }, [impactHorizonDays])
+
+  const { data: impactBookings, isSuccess: impactLoaded } = useQuery({
+    queryKey: ['master', 'schedule-impact', impactRange.from.slice(0, 13), impactHorizonDays],
+    queryFn: () => bookingsApi.calendarList(impactRange.from, impactRange.to).then((r) => r.data.data ?? []),
+    enabled: !!profile,
+    staleTime: 60_000,
+  })
+
+  // The master's OWN timezone — the one the server converts booking instants
+  // with. Falling back to the device zone would quietly mis-bucket a booking
+  // near midnight for a travelling master.
+  const masterTz = profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+
+  const impactList: ImpactBooking[] = useMemo(
+    () =>
+      (impactBookings ?? []).map((b) => ({
+        id: b.id,
+        startsAt: b.startsAt,
+        endsAt: b.endsAt,
+        status: b.status,
+        clientName: b.client?.name ?? undefined,
+        serviceTitle: b.serviceTitle ?? undefined,
+      })),
+    [impactBookings],
+  )
+
+  const saveImpact = useMemo(
+    () =>
+      impactLoaded
+        ? {
+            labels: bookingsOutsideSchedule(impactList, schedule, masterTz).map((b) =>
+              formatAffectedBooking(b, masterTz),
+            ),
+            horizonDays: impactHorizonDays,
+          }
+        : undefined,
+    [impactLoaded, impactList, schedule, masterTz, impactHorizonDays],
+  )
+
   const save = useMutation({
+    // One row per bookable window — a split day sends N rows for that weekday.
+    // The endpoint is a full replace, so this list IS the schedule.
     mutationFn: () => {
-      // Wave 11a — `schedule[key]` is `DaySchedule | undefined` under
-      // `noUncheckedIndexedAccess`; `defaultSchedule()` seeds every
-      // DAYS.key, so a missing entry is a bug we'd want to throw on.
-      const slots = DAYS
-        .filter(({ key }) => schedule[key]!.enabled)
-        .map(({ key }) => ({
-          dayOfWeek: key,
-          startTime: schedule[key]!.startTime,
-          endTime: schedule[key]!.endTime,
-        }))
-      return mastersApi.replaceSchedule(slots)
+      // Snapshot the impact BEFORE the PUT: after it lands, the same schedule
+      // is the new normal and nothing looks "outside" any more.
+      const cancelled = saveImpact?.labels.length ?? null
+      return mastersApi.replaceSchedule(scheduleToSlots(schedule)).then((r) => ({ r, cancelled }))
     },
-    onSuccess: () => {
+    onSuccess: ({ cancelled }) => {
       // Edits are now persisted → allow the effect to re-hydrate from the
       // freshly-invalidated server value (they match, so no visual jump).
       setScheduleDirty(false)
       qc.invalidateQueries({ queryKey: ['master', 'me'] })
-      toast.success('Расписание сохранено')
+      qc.invalidateQueries({ queryKey: ['master', 'schedule-impact'] })
+      qc.invalidateQueries({ queryKey: ['bookings'] })
+      qc.invalidateQueries({ queryKey: ['calendarBookings'] })
+      // Report what the save COST, not just that it happened. `null` = the
+      // impact was never computed (bookings didn't load) — then the toast says
+      // nothing about counts rather than implying zero.
+      if (cancelled === null) {
+        toast.success('Расписание сохранено')
+      } else if (cancelled === 0) {
+        toast.success('Расписание сохранено. Записи не затронуты.')
+      } else {
+        toast.warning(`Расписание сохранено. Отменено записей: ${cancelled}.`, {
+          duration: 10_000,
+          action: { label: 'Записи', onClick: () => { window.location.href = '/master/bookings' } },
+        })
+      }
     },
     onError: (err) => handleMutationError(err),
   })
@@ -171,6 +277,49 @@ export default function MasterSchedulePage() {
     saveMaxBookings(val)
   }
 
+  // ── «Шаг записи» ──
+  //
+  // Lives HERE, next to буфер and лимит записей, because that is the group the
+  // master is thinking in («как меня можно записать»). It used to sit in the
+  // profile form for one reason only: `updateProfile` is FULL-REPLACE, so a
+  // schedule-page write would have wiped address/geo/socials. That reason is
+  // gone — `PUT /app/masters/me/slot-step` (V83) mutates this field and nothing
+  // else, exactly like /buffer. The profile form no longer offers it: one value
+  // editable in two places is worse than in one.
+  const [slotStep, setSlotStep] = useState<number>(SLOT_STEP_DEFAULT)
+  const [slotType, setSlotType] = useState<SlotType>(SLOT_TYPE_DEFAULT)
+  const [slotStepSynced, setSlotStepSynced] = useState(false)
+
+  if (profile && !slotStepSynced) {
+    setSlotStepSynced(true)
+    setSlotStep(isSlotStep(profile.slotStepMinutes) ? profile.slotStepMinutes : SLOT_STEP_DEFAULT)
+    setSlotType(isSlotType(profile.slotType) ? profile.slotType : SLOT_TYPE_DEFAULT)
+  }
+
+  const saveSlotStep = useMutation({
+    mutationFn: (payload: UpdateSlotStepRequest) => mastersApi.updateSlotStep(payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      toast.success('Шаг записи сохранён')
+    },
+    onError: (err) => handleMutationError(err),
+  })
+
+  function selectSlotStep(val: number) {
+    setSlotStep(val)
+    // No debounce: this is a 6-way radio, not a slider — every tap is a decision,
+    // and the immediate confirmation is what makes the live example trustworthy.
+    // The type rides along so the two controls can never drift apart in storage.
+    saveSlotStep.mutate({ slotStepMinutes: val, slotType })
+  }
+
+  function selectSlotType(val: SlotType) {
+    setSlotType(val)
+    // Same endpoint: `slotStepMinutes` is REQUIRED even when only the strategy
+    // changed, so the currently-shown step is what we resend.
+    saveSlotStep.mutate({ slotStepMinutes: slotStep, slotType: val })
+  }
+
   // ── Exceptions calendar ──
 
   const { data: exceptions = [] } = useScheduleExceptions()
@@ -195,6 +344,99 @@ export default function MasterSchedulePage() {
         { onError: () => toast.error('Ошибка сохранения') },
       )
     }
+  }
+
+  // ── Explicit per-date setters used by the rich exception editor ──
+  //
+  // These used to be instant, silent upserts: no confirmation, no undo, no word
+  // about the bookings already sitting on that date — while the PUT next to them
+  // asked for confirmation twice. Two changes make the screen consistent:
+  //
+  //  1. On a date that HAS bookings, a narrowing action (выходной / особые часы)
+  //     asks first and states how many. Note what it does NOT say: the backend
+  //     `upsertScheduleException` cancels nothing — the exception only hides the
+  //     day from NEW bookings. So the dialog says the existing records stay and
+  //     have to be dealt with by hand. Claiming a cancellation here would be a
+  //     lie in the other direction.
+  //  2. On a date with nothing on it, the action lands instantly with a 5s undo
+  //     toast (`useDeferredException`) instead of being irreversible-by-silence.
+  //
+  // `clearException` widens availability, so it can never harm a booking — it is
+  // always the instant+undo path regardless of what is on the date.
+  const deferredException = useDeferredException()
+  const [pendingException, setPendingException] = useState<
+    | { kind: 'DAY_OFF'; date: string; affected: number }
+    | { kind: 'CUSTOM_HOURS'; date: string; startTime: string; endTime: string; affected: number }
+    | null
+  >(null)
+
+  /** A local stand-in row so the calendar reflects the choice during the undo window. */
+  function optimisticEntry(date: string, type: ExceptionEntry['type'], startTime?: string, endTime?: string) {
+    return (prev: ExceptionEntry[]): ExceptionEntry[] => [
+      ...prev.filter((e) => e.date !== date),
+      { id: `pending-${date}`, date, type, ...(startTime ? { startTime, endTime } : {}) },
+    ]
+  }
+
+  function applyDayOff(dateStr: string) {
+    deferredException.enqueue({
+      date: dateStr,
+      message: `${formatDate(dateStr)} — выходной`,
+      optimistic: optimisticEntry(dateStr, 'DAY_OFF'),
+      commit: () =>
+        upsertException.mutate(
+          { date: dateStr, type: 'DAY_OFF' },
+          { onError: (err) => handleMutationError(err, 'Ошибка сохранения') },
+        ),
+    })
+  }
+
+  function applyCustomHours(dateStr: string, startTime: string, endTime: string) {
+    deferredException.enqueue({
+      date: dateStr,
+      message: `${formatDate(dateStr)} — особые часы ${startTime}–${endTime}`,
+      optimistic: optimisticEntry(dateStr, 'CUSTOM_HOURS', startTime, endTime),
+      // CUSTOM_HOURS replaces the weekly schedule for that date; the backend
+      // requires both times, end > start and a ≥30-минут window (the calendar
+      // blocks Save before we get here).
+      commit: () =>
+        upsertException.mutate(
+          { date: dateStr, type: 'CUSTOM_HOURS', startTime, endTime },
+          { onError: (err) => handleMutationError(err) },
+        ),
+    })
+  }
+
+  function setDayOff(dateStr: string) {
+    const affected = bookingsOnDate(impactList, dateStr, masterTz).length
+    if (affected > 0) setPendingException({ kind: 'DAY_OFF', date: dateStr, affected })
+    else applyDayOff(dateStr)
+  }
+
+  function setCustomHours(dateStr: string, startTime: string, endTime: string) {
+    const affected = bookingsOutsideWindow(impactList, dateStr, startTime, endTime, masterTz).length
+    if (affected > 0) setPendingException({ kind: 'CUSTOM_HOURS', date: dateStr, startTime, endTime, affected })
+    else applyCustomHours(dateStr, startTime, endTime)
+  }
+
+  function clearException(dateStr: string) {
+    const existing = exceptionMap.get(dateStr)
+    if (!existing) return
+    deferredException.enqueue({
+      date: dateStr,
+      message: `${formatDate(dateStr)} — обычный рабочий день`,
+      optimistic: (prev) => prev.filter((e) => e.date !== dateStr),
+      commit: () =>
+        deleteException.mutate(existing.id, { onError: () => toast.error('Ошибка удаления') }),
+    })
+  }
+
+  function confirmPendingException() {
+    const p = pendingException
+    setPendingException(null)
+    if (!p) return
+    if (p.kind === 'DAY_OFF') applyDayOff(p.date)
+    else applyCustomHours(p.date, p.startTime, p.endTime)
   }
 
   // ── Vacation ──
@@ -281,6 +523,20 @@ export default function MasterSchedulePage() {
     }))
   }
 
+  // Split day — add / drop / edit the extra bookable windows of one weekday.
+  function addInterval(key: string) {
+    setScheduleDirty(true)
+    setSchedule((prev) => addDayInterval(prev, key))
+  }
+  function removeInterval(key: string, index: number) {
+    setScheduleDirty(true)
+    setSchedule((prev) => removeDayInterval(prev, key, index))
+  }
+  function setIntervalTime(key: string, index: number, field: 'startTime' | 'endTime', value: string) {
+    setScheduleDirty(true)
+    setSchedule((prev) => setDayIntervalTime(prev, key, index, field, value))
+  }
+
   // Bulk-apply: copy one day's hours onto every day / the weekday block. Local
   // state only — the master still taps "Сохранить расписание" to persist.
   function applyToAll(key: string) {
@@ -303,6 +559,27 @@ export default function MasterSchedulePage() {
     )
   }
 
+  // The profile failed to load — say so. Rendering `defaultSchedule()` here (as
+  // this used to) paints seven switched-off days that look exactly like a saved
+  // schedule of «не работаю никогда»: the master reads it as «моё расписание
+  // стёрлось», and one Save on top of that guess would make it true.
+  if (isError) {
+    return (
+      <div
+        data-testid="schedule-load-error"
+        className="rounded-2xl border border-border-rest bg-surface-tinted p-6 text-center"
+      >
+        <p className="text-sm font-medium text-foreground">Не удалось загрузить расписание</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Расписание не изменилось — мы просто не смогли его получить. Проверьте соединение и попробуйте ещё раз.
+        </p>
+        <Button className="mt-4 rounded-2xl" onClick={() => refetch()} disabled={isFetching}>
+          {isFetching ? 'Загружаем…' : 'Повторить'}
+        </Button>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-8">
       <p className="rounded-xl border border-border-rest bg-surface-tinted px-4 py-2.5 text-sm text-foreground/70">
@@ -315,14 +592,33 @@ export default function MasterSchedulePage() {
         onSetTime={setTime}
         onApplyToAll={applyToAll}
         onApplyToWeekdays={applyToWeekdays}
+        splitDay
+        onAddInterval={addInterval}
+        onRemoveInterval={removeInterval}
+        onSetIntervalTime={setIntervalTime}
         onSave={() => save.mutate()}
         isSaving={save.isPending}
+        impact={saveImpact}
+        slotStepMinutes={slotStep}
       />
 
       <BufferSelector
         buffer={buffer}
         onSelect={selectBuffer}
       />
+
+      {/* One Section for both controls: the strategy decides whether the step is
+          read at all, so splitting them into two cards would hide that dependency
+          behind a scroll. */}
+      <Section title="Шаг записи" description="Как и через какие промежутки клиенту предлагается время">
+        <SlotStepSelector
+          value={slotStep}
+          onChange={selectSlotStep}
+          slotType={slotType}
+          onSlotTypeChange={selectSlotType}
+          disabled={saveSlotStep.isPending}
+        />
+      </Section>
 
       {/* feature #13 — daily cap is per individual master; salon-owner caps would be salon-wide
           (out of scope), so hide the control for salon owners. */}
@@ -331,9 +627,14 @@ export default function MasterSchedulePage() {
       )}
 
       <ExceptionCalendar
-        calendarDays={calendarDays}
+        today={calendarStart}
         exceptionMap={exceptionMap}
+        exceptionCount={exceptions.length}
         onToggleDayOff={toggleDayOff}
+        onSetDayOff={setDayOff}
+        onSetCustomHours={setCustomHours}
+        onClearException={clearException}
+        slotStepMinutes={slotStep}
       />
 
       <VacationSection
@@ -354,8 +655,35 @@ export default function MasterSchedulePage() {
         onOpenSheet={openBlockSheet}
       />
 
-      {/* T1.5 — recurring weekly breaks (dark-launched; section absent when the flag is off). */}
+      {/* T1.5 — recurring weekly breaks. The flag is default-ON since the Фаза-4
+          schedule pass; what remains is an emergency kill-switch
+          (NEXT_PUBLIC_RECURRING_BREAKS_ENABLED=false), not a dark-launch gate. */}
       {isRecurringBreaksEnabled() && <RecurringBreaksSection />}
+
+      {/* Narrowing a single date when that date already has bookings. The
+          exception hides the day from NEW bookings — the existing ones are NOT
+          cancelled server-side, so the copy tells the master they stay and are
+          theirs to handle. */}
+      <AlertDialog open={!!pendingException} onOpenChange={(o) => { if (!o) setPendingException(null) }}>
+        <AlertDialogContent data-testid="exception-confirm-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {pendingException && `На ${formatDate(pendingException.date)} есть записи: ${pendingException.affected}`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingException?.kind === 'DAY_OFF'
+                ? 'Выходной закроет этот день для новых записей. Уже существующие записи останутся — если вы не работаете, отмените их вручную в разделе «Записи».'
+                : 'Особые часы закроют для новых записей всё время вне окна. Записи, которые в него не попадают, останутся — отмените их вручную в разделе «Записи», если не сможете их принять.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Отмена</AlertDialogCancel>
+            <AlertDialogAction data-testid="exception-confirm-apply" onClick={confirmPendingException}>
+              Продолжить
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <TimeBlockSheet
         open={blockSheetOpen}

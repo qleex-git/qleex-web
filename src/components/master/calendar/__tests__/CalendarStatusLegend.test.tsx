@@ -13,6 +13,16 @@ describe('CalendarStatusLegend', () => {
     expect(screen.getByText('Отменена')).toBeInTheDocument()
   })
 
+  // M8 — the legend is five short labels; on a phone it must wrap onto a second
+  // row instead of scrolling sideways (a scroll container here hides statuses
+  // behind an invisible edge and steals horizontal drags from the calendar).
+  it('wraps instead of scrolling horizontally', () => {
+    const { container } = render(<CalendarStatusLegend />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root.className).not.toMatch(/overflow-x-auto/)
+    expect(root.className).toMatch(/flex-wrap/)
+  })
+
   it('renders colored indicator dots', () => {
     const { container } = render(<CalendarStatusLegend />)
     // Each legend item has a small colored dot

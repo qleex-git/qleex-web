@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import type { SalonMasterStatsRow } from '@/types/api'
 import { Star, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 type SortKey = 'totalBookings' | 'gmvKopecks' | 'completionRate' | 'avgRating' | 'uniqueClients'
 
@@ -152,15 +153,19 @@ export function MasterBreakdownTable({ rows }: Props) {
       <div className="md:hidden space-y-2" data-testid="master-breakdown-cards">
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs font-medium text-foreground/50 uppercase tracking-wide">По мастерам</p>
-          <select
+          <Select
             value={sortKey}
-            onChange={e => { setSortKey(e.target.value as SortKey); setSortDesc(true) }}
-            className="rounded-lg border border-border-rest bg-card px-2 py-1 text-xs text-foreground"
+            onValueChange={v => { setSortKey(v as SortKey); setSortDesc(true) }}
           >
-            {columns.map(col => (
-              <option key={col.key} value={col.key}>{col.shortLabel}</option>
-            ))}
-          </select>
+            <SelectTrigger size="sm" className="h-11 w-auto text-xs" aria-label="Сортировка">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {columns.map(col => (
+                <SelectItem key={col.key} value={col.key}>{col.shortLabel}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         {sorted.map(row => {
           const hasActivity = row.totalBookings > 0

@@ -17,6 +17,8 @@ import type {
   SetVacationRequest,
   TimeBlock,
   SalonMasterDetailStats,
+  SlotType,
+  UpdateSlotStepRequest,
 } from '@/types/api'
 
 export const salonsApi = {
@@ -149,6 +151,14 @@ export const salonMastersApi = {
     api.put<ApiResponse<{ salonMaster: SalonMasterData; affectedBookingsCount: number }>>(`/app/salons/me/salon-masters/${smId}/vacation`, data),
   setBuffer: (smId: string, bufferMinutes: number) =>
     api.put<ApiResponse<SalonMasterData>>(`/app/salons/me/salon-masters/${smId}/buffer`, { bufferMinutes }),
+  /**
+   * Same body and validation as the individual master's `/app/masters/me/slot-step`
+   * — `slotStepMinutes` required (5/10/15/20/30/60), `slotType` optional and
+   * preserve-on-omit. Before this endpoint a salon master had no step of its own
+   * at all, so the owner could only tune буфер.
+   */
+  setSlotStep: (smId: string, payload: UpdateSlotStepRequest) =>
+    api.put<ApiResponse<SalonMasterData>>(`/app/salons/me/salon-masters/${smId}/slot-step`, payload),
   getTimeBlocks: (smId: string, from: string, to: string) =>
     api.get<ApiResponse<TimeBlock[]>>(`/app/salons/me/salon-masters/${smId}/time-blocks`, { params: { from, to } }),
   createTimeBlock: (smId: string, data: { startsAt: string; endsAt: string; reason?: string }) =>
@@ -180,6 +190,10 @@ export interface SalonMasterData {
   bio?: string | null
   sortOrder: number
   bufferMinutes: number
+  /** Per-salon-master «шаг записи» (5/10/15/20/30/60). Always present on the owner list. */
+  slotStepMinutes: number
+  /** Slot-generation strategy; null until the backend has ever written one. */
+  slotType?: SlotType | null
   vacationStart?: string | null
   vacationEnd?: string | null
   onVacation: boolean

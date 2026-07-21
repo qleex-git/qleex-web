@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Card } from '@/components/ui/card'
+import { Textarea } from '@/components/ui/textarea'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
@@ -478,14 +479,13 @@ function ScheduleDialog({
                 className="w-full rounded-xl border bg-surface-base px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 data-testid="schedule-datetime-input"
               />
-              <textarea
+              <Textarea
                 aria-label="Причина (audit-log)"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={500}
                 rows={3}
                 placeholder="Например: проверки пройдены, отправка по плану майского ретеншна"
-                className="w-full rounded-xl border bg-surface-base px-3 py-2 text-sm placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-ring resize-none"
                 data-testid="schedule-reason-textarea"
               />
               <p className="text-xs text-text-muted text-right">

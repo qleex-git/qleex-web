@@ -273,14 +273,21 @@ function IndividualClientsPage() {
       </div>
 
       {/* Segment filters */}
-      <div className="flex gap-1.5 overflow-x-auto scrollbar-none pb-1">
+      {/* Фаза 4 — эти пиллы КОНТРОЛЫ, и их ровно пять (список фиксирован в
+          SEGMENT_FILTERS). Невидимый горизонтальный скролл уносил «Постоянные» и
+          «Давно не были» за правый край без единого признака — тот же дефект, что
+          закрыли у SalonMasterFilterBar. При фиксированных пяти коротких подписях
+          перенос по строкам стоит максимум одной лишней строки, поэтому
+          `flex-wrap`, а не скролл с подсказкой края.
+          Плюс 44px-floor для пальца — тем же приёмом, что в ui/button.tsx. */}
+      <div className="flex flex-wrap gap-1.5 pb-1">
         {SEGMENT_FILTERS.map((f) => (
           <button
             key={f.value}
             data-testid="segment-filter"
             onClick={() => { setSegment(f.value as ClientSegment | ''); updateUrl({ segment: f.value }) }}
             className={cn(
-              'shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all',
+              'inline-flex items-center rounded-full px-4 py-2 text-sm font-medium transition-all [@media(pointer:coarse)]:min-h-11',
               segment === f.value
                 ? 'bg-primary text-white'
                 : 'border border-border-rest bg-card text-text-secondary hover:bg-surface-tinted',

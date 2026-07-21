@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
@@ -170,10 +171,15 @@ function SnapDialog({
           {!coordsValid && (picked?.address?.length ?? 0) > 0 && (
             <p className="text-xs text-state-warning">Поставьте точку на карте — для сохранения нужны координаты.</p>
           )}
+          {/* The control IS nested and IS matched by htmlFor; jsx-a11y only
+              recognises lowercase intrinsic elements, so <Textarea> reads as
+              "no control". Same waiver everywhere the primitive replaced a raw
+              <textarea> inside a <label>. */}
+          {/* eslint-disable-next-line jsx-a11y/label-has-for */}
           <label htmlFor="snap-reason" className="block text-sm">
             Причина <span className="text-state-error" aria-hidden>*</span>
-            <textarea id="snap-reason" aria-label="Причина"
-              className="mt-1 w-full rounded-lg border border-border-rest p-3 text-sm" rows={3}
+            <Textarea id="snap-reason" aria-label="Причина"
+              className="mt-1" rows={3}
               value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Минимум 5 символов" />
           </label>
           {/* Make the disabled «Сохранить» self-explanatory. After «Подтвердить адрес» the picker toasts

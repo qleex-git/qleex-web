@@ -77,4 +77,15 @@ describe('CalendarDaySummary', () => {
     // active (CONFIRMED) = 1, total non-cancelled = 2
     expect(screen.getByText(/из 2/)).toBeInTheDocument()
   })
+
+  // M8 — three or four stat chips must reflow onto a second row on a phone
+  // rather than live in a sideways scroller that hides the last chip.
+  it('wraps chips instead of scrolling horizontally', () => {
+    const { container } = render(
+      <CalendarDaySummary date={DATE_MONDAY} bookings={[makeBooking()]} schedule={SCHEDULE} />,
+    )
+    const root = container.firstElementChild as HTMLElement
+    expect(root.className).not.toMatch(/overflow-x-auto/)
+    expect(root.className).toMatch(/flex-wrap/)
+  })
 })

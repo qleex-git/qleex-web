@@ -19,6 +19,7 @@ import { CalendarSalonWeekView } from '@/components/master/calendar/CalendarSalo
 import { CalendarDaySummary } from '@/components/master/calendar/CalendarDaySummary'
 import { CalendarDayInsights } from '@/components/master/calendar/CalendarDayInsights'
 import { CalendarStatusLegend } from '@/components/master/calendar/CalendarStatusLegend'
+import { CalendarToolbarOverflow } from '@/components/master/calendar/CalendarToolbarOverflow'
 import { CalendarMoveNotifyToggle } from '@/components/master/calendar/CalendarMoveNotifyToggle'
 import { CalendarDensityToggle } from '@/components/master/calendar/CalendarDensityToggle'
 import { useMoveNotifyPref } from '@/hooks/useMoveNotifyPref'
@@ -273,8 +274,22 @@ export default function MasterCalendarPage() {
       {/* Screen-reader announcement of date changes */}
       <div aria-live="polite" className="sr-only">{dateLabel}</div>
 
-      {/* ── Header bar ── */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 border-b border-border-rest/40">
+      {/*
+        ── Toolbar ──
+        M8: the master layout's <main> is the scroll container and this box is taller
+        than it (back-bar + page padding + moderation banners all push it down), so a
+        statically positioned toolbar scrolled out of reach and took «Новая запись»,
+        the view toggle and the date nav with it — the literal "кнопки спрятались".
+        Pinned with the same recipe the repo already uses for pinned bars
+        (MasterBackBar / the sticky save bar): sticky + bleed to the page gutters +
+        translucent backdrop + safe-area inset so it stays readable under a notch.
+        `/calendar` is a bottom-nav root, so MasterBackBar renders null here and there
+        is no second `sticky top-0` to collide with.
+      */}
+      <div
+        data-testid="calendar-toolbar"
+        className="sticky top-0 z-20 -mx-5 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-rest/40 bg-surface-base/95 px-5 pt-[calc(0.5rem+var(--sai-top))] pb-2 backdrop-blur sm:-mx-8 sm:px-8 md:mx-0 md:px-1"
+      >
         <CalendarDateNav date={selectedDate} view={view} onDateChange={setSelectedDate} />
         <div className="flex items-center gap-3">
           <button
@@ -286,28 +301,34 @@ export default function MasterCalendarPage() {
           >
             <Plus size={15} /> Новая запись
           </button>
-          {!isSalonOwner && view === 'day' && (
-            <>
+          {/* Secondary controls — settings and reference. Inline from `sm:` up,
+              collapsed into one «Ещё» button below it so the bar stays a single
+              row on a 360px screen instead of wrapping into two or three and
+              eating the grid it is pinned above. */}
+          <CalendarToolbarOverflow>
+            {!isSalonOwner && view === 'day' && (
               <CalendarDensityToggle value={density} onChange={setDensity} />
+            )}
+            {!isSalonOwner && view === 'day' && (
               <CalendarMoveNotifyToggle checked={notifyOnMove} onChange={setNotifyOnMove} />
-            </>
-          )}
-          {!isSalonOwner && isWaitlistEnabled() && (
-            <button
-              onClick={() => setWaitlistOpen(true)}
-              data-testid="waitlist-btn"
-              aria-label="Очередь ожидания"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-3 py-1.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted"
-            >
-              <ListOrdered size={14} /> Очередь
-              {waitlistCount > 0 && (
-                <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-white" data-testid="waitlist-count">
-                  {waitlistCount}
-                </span>
-              )}
-            </button>
-          )}
-          <CalendarStatusLegend />
+            )}
+            {!isSalonOwner && isWaitlistEnabled() && (
+              <button
+                onClick={() => setWaitlistOpen(true)}
+                data-testid="waitlist-btn"
+                aria-label="Очередь ожидания"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border-rest px-3 py-1.5 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-tinted"
+              >
+                <ListOrdered size={14} /> Очередь
+                {waitlistCount > 0 && (
+                  <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-white" data-testid="waitlist-count">
+                    {waitlistCount}
+                  </span>
+                )}
+              </button>
+            )}
+            <CalendarStatusLegend />
+          </CalendarToolbarOverflow>
           <CalendarViewToggle view={view} onViewChange={setView} hide3Day={isSalonOwner} />
         </div>
       </div>

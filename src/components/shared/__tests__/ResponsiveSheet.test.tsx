@@ -59,6 +59,51 @@ describe('ResponsiveSheet', () => {
     expect(scrollContainer).toBeInTheDocument()
   })
 
+  it('moves focus into the mobile drawer on open', () => {
+    // Regression pin for all 57 consumers at once. The mobile half is a vaul
+    // drawer, and vaul defaults `autoFocus` to false AND preventDefaults
+    // Radix's onOpenAutoFocus — so for as long as this component configured the
+    // drawer itself, opening a sheet left the keyboard/switch-control user
+    // parked on the trigger with the next Tab walking the page BEHIND the
+    // sheet. The Radix Sheet these all started as moved focus in.
+    isDesktopMock = false
+    render(
+      <ResponsiveSheet open title="Title" onOpenChange={vi.fn()} context="test">
+        <button type="button">Действие</button>
+      </ResponsiveSheet>
+    )
+    const content = document.querySelector('[data-slot="drawer-content"]')!
+    expect(content.contains(document.activeElement)).toBe(true)
+  })
+
+  it('renders the mobile half through the shared bottom sheet', () => {
+    isDesktopMock = false
+    render(
+      <ResponsiveSheet open title="Title" onOpenChange={vi.fn()} context="test">
+        <div>Content</div>
+      </ResponsiveSheet>
+    )
+    // Delegation, not duplication: the gesture/scroll/focus contract lives in
+    // BottomSheet so the eight surfaces migrated in M7 and these 57 cannot
+    // drift apart again.
+    expect(screen.getByTestId('bottom-sheet-body')).toBeInTheDocument()
+  })
+
+  it('keeps its own height cap through the delegation', () => {
+    isDesktopMock = false
+    render(
+      <ResponsiveSheet open title="Title" onOpenChange={vi.fn()} context="test">
+        <div>Content</div>
+      </ResponsiveSheet>
+    )
+    const classes = document.querySelector('[data-slot="drawer-content"]')!.className.split(' ')
+    // Written WITH the vaul direction prefix, because tailwind-merge only
+    // resolves a conflict when the variant matches too — an unprefixed
+    // `max-h-*` would leave the base `…:max-h-[80svh]` alive alongside it.
+    expect(classes).toContain('data-[vaul-drawer-direction=bottom]:max-h-[min(85svh,720px)]')
+    expect(classes).not.toContain('data-[vaul-drawer-direction=bottom]:max-h-[80svh]')
+  })
+
   it('renders description when provided', () => {
     isDesktopMock = true
     render(

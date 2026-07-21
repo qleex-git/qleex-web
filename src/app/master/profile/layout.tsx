@@ -41,7 +41,10 @@ export default function MasterProfileLayout({ children }: { children: React.Reac
                 key={tab.short}
                 href={href}
                 className={cn(
-                  'whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all',
+                  // M4: px-3 py-1.5 alone is a ~32px pill. Touch pointers get
+                  // the 44px floor; mouse keeps the compact desktop pill.
+                  'inline-flex items-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all',
+                  '[@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-4',
                   active ? 'bg-surface-base text-foreground shadow-sm' : 'text-text-muted hover:text-foreground',
                 )}
               >

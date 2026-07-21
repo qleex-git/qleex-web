@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonMastersApi } from '@/lib/api'
-import type { CreateScheduleExceptionRequest, SetVacationRequest } from '@/types/api'
+import type { CreateScheduleExceptionRequest, SetVacationRequest, UpdateSlotStepRequest } from '@/types/api'
 import { toast } from 'sonner'
 
 // ── Schedule Exceptions ──
@@ -69,6 +69,28 @@ export function useSetSalonMasterBuffer(smId: string) {
       qc.invalidateQueries({ queryKey: ['salon-masters'] })
       qc.invalidateQueries({ queryKey: ['salon-master', smId] })
     },
+  })
+}
+
+// ── Slot step + type ──
+
+/**
+ * Salon-master counterpart of `mastersApi.updateSlotStep`. Unlike буфер (debounced
+ * upstream, no toast) this one confirms: the two settings interact — picking the
+ * «без окон» strategy makes the step stop applying — so a silent write would leave
+ * the owner guessing which of the two actually landed.
+ */
+export function useSetSalonMasterSlotStep(smId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: UpdateSlotStepRequest) =>
+      salonMastersApi.setSlotStep(smId, payload).then(r => r.data.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['salon-masters'] })
+      qc.invalidateQueries({ queryKey: ['salon-master', smId] })
+      toast.success('Настройки слотов сохранены')
+    },
+    onError: () => toast.error('Не удалось сохранить настройки слотов'),
   })
 }
 

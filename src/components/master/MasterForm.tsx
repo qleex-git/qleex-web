@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { cn } from '@/lib/utils'
 import { FormError, fieldErrorProps } from '@/components/ui/form-error'
+import { Textarea } from '@/components/ui/textarea'
 import { ChevronDown } from 'lucide-react'
 
 /* ── Field ↔ control error wiring ──
@@ -173,20 +174,21 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
   error?: boolean
 }
 
+/**
+ * Thin adapter over the `ui/textarea` primitive. It exists only to keep the
+ * MasterForm field API (`error?: boolean`, options-free) and the form's roomier
+ * 96px/px-4 rhythm; every colour, focus and aria-invalid rule now comes from
+ * one place. Kept as a named export because ~10 master screens import it.
+ */
 export function FormTextarea({ error, className, ...props }: TextareaProps) {
   const aria = useFieldAria(error, props['aria-describedby'])
   return (
-    <textarea
+    <Textarea
       {...props}
+      resize="vertical"
       aria-invalid={props['aria-invalid'] ?? aria['aria-invalid']}
       aria-describedby={aria['aria-describedby']}
-      className={cn(
-        'min-h-[96px] w-full resize-y rounded-xl border bg-surface-base px-4 py-3 text-sm text-foreground outline-none transition-colors',
-        'placeholder:text-muted-foreground/50',
-        'focus:border-primary focus:ring-2 focus:ring-primary/10',
-        error ? 'border-state-error' : 'border-border-rest',
-        className,
-      )}
+      className={cn('min-h-24 px-4 py-3', className)}
     />
   )
 }

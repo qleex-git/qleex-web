@@ -3,6 +3,7 @@
 import { useState, useId } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Textarea } from '@/components/ui/textarea'
 import type { AccessNotes } from '@/lib/location/types'
 
 interface ArrivalDetailsFormProps {
@@ -141,9 +142,12 @@ function LabeledTextarea({
 }) {
   const id = useId()
   return (
+    // jsx-a11y only recognises lowercase intrinsic controls; <Textarea> is
+    // nested here and matched by htmlFor, so the rule is a false positive.
+    // eslint-disable-next-line jsx-a11y/label-has-for
     <label htmlFor={id} className="block">
       <span className="mb-1 block text-xs font-medium text-text-muted">{label}</span>
-      <textarea
+      <Textarea
         id={id}
         aria-label={label}
         value={value}
@@ -151,7 +155,6 @@ function LabeledTextarea({
         placeholder={placeholder}
         maxLength={maxLength}
         rows={2}
-        className="w-full resize-none rounded-lg border border-border-rest bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/20"
       />
       {maxLength != null && (
         <span className="mt-0.5 block text-right text-2xs text-text-muted">

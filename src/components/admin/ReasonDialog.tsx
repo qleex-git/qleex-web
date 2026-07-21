@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
 interface ReasonCategory {
@@ -104,7 +105,7 @@ export function ReasonDialog({
                   aria-label="Категория"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-xl border bg-surface-base px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="h-11 w-full rounded-xl border bg-surface-base px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   data-testid="reason-category-select"
                 >
                   <option value="">Выберите причину…</option>
@@ -113,14 +114,13 @@ export function ReasonDialog({
                   ))}
                 </select>
               )}
-              <textarea
+              <Textarea
                 aria-label="Причина"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={500}
                 rows={3}
                 placeholder="Укажите причину..."
-                className="w-full rounded-xl border bg-surface-base px-3 py-2 text-sm text-foreground placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-ring resize-none"
                 data-testid="reason-textarea"
               />
               <p className="text-xs text-text-muted text-right">

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useToday } from '@/hooks/useToday'
 import { formatLastActive, initials as _initials } from '@/lib/format'
+import { groupScheduleHours } from '@/app/master/schedule/schedule-utils'
 import type { MasterProfile, Review, MasterSchedule } from '@/types/api'
 
 /* ── Helpers ───────────────────────────────────────────────────────── */
@@ -43,6 +44,13 @@ export interface MasterProfileDerived {
   previewReviews: ReturnType<typeof toSectionReview>[]
   activeServices: MasterProfile['services']
   scheduleMap: Map<string, MasterSchedule>
+  /**
+   * Weekday → every working window of that day, already formatted
+   * («09:00 – 13:00, 15:00 – 19:00»). Prefer this over `scheduleMap` for
+   * display: a master can split a day into several windows, and `scheduleMap`
+   * keeps only the last row of such a day.
+   */
+  scheduleHours: Map<string, string>
   todayKey: string
   lastActiveLabel: string | null
   isOnline: boolean
@@ -58,6 +66,7 @@ export function useMasterProfileData(
   const previewReviews = useMemo(() => (reviews?.slice(0, 3) ?? []).map(toSectionReview), [reviews])
   const activeServices = useMemo(() => master.services.filter((s) => s.active), [master.services])
   const scheduleMap = useMemo(() => new Map(master.schedule.map(s => [s.dayOfWeek, s])), [master.schedule])
+  const scheduleHours = useMemo(() => groupScheduleHours(master.schedule), [master.schedule])
   // F129: SSR-safe weekday key. Empty string during initial render so the
   // schedule "today" highlight defers to client mount instead of producing
   // a hydration warning. Memoised so dependents don't re-cluster downstream.
@@ -76,6 +85,7 @@ export function useMasterProfileData(
     previewReviews,
     activeServices,
     scheduleMap,
+    scheduleHours,
     todayKey,
     lastActiveLabel,
     isOnline,

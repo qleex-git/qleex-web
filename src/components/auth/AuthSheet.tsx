@@ -2,11 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react'
 import { X } from 'lucide-react'
-import {
-  Sheet,
-  SheetContent,
-  SheetTitle,
-} from '@/components/ui/sheet'
+import { BottomSheet } from '@/components/shared/BottomSheet'
 import {
   Dialog,
   DialogContent,
@@ -89,35 +85,41 @@ function keepOpenForCaptcha(e: { detail?: { originalEvent?: Event }; preventDefa
 
 function AuthShellMobile({ open, onOpenChange, step, children }: { open: boolean; onOpenChange: (open: boolean) => void; step: string; children: ReactNode }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        showCloseButton={false}
-        onInteractOutside={keepOpenForCaptcha}
-        className="rounded-t-3xl p-0 max-h-[85vh] overflow-y-auto"
-      >
-        {/* Gradient accent line */}
-        <div
-          className="h-[2px] rounded-t-3xl"
-          style={{ background: 'var(--gradient-brand)' }}
-        />
-
-        {/* Drag handle */}
-        <div className="flex justify-center pt-3 pb-0">
-          <div className="h-1 w-10 rounded-full bg-border-rest" />
-        </div>
-
-        <StepDots step={step} />
-
-        <VisuallyHidden.Root>
-          <SheetTitle>Авторизация</SheetTitle>
-        </VisuallyHidden.Root>
-
-        <div className="min-h-[420px] px-7 pb-7 space-y-5">
-          {children}
-        </div>
-      </SheetContent>
-    </Sheet>
+    <BottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Авторизация"
+      titleHidden
+      // The old Radix sheet drew a decorative bar that LOOKED like a grab
+      // handle and did nothing. Now the sheet really is draggable, so the
+      // affordance is the drawer's own grabber and this one goes away rather
+      // than sitting next to it promising a second gesture.
+      // The brand hairline is drawn as a pseudo-element on the panel itself so
+      // it stays welded to the rounded top EDGE. As a normal child it would
+      // render below vaul's grab handle — the handle is the first thing
+      // DrawerContent puts in the box — which reads as a stray rule across the
+      // sheet rather than as the sheet's own edge.
+      className={cn(
+        'data-[vaul-drawer-direction=bottom]:max-h-[85svh]',
+        "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:rounded-t-3xl before:bg-[image:var(--gradient-brand)] before:content-['']",
+      )}
+      bodyClassName="px-0 pb-0"
+      // The body of this sheet is a FORM — phone field, OTP boxes, consent
+      // checkboxes, a date picker — not a list. A drag that begins on it is
+      // overwhelmingly a mis-swipe while typing, and the cost of reading it as
+      // "dismiss" is a discarded auth funnel (and, upstream, a discarded
+      // booking). Dragging therefore lives on the grabber and the step-dots
+      // strip only. The close button, Escape and the overlay are untouched.
+      dragFromHandleOnly
+      onInteractOutside={keepOpenForCaptcha}
+      // Pinned above the scroller, so the progress dots stay visible on the
+      // tall steps (consent, name + demographics) instead of scrolling away.
+      stickyTop={<StepDots step={step} />}
+    >
+      <div className="min-h-[420px] px-7 pb-[calc(1.75rem+var(--sai-bottom))] space-y-5">
+        {children}
+      </div>
+    </BottomSheet>
   )
 }
 

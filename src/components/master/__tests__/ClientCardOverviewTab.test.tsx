@@ -73,4 +73,12 @@ describe('ClientCardOverviewTab', () => {
     render(<ClientCardOverviewTab clientId="c1" client={client as never} />)
     expect(screen.getByTestId('rebook-card')).toBeInTheDocument()
   })
+
+  // M4 — the per-tag ✕ was a bare 12px icon inside the chip.
+  it('the remove-tag control is a real 44px box on coarse pointers', () => {
+    const tagged = { ...client, tags: [{ id: 't1', name: 'VIP', color: null }] }
+    render(<ClientCardOverviewTab clientId="c1" client={tagged as never} />)
+    const remove = screen.getByLabelText('Убрать тег VIP')
+    expect(remove.className).toContain('[@media(pointer:coarse)]:size-11')
+  })
 })

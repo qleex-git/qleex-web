@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { ImagePlus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/form-error'
+import { Textarea } from '@/components/ui/textarea'
 import { StarRating } from '@/components/shared/StarRating'
 import { reviewsApi } from '@/lib/api'
 import { uploadReviewPhoto, validateImageFile } from '@/lib/upload-api'
@@ -103,8 +104,7 @@ export function ReviewForm({
         <StarRating value={rating} onChange={setRating} size="lg" />
       </div>
       <div>
-        <textarea
-          className="w-full rounded-xl border bg-surface-base px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+        <Textarea
           rows={3}
           placeholder="Расскажите о визите"
           aria-label="Текст отзыва"

@@ -17,7 +17,10 @@ const LEGEND_STATUSES: { status: BookingStatus; dot: string }[] = [
 
 export function CalendarStatusLegend() {
   return (
-    <div className="flex items-center gap-3 overflow-x-auto no-scrollbar">
+    // M8 — five short labels reflow onto a second row instead of scrolling: a
+    // scroll container here would hide statuses behind an edge with no affordance
+    // and swallow horizontal drags meant for the calendar underneath.
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       {LEGEND_STATUSES.map(({ status, dot }) => (
         <div key={status} className="flex items-center gap-1.5 whitespace-nowrap">
           <span className={cn('h-2 w-2 rounded-full shrink-0', dot)} />

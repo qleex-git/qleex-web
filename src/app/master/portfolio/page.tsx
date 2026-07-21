@@ -270,7 +270,7 @@ function SortablePhoto({ photo, priority, showHandle, services, onLinkService, o
           {...attributes}
           {...listeners}
           aria-label="Перетащить фото"
-          className="absolute left-1.5 top-1.5 flex size-9 cursor-grab touch-none items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-black/70 active:cursor-grabbing md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+          className="absolute left-1.5 top-1.5 flex size-9 [@media(pointer:coarse)]:size-11 cursor-grab touch-none items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-black/70 active:cursor-grabbing md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
         >
           <GripVertical size={14} />
         </button>
@@ -282,7 +282,7 @@ function SortablePhoto({ photo, priority, showHandle, services, onLinkService, o
         aria-label="Удалить фото"
         onClick={onDelete}
         disabled={deleting}
-        className="absolute right-1.5 top-1.5 flex size-9 items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-state-error-solid md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 disabled:opacity-50"
+        className="absolute right-1.5 top-1.5 flex size-9 [@media(pointer:coarse)]:size-11 items-center justify-center rounded-xl bg-black/55 text-white backdrop-blur-sm transition-all hover:bg-state-error-solid md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 disabled:opacity-50"
       >
         <Trash2 size={14} />
       </button>

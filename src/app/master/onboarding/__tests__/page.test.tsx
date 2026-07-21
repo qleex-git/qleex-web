@@ -187,3 +187,70 @@ describe('master onboarding wizard', () => {
     expect(await screen.findByText(/Ваш город скоро появится/)).toBeInTheDocument()
   })
 })
+
+// ── Step 4: schedule mode («одинаково во все дни» vs «по дням») ───────────────
+describe('master onboarding — schedule step', () => {
+  async function goToScheduleStep() {
+    const user = userEvent.setup()
+    api.getMyProfile.mockResolvedValue({ data: { data: null } })
+    api.createProfile.mockResolvedValue({ data: { data: {} } })
+    api.replaceSchedule.mockResolvedValue({ data: { data: [] } })
+
+    renderPage()
+    await screen.findByText('Кто вы?')
+    await user.click(screen.getByRole('button', { name: 'Далее' })) // 0 → 1
+    await user.type(await screen.findByLabelText('Имя или название'), 'Анна')
+    await user.type(screen.getByLabelText('Город'), 'Москва')
+    await user.click(screen.getByRole('button', { name: 'Далее' })) // create → 2
+    await user.click(await screen.findByRole('button', { name: 'Пропустить' })) // → 3
+    await user.click(await screen.findByRole('button', { name: 'Пропустить' })) // → 4
+    await screen.findByText('Когда вы работаете?')
+    return user
+  }
+
+  it('offers both modes and previews exactly what will be saved', async () => {
+    await goToScheduleStep()
+    // The mode switch is a real radiogroup now (shared SegmentedControl): it
+    // used to be two plain buttons with no role and no aria-pressed, so the
+    // chosen mode did not exist for a screen reader at all.
+    expect(screen.getByRole('radio', { name: /Одинаково во все дни/i })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: /Настроить по дням/i })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByTestId('onboarding-schedule-preview')).toHaveTextContent('Пн–Пт · 10:00–20:00')
+  })
+
+  it('preview follows the chosen preset', async () => {
+    const user = await goToScheduleStep()
+    await user.click(screen.getByRole('button', { name: /Каждый день/i }))
+    expect(screen.getByTestId('onboarding-schedule-preview')).toHaveTextContent('Пн–Вс · 10:00–20:00')
+  })
+
+  it('«по дням» reveals per-day switches seeded from the chosen preset and saves them', { timeout: 15_000 }, async () => {
+    const user = await goToScheduleStep()
+    await user.click(screen.getByRole('radio', { name: /Настроить по дням/i }))
+
+    const switches = screen.getAllByRole('switch')
+    expect(switches).toHaveLength(7)
+    // Seeded from the Пн–Пт preset: Sat/Sun off.
+    expect(switches[5]!).toHaveAttribute('aria-checked', 'false')
+
+    await user.click(switches[5]!) // enable Сб
+    expect(screen.getByTestId('onboarding-schedule-preview')).toHaveTextContent('Пн–Сб · 10:00–20:00')
+
+    await user.click(screen.getByRole('button', { name: 'Далее' }))
+    await waitFor(() => expect(api.replaceSchedule).toHaveBeenCalled())
+    const slots = api.replaceSchedule.mock.calls[0]![0]
+    expect(slots).toHaveLength(6)
+    expect(slots).toContainEqual({ dayOfWeek: 'SATURDAY', startTime: '10:00', endTime: '20:00' })
+  })
+
+  it('«по дням» with every day off blocks the step instead of saving an empty schedule', async () => {
+    const user = await goToScheduleStep()
+    await user.click(screen.getByRole('radio', { name: /Настроить по дням/i }))
+    for (const sw of screen.getAllByRole('switch')) {
+      if (sw.getAttribute('aria-checked') === 'true') await user.click(sw)
+    }
+    await user.click(screen.getByRole('button', { name: 'Далее' }))
+    expect(await screen.findByTestId('onboarding-schedule-error')).toBeInTheDocument()
+    expect(api.replaceSchedule).not.toHaveBeenCalled()
+  })
+})

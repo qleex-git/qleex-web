@@ -336,6 +336,34 @@ describe('Client Import Page', () => {
     expect(screen.getByText('Добавить визитов')).toBeInTheDocument()
   })
 
+  // The «Что в файле» switch declared role="radiogroup"/role="radio" while
+  // leaving both buttons in the tab order and handling no arrow keys — the role
+  // promised a keyboard contract nothing implemented. It is a SegmentedControl
+  // now; this pins the contract at the call site, not just in the primitive.
+  it('the mode switch is a keyboard-navigable radiogroup, not two loose buttons', async () => {
+    const user = userEvent.setup()
+    render(<ClientImportPage />)
+
+    const group = screen.getByRole('radiogroup', { name: 'Что в файле' })
+    expect(group).toBeInTheDocument()
+
+    const clients = screen.getByTestId('import-mode-clients')
+    const visits = screen.getByTestId('import-mode-visits')
+    expect(clients).toHaveAttribute('aria-checked', 'true')
+    // One tab stop for the pair — the unchecked option is reached with arrows.
+    expect(clients).toHaveAttribute('tabindex', '0')
+    expect(visits).toHaveAttribute('tabindex', '-1')
+
+    clients.focus()
+    await user.keyboard('{ArrowRight}')
+    expect(visits).toHaveFocus()
+    expect(visits).toHaveAttribute('aria-checked', 'true')
+    expect(clients).toHaveAttribute('aria-checked', 'false')
+
+    await user.keyboard('{Home}')
+    expect(clients).toHaveAttribute('aria-checked', 'true')
+  })
+
   it('shows a fuzzy duplicate hint without linking the row', async () => {
     mockPreview.mockResolvedValue({
       ...previewData,
@@ -351,7 +379,7 @@ describe('Client Import Page', () => {
     expect(await screen.findByTestId('import-similar')).toHaveTextContent('Мария Кузнецова')
     // Still a CREATE — a hint must never quietly turn into a link. Assert on the ROW itself, since
     // «Создать»/«Привязать» also appear as summary-stat labels above the table.
-    const row = (await screen.findByTestId('import-similar')).closest('tr')!
+    const row = (await screen.findByTestId('import-similar')).closest('[data-testid^="import-row-card-"]')!
     expect(row).toHaveTextContent('Создать')
     expect(row).not.toHaveTextContent('Привязать')
   })
@@ -478,5 +506,77 @@ describe('Client Import Page', () => {
     expect(screen.getByTestId('import-inspect-btn')).toBeEnabled()
     await user.click(screen.getByTestId('import-inspect-btn'))
     await waitFor(() => expect(mockInspect).toHaveBeenCalledTimes(1))
+  })
+
+  /**
+   * M5 — «две десктоп-таблицы на телефоне». Both wizard steps used a `<table>` inside
+   * `overflow-x-auto`: on a phone the mapping selects and the row checkboxes lived past
+   * the right edge, which is exactly the control-hiding failure M8 is about.
+   *
+   * The mapping step is NOT a data list — it is a form (one control per file column), so
+   * it becomes one responsive record list instead of a duplicated cards/table pair: a
+   * stack on a phone, an aligned grid from `md` up. One rendered control per column, so
+   * a mapping choice can never be made twice or made invisibly.
+   */
+  describe('mobile layout (M5)', () => {
+    it('drops the horizontally scrolling table from the mapping step', async () => {
+      const { container } = { container: document.body }
+      await reachMappingStep()
+      expect(container.querySelector('table')).toBeNull()
+      expect(container.querySelector('.overflow-x-auto')).toBeNull()
+    })
+
+    it('renders one card per file column, each carrying header, samples and its select', async () => {
+      await reachMappingStep()
+      const card = screen.getByTestId('import-col-card-2')
+      expect(card.dataset.slot).toBe('card')
+      expect(card.textContent).toContain('Штрихкод')
+      expect(card.textContent).toContain('A-1')
+      // Exactly one control for that column — no duplicated desktop/mobile tree.
+      expect(screen.getAllByTestId('import-col-2')).toHaveLength(1)
+      expect(card).toContainElement(screen.getByTestId('import-col-2'))
+    })
+
+    it('drops the horizontally scrolling table from the preview step', async () => {
+      mockPreview.mockResolvedValue(previewData as never)
+      const user = await reachMappingStep()
+      await user.click(screen.getByTestId('import-preview-btn'))
+      await screen.findByTestId('import-commit-btn')
+
+      expect(document.body.querySelector('table')).toBeNull()
+      expect(document.body.querySelector('.overflow-x-auto')).toBeNull()
+    })
+
+    // The select-all row is a horizontal strip. It was briefly built with
+    // `<Card asChild>`, which concatenates className across the component boundary
+    // instead of merging it — the card's `flex-col` landed on the label with nothing
+    // to cancel it, stacking checkbox / caption / count vertically. jsdom computes no
+    // layout, but the CONCATENATED class string is observable on the real DOM node.
+    it('lays the select-all row out horizontally, with no leaked flex-col', async () => {
+      mockPreview.mockResolvedValue(previewData as never)
+      const user = await reachMappingStep()
+      await user.click(screen.getByTestId('import-preview-btn'))
+
+      const label = (await screen.findByTestId('import-toggle-all')).closest('label')!
+      const classes = label.className.split(/\s+/)
+      expect(classes).toContain('flex')
+      expect(classes).toContain('items-center')
+      expect(classes).not.toContain('flex-col')
+      // …and no second gap declaration riding along from the card.
+      expect(classes.filter(c => /^gap-/.test(c))).toEqual(['gap-3'])
+    })
+
+    it('keeps each preview row selectable as a card with its name, phone and action', async () => {
+      mockPreview.mockResolvedValue(previewData as never)
+      const user = await reachMappingStep()
+      await user.click(screen.getByTestId('import-preview-btn'))
+
+      const card = await screen.findByTestId('import-row-card-1')
+      expect(card.textContent).toContain('Анна')
+      expect(card.textContent).toContain('+79001112233')
+      expect(card.textContent).toContain('Создать')
+      expect(screen.getAllByTestId('import-row-1')).toHaveLength(1)
+      expect(card).toContainElement(screen.getByTestId('import-row-1'))
+    })
   })
 })

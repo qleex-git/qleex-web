@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Pencil, Trash2, Clock, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Section, Field, FormInput } from '@/components/master/MasterForm'
+import { Textarea } from '@/components/ui/textarea'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { useSalonServices, useCreateSalonService, useUpdateSalonService, useDeleteSalonService } from '@/hooks/useSalonServices'
 import { CATEGORY_OPTIONS, isServiceCategory } from '@/lib/categories'
@@ -211,7 +212,7 @@ function ServiceFormSheet({
             id="salon-service-category"
             value={category}
             onChange={(e) => setCategory(e.target.value as ServiceCategory | '')}
-            className="w-full rounded-xl border border-border-rest bg-transparent px-3 py-2.5 text-sm"
+            className="min-h-11 w-full rounded-xl border border-border-rest bg-transparent px-3 py-2.5 text-sm"
           >
             <option value="">Без категории</option>
             {CATEGORY_OPTIONS.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
@@ -219,7 +220,7 @@ function ServiceFormSheet({
         </Field>
 
         <Field label="Описание" htmlFor="salon-service-description">
-          <textarea
+          <Textarea
             id="salon-service-description"
             aria-label="Описание услуги"
             value={description}
@@ -227,7 +228,6 @@ function ServiceFormSheet({
             placeholder="Описание услуги..."
             rows={3}
             maxLength={1000}
-            className="w-full rounded-xl border border-border-rest bg-transparent px-3 py-2.5 text-sm resize-none"
           />
         </Field>
 

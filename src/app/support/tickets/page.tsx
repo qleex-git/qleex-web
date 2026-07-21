@@ -102,13 +102,22 @@ function SupportTicketsContent() {
         isLoading={isLoading}
         emptyState={<EmptyState size="inline" className="py-16" title="Тикетов не найдено" />}
         toolbar={
+          /*
+            Deliberately native — FilterDrawer renders its children twice (inline
+            on desktop, inside a ResponsiveSheet on mobile), so a Radix Select
+            would mount two portalled listboxes for one control and fight the
+            sheet's drag. h-11 below md is the 44px tap floor; the 16px font
+            floor comes from the coarse-pointer rule in globals.css.
+          */
           <FilterDrawer activeCount={activeFilterCount}>
             <select data-testid="status-filter" value={status} onChange={(e) => setParams({ status: e.target.value || undefined })}
-              className="rounded-xl border border-input bg-surface-base px-3 h-10 text-sm">
+              aria-label="Статус"
+              className="h-11 rounded-xl border border-input bg-surface-base px-3 text-sm md:h-10">
               {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <select data-testid="type-filter" value={type} onChange={(e) => setParams({ type: e.target.value || undefined })}
-              className="rounded-xl border border-input bg-surface-base px-3 h-10 text-sm">
+              aria-label="Тип"
+              className="h-11 rounded-xl border border-input bg-surface-base px-3 text-sm md:h-10">
               {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </FilterDrawer>

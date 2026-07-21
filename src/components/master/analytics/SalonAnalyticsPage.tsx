@@ -11,8 +11,10 @@ import { AnalyticsLineChart } from '@/components/admin/analytics/AnalyticsLineCh
 import { AnalyticsBarChart } from '@/components/admin/analytics/AnalyticsBarChart'
 import { DateRangePicker } from '@/components/admin/analytics/DateRangePicker'
 import { Section } from '@/components/master/MasterForm'
+import { Card } from '@/components/ui/card'
 
-import { CalendarDays, TrendingUp, Users, Star, CheckCircle, UserX, Repeat, BarChart3, ChevronDown } from 'lucide-react'
+import { EmptyState } from '@/components/shared/EmptyState'
+import { CalendarDays, TrendingUp, Users, Star, CheckCircle, UserX, Repeat, BarChart3, ChevronDown, AlertTriangle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import { showCommissionUi } from '@/lib/payment-visibility'
@@ -47,19 +49,56 @@ export function SalonAnalyticsPage() {
     )
   }
 
-  if (isError) return <p className="py-12 text-center text-state-error">Ошибка загрузки аналитики. Попробуйте позже.</p>
+  // Шапка остаётся на экране и при ошибке, и при пустоте: DateRangePicker —
+  // единственный способ сменить период, убирать его вместе с телом нельзя.
+  const header = (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
+      <h1 className="font-display text-2xl font-semibold text-foreground">Аналитика салона</h1>
+      <DateRangePicker {...range} />
+    </div>
+  )
+
+  // Фаза 4 — обе заглушки были голыми `<p className="py-12 text-center">` мимо
+  // системы: страничная пустота обязана быть EmptyState с настоящим выходом.
+  if (isError) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <EmptyState
+          data-testid="salon-analytics-error"
+          size="default"
+          icon={<AlertTriangle size={20} className="text-state-error" />}
+          title="Не удалось загрузить аналитику"
+          description="Данные не пришли — это сбой связи, а не отсутствие записей. Записи салона на месте."
+          primaryAction={{ label: 'Повторить', onClick: () => { void stats.refetch() } }}
+          secondaryAction={{ label: 'Открыть записи', href: '/master/bookings' }}
+        />
+      </div>
+    )
+  }
 
   const d = stats.data
-  if (!d) return <p className="py-12 text-center text-foreground/50">Нет данных за период</p>
+  if (!d) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <EmptyState
+          data-testid="salon-analytics-empty"
+          size="default"
+          icon={<BarChart3 size={20} className="text-text-muted" />}
+          title="Нет данных за период"
+          description="Аналитика считается по записям салона. Заведите запись в календаре — или выберите другой период выше."
+          primaryAction={{ label: 'Открыть календарь', href: '/master/calendar' }}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6" data-testid="salon-analytics-page">
       {/* ═══ BLOCK 1: SUMMARY ═══ */}
       <div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
-          <h1 className="font-display text-2xl font-semibold text-foreground">Аналитика салона</h1>
-          <DateRangePicker {...range} />
-        </div>
+        {header}
 
         {d && (
           <>
@@ -278,14 +317,22 @@ export function SalonAnalyticsPage() {
             )}
 
             {clientMix.data && clientMix.data.totalClients === 0 && (
-              <p className="text-sm text-foreground/50">Лояльность клиентов — мало данных для анализа</p>
+              // `inline` — это заглушка значения внутри карточки, а не экран:
+              // окружающая секция уже владеет контролами, честного следующего
+              // шага здесь нет.
+              <EmptyState
+                size="inline"
+                data-testid="salon-client-mix-empty"
+                title="Лояльность клиентов — мало данных для анализа"
+              />
             )}
 
             {/* Service breakdown */}
             {services.data && services.data.services.length > 0 && (
               <div>
                 <p className="text-sm font-medium text-foreground mb-2">Услуги</p>
-                <div className="hidden sm:block overflow-x-auto">
+                {/* M5 — same split as the individual breakdown: table from `md` up, cards below. */}
+                <div data-testid="salon-service-breakdown-table" className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-border-rest text-foreground/50">
@@ -309,15 +356,24 @@ export function SalonAnalyticsPage() {
                     </tbody>
                   </table>
                 </div>
-                <div className="sm:hidden space-y-2">
+                <div data-testid="salon-service-breakdown-cards" className="md:hidden space-y-2">
                   {services.data.services.map(s => (
-                    <div key={s.serviceId} className="rounded-xl border border-border-rest bg-card p-3">
+                    // The old mobile card dropped «Записи» and «Рейтинг» outright — a card
+                    // stack replaces a table only if it carries the same columns.
+                    <Card
+                      key={s.serviceId}
+                      variant="flat"
+                      padding="sm"
+                      data-testid={`salon-service-breakdown-card-${s.serviceId}`}
+                    >
                       <p className="text-xs font-medium text-foreground truncate">{s.name}</p>
-                      <div className="flex items-center gap-3 mt-1 text-xs text-foreground/60">
-                        <span>{formatKopecks(s.revenueKopecks)}</span>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-foreground/60">
+                        <span>{s.bookings} записей</span>
+                        <span className="font-medium text-foreground">{formatKopecks(s.revenueKopecks)}</span>
                         <span>{s.completionRate != null ? `${Math.round(s.completionRate)}%` : '—'}</span>
+                        <span>★ {s.avgRating?.toFixed(1) ?? '—'}</span>
                       </div>
-                    </div>
+                    </Card>
                   ))}
                 </div>
               </div>

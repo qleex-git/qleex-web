@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { TicketStatusBadge } from './TicketStatusBadge'
 import { CalendarDays, Send } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -152,14 +153,14 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
             </label>
           )}
           <div className="flex gap-2">
-            <textarea
+            <Textarea
               aria-label="Текст ответа"
               data-testid="reply-input"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Напишите сообщение..."
               rows={2}
-              className="flex-1 rounded-xl border border-input bg-surface-base px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+              className="flex-1"
             />
             <Button
               type="submit"

@@ -9,6 +9,8 @@ import { isClientImportEnabled } from '@/lib/features'
 import { isContactPickerSupported, pickContactsAsFile } from '@/lib/contacts-picker'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -300,23 +302,32 @@ function UploadStep({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Что в файле">
+      {/* The primitive owns the radiogroup contract (one tab stop, arrows,
+          Home/End) that this hand-rolled row declared but never implemented.
+          The round pill look stays a local className override — a variant in
+          the design system should come from repetition, not from one caller. */}
+      <SegmentedControl
+        aria-label="Что в файле"
+        value={mode}
+        onValueChange={onModeChange}
+        className="gap-2"
+      >
         {(['CLIENTS', 'VISITS'] as const).map(m => (
-          <button
+          <SegmentedControlItem
             key={m}
-            type="button"
-            role="radio"
-            aria-checked={mode === m}
+            value={m}
             data-testid={`import-mode-${m.toLowerCase()}`}
-            onClick={() => onModeChange(m)}
-            className={`rounded-full border px-3 py-1.5 text-sm ${
-              mode === m ? 'border-transparent bg-surface-tinted font-medium' : 'border-border-rest text-text-secondary'
-            }`}
+            // Written with the SAME `aria-checked:` prefixes the primitive uses,
+            // so tailwind-merge — which resolves per variant, not by cascade —
+            // recognises these as the same utilities and drops the defaults.
+            // An unprefixed `bg-surface-tinted` would lose to the primitive's
+            // `aria-checked:bg-primary` at runtime instead of replacing it.
+            className="min-h-0 rounded-full border border-border-rest bg-transparent px-3 py-1.5 text-text-secondary aria-checked:border-transparent aria-checked:bg-surface-tinted aria-checked:font-medium aria-checked:text-foreground"
           >
             {m === 'CLIENTS' ? 'Клиенты' : 'История визитов'}
-          </button>
+          </SegmentedControlItem>
         ))}
-      </div>
+      </SegmentedControl>
       <p className="text-xs text-text-secondary">
         {mode === 'CLIENTS'
           ? 'Одна строка — один клиент.'
@@ -442,7 +453,9 @@ function MappingStep({
             Лист
             <select
               id="import-sheet"
-              className="ml-2 rounded-lg border border-border-rest px-2 py-1 text-sm text-text-primary"
+              // h-11 on touch / h-9 from md up — the same floor the column-mapping
+              // selects below already used. They disagreed inside one screen.
+              className="ml-2 h-11 rounded-lg border border-border-rest px-2 text-sm text-text-primary md:h-9"
               value={inspect.sheetIndex}
               disabled={pending}
               data-testid="import-sheet-select"
@@ -459,7 +472,7 @@ function MappingStep({
           Строка заголовка
           <select
             id="import-headerrow"
-            className="ml-2 rounded-lg border border-border-rest px-2 py-1 text-sm text-text-primary"
+            className="ml-2 h-11 rounded-lg border border-border-rest px-2 text-sm text-text-primary md:h-9"
             value={inspect.headerRow}
             disabled={pending}
             data-testid="import-headerrow-select"
@@ -473,42 +486,50 @@ function MappingStep({
         </label>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-border-rest">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-surface-tinted text-xs text-text-secondary">
-            <tr>
-              <th className="px-3 py-2 font-medium">Колонка файла</th>
-              <th className="px-3 py-2 font-medium">Примеры значений</th>
-              <th className="px-3 py-2 font-medium">Поле в Qleex</th>
-            </tr>
-          </thead>
-          <tbody>
-            {inspect.columns.map(col => (
-              <tr key={col.index} className="border-t border-border-rest/60">
-                <td className="px-3 py-2 font-medium">
-                  {col.header || <span className="text-text-secondary">Колонка {col.index + 1}</span>}
-                </td>
-                <td className="px-3 py-2 text-xs text-text-secondary">
-                  {col.samples.length ? col.samples.join(' · ') : '—'}
-                </td>
-                <td className="px-3 py-2">
-                  <select
-                    className="w-full rounded-lg border border-border-rest px-2 py-1 text-sm"
-                    value={columns[col.index] ?? NOT_IMPORTED}
-                    aria-label={`Поле для колонки «${col.header || col.index + 1}»`}
-                    data-testid={`import-col-${col.index}`}
-                    onChange={e => onColumnsChange({ ...columns, [col.index]: e.target.value as ImportColumn | '' })}
-                  >
-                    <option value={NOT_IMPORTED}>Не импортировать</option>
-                    {inspect.fields.map(f => (
-                      <option key={f.value} value={f.value}>{f.label}</option>
-                    ))}
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {/*
+        M5 — this used to be a `<table>` in an `overflow-x-auto`, which put the very
+        selects the step exists for past the right edge of a phone.
+        It is NOT converted into a cards/table PAIR (the «Записи» pattern) on purpose:
+        this is a form, not a data list — one control per file column — and rendering
+        two trees would mean two `<select>`s per column, where a master could set a
+        mapping in the invisible one. Instead it is ONE record list that reflows: a
+        stack of self-labelling cards on a phone, an aligned three-column grid from
+        `md` up, so the desktop scanning affordance survives.
+      */}
+      <div className="space-y-2">
+        <div className="hidden gap-3 px-4 text-xs font-medium text-text-secondary md:grid md:grid-cols-[1fr_1fr_minmax(11rem,1fr)]">
+          <span>Колонка файла</span>
+          <span>Примеры значений</span>
+          <span>Поле в Qleex</span>
+        </div>
+        {inspect.columns.map(col => (
+          <Card
+            key={col.index}
+            variant="flat"
+            padding="sm"
+            data-testid={`import-col-card-${col.index}`}
+            className="grid gap-2 md:grid-cols-[1fr_1fr_minmax(11rem,1fr)] md:items-center md:gap-3"
+          >
+            <div className="text-sm font-medium">
+              {col.header || <span className="text-text-secondary">Колонка {col.index + 1}</span>}
+            </div>
+            <p className="text-xs text-text-secondary">
+              {col.samples.length ? col.samples.join(' · ') : '—'}
+            </p>
+            <select
+              className="h-11 w-full rounded-lg border border-border-rest px-2 text-sm md:h-9"
+              value={columns[col.index] ?? NOT_IMPORTED}
+              aria-label={`Поле для колонки «${col.header || col.index + 1}»`}
+              data-testid={`import-col-${col.index}`}
+              onChange={e => onColumnsChange({ ...columns, [col.index]: e.target.value as ImportColumn | '' })}
+            >
+              <option value={NOT_IMPORTED}>Не импортировать</option>
+              {inspect.fields.map(f => (
+                <option key={f.value} value={f.value}>{f.label}</option>
+              ))}
+            </select>
+          </Card>
+        ))}
       </div>
 
       {duplicated.length > 0 ? (
@@ -624,42 +645,50 @@ function PreviewStep({
         </p>
       ) : null}
 
-      {/* overflow-x, not hidden: with the select column this table is wider than a phone screen,
-          and clipping it would hide the very checkboxes the master needs. */}
-      <div className="overflow-x-auto rounded-2xl border border-border-rest">
-        <table className="w-full min-w-[30rem] text-left text-sm">
-          <thead className="bg-surface-tinted text-xs text-text-secondary">
-            <tr>
-              <th className="px-3 py-2 font-medium">
-                <input
-                  type="checkbox"
-                  checked={allSelected}
-                  // Partial selection is neither checked nor unchecked; without this a screen
-                  // reader announces "не выбрано" while half the rows are in fact selected.
-                  ref={el => { if (el) el.indeterminate = !allSelected && selectedCount > 0 }}
-                  onChange={toggleAll}
-                  aria-label={allSelected ? 'Снять все' : 'Выбрать все'}
-                  data-testid="import-toggle-all"
-                  className="size-4 align-middle"
-                />
-              </th>
-              <th className="px-3 py-2 font-medium">Имя</th>
-              <th className="px-3 py-2 font-medium">Телефон</th>
-              <th className="px-3 py-2 font-medium">Действие</th>
-            </tr>
-          </thead>
-          <tbody>
-            {preview.rows.slice(0, PREVIEW_ROW_LIMIT).map(row => (
-              <PreviewRow
-                key={row.rowNumber}
-                row={row}
-                selectable={actionable.some(r => r.rowNumber === row.rowNumber)}
-                selected={!excluded.has(row.rowNumber)}
-                onToggle={() => toggleRow(row.rowNumber)}
-              />
-            ))}
-          </tbody>
-        </table>
+      {/*
+        M5 — the preview was a `min-w-[30rem]` table in an `overflow-x-auto`: on a phone
+        the row checkboxes — the whole point of the step — sat past the right edge behind
+        an invisible scroll. Now one record list: a card per row that stacks on a phone and
+        lines up as a grid from `md` up. Single tree, so a row has exactly one checkbox.
+      */}
+      <div className="space-y-2">
+        {/*
+          NOT `asChild` here. Radix Slot CONCATENATES className across the boundary
+          (react-slot/dist/index.mjs:79) — it does not run tailwind-merge — so the
+          card's base `flex flex-col gap-0` would land on the label alongside its own
+          `items-center gap-3`, and nothing would cancel `flex-col`: the row would
+          stack vertically, and `gap-0` vs `gap-3` would be decided by stylesheet
+          order. The card stays a plain <div> and the label does its own layout.
+        */}
+        <Card variant="tinted" padding="none">
+          <label htmlFor="import-select-all" className="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-xs font-medium text-text-secondary">
+            <input
+              id="import-select-all"
+              type="checkbox"
+              checked={allSelected}
+              // Partial selection is neither checked nor unchecked; without this a screen
+              // reader announces "не выбрано" while half the rows are in fact selected.
+              ref={el => { if (el) el.indeterminate = !allSelected && selectedCount > 0 }}
+              onChange={toggleAll}
+              aria-label={allSelected ? 'Снять все' : 'Выбрать все'}
+              data-testid="import-toggle-all"
+              className="size-4 shrink-0"
+            />
+            <span>{allSelected ? 'Снять все' : 'Выбрать все'}</span>
+            <span className="ml-auto">Выбрано: {selectedCount}</span>
+          </label>
+        </Card>
+
+        {preview.rows.slice(0, PREVIEW_ROW_LIMIT).map(row => (
+          <PreviewRow
+            key={row.rowNumber}
+            row={row}
+            selectable={actionable.some(r => r.rowNumber === row.rowNumber)}
+            selected={!excluded.has(row.rowNumber)}
+            onToggle={() => toggleRow(row.rowNumber)}
+          />
+        ))}
+
         {preview.rows.length > PREVIEW_ROW_LIMIT ? (
           <p className="px-3 py-2 text-xs text-state-warning">
             Показаны первые {PREVIEW_ROW_LIMIT} строк из {preview.rows.length}. Остальные
@@ -766,8 +795,19 @@ function PreviewRow({
 }: { row: ClientImportRow; selectable: boolean; selected: boolean; onToggle: () => void }) {
   const meta = ACTION_META[row.action]
   return (
-    <tr className={`border-t border-border-rest/60 ${selectable && !selected ? 'opacity-45' : ''}`}>
-      <td className="px-3 py-2 text-xs text-text-secondary">
+    <Card
+      variant="flat"
+      padding="sm"
+      data-testid={`import-row-card-${row.rowNumber}`}
+      // `gap-2`, not `gap-x-*`/`gap-y-*`: tailwind-merge only drops the card's own
+      // `gap-0` when the override is in the SAME class group, so a longhand pair
+      // would leave `gap:0` and `column-gap`/`row-gap` competing, decided by
+      // stylesheet order rather than by this class string.
+      className={`grid grid-cols-[auto_1fr] items-start gap-2 text-sm md:grid-cols-[auto_1fr_1fr_auto] md:items-center ${
+        selectable && !selected ? 'opacity-45' : ''
+      }`}
+    >
+      <div className="row-span-2 flex h-5 items-center text-xs text-text-secondary md:row-span-1">
         {selectable ? (
           <input
             type="checkbox"
@@ -775,26 +815,28 @@ function PreviewRow({
             onChange={onToggle}
             aria-label={`Импортировать строку ${row.rowNumber}${row.name ? `: ${row.name}` : ''}`}
             data-testid={`import-row-${row.rowNumber}`}
-            className="size-4 align-middle"
+            className="size-4"
           />
         ) : (
           row.rowNumber
         )}
-      </td>
-      <td className="px-3 py-2">{row.name ?? <span className="text-text-secondary">—</span>}</td>
-      <td className="px-3 py-2 text-text-secondary">{row.phone ?? '—'}</td>
-      <td className="px-3 py-2">
+      </div>
+      <div className="min-w-0 truncate font-medium">
+        {row.name ?? <span className="font-normal text-text-secondary">—</span>}
+      </div>
+      <div className="min-w-0 truncate text-xs text-text-secondary md:text-sm">{row.phone ?? '—'}</div>
+      <div className="col-start-2 flex flex-wrap items-center gap-x-2 gap-y-1 md:col-start-auto md:justify-end">
         <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${meta.cls}`}>{meta.label}</span>
         {row.issues.length > 0 ? (
-          <span className="ml-2 text-xs text-state-warning" title={row.issues.join('; ')}>⚠ {row.issues[0]}</span>
+          <span className="text-xs text-state-warning" title={row.issues.join('; ')}>⚠ {row.issues[0]}</span>
         ) : null}
         {row.similarClientName ? (
-          <span className="ml-2 text-xs text-text-secondary" data-testid="import-similar">
+          <span className="text-xs text-text-secondary" data-testid="import-similar">
             похож на «{row.similarClientName}»
           </span>
         ) : null}
-      </td>
-    </tr>
+      </div>
+    </Card>
   )
 }
 

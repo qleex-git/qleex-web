@@ -112,4 +112,27 @@ describe('Master Finance Page', () => {
     await userEvent.click(screen.getByRole('button', { name: /Чистыми/ }))
     expect(await screen.findByText('Маникюр')).toBeInTheDocument()
   })
+
+  // M4 — the destructive expense-delete control was a bare 16px icon.
+  it('the delete-expense control carries the 44px coarse-pointer floor', async () => {
+    vi.stubEnv('NEXT_PUBLIC_FINANCE_ENABLED', 'true')
+    mockPnl.mockResolvedValue({
+      incomeKopecks: 0, retailIncomeKopecks: 0, materialCostKopecks: 0,
+      expensesKopecks: 30000, netProfitKopecks: -30000, expensesByCategory: {},
+      deltaIncomePercent: null, deltaNetProfitPercent: null, deltaExpensesPercent: null,
+    } as never)
+    mockJournal.mockResolvedValue({
+      entries: [], totalInKopecks: 0, totalOutKopecks: 30000, netKopecks: -30000,
+    } as never)
+    mockMonthly.mockResolvedValue([] as never)
+    mockExpenses.mockResolvedValue([
+      { id: 'e1', category: 'RENT', amountKopecks: 30000, note: null, incurredAt: '2026-06-10T10:00:00Z' },
+    ] as never)
+
+    render(<MasterFinancePage />, { wrapper })
+
+    const del = await screen.findByRole('button', { name: 'Удалить расход' })
+    expect(del.className).toContain('[@media(pointer:coarse)]:min-h-11')
+    expect(del.className).toContain('[@media(pointer:coarse)]:min-w-11')
+  })
 })

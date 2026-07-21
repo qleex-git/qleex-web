@@ -158,6 +158,9 @@ export default function MasterProfilePage() {
         // with no category) so a save never WIPES a master's existing tags.
         tags: derivedTagKeys.length > 0 ? derivedTagKeys : (data.tags ?? profile?.specializationTags ?? []),
         minAdvanceMinutes: data.minAdvanceMinutes ?? undefined, maxAdvanceDays: data.maxAdvanceDays ?? undefined,
+        // slotStepMinutes deliberately absent — owned by /master/schedule now.
+        // Omitting it is the documented preserve-on-omit path (same as
+        // bufferMinutes), so this full-replace PUT cannot clobber it.
       }
       return profile
         ? mastersApi.updateProfile(payload)
@@ -528,6 +531,14 @@ export default function MasterProfilePage() {
               </div>
             </Field>
           </div>
+
+          {/* «Шаг записи» is NOT here. It moved to /master/schedule, where it sits
+              next to буфер and лимит записей and is written through the targeted
+              `PUT /app/masters/me/slot-step`. One value editable in two places is
+              worse than in one, and this form is a FULL REPLACE — the field is
+              simply not sent from here any more, which is the documented
+              preserve-on-omit path, so the value the master set on the schedule
+              page survives every profile save. */}
         </Section>
 
         {/* ═══ Тип профиля (редактирование — выбор другой карточки открывает подтверждение) ═══ */}

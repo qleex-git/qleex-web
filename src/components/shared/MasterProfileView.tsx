@@ -2,24 +2,13 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { BookingSheet } from '@/components/shared/BookingSheet'
 import { ReviewCard } from '@/components/shared/ReviewCard'
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { groupScheduleHours } from '@/app/master/schedule/schedule-utils'
 import { track } from '@/lib/analytics'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { ReportButton } from '@/components/shared/ReportButton'
@@ -97,7 +86,6 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
     activeTab, setActiveTab,
     bookBtnRef,
   } = useMasterProfilePageState(masterId)
-  const isDesktop = useMediaQuery('(min-width: 768px)')
 
   // Service preselected for the booking sheet — defaults to the page's
   // initialServiceId, overridden when a shoppable portfolio chip is tapped.
@@ -288,11 +276,14 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
               {master.schedule.length === 0 ? (
                 <p className="py-12 text-center text-text-muted">Расписание не указано</p>
               ) : (
-                master.schedule.map((s) => {
-                  const isToday = todayDayOfWeek === s.dayOfWeek
+                // Grouped by weekday: a split day arrives as SEVERAL rows for the
+                // same dayOfWeek, which rendered raw meant duplicate React keys
+                // and a repeated day name.
+                [...groupScheduleHours(master.schedule)].map(([dayOfWeek, hours]) => {
+                  const isToday = todayDayOfWeek === dayOfWeek
                   return (
                     <div
-                      key={s.dayOfWeek}
+                      key={dayOfWeek}
                       className={cn(
                         'flex items-center justify-between rounded-2xl border px-5 py-3.5',
                         isToday
@@ -304,11 +295,11 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
                         'text-sm font-medium',
                         isToday ? 'text-primary' : 'text-foreground'
                       )}>
-                        {DAY_NAMES[s.dayOfWeek] ?? s.dayOfWeek}
+                        {DAY_NAMES[dayOfWeek] ?? dayOfWeek}
                         {isToday && <span className="ml-2 text-xs text-text-muted">сегодня</span>}
                       </span>
                       <span className="text-sm text-text-secondary">
-                        {s.startTime} – {s.endTime}
+                        {hours}
                       </span>
                     </div>
                   )
@@ -340,34 +331,21 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
         </div>
       )}
 
-      {/* ═══ ALL REVIEWS — Dialog on desktop, Sheet on mobile ═══ */}
-      {isDesktop ? (
-        <Dialog open={reviewsOpen} onOpenChange={setReviewsOpen}>
-          <DialogContent className="max-w-lg max-h-[80svh] overflow-y-auto rounded-2xl border border-border-rest p-0">
-            <DialogHeader className="px-6 pt-6 pb-2">
-              <DialogTitle className="font-display text-lg">
-                Отзывы ({reviews?.length ?? 0})
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 px-6 pb-6">
-              {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
-            </div>
-          </DialogContent>
-        </Dialog>
-      ) : (
-        <Sheet open={reviewsOpen} onOpenChange={setReviewsOpen}>
-          <SheetContent side="bottom" className="max-h-[85svh] overflow-y-auto rounded-t-3xl">
-            <SheetHeader>
-              <SheetTitle className="font-display text-lg">
-                Отзывы ({reviews?.length ?? 0})
-              </SheetTitle>
-            </SheetHeader>
-            <div className="space-y-3 px-4 pb-[calc(1rem+var(--sai-bottom))]">
-              {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
-            </div>
-          </SheetContent>
-        </Sheet>
-      )}
+      {/* ═══ ALL REVIEWS ═══
+          Hand-rolled Dialog/Sheet ternary replaced by ResponsiveSheet, which is
+          the same split done once: Dialog on desktop, a drag-dismissable vaul
+          drawer on mobile, plus focus restore to the trigger and open/close
+          analytics that this copy never had. */}
+      <ResponsiveSheet
+        open={reviewsOpen}
+        onOpenChange={setReviewsOpen}
+        title={`Отзывы (${reviews?.length ?? 0})`}
+        context="master_reviews"
+      >
+        <div className="space-y-3">
+          {reviews?.map((r) => <ReviewCard key={r.id} review={r} />)}
+        </div>
+      </ResponsiveSheet>
 
       {master && (
         <BookingSheet

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -163,5 +163,52 @@ describe('MasterCalendarPage', () => {
       expect(screen.getByText('День')).toBeInTheDocument()
     })
     expect(screen.getByTestId('new-booking-btn')).toBeInTheDocument()
+  })
+
+  // M8 — the master layout's <main> is the scroll container and the calendar box is
+  // taller than it, so a statically-positioned toolbar scrolls out of reach: "Новая
+  // запись", the view toggle and the date nav all disappear. Pin it, and honour the
+  // notch the same way MasterBackBar / the sticky save bar do.
+  it('pins the toolbar so the view controls cannot scroll away', async () => {
+    render(<MasterCalendarPage />, { wrapper })
+
+    await waitFor(() => {
+      expect(screen.getByText('День')).toBeInTheDocument()
+    })
+
+    const toolbar = screen.getByTestId('calendar-toolbar')
+    expect(toolbar.className).toMatch(/\bsticky\b/)
+    expect(toolbar.className).toMatch(/\btop-0\b/)
+    // Safe-area inset — a pinned top bar under an iPhone notch is unreadable without it.
+    expect(toolbar.className).toMatch(/--sai-top/)
+    // The toolbar must contain the controls it is pinning.
+    expect(toolbar).toContainElement(screen.getByTestId('new-booking-btn'))
+    expect(toolbar).toContainElement(screen.getByText('День'))
+  })
+
+  // Фаза 4 / п.3 — pinning the toolbar only protects the grid if the toolbar
+  // itself stays one row. Seven controls in a `flex-wrap` row took two or three
+  // rows at 360 px and ate exactly the grid the pinning was for. jsdom's
+  // matchMedia reports no match, i.e. the narrow branch, which is the one under
+  // test here.
+  it('keeps only the primary controls on the bar at narrow widths', async () => {
+    render(<MasterCalendarPage />, { wrapper })
+
+    await waitFor(() => {
+      expect(screen.getByText('День')).toBeInTheDocument()
+    })
+
+    const toolbar = screen.getByTestId('calendar-toolbar')
+    // Primary — navigate and book — stays put.
+    expect(toolbar).toContainElement(screen.getByTestId('new-booking-btn'))
+    expect(toolbar).toContainElement(screen.getByText('День'))
+    // Secondary — settings and reference — is behind one button…
+    expect(toolbar).toContainElement(screen.getByTestId('calendar-toolbar-more'))
+    expect(screen.queryByTestId('waitlist-btn')).not.toBeInTheDocument()
+    // …and comes back when it is opened.
+    fireEvent.click(screen.getByTestId('calendar-toolbar-more'))
+    await waitFor(() => {
+      expect(screen.getByLabelText('Плотность календаря')).toBeInTheDocument()
+    })
   })
 })
