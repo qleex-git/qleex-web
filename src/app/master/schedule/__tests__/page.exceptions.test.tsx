@@ -111,6 +111,37 @@ describe('Schedule exceptions — no longer a silent, instant overwrite', () => 
     )
   })
 
+  // Regression — clearing a date whose exception is STILL only an optimistic
+  // `pending-<date>` row (the day-off has not left the undo window) used to read
+  // that placeholder id and fire DELETE /schedule-exceptions/pending-… → 404.
+  // Since the rollback fix that 404 surfaces as a rollback + error toast on an
+  // action that is actually valid. Clearing a not-yet-committed exception is a
+  // cancellation of the queued action, not a server DELETE.
+  it('clearing a still-pending day-off cancels the queued action — never DELETEs a pending id', { timeout: 15_000 }, async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const date = targetDate()
+    await openDateEditor(date)
+
+    // Mark day-off: deferred behind the 5s undo window, nothing sent yet.
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Выходной' })) })
+    expect(mastersApi.addScheduleException).not.toHaveBeenCalled()
+
+    // Reopen the date (the "Выходной" tap closed the editor) and clear it while
+    // its only representation is the optimistic `pending-<date>` row.
+    await act(async () => { fireEvent.click(screen.getByTestId(`exc-day-${date}`)) })
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Рабочий день' })) })
+
+    // Elapse every deferred window.
+    await act(async () => { vi.advanceTimersByTime(5000) })
+
+    // The pending placeholder id must never reach the DELETE endpoint (the 404).
+    const deleteCalls = vi.mocked(mastersApi.deleteScheduleException).mock.calls
+    expect(deleteCalls.some(([id]) => String(id).startsWith('pending-'))).toBe(false)
+    // And since the day-off was cancelled before it ever committed, no upsert
+    // should have gone out either — the net effect is «ничего не произошло».
+    expect(mastersApi.addScheduleException).not.toHaveBeenCalled()
+  })
+
   it('asks first — with the count — when the date already has bookings', async () => {
     const date = targetDate()
     vi.mocked(bookingsApi.calendarList).mockResolvedValue({

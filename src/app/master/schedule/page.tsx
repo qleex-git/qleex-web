@@ -55,6 +55,13 @@ import { TimeBlocksSection } from './TimeBlocksSection'
 import { RecurringBreaksSection } from './RecurringBreaksSection'
 import { isRecurringBreaksEnabled } from '@/lib/features'
 
+// Prefix of the synthetic id an optimistic exception row carries while its write
+// is still inside the undo window. It is NOT a server id — anything starting
+// with it must never be sent to DELETE /schedule-exceptions/{id}. Shared by the
+// row factory (`optimisticEntry`) and the guard in `clearException` so the two
+// can never drift apart.
+const PENDING_ID_PREFIX = 'pending-'
+
 export default function MasterSchedulePage() {
   const qc = useQueryClient()
   const [schedule, setSchedule] = useState<Schedule>(defaultSchedule())
@@ -374,7 +381,7 @@ export default function MasterSchedulePage() {
   function optimisticEntry(date: string, type: ExceptionEntry['type'], startTime?: string, endTime?: string) {
     return (prev: ExceptionEntry[]): ExceptionEntry[] => [
       ...prev.filter((e) => e.date !== date),
-      { id: `pending-${date}`, date, type, ...(startTime ? { startTime, endTime } : {}) },
+      { id: `${PENDING_ID_PREFIX}${date}`, date, type, ...(startTime ? { startTime, endTime } : {}) },
     ]
   }
 
@@ -420,6 +427,21 @@ export default function MasterSchedulePage() {
   function clearException(dateStr: string) {
     const existing = exceptionMap.get(dateStr)
     if (!existing) return
+    // The row on this date is still only the optimistic stand-in from a
+    // not-yet-committed queued action — its id is `pending-<date>`, never a real
+    // server id. "Clearing" it here does NOT mean DELETE /schedule-exceptions/
+    // pending-… (the server answers that with 404, which — since the rollback
+    // fix — now surfaces as a rollback + error toast on an action that is
+    // actually valid). It means CANCELLING the queued action: `undo` restores the
+    // pre-action snapshot and drops the pending commit, so the date returns to a
+    // normal working day with no server round-trip. If the queue already flushed
+    // (rare post-commit / pre-refetch window) `undo` is a no-op and the
+    // invalidation already in flight brings back the real, deletable server row —
+    // still no 404.
+    if (existing.id.startsWith(PENDING_ID_PREFIX)) {
+      deferredException.undo(dateStr)
+      return
+    }
     deferredException.enqueue({
       date: dateStr,
       message: `${formatDate(dateStr)} — обычный рабочий день`,
