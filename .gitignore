@@ -68,3 +68,4 @@ ehthumbs.db
 .stryker-tmp*/
 stryker*.json.log
 reports/mutation/
+.env.production
