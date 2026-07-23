@@ -91,21 +91,11 @@ export type Booking              = Omit<
   Nullable<
     components['schemas']['BookingDto'],
     'chatWritableUntil' | 'salonMasterId' | 'salonMasterName' | 'arrivedAt' | 'elapsedMinutes'
+      | 'salonResourceId' | 'salonResourceName'
   >,
   'master'
 > & {
   master: BookingMaster
-  /**
-   * Salon rooms/resources. The backend `BookingDto` gained these two fields, but
-   * `openapi.json` has not been regenerated yet (needs a live backend) — so they
-   * are hand-added here, same precedent as the `slotStepMinutes` / `slotType`
-   * widening above. Delete this block and let them go native on the next
-   * `npm run gen:schema` + `gen:api`. Optional-nullable to mirror the sibling
-   * `salonMasterId` / `salonMasterName` shape (Springdoc renders nullable Kotlin
-   * fields as merely optional), so existing `Booking` fixtures stay valid.
-   */
-  salonResourceId?: string | null
-  salonResourceName?: string | null
 }
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']
@@ -190,24 +180,9 @@ export type MasterProfile        = Nullable<
   taxStatus?: 'NOT_SET' | 'NPD' | 'IP' | 'OOO'
   /** Access notes are a free-form string map; generated schema only says `unknown` values. */
   accessNotes?: Record<string, string | null> | null
-  /**
-   * «Тип графика» + rotation params (Feature 4). Owner-view only — the backend
-   * nulls them on the public / generalised path (clients consume the computed
-   * slots, not the rule), same masking as `slotStepMinutes`. Hand-added here
-   * because the backend just shipped them and `openapi.json` has not been
-   * regenerated (needs a live backend for `gen:api`) — same precedent as
-   * `slotStepMinutes` / `SalonResourceDto`. Times arrive as `HH:mm:ss`
-   * (`LocalTime`), dates as `yyyy-MM-dd` (`LocalDate`). Drop this block once
-   * they go native on the next `gen:schema` + `gen:api`.
-   */
-  scheduleType?: ScheduleType | null
-  cycleWorkDays?: number | null
-  cycleOffDays?: number | null
-  cycleAnchorDate?: string | null
-  cycleStartTime?: string | null
-  cycleEndTime?: string | null
-  scheduleEffectiveFrom?: string | null
-  scheduleEffectiveTo?: string | null
+  // «Тип графика» + rotation params (Feature 4: scheduleType, cycle*, scheduleEffective*)
+  // are now native on the generated MasterProfileDto (springdoc even emits the
+  // "WEEKLY"|"CYCLIC" union), so no hand-narrowing is needed here.
 }
 
 /**
@@ -240,32 +215,24 @@ export type AssertSlotStepBodiesMatch = [
 /**
  * «Тип графика» (Feature 4). `WEEKLY` = the classic per-day-of-week grid;
  * `CYCLIC` = an N-on / M-off rotation anchored on a first-working-day date.
- * Wire-level literals from the backend `ScheduleType` (Kotlin enum-as-TEXT).
+ * Derived from the generated `SetScheduleConfigDto` (single source of truth).
  */
-export type ScheduleType = 'WEEKLY' | 'CYCLIC'
+export type ScheduleType = NonNullable<components['schemas']['SetScheduleConfigDto']['scheduleType']>
 
 /**
  * Body of `PUT /app/masters/me/schedule-config` (Feature 4) — the targeted
- * «тип графика» update, NOT the full-replace weekly PUT (same rationale as
- * slot-step: the full PUT once wiped address/geo/socials).
- *
- * When `scheduleType='CYCLIC'` the backend REQUIRES `cycleWorkDays` (≥1),
- * `cycleOffDays` (≥0), `cycleAnchorDate`, `cycleStartTime`, `cycleEndTime` and
- * enforces start < end (400 otherwise). `WEEKLY` clears the rotation. Times are
- * `HH:mm` (the shape the weekly grid / recurring breaks already send); dates are
- * `yyyy-MM-dd`. Hand-added — not yet in `openapi.json` (needs a live backend for
- * `gen:api`), same precedent as `UpdateSlotStepRequest` / `SalonResourceDto`.
+ * «тип графика» update, NOT the full-replace weekly PUT. When `scheduleType='CYCLIC'`
+ * the backend REQUIRES `cycleWorkDays`/`cycleOffDays`/`cycleAnchorDate`/`cycleStartTime`/
+ * `cycleEndTime` and enforces start < end (400 otherwise); `WEEKLY` clears the rotation.
  */
-export interface SetScheduleConfigDto {
-  scheduleType: ScheduleType
-  cycleWorkDays?: number | null
-  cycleOffDays?: number | null
-  cycleAnchorDate?: string | null
-  cycleStartTime?: string | null
-  cycleEndTime?: string | null
-  scheduleEffectiveFrom?: string | null
-  scheduleEffectiveTo?: string | null
-}
+// Nullable<> re-adds `| null` the way the rest of this file does for springdoc-nullable
+// fields (springdoc emits them as merely optional): the FE sends explicit null to clear a
+// rotation field / validity bound, and WEEKLY clears them server-side.
+export type SetScheduleConfigDto = Nullable<
+  components['schemas']['SetScheduleConfigDto'],
+  'cycleWorkDays' | 'cycleOffDays' | 'cycleAnchorDate' | 'cycleStartTime' | 'cycleEndTime'
+    | 'scheduleEffectiveFrom' | 'scheduleEffectiveTo'
+>
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']
 export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']
@@ -279,7 +246,7 @@ export type ServiceVariant       = components['schemas']['ServiceVariantDto']
  * below — are hand-added, same precedent as `SlotType` / `SalonResourceDto`.
  * Replace with the generated schema on the next `gen:api`.
  */
-export type MasterCredentialKind = 'DIPLOMA' | 'CERTIFICATE' | 'LICENSE' | 'AWARD' | 'OTHER'
+export type MasterCredentialKind = NonNullable<components['schemas']['MasterCredentialDto']['kind']>
 
 /**
  * A master's trust document (diploma / certificate / license / award) shown on
@@ -288,16 +255,7 @@ export type MasterCredentialKind = 'DIPLOMA' | 'CERTIFICATE' | 'LICENSE' | 'AWAR
  * `moderationStatus` is effectively always `APPROVED`. The REJECTED-handling in the
  * UI is defensive only (reserved for a future human-review queue; public reads hide it).
  */
-export interface MasterCredentialDto {
-  id: string
-  title: string
-  url: string
-  kind: MasterCredentialKind
-  issuer: string | null
-  issuedYear: number | null
-  sortOrder: number
-  moderationStatus: 'PENDING' | 'APPROVED' | 'REJECTED'
-}
+export type MasterCredentialDto = components['schemas']['MasterCredentialDto']
 
 // ─── Trust & Stats ───────────────────────────────────────────────────────────
 
@@ -354,11 +312,7 @@ export type MasterClient         = Nullable<
  * `MasterCredentialDto`. Replace with the generated schema on the next
  * `gen:api`. `blockedAt` is an ISO-8601 instant string.
  */
-export interface BlockedClientDto {
-  clientId: string
-  reason: string | null
-  blockedAt: string
-}
+export type BlockedClientDto = Nullable<components['schemas']['BlockedClientDto'], 'reason'>
 
 // ─── Retention / «Возврат клиентов» (Батч 3 — not yet in codegen) ─────────────
 /** Master win-back dashboard summary. Money in RUBLES. */
@@ -1123,7 +1077,7 @@ export interface SalonOccupancy {
  * below — are hand-added (same precedent as `SlotType`). Replace with the
  * generated schema on the next `gen:api`.
  */
-export type SalonResourceKind = 'ROOM' | 'EQUIPMENT'
+export type SalonResourceKind = NonNullable<components['schemas']['SalonResourceDto']['kind']>
 
 /**
  * A bookable salon resource (a room or a piece of equipment). Owned by the
@@ -1131,13 +1085,7 @@ export type SalonResourceKind = 'ROOM' | 'EQUIPMENT'
  * is false once soft-deleted; `sortOrder` drives column order in the calendar's
  * «Ресурсы» view.
  */
-export interface SalonResourceDto {
-  id: string
-  name: string
-  kind: SalonResourceKind
-  sortOrder: number
-  active: boolean
-}
+export type SalonResourceDto = components['schemas']['SalonResourceDto']
 
 // ─── Salon Booking ──────────────────────────────────────────────────────────
 

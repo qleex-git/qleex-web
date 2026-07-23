@@ -106,6 +106,55 @@
         ],
         "type": "object"
       },
+      "AddMasterCredentialDto": {
+        "properties": {
+          "issuedYear": {
+            "format": "int32",
+            "maximum": 2100,
+            "minimum": 1950,
+            "type": "integer"
+          },
+          "issuer": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "DIPLOMA",
+              "CERTIFICATE",
+              "LICENSE",
+              "AWARD",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "storageKey": {
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 2048,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "sortOrder",
+          "title",
+          "url"
+        ],
+        "type": "object"
+      },
       "AddPastVisitDto": {
         "properties": {
           "price": {
@@ -1518,6 +1567,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/BindingStatusDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseBlockedClientDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BlockedClientDto"
           },
           "details": {
             "additionalProperties": {
@@ -3371,6 +3449,38 @@
         ],
         "type": "object"
       },
+      "ApiResponseListBlockedClientDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BlockedClientDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseListBookingDto": {
         "properties": {
           "data": {
@@ -3953,6 +4063,38 @@
             "items": {
               "additionalProperties": {},
               "type": "object"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListMasterCredentialDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MasterCredentialDto"
             },
             "type": "array"
           },
@@ -4593,6 +4735,38 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/SalonMasterServiceDto"
+            },
+            "type": "array"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseListSalonResourceDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/SalonResourceDto"
             },
             "type": "array"
           },
@@ -5760,6 +5934,35 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/MasterCatalogPage"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
+      "ApiResponseMasterCredentialDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MasterCredentialDto"
           },
           "details": {
             "additionalProperties": {
@@ -7668,6 +7871,35 @@
         ],
         "type": "object"
       },
+      "ApiResponseSalonResourceDto": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SalonResourceDto"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "ApiResponseSalonReviewsPageDto": {
         "properties": {
           "data": {
@@ -9327,6 +9559,36 @@
         ],
         "type": "object"
       },
+      "BlockClientDto": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BlockedClientDto": {
+        "properties": {
+          "blockedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "clientId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "blockedAt",
+          "clientId"
+        ],
+        "type": "object"
+      },
       "BookingAnalyticsDto": {
         "properties": {
           "avgConfirmTimeMinutes": {
@@ -9641,6 +9903,13 @@
             "type": "string"
           },
           "salonOwnerName": {
+            "type": "string"
+          },
+          "salonResourceId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "salonResourceName": {
             "type": "string"
           },
           "service": {
@@ -11882,6 +12151,27 @@
         },
         "required": [
           "displayName"
+        ],
+        "type": "object"
+      },
+      "CreateSalonResourceDto": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "ROOM",
+              "EQUIPMENT"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
         ],
         "type": "object"
       },
@@ -14904,6 +15194,46 @@
         ],
         "type": "object"
       },
+      "MasterCredentialDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "issuedYear": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "moderationStatus": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "moderationStatus",
+          "sortOrder",
+          "title",
+          "url"
+        ],
+        "type": "object"
+      },
       "MasterDashboardDto": {
         "properties": {
           "avgRating": {
@@ -15211,6 +15541,24 @@
             "format": "date-time",
             "type": "string"
           },
+          "cycleAnchorDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "cycleEndTime": {
+            "type": "string"
+          },
+          "cycleOffDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "cycleStartTime": {
+            "type": "string"
+          },
+          "cycleWorkDays": {
+            "format": "int32",
+            "type": "integer"
+          },
           "displayName": {
             "type": "string"
           },
@@ -15298,6 +15646,21 @@
               "$ref": "#/components/schemas/MasterScheduleDto"
             },
             "type": "array"
+          },
+          "scheduleEffectiveFrom": {
+            "format": "date",
+            "type": "string"
+          },
+          "scheduleEffectiveTo": {
+            "format": "date",
+            "type": "string"
+          },
+          "scheduleType": {
+            "enum": [
+              "WEEKLY",
+              "CYCLIC"
+            ],
+            "type": "string"
           },
           "serviceRadiusKm": {
             "format": "int32",
@@ -18240,7 +18603,8 @@
               "NO_SHOW_POLICY",
               "NATURAL_EXPIRY",
               "UNGENERATABLE",
-              "SCHEDULE_CHANGED"
+              "SCHEDULE_CHANGED",
+              "CLIENT_BLOCKED"
             ],
             "type": "string"
           },
@@ -18501,6 +18865,23 @@
           "sent",
           "skipReasons",
           "skipped"
+        ],
+        "type": "object"
+      },
+      "ReorderCredentialsDto": {
+        "properties": {
+          "credentialIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "credentialIds"
         ],
         "type": "object"
       },
@@ -19977,6 +20358,39 @@
         ],
         "type": "object"
       },
+      "SalonResourceDto": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "ROOM",
+              "EQUIPMENT"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "id",
+          "kind",
+          "name",
+          "sortOrder"
+        ],
+        "type": "object"
+      },
       "SalonReviewsPageDto": {
         "properties": {
           "avgRating": {
@@ -20858,6 +21272,15 @@
         ],
         "type": "object"
       },
+      "SetBookingResourceDto": {
+        "properties": {
+          "salonResourceId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "SetBufferDto": {
         "properties": {
           "bufferMinutes": {
@@ -20979,6 +21402,51 @@
         "required": [
           "affectedBookingsCount",
           "salonMaster"
+        ],
+        "type": "object"
+      },
+      "SetScheduleConfigDto": {
+        "properties": {
+          "cycleAnchorDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "cycleEndTime": {
+            "type": "string"
+          },
+          "cycleOffDays": {
+            "format": "int32",
+            "maximum": 31,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cycleStartTime": {
+            "type": "string"
+          },
+          "cycleWorkDays": {
+            "format": "int32",
+            "maximum": 31,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "scheduleEffectiveFrom": {
+            "format": "date",
+            "type": "string"
+          },
+          "scheduleEffectiveTo": {
+            "format": "date",
+            "type": "string"
+          },
+          "scheduleType": {
+            "enum": [
+              "WEEKLY",
+              "CYCLIC"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheduleType"
         ],
         "type": "object"
       },
@@ -22777,6 +23245,41 @@
         },
         "type": "object"
       },
+      "UpdateMasterCredentialDto": {
+        "properties": {
+          "issuedYear": {
+            "format": "int32",
+            "maximum": 2100,
+            "minimum": 1950,
+            "type": "integer"
+          },
+          "issuer": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "DIPLOMA",
+              "CERTIFICATE",
+              "LICENSE",
+              "AWARD",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title"
+        ],
+        "type": "object"
+      },
       "UpdateNotificationPreferencesDto": {
         "properties": {
           "categories": {
@@ -22968,6 +23471,26 @@
             "type": "string"
           },
           "displayName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateSalonResourceDto": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "ROOM",
+              "EQUIPMENT"
+            ],
+            "type": "string"
+          },
+          "name": {
             "maxLength": 100,
             "minLength": 0,
             "type": "string"
@@ -24180,6 +24703,10 @@
             "type": "boolean"
           },
           "salonMasterId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "salonResourceId": {
             "format": "uuid",
             "type": "string"
           },
@@ -30662,6 +31189,47 @@
         ]
       }
     },
+    "/api/v1/app/bookings/{bookingId}/resource": {
+      "put": {
+        "operationId": "setBookingResource",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetBookingResourceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBookingDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "booking-controller"
+        ]
+      }
+    },
     "/api/v1/app/bookings/{bookingId}/review": {
       "post": {
         "operationId": "createReview",
@@ -32455,6 +33023,26 @@
         ]
       }
     },
+    "/api/v1/app/masters/me/clients/blocked": {
+      "get": {
+        "operationId": "listBlockedClients",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListBlockedClientDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
+        ]
+      }
+    },
     "/api/v1/app/masters/me/clients/export": {
       "get": {
         "operationId": "exportClients",
@@ -32788,6 +33376,76 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseClientLookupDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/clients/{clientId}/block": {
+      "delete": {
+        "operationId": "unblockClient",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "client-note-controller"
+        ]
+      },
+      "post": {
+        "operationId": "blockClient",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockClientDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseBlockedClientDto"
                 }
               }
             },
@@ -33202,6 +33860,154 @@
         },
         "tags": [
           "content-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/credentials": {
+      "get": {
+        "operationId": "listMyCredentials",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMasterCredentialDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-credential-controller"
+        ]
+      },
+      "post": {
+        "operationId": "addCredential",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMasterCredentialDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMasterCredentialDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-credential-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/credentials/reorder": {
+      "put": {
+        "operationId": "reorderCredentials",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderCredentialsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMasterCredentialDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-credential-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/credentials/{credentialId}": {
+      "delete": {
+        "operationId": "deleteCredential",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "credentialId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-credential-controller"
+        ]
+      },
+      "put": {
+        "operationId": "updateCredential",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "credentialId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMasterCredentialDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMasterCredentialDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-credential-controller"
         ]
       }
     },
@@ -35267,6 +36073,36 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseListMasterScheduleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-controller"
+        ]
+      }
+    },
+    "/api/v1/app/masters/me/schedule-config": {
+      "put": {
+        "operationId": "updateScheduleConfig",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetScheduleConfigDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMasterProfileDto"
                 }
               }
             },
@@ -38268,6 +39104,124 @@
         ]
       }
     },
+    "/api/v1/app/salons/me/resources": {
+      "get": {
+        "operationId": "listResources",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListSalonResourceDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "salon-controller"
+        ]
+      },
+      "post": {
+        "operationId": "createResource",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSalonResourceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSalonResourceDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "salon-controller"
+        ]
+      }
+    },
+    "/api/v1/app/salons/me/resources/{id}": {
+      "delete": {
+        "operationId": "deleteResource",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "salon-controller"
+        ]
+      },
+      "put": {
+        "operationId": "updateResource",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSalonResourceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSalonResourceDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "salon-controller"
+        ]
+      }
+    },
     "/api/v1/app/salons/me/restore": {
       "post": {
         "operationId": "restoreSalon",
@@ -41075,6 +42029,37 @@
         },
         "tags": [
           "master-controller"
+        ]
+      }
+    },
+    "/api/v1/public/masters/{masterId}/credentials": {
+      "get": {
+        "operationId": "getCredentials",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "masterId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMasterCredentialDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "master-credential-controller"
         ]
       }
     },

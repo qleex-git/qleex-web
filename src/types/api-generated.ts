@@ -2548,6 +2548,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/bookings/{bookingId}/resource": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setBookingResource"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/bookings/{bookingId}/review": {
         parameters: {
             query?: never;
@@ -3284,6 +3300,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/masters/me/clients/blocked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listBlockedClients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/masters/me/clients/export": {
         parameters: {
             query?: never;
@@ -3407,6 +3439,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/clients/{clientId}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["blockClient"];
+        delete: operations["unblockClient"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3567,6 +3615,54 @@ export interface paths {
         put?: never;
         post: operations["generate_1"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMyCredentials"];
+        put?: never;
+        post: operations["addCredential"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/credentials/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorderCredentials"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/credentials/{credentialId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateCredential"];
+        post?: never;
+        delete: operations["deleteCredential"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4381,6 +4477,22 @@ export interface paths {
         };
         get?: never;
         put: operations["replaceSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/masters/me/schedule-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateScheduleConfig"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5812,6 +5924,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/salons/me/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listResources"];
+        put?: never;
+        post: operations["createResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/salons/me/resources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateResource"];
+        post?: never;
+        delete: operations["deleteResource"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/salons/me/restore": {
         parameters: {
             query?: never;
@@ -6836,6 +6980,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/masters/{masterId}/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCredentials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/masters/{masterId}/next-slot": {
         parameters: {
             query?: never;
@@ -7449,6 +7609,18 @@ export interface components {
         AddClientContactDto: {
             phone: string;
         };
+        AddMasterCredentialDto: {
+            /** Format: int32 */
+            issuedYear?: number;
+            issuer?: string;
+            /** @enum {string} */
+            kind: "DIPLOMA" | "CERTIFICATE" | "LICENSE" | "AWARD" | "OTHER";
+            /** Format: int32 */
+            sortOrder: number;
+            storageKey?: string;
+            title: string;
+            url: string;
+        };
         AddPastVisitDto: {
             /** Format: int32 */
             price: number;
@@ -7932,6 +8104,16 @@ export interface components {
         };
         ApiResponseBindingStatusDto: {
             data?: components["schemas"]["BindingStatusDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseBlockedClientDto: {
+            data?: components["schemas"]["BlockedClientDto"];
             details?: {
                 [key: string]: string;
             };
@@ -8560,6 +8742,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseListBlockedClientDto: {
+            data?: components["schemas"]["BlockedClientDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseListBookingDto: {
             data?: components["schemas"]["BookingDto"][];
             details?: {
@@ -8744,6 +8936,16 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             }[];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListMasterCredentialDto: {
+            data?: components["schemas"]["MasterCredentialDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -8944,6 +9146,16 @@ export interface components {
         };
         ApiResponseListSalonMasterServiceDto: {
             data?: components["schemas"]["SalonMasterServiceDto"][];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseListSalonResourceDto: {
+            data?: components["schemas"]["SalonResourceDto"][];
             details?: {
                 [key: string]: string;
             };
@@ -9321,6 +9533,16 @@ export interface components {
         };
         ApiResponseMasterCatalogPage: {
             data?: components["schemas"]["MasterCatalogPage"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
+        ApiResponseMasterCredentialDto: {
+            data?: components["schemas"]["MasterCredentialDto"];
             details?: {
                 [key: string]: string;
             };
@@ -9979,6 +10201,16 @@ export interface components {
             message?: string;
             success: boolean;
         };
+        ApiResponseSalonResourceDto: {
+            data?: components["schemas"]["SalonResourceDto"];
+            details?: {
+                [key: string]: string;
+            };
+            error?: string;
+            errorCode?: string;
+            message?: string;
+            success: boolean;
+        };
         ApiResponseSalonReviewsPageDto: {
             data?: components["schemas"]["SalonReviewsPageDto"];
             details?: {
@@ -10542,6 +10774,16 @@ export interface components {
             daysUntil: number;
             name?: string;
         };
+        BlockClientDto: {
+            reason?: string;
+        };
+        BlockedClientDto: {
+            /** Format: date-time */
+            blockedAt: string;
+            /** Format: uuid */
+            clientId: string;
+            reason?: string;
+        };
         BookingAnalyticsDto: {
             /** Format: double */
             avgConfirmTimeMinutes?: number;
@@ -10650,6 +10892,9 @@ export interface components {
             salonMasterName?: string;
             salonName?: string;
             salonOwnerName?: string;
+            /** Format: uuid */
+            salonResourceId?: string;
+            salonResourceName?: string;
             service: components["schemas"]["BookingServiceDto"];
             /** Format: uuid */
             serviceId: string;
@@ -11312,6 +11557,11 @@ export interface components {
             avatarUrl?: string;
             bio?: string;
             displayName: string;
+        };
+        CreateSalonResourceDto: {
+            /** @enum {string} */
+            kind: "ROOM" | "EQUIPMENT";
+            name: string;
         };
         CreateSalonServiceDto: {
             aftercareText?: string;
@@ -12187,6 +12437,19 @@ export interface components {
             /** Format: int32 */
             totalVisits: number;
         };
+        MasterCredentialDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            issuedYear?: number;
+            issuer?: string;
+            kind: string;
+            moderationStatus: string;
+            /** Format: int32 */
+            sortOrder: number;
+            title: string;
+            url: string;
+        };
         MasterDashboardDto: {
             /** Format: double */
             avgRating?: number;
@@ -12300,6 +12563,14 @@ export interface components {
             confidence?: number;
             /** Format: date-time */
             createdAt: string;
+            /** Format: date */
+            cycleAnchorDate?: string;
+            cycleEndTime?: string;
+            /** Format: int32 */
+            cycleOffDays?: number;
+            cycleStartTime?: string;
+            /** Format: int32 */
+            cycleWorkDays?: number;
             displayName: string;
             /** Format: int32 */
             favoritesCount: number;
@@ -12334,6 +12605,12 @@ export interface components {
             /** Format: int64 */
             reviewCount: number;
             schedule: components["schemas"]["MasterScheduleDto"][];
+            /** Format: date */
+            scheduleEffectiveFrom?: string;
+            /** Format: date */
+            scheduleEffectiveTo?: string;
+            /** @enum {string} */
+            scheduleType?: "WEEKLY" | "CYCLIC";
             /** Format: int32 */
             serviceRadiusKm?: number;
             services: components["schemas"]["MasterServiceDto"][];
@@ -13276,7 +13553,7 @@ export interface components {
         };
         RecurringBookingDto: {
             /** @enum {string} */
-            cancellationReason?: "CLIENT_REQUEST" | "MASTER_REQUEST" | "MASTER_INACTIVE" | "SERVICE_INACTIVE" | "NO_SHOW_POLICY" | "NATURAL_EXPIRY" | "UNGENERATABLE" | "SCHEDULE_CHANGED";
+            cancellationReason?: "CLIENT_REQUEST" | "MASTER_REQUEST" | "MASTER_INACTIVE" | "SERVICE_INACTIVE" | "NO_SHOW_POLICY" | "NATURAL_EXPIRY" | "UNGENERATABLE" | "SCHEDULE_CHANGED" | "CLIENT_BLOCKED";
             /** Format: uuid */
             clientId: string;
             /** Format: date-time */
@@ -13352,6 +13629,9 @@ export interface components {
             };
             /** Format: int32 */
             skipped: number;
+        };
+        ReorderCredentialsDto: {
+            credentialIds: string[];
         };
         ReorderPortfolioDto: {
             photoIds: string[];
@@ -13831,6 +14111,16 @@ export interface components {
             peakDays: components["schemas"]["DayCount"][];
             peakHours: components["schemas"]["HourCount"][];
         };
+        SalonResourceDto: {
+            active: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "ROOM" | "EQUIPMENT";
+            name: string;
+            /** Format: int32 */
+            sortOrder: number;
+        };
         SalonReviewsPageDto: {
             /** Format: double */
             avgRating?: number;
@@ -14114,6 +14404,10 @@ export interface components {
             sessionId: string;
             userAgent?: string;
         };
+        SetBookingResourceDto: {
+            /** Format: uuid */
+            salonResourceId?: string;
+        };
         SetBufferDto: {
             /** Format: int32 */
             bufferMinutes: number;
@@ -14144,6 +14438,22 @@ export interface components {
             /** Format: int32 */
             affectedBookingsCount: number;
             salonMaster: components["schemas"]["SalonMasterDto"];
+        };
+        SetScheduleConfigDto: {
+            /** Format: date */
+            cycleAnchorDate?: string;
+            cycleEndTime?: string;
+            /** Format: int32 */
+            cycleOffDays?: number;
+            cycleStartTime?: string;
+            /** Format: int32 */
+            cycleWorkDays?: number;
+            /** Format: date */
+            scheduleEffectiveFrom?: string;
+            /** Format: date */
+            scheduleEffectiveTo?: string;
+            /** @enum {string} */
+            scheduleType: "WEEKLY" | "CYCLIC";
         };
         SetServiceCategoryDto: {
             /** @enum {string} */
@@ -14690,6 +15000,14 @@ export interface components {
             subject?: string;
             title?: string;
         };
+        UpdateMasterCredentialDto: {
+            /** Format: int32 */
+            issuedYear?: number;
+            issuer?: string;
+            /** @enum {string} */
+            kind: "DIPLOMA" | "CERTIFICATE" | "LICENSE" | "AWARD" | "OTHER";
+            title: string;
+        };
         UpdateNotificationPreferencesDto: {
             categories?: {
                 [key: string]: boolean;
@@ -14747,6 +15065,12 @@ export interface components {
             avatarUrl?: string;
             bio?: string;
             displayName?: string;
+        };
+        UpdateSalonResourceDto: {
+            active?: boolean;
+            /** @enum {string} */
+            kind?: "ROOM" | "EQUIPMENT";
+            name?: string;
         };
         UpdateSalonServiceDto: {
             aftercareText?: string;
@@ -15097,6 +15421,8 @@ export interface components {
             notifyClient: boolean;
             /** Format: uuid */
             salonMasterId?: string;
+            /** Format: uuid */
+            salonResourceId?: string;
             /** Format: uuid */
             serviceId: string;
             /** Format: date-time */
@@ -19083,6 +19409,32 @@ export interface operations {
             };
         };
     };
+    setBookingResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBookingResourceDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBookingDto"];
+                };
+            };
+        };
+    };
     createReview: {
         parameters: {
             query?: never;
@@ -20366,6 +20718,26 @@ export interface operations {
             };
         };
     };
+    listBlockedClients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListBlockedClientDto"];
+                };
+            };
+        };
+    };
     exportClients: {
         parameters: {
             query?: never;
@@ -20563,6 +20935,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseClientLookupDto"];
+                };
+            };
+        };
+    };
+    blockClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockClientDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBlockedClientDto"];
+                };
+            };
+        };
+    };
+    unblockClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };
@@ -20826,6 +21246,122 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseGeneratedContentDto"];
+                };
+            };
+        };
+    };
+    listMyCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMasterCredentialDto"];
+                };
+            };
+        };
+    };
+    addCredential: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMasterCredentialDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterCredentialDto"];
+                };
+            };
+        };
+    };
+    reorderCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderCredentialsDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMasterCredentialDto"];
+                };
+            };
+        };
+    };
+    updateCredential: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                credentialId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMasterCredentialDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterCredentialDto"];
+                };
+            };
+        };
+    };
+    deleteCredential: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                credentialId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
                 };
             };
         };
@@ -22352,6 +22888,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListMasterScheduleDto"];
+                };
+            };
+        };
+    };
+    updateScheduleConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetScheduleConfigDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMasterProfileDto"];
                 };
             };
         };
@@ -24658,6 +25218,98 @@ export interface operations {
             };
         };
     };
+    listResources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSalonResourceDto"];
+                };
+            };
+        };
+    };
+    createResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSalonResourceDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonResourceDto"];
+                };
+            };
+        };
+    };
+    updateResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSalonResourceDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonResourceDto"];
+                };
+            };
+        };
+    };
+    deleteResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnit"];
+                };
+            };
+        };
+    };
     restoreSalon: {
         parameters: {
             query?: never;
@@ -26434,6 +27086,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListDayAvailabilityDto"];
+                };
+            };
+        };
+    };
+    getCredentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                masterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMasterCredentialDto"];
                 };
             };
         };
