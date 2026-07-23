@@ -20124,6 +20124,24 @@
             "format": "date-time",
             "type": "string"
           },
+          "cycleAnchorDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "cycleEndTime": {
+            "type": "string"
+          },
+          "cycleOffDays": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "cycleStartTime": {
+            "type": "string"
+          },
+          "cycleWorkDays": {
+            "format": "int32",
+            "type": "integer"
+          },
           "displayName": {
             "type": "string"
           },
@@ -20147,6 +20165,21 @@
               "$ref": "#/components/schemas/SalonMasterScheduleDto"
             },
             "type": "array"
+          },
+          "scheduleEffectiveFrom": {
+            "format": "date",
+            "type": "string"
+          },
+          "scheduleEffectiveTo": {
+            "format": "date",
+            "type": "string"
+          },
+          "scheduleType": {
+            "enum": [
+              "WEEKLY",
+              "CYCLIC"
+            ],
+            "type": "string"
           },
           "services": {
             "items": {
@@ -20186,6 +20219,7 @@
           "onVacation",
           "reviewCount",
           "schedule",
+          "scheduleType",
           "services",
           "slotStepMinutes",
           "slotType",
@@ -39434,6 +39468,47 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseListSalonMasterScheduleDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "salon-controller"
+        ]
+      }
+    },
+    "/api/v1/app/salons/me/salon-masters/{id}/schedule-config": {
+      "put": {
+        "operationId": "setSalonMasterScheduleConfig",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetScheduleConfigDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseSalonMasterDto"
                 }
               }
             },

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonMastersApi, type SalonMasterSchedulePayload, type SalonMasterServicePayload } from '@/lib/api'
+import type { SetScheduleConfigDto } from '@/types/api'
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 
@@ -49,6 +50,16 @@ export function useReplaceSalonMasterSchedule() {
     mutationFn: (data: { id: string; slots: SalonMasterSchedulePayload[] }) =>
       salonMastersApi.replaceSchedule(data.id, data.slots),
     onSuccess: () => { toast.success('Расписание обновлено'); qc.invalidateQueries({ queryKey: KEY }) },
+    onError: (err) => handleMutationError(err),
+  })
+}
+
+export function useSetSalonMasterScheduleConfig() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (data: { id: string; payload: SetScheduleConfigDto }) =>
+      salonMastersApi.setScheduleConfig(data.id, data.payload),
+    onSuccess: () => { toast.success('График обновлён'); qc.invalidateQueries({ queryKey: KEY }) },
     onError: (err) => handleMutationError(err),
   })
 }

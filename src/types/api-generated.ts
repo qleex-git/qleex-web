@@ -6036,6 +6036,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/salons/me/salon-masters/{id}/schedule-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setSalonMasterScheduleConfig"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/salons/me/salon-masters/{id}/schedule-exceptions": {
         parameters: {
             query?: never;
@@ -14038,6 +14054,14 @@ export interface components {
             bufferMinutes: number;
             /** Format: date-time */
             createdAt: string;
+            /** Format: date */
+            cycleAnchorDate?: string;
+            cycleEndTime?: string;
+            /** Format: int32 */
+            cycleOffDays?: number;
+            cycleStartTime?: string;
+            /** Format: int32 */
+            cycleWorkDays?: number;
             displayName: string;
             /** Format: uuid */
             id: string;
@@ -14047,6 +14071,12 @@ export interface components {
             /** Format: int64 */
             reviewCount: number;
             schedule: components["schemas"]["SalonMasterScheduleDto"][];
+            /** Format: date */
+            scheduleEffectiveFrom?: string;
+            /** Format: date */
+            scheduleEffectiveTo?: string;
+            /** @enum {string} */
+            scheduleType: "WEEKLY" | "CYCLIC";
             services: components["schemas"]["SalonMasterServiceDto"][];
             /** Format: int32 */
             slotStepMinutes: number;
@@ -25470,6 +25500,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListSalonMasterScheduleDto"];
+                };
+            };
+        };
+    };
+    setSalonMasterScheduleConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetScheduleConfigDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSalonMasterDto"];
                 };
             };
         };

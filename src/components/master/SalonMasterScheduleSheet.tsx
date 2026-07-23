@@ -2,21 +2,42 @@
 
 import { useState, useEffect } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
+import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control'
 
 import { ScheduleWeeklyEditor } from '@/app/master/schedule/ScheduleWeeklyEditor'
+import { CyclicScheduleEditor } from '@/app/master/schedule/CyclicScheduleEditor'
 import { DAYS, defaultSchedule, applyHoursToSchedule, WEEKDAY_KEYS, type Schedule } from '@/app/master/schedule/schedule-utils'
 import type { SalonMasterData, SalonMasterSchedulePayload } from '@/lib/api'
+import type { ScheduleType, SetScheduleConfigDto } from '@/types/api'
 
 interface SalonMasterScheduleSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   master: SalonMasterData | null
   onSave: (slots: SalonMasterSchedulePayload[]) => void
+  /** «Тип графика» (Feature 4, V91) — WEEKLY ↔ CYCLIC rotation via schedule-config endpoint. */
+  onSaveScheduleConfig: (payload: SetScheduleConfigDto) => void
   isPending: boolean
+  scheduleConfigPending: boolean
+  /** Today as `yyyy-MM-dd` (SSR-safe from the parent's useTodayDateString). */
+  today: string | null
 }
 
-export function SalonMasterScheduleSheet({ open, onOpenChange, master, onSave, isPending }: SalonMasterScheduleSheetProps) {
+export function SalonMasterScheduleSheet({
+  open,
+  onOpenChange,
+  master,
+  onSave,
+  onSaveScheduleConfig,
+  isPending,
+  scheduleConfigPending,
+  today,
+}: SalonMasterScheduleSheetProps) {
   const [schedule, setSchedule] = useState<Schedule>(defaultSchedule)
+  // «Тип графика» — mirrors the individual master editor (src/app/master/schedule/page.tsx):
+  // CYCLIC only reveals its form; nothing is written until the rotation is filled and saved.
+  // WEEKLY persists a clear ONLY when the stored type was CYCLIC (a WEEKLY→WEEKLY write is a no-op).
+  const [scheduleType, setScheduleType] = useState<ScheduleType>('WEEKLY')
 
   useEffect(() => {
     if (open && master) {
@@ -24,12 +45,15 @@ export function SalonMasterScheduleSheet({ open, onOpenChange, master, onSave, i
       for (const slot of master.schedule) {
         s[slot.dayOfWeek] = { enabled: true, startTime: slot.startTime, endTime: slot.endTime }
       }
-      // Hydrate the sheet's editable schedule on open from server data.
+      // Hydrate the sheet's editable schedule + type on open from server data.
       // eslint-disable-next-line react-hooks/set-state-in-effect -- sheet-open sync
       setSchedule(s)
+      setScheduleType(master.scheduleType === 'CYCLIC' ? 'CYCLIC' : 'WEEKLY')
     } else if (open) {
-       
+
       setSchedule(defaultSchedule())
+
+      setScheduleType('WEEKLY')
     }
   }, [open, master])
 
@@ -63,6 +87,26 @@ export function SalonMasterScheduleSheet({ open, onOpenChange, master, onSave, i
     onSave(slots)
   }
 
+  function handleTypeChange(next: ScheduleType) {
+    setScheduleType(next)
+    // Persist the clear-to-weekly only when the STORED type was CYCLIC — a
+    // no-op WEEKLY→WEEKLY write would just churn the server for nothing.
+    if (next === 'WEEKLY' && master?.scheduleType === 'CYCLIC') {
+      onSaveScheduleConfig({ scheduleType: 'WEEKLY' })
+    }
+  }
+
+  // Server returns cyclic times as `HH:mm:ss`; the editor works in `HH:mm`.
+  const cyclicInitial = {
+    cycleWorkDays: master?.cycleWorkDays,
+    cycleOffDays: master?.cycleOffDays,
+    cycleAnchorDate: master?.cycleAnchorDate,
+    cycleStartTime: master?.cycleStartTime?.slice(0, 5),
+    cycleEndTime: master?.cycleEndTime?.slice(0, 5),
+    scheduleEffectiveFrom: master?.scheduleEffectiveFrom,
+    scheduleEffectiveTo: master?.scheduleEffectiveTo,
+  }
+
   return (
     <ResponsiveSheet
       open={open}
@@ -71,15 +115,34 @@ export function SalonMasterScheduleSheet({ open, onOpenChange, master, onSave, i
       context="salon-master-schedule"
     >
       <div className="space-y-4 px-1">
-        <ScheduleWeeklyEditor
-          schedule={schedule}
-          onToggle={handleToggle}
-          onSetTime={handleSetTime}
-          onApplyToAll={handleApplyToAll}
-          onApplyToWeekdays={handleApplyToWeekdays}
-          onSave={handleSave}
-          isSaving={isPending}
-        />
+        <SegmentedControl
+          aria-label="Тип графика"
+          value={scheduleType}
+          onValueChange={(v) => handleTypeChange(v as ScheduleType)}
+          disabled={isPending || scheduleConfigPending}
+        >
+          <SegmentedControlItem value="WEEKLY">По дням недели</SegmentedControlItem>
+          <SegmentedControlItem value="CYCLIC">Сменный график</SegmentedControlItem>
+        </SegmentedControl>
+
+        {scheduleType === 'WEEKLY' ? (
+          <ScheduleWeeklyEditor
+            schedule={schedule}
+            onToggle={handleToggle}
+            onSetTime={handleSetTime}
+            onApplyToAll={handleApplyToAll}
+            onApplyToWeekdays={handleApplyToWeekdays}
+            onSave={handleSave}
+            isSaving={isPending}
+          />
+        ) : (
+          <CyclicScheduleEditor
+            initial={cyclicInitial}
+            today={today ?? ''}
+            onSave={onSaveScheduleConfig}
+            isSaving={scheduleConfigPending}
+          />
+        )}
       </div>
     </ResponsiveSheet>
   )

@@ -20,6 +20,7 @@ import type {
   UpdateSlotStepRequest,
   SalonResourceDto,
   SalonResourceKind,
+  SetScheduleConfigDto,
 } from '@/types/api'
 import type { components } from '@/types/api-generated'
 
@@ -163,6 +164,13 @@ export const salonMastersApi = {
    */
   setSlotStep: (smId: string, payload: UpdateSlotStepRequest) =>
     api.put<ApiResponse<SalonMasterData>>(`/app/salons/me/salon-masters/${smId}/slot-step`, payload),
+  /**
+   * «Тип графика» (Feature 4, V91) — WEEKLY ↔ CYCLIC rotation. Same body/validation
+   * as the individual master's `/app/masters/me/schedule-config`: `scheduleType='WEEKLY'`
+   * clears the rotation; `'CYCLIC'` requires the cycle* fields (400 otherwise).
+   */
+  setScheduleConfig: (smId: string, payload: SetScheduleConfigDto) =>
+    api.put<ApiResponse<SalonMasterData>>(`/app/salons/me/salon-masters/${smId}/schedule-config`, payload),
   getTimeBlocks: (smId: string, from: string, to: string) =>
     api.get<ApiResponse<TimeBlock[]>>(`/app/salons/me/salon-masters/${smId}/time-blocks`, { params: { from, to } }),
   createTimeBlock: (smId: string, data: { startsAt: string; endsAt: string; reason?: string }) =>
@@ -210,6 +218,19 @@ export interface SalonMasterData {
    */
   slotStepMinutes: SalonMasterDto['slotStepMinutes']
   slotType: SalonMasterDto['slotType']
+  /**
+   * «Тип графика» (Feature 4, V91) — WEEKLY (недельная сетка) или CYCLIC (ротация).
+   * При CYCLIC заполнены `cycle*` и опциональный период; при WEEKLY все они пусты.
+   * Зеркалит индивидуального мастера (`MasterProfile.scheduleType`/`cycle*`).
+   */
+  scheduleType: SalonMasterDto['scheduleType']
+  cycleWorkDays?: SalonMasterDto['cycleWorkDays']
+  cycleOffDays?: SalonMasterDto['cycleOffDays']
+  cycleAnchorDate?: SalonMasterDto['cycleAnchorDate']
+  cycleStartTime?: SalonMasterDto['cycleStartTime']
+  cycleEndTime?: SalonMasterDto['cycleEndTime']
+  scheduleEffectiveFrom?: SalonMasterDto['scheduleEffectiveFrom']
+  scheduleEffectiveTo?: SalonMasterDto['scheduleEffectiveTo']
   vacationStart?: string | null
   vacationEnd?: string | null
   onVacation: boolean

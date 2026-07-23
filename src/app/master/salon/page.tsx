@@ -17,7 +17,9 @@ import { SalonResourcesCatalog } from '@/components/master/SalonResourcesCatalog
 import {
   useSalonMasters, useCreateSalonMaster, useUpdateSalonMaster,
   useDeactivateSalonMaster, useReplaceSalonMasterSchedule, useReplaceSalonMasterServices,
+  useSetSalonMasterScheduleConfig,
 } from '@/hooks/useSalonMasters'
+import { useTodayDateString } from '@/hooks/useToday'
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
@@ -233,7 +235,9 @@ function SalonMastersTab() {
   const updateMaster = useUpdateSalonMaster()
   const deactivateMaster = useDeactivateSalonMaster()
   const replaceSchedule = useReplaceSalonMasterSchedule()
+  const setScheduleConfig = useSetSalonMasterScheduleConfig()
   const replaceServices = useReplaceSalonMasterServices()
+  const today = useTodayDateString()
 
   const [masterSheetOpen, setMasterSheetOpen] = useState(false)
   const [editingMaster, setEditingMaster] = useState<SalonMasterData | null>(null)
@@ -320,7 +324,14 @@ function SalonMastersTab() {
             replaceSchedule.mutate({ id: scheduleSheetMaster.id, slots }, { onSuccess: () => setScheduleSheetMaster(null) })
           }
         }}
+        onSaveScheduleConfig={(payload) => {
+          if (scheduleSheetMaster) {
+            setScheduleConfig.mutate({ id: scheduleSheetMaster.id, payload }, { onSuccess: () => setScheduleSheetMaster(null) })
+          }
+        }}
         isPending={replaceSchedule.isPending}
+        scheduleConfigPending={setScheduleConfig.isPending}
+        today={today}
       />
 
       <SalonMasterServicesSheet
