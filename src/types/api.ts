@@ -283,9 +283,10 @@ export type MasterCredentialKind = 'DIPLOMA' | 'CERTIFICATE' | 'LICENSE' | 'AWAR
 
 /**
  * A master's trust document (diploma / certificate / license / award) shown on
- * the public profile. Mirrors `MasterCredentialDto` (backend). `moderationStatus`
- * is `APPROVED` on upload (auto-approve) and flips to `REJECTED` only via async
- * image processing — the owner list dims a rejected row; public reads hide it.
+ * the public profile. Mirrors `MasterCredentialDto` (backend). Content safety is
+ * enforced synchronously at upload (magic-bytes) — there is NO async processing, so
+ * `moderationStatus` is effectively always `APPROVED`. The REJECTED-handling in the
+ * UI is defensive only (reserved for a future human-review queue; public reads hide it).
  */
 export interface MasterCredentialDto {
   id: string
