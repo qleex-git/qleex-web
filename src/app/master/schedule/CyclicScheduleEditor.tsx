@@ -187,7 +187,9 @@ export function CyclicScheduleEditor({ initial, today, onSave, isSaving }: Cycli
     (!showValidity || !effFrom || !effTo || effFrom <= effTo)
 
   const preview = useMemo(
-    () => (anchor ? buildCyclePreview(anchor, work, off, today) : []),
+    // Base the preview on the anchor when it's in the future — otherwise a far-future anchor
+    // renders 14 blank "not started" cells that show the master nothing useful.
+    () => (anchor ? buildCyclePreview(anchor, work, off, anchor > today ? anchor : today) : []),
     [anchor, work, off, today],
   )
 
@@ -289,6 +291,9 @@ export function CyclicScheduleEditor({ initial, today, onSave, isSaving }: Cycli
               aria-describedby={!timesValid ? 'cyclic-hours-error' : undefined}
             />
           </div>
+          <p className="mt-1 text-xs text-text-muted">
+            Часы — в пределах одних суток. Ночные смены через полночь пока не поддерживаются.
+          </p>
           {!timesValid && (
             <p id="cyclic-hours-error" role="alert" className="mt-1 text-xs text-state-error">
               Конец рабочего дня должен быть позже начала
@@ -365,7 +370,7 @@ export function CyclicScheduleEditor({ initial, today, onSave, isSaving }: Cycli
         {/* Preview of the next two weeks */}
         {anchor && (
           <div className="space-y-2" data-testid="cyclic-preview">
-            <p className="text-sm font-medium text-foreground">Ближайшие 2 недели</p>
+            <p className="text-sm font-medium text-foreground">Первые 2 недели цикла</p>
             <div className="flex flex-wrap gap-1.5">
               {preview.map((d) => {
                 const day = parse(d.date, 'yyyy-MM-dd', new Date())

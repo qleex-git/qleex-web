@@ -103,7 +103,7 @@ export default function MasterCredentialsPage() {
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
     if (!over || active.id === over.id) return
-    if (remove.isPending) return
+    if (remove.isPending || reorder.isPending) return // don't race parallel reorders
     const oldIndex = credentials.findIndex((c) => c.id === active.id)
     const newIndex = credentials.findIndex((c) => c.id === over.id)
     if (oldIndex < 0 || newIndex < 0) return

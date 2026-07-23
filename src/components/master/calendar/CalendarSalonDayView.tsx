@@ -93,12 +93,9 @@ export function CalendarSalonDayView({
       } else {
         assign.mutate(
           { bookingId, salonMasterId: newId },
-          {
-            onError: () => {
-              toast.error('Не удалось сменить мастера')
-              invalidate()
-            },
-          },
+          // useAssignSalonMaster already toasts on error; only add the refetch here so we
+          // don't double-toast «Не удалось…».
+          { onError: () => { invalidate() } },
         )
       }
     },
@@ -213,8 +210,12 @@ export function CalendarSalonDayView({
               // silently reverts in the UI.
               const newId = res.data.data?.newBooking?.id ?? bookingId
               reassignColumn(newId, targetColumnId)
+              // reassignColumn's own mutation owns the final toast (Мастер/Ресурс назначен) —
+              // don't also fire «перенесена», or a combined move shows two success toasts (and a
+              // reassign 409 would land right after a «перенесена» success, contradicting it).
+            } else {
+              toast.success('Запись перенесена')
             }
-            toast.success('Запись перенесена')
           },
           onError: () => {
             toast.error('Не удалось перенести запись')
