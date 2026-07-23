@@ -23,7 +23,8 @@ import {
   isSlotType,
   type SlotType,
 } from '@/components/master/SlotStepSelector'
-import type { UpdateSlotStepRequest } from '@/types/api'
+import type { UpdateSlotStepRequest, ScheduleType, SetScheduleConfigDto } from '@/types/api'
+import { SegmentedControl, SegmentedControlItem } from '@/components/ui/segmented-control'
 // Skeleton replaced with motion-shimmer
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
@@ -47,6 +48,7 @@ import {
 } from './schedule-utils'
 import { useDeferredException } from './useDeferredException'
 import { ScheduleWeeklyEditor } from './ScheduleWeeklyEditor'
+import { CyclicScheduleEditor } from './CyclicScheduleEditor'
 import { BufferSelector } from './BufferSelector'
 import { MaxBookingsSelector } from './MaxBookingsSelector'
 import { ExceptionCalendar } from './ExceptionCalendar'
@@ -210,6 +212,49 @@ export default function MasterSchedulePage() {
     },
     onError: (err) => handleMutationError(err),
   })
+
+  // ── «Тип графика» — WEEKLY (per-day grid) vs CYCLIC (rotation) ──
+  //
+  // The switch is LOCAL view state, hydrated once from the server. Choosing
+  // CYCLIC only reveals its form — nothing is written until the master fills it
+  // and taps Save (the rotation fields are all required, so an eager write would
+  // 400). Choosing WEEKLY, however, persists immediately IFF the server was
+  // CYCLIC: the weekly grid is meaningless while a rotation is active, so
+  // flipping back has to clear it server-side (the weekly schedule ROWS are a
+  // separate entity and are left untouched). This is the targeted
+  // /schedule-config endpoint, never the FULL-REPLACE profile PUT.
+  const [scheduleType, setScheduleType] = useState<ScheduleType>('WEEKLY')
+  const [scheduleTypeSynced, setScheduleTypeSynced] = useState(false)
+
+  if (profile && !scheduleTypeSynced) {
+    setScheduleTypeSynced(true)
+    setScheduleType(profile.scheduleType === 'CYCLIC' ? 'CYCLIC' : 'WEEKLY')
+  }
+
+  const saveScheduleConfig = useMutation({
+    mutationFn: (payload: SetScheduleConfigDto) => mastersApi.updateScheduleConfig(payload),
+    onSuccess: (_r, payload) => {
+      qc.invalidateQueries({ queryKey: ['master', 'me'] })
+      qc.invalidateQueries({ queryKey: ['master', 'schedule-impact'] })
+      qc.invalidateQueries({ queryKey: ['bookings'] })
+      qc.invalidateQueries({ queryKey: ['calendarBookings'] })
+      toast.success(
+        payload.scheduleType === 'CYCLIC'
+          ? 'Сменный график сохранён'
+          : 'Расписание переключено на дни недели',
+      )
+    },
+    onError: (err) => handleMutationError(err),
+  })
+
+  function changeScheduleType(next: ScheduleType) {
+    setScheduleType(next)
+    // Persist the clear-to-weekly only when the STORED type was CYCLIC — a
+    // no-op WEEKLY→WEEKLY write would just churn the server for nothing.
+    if (next === 'WEEKLY' && profile?.scheduleType === 'CYCLIC') {
+      saveScheduleConfig.mutate({ scheduleType: 'WEEKLY' })
+    }
+  }
 
   // ── Buffer ──
 
@@ -602,25 +647,59 @@ export default function MasterSchedulePage() {
 
   return (
     <div className="space-y-8">
-      <p className="rounded-xl border border-border-rest bg-surface-tinted px-4 py-2.5 text-sm text-foreground/70">
-        Включите рабочие дни и часы, затем сохраните — так у клиентов откроется запись к вам.
-      </p>
+      <Section title="Тип графика" description="Как устроены ваши рабочие дни">
+        <SegmentedControl
+          aria-label="Тип графика"
+          variant="enclosed"
+          fill="equal"
+          value={scheduleType}
+          onValueChange={changeScheduleType}
+          disabled={saveScheduleConfig.isPending}
+        >
+          <SegmentedControlItem value="WEEKLY">По дням недели</SegmentedControlItem>
+          <SegmentedControlItem value="CYCLIC">Сменный график</SegmentedControlItem>
+        </SegmentedControl>
+      </Section>
 
-      <ScheduleWeeklyEditor
-        schedule={schedule}
-        onToggle={toggle}
-        onSetTime={setTime}
-        onApplyToAll={applyToAll}
-        onApplyToWeekdays={applyToWeekdays}
-        splitDay
-        onAddInterval={addInterval}
-        onRemoveInterval={removeInterval}
-        onSetIntervalTime={setIntervalTime}
-        onSave={() => save.mutate()}
-        isSaving={save.isPending}
-        impact={saveImpact}
-        slotStepMinutes={slotStep}
-      />
+      {scheduleType === 'WEEKLY' ? (
+        <>
+          <p className="rounded-xl border border-border-rest bg-surface-tinted px-4 py-2.5 text-sm text-foreground/70">
+            Включите рабочие дни и часы, затем сохраните — так у клиентов откроется запись к вам.
+          </p>
+
+          <ScheduleWeeklyEditor
+            schedule={schedule}
+            onToggle={toggle}
+            onSetTime={setTime}
+            onApplyToAll={applyToAll}
+            onApplyToWeekdays={applyToWeekdays}
+            splitDay
+            onAddInterval={addInterval}
+            onRemoveInterval={removeInterval}
+            onSetIntervalTime={setIntervalTime}
+            onSave={() => save.mutate()}
+            isSaving={save.isPending}
+            impact={saveImpact}
+            slotStepMinutes={slotStep}
+          />
+        </>
+      ) : (
+        <CyclicScheduleEditor
+          initial={{
+            cycleWorkDays: profile?.cycleWorkDays,
+            cycleOffDays: profile?.cycleOffDays,
+            cycleAnchorDate: profile?.cycleAnchorDate,
+            // Server serialises LocalTime as HH:mm:ss — TimeInput wants HH:mm.
+            cycleStartTime: profile?.cycleStartTime?.slice(0, 5),
+            cycleEndTime: profile?.cycleEndTime?.slice(0, 5),
+            scheduleEffectiveFrom: profile?.scheduleEffectiveFrom,
+            scheduleEffectiveTo: profile?.scheduleEffectiveTo,
+          }}
+          today={calendarStart}
+          onSave={(payload) => saveScheduleConfig.mutate(payload)}
+          isSaving={saveScheduleConfig.isPending}
+        />
+      )}
 
       <BufferSelector
         buffer={buffer}

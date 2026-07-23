@@ -15,6 +15,7 @@ import type {
   MasterServiceBreakdown,
   MasterStats,
   UpdateSlotStepRequest,
+  SetScheduleConfigDto,
   InventoryItem,
   UpsertInventoryItem,
   ServiceMaterial,
@@ -222,6 +223,16 @@ export const mastersApi = {
    */
   updateSlotStep: (payload: UpdateSlotStepRequest) =>
     api.put<ApiResponse<MasterProfile>>('/app/masters/me/slot-step', payload),
+
+  /**
+   * Feature 4 — targeted «тип графика» update (WEEKLY per-day grid vs a
+   * CYCLIC N-on/M-off rotation). Same targeted-endpoint rationale as
+   * updateSlotStep / updateBuffer: never route this through the FULL-REPLACE
+   * updateProfile (it wiped address/geo/socials). `scheduleType='WEEKLY'` clears
+   * the rotation; `'CYCLIC'` requires the cycle* fields (400 otherwise).
+   */
+  updateScheduleConfig: (payload: SetScheduleConfigDto) =>
+    api.put<ApiResponse<MasterProfile>>('/app/masters/me/schedule-config', payload),
 
   /**
    * V41 — Master signup wizard step «выбор формы регистрации». Sets

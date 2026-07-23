@@ -7,6 +7,7 @@ vi.mock('@/lib/api', () => ({
   mastersApi: {
     getMyProfile: vi.fn(),
     updateSlotStep: vi.fn(),
+    updateScheduleConfig: vi.fn(),
   },
   bookingsApi: {
     calendarList: vi.fn(),
@@ -143,6 +144,74 @@ describe('Master Schedule Page', () => {
     await waitFor(() => {
       const offDays = screen.getAllByText('Выходной')
       expect(offDays).toHaveLength(7)
+    })
+  })
+
+  // ── «Тип графика» switch (Feature 4) ──
+
+  it('defaults to the weekly grid and offers the schedule-type switch', async () => {
+    mockGetMyProfile.mockResolvedValue({ data: { success: true, data: profileData } } as never)
+
+    await act(async () => {
+      render(<SchedulePage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByRole('radiogroup', { name: 'Тип графика' })).toBeInTheDocument()
+    })
+    expect(screen.getByRole('radio', { name: 'По дням недели' })).toHaveAttribute('aria-checked', 'true')
+    // Weekly grid is the active editor.
+    expect(screen.getByLabelText('Включить Пн')).toBeInTheDocument()
+  })
+
+  it('hydrates CYCLIC from the profile, hides the weekly grid, and shows the rotation editor', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: {
+        success: true,
+        data: {
+          ...profileData,
+          scheduleType: 'CYCLIC',
+          cycleWorkDays: 2,
+          cycleOffDays: 2,
+          cycleAnchorDate: '2026-08-01',
+          cycleStartTime: '09:00:00',
+          cycleEndTime: '18:00:00',
+        },
+      },
+    } as never)
+
+    await act(async () => {
+      render(<SchedulePage />, { wrapper })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Сменный график' })).toHaveAttribute('aria-checked', 'true')
+    })
+    // The weekly per-day editor is hidden while the rotation is active.
+    expect(screen.queryByLabelText('Включить Пн')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Сохранить сменный график' })).toBeInTheDocument()
+  })
+
+  it('switching CYCLIC → weekly clears the rotation through the targeted endpoint', async () => {
+    mockGetMyProfile.mockResolvedValue({
+      data: {
+        success: true,
+        data: { ...profileData, scheduleType: 'CYCLIC', cycleWorkDays: 2, cycleOffDays: 2, cycleAnchorDate: '2026-08-01', cycleStartTime: '09:00:00', cycleEndTime: '18:00:00' },
+      },
+    } as never)
+    vi.mocked(mastersApi.updateScheduleConfig).mockResolvedValue({ data: { success: true, data: profileData } } as never)
+
+    await act(async () => {
+      render(<SchedulePage />, { wrapper })
+    })
+
+    const weekly = await screen.findByRole('radio', { name: 'По дням недели' })
+    await act(async () => { weekly.click() })
+
+    expect(mastersApi.updateScheduleConfig).toHaveBeenCalledWith({ scheduleType: 'WEEKLY' })
+    // View flips back to the weekly grid.
+    await waitFor(() => {
+      expect(screen.getByLabelText('Включить Пн')).toBeInTheDocument()
     })
   })
 })

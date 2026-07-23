@@ -1,72 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { format, parse, startOfDay, isBefore } from 'date-fns'
-import { ru } from 'date-fns/locale'
-import { CalendarIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Calendar } from '@/components/ui/calendar'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Section, Field } from '@/components/master/MasterForm'
-import { cn } from '@/lib/utils'
 import { formatDate } from './schedule-utils'
 import { useToday } from '@/hooks/useToday'
-
-// ── Date Picker Button ───────────────────────────────────────
-
-interface DatePickerProps {
-  value: string
-  onChange: (iso: string) => void
-  min?: string
-  placeholder?: string
-  disabled?: boolean
-}
-
-function DatePicker({ value, onChange, min, placeholder = 'Выберите дату', disabled }: DatePickerProps) {
-  const [open, setOpen] = useState(false)
-
-  const selected = value ? parse(value, 'yyyy-MM-dd', new Date()) : undefined
-  const minDate = min ? parse(min, 'yyyy-MM-dd', new Date()) : startOfDay(new Date())
-
-  function handleSelect(date: Date | undefined) {
-    if (!date) return
-    onChange(format(date, 'yyyy-MM-dd'))
-    setOpen(false)
-  }
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          disabled={disabled}
-          className={cn(
-            'flex h-11 w-full items-center rounded-xl border bg-surface-base px-4 text-left text-sm transition-colors',
-            'hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none',
-            value ? 'text-foreground font-medium' : 'text-muted-foreground/50',
-            disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
-            'border-border-rest',
-          )}
-        >
-          <span className="flex-1">
-            {selected ? format(selected, 'd MMMM yyyy', { locale: ru }) : placeholder}
-          </span>
-          <CalendarIcon className="h-4 w-4 text-muted-foreground/40 shrink-0" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="single"
-          selected={selected}
-          onSelect={handleSelect}
-          defaultMonth={selected ?? minDate}
-          disabled={(date) => isBefore(date, startOfDay(minDate))}
-          startMonth={minDate}
-        />
-      </PopoverContent>
-    </Popover>
-  )
-}
+import { DatePicker } from './DatePicker'
 
 // ── Vacation Section ──────────────────────────────────────────
 

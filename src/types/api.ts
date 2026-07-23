@@ -190,6 +190,24 @@ export type MasterProfile        = Nullable<
   taxStatus?: 'NOT_SET' | 'NPD' | 'IP' | 'OOO'
   /** Access notes are a free-form string map; generated schema only says `unknown` values. */
   accessNotes?: Record<string, string | null> | null
+  /**
+   * «Тип графика» + rotation params (Feature 4). Owner-view only — the backend
+   * nulls them on the public / generalised path (clients consume the computed
+   * slots, not the rule), same masking as `slotStepMinutes`. Hand-added here
+   * because the backend just shipped them and `openapi.json` has not been
+   * regenerated (needs a live backend for `gen:api`) — same precedent as
+   * `slotStepMinutes` / `SalonResourceDto`. Times arrive as `HH:mm:ss`
+   * (`LocalTime`), dates as `yyyy-MM-dd` (`LocalDate`). Drop this block once
+   * they go native on the next `gen:schema` + `gen:api`.
+   */
+  scheduleType?: ScheduleType | null
+  cycleWorkDays?: number | null
+  cycleOffDays?: number | null
+  cycleAnchorDate?: string | null
+  cycleStartTime?: string | null
+  cycleEndTime?: string | null
+  scheduleEffectiveFrom?: string | null
+  scheduleEffectiveTo?: string | null
 }
 
 /**
@@ -218,6 +236,36 @@ export type AssertSlotStepBodiesMatch = [
   components['schemas']['SetSalonMasterSlotStepDto'] extends UpdateSlotStepRequest ? true : never,
   UpdateSlotStepRequest extends components['schemas']['SetSalonMasterSlotStepDto'] ? true : never,
 ]
+
+/**
+ * «Тип графика» (Feature 4). `WEEKLY` = the classic per-day-of-week grid;
+ * `CYCLIC` = an N-on / M-off rotation anchored on a first-working-day date.
+ * Wire-level literals from the backend `ScheduleType` (Kotlin enum-as-TEXT).
+ */
+export type ScheduleType = 'WEEKLY' | 'CYCLIC'
+
+/**
+ * Body of `PUT /app/masters/me/schedule-config` (Feature 4) — the targeted
+ * «тип графика» update, NOT the full-replace weekly PUT (same rationale as
+ * slot-step: the full PUT once wiped address/geo/socials).
+ *
+ * When `scheduleType='CYCLIC'` the backend REQUIRES `cycleWorkDays` (≥1),
+ * `cycleOffDays` (≥0), `cycleAnchorDate`, `cycleStartTime`, `cycleEndTime` and
+ * enforces start < end (400 otherwise). `WEEKLY` clears the rotation. Times are
+ * `HH:mm` (the shape the weekly grid / recurring breaks already send); dates are
+ * `yyyy-MM-dd`. Hand-added — not yet in `openapi.json` (needs a live backend for
+ * `gen:api`), same precedent as `UpdateSlotStepRequest` / `SalonResourceDto`.
+ */
+export interface SetScheduleConfigDto {
+  scheduleType: ScheduleType
+  cycleWorkDays?: number | null
+  cycleOffDays?: number | null
+  cycleAnchorDate?: string | null
+  cycleStartTime?: string | null
+  cycleEndTime?: string | null
+  scheduleEffectiveFrom?: string | null
+  scheduleEffectiveTo?: string | null
+}
 export type MasterService        = components['schemas']['MasterServiceDto']
 export type MasterSchedule       = components['schemas']['MasterScheduleDto']
 export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']
