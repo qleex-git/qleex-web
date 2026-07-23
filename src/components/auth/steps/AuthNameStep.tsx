@@ -46,7 +46,7 @@ export function AuthNameStep({
           onChange={(e) => onNameChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !submitDisabled) { e.preventDefault(); onSubmit() } }}
           autoFocus // eslint-disable-line jsx-a11y/no-autofocus
-          className="h-14 w-full rounded-2xl border border-border-interactive bg-surface-base px-5 text-center text-lg font-medium text-foreground outline-none transition-all placeholder:text-text-placeholder focus:border-border-focus focus:shadow-[var(--shadow-brand-ring)]"
+          className="h-14 w-full rounded-2xl border border-border-interactive bg-surface-base px-5 text-center text-xl font-medium text-foreground outline-none transition-all placeholder:text-text-placeholder focus:border-border-focus focus:shadow-[var(--shadow-brand-ring)]"
         />
 
         {/* showBirthDate={false} — DOB collected on the consent step (slim

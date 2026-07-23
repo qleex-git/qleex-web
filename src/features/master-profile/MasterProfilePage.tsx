@@ -15,6 +15,7 @@ import { useViewerContext } from '@/hooks/useViewerContext'
 import { track } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
+import { Card } from '@/components/ui/card'
 import { LocationCard } from '@/components/location/LocationCard'
 import { locationFromMaster } from '@/lib/location/from-master'
 import { masterFullAddress } from '@/lib/location/master-address'
@@ -517,9 +518,9 @@ export function MasterProfilePage({
             {/* Mobile-only: Schedule */}
             <div className="mt-8 pb-4 lg:hidden">
               <h2 className="font-display mb-4 text-xl font-semibold text-foreground">Расписание</h2>
-              <div className="rounded-2xl border border-border-rest bg-card overflow-hidden">
+              <Card variant="flat" padding="none" className="overflow-hidden">
                 {renderScheduleRows('mobile')}
-              </div>
+              </Card>
             </div>
           </div>
 

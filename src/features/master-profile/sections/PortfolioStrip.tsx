@@ -84,7 +84,7 @@ export function PortfolioStrip({ photos, masterName, masterId }: PortfolioStripP
                 {/* View count overlay on last visible */}
                 {i === Math.min(3, photos.length - 1) && photos.length > 4 && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white">
-                    <span className="text-lg font-bold">+{photos.length - 4}</span>
+                    <span className="text-xl font-bold">+{photos.length - 4}</span>
                   </div>
                 )}
               </button>

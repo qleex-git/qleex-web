@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, useMemo } from 'react'
+import { Card } from '@/components/ui/card'
 import { notFound } from 'next/navigation'
 import { TrendingUp, CalendarRange } from 'lucide-react'
 import { isDemandEnabled } from '@/lib/features'
@@ -87,7 +88,7 @@ function DemandContent() {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-border-rest bg-card p-3">
+      <Card variant="flat" padding="none" className="overflow-x-auto p-3">
         <div data-testid="master-demand-grid" className="inline-grid gap-1" style={{ gridTemplateColumns: `auto repeat(${hours.length}, 28px)` }}>
           <div />
           {hours.map((h) => <div key={h} className="text-center text-2xs text-muted-foreground">{h}</div>)}
@@ -101,7 +102,7 @@ function DemandContent() {
             </Fragment>
           ))}
         </div>
-      </div>
+      </Card>
 
       <p className="px-1 text-xs text-foreground/50">За последние {data.windowDays} дней · {data.totalBookings} записей. Темнее — выше спрос.</p>
     </div>

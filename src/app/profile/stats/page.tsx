@@ -1,6 +1,7 @@
 'use client'
 
 import { useClientStats } from '@/hooks/useClientStats'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import Link from 'next/link'
@@ -39,7 +40,7 @@ export default function ProfileStatsPage() {
             </div>
           </div>
 
-          <h2 className="text-lg font-semibold text-foreground">Пока здесь пусто</h2>
+          <h2 className="text-xl font-semibold text-foreground">Пока здесь пусто</h2>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-text-secondary">
             После первой записи здесь появится ваша статистика — визиты, расходы, любимые мастера и услуги
           </p>
@@ -90,7 +91,7 @@ export default function ProfileStatsPage() {
       <h1 className="font-display text-2xl font-bold text-foreground">Моя статистика</h1>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {cards.map((c) => (
-          <div key={c.label} className="rounded-2xl border border-border-rest bg-card p-4 transition-shadow hover:shadow-sm">
+          <Card key={c.label} variant="flat" padding="sm" className="transition-shadow hover:shadow-sm">
             <div className="flex items-center gap-2">
               <c.icon size={16} className={c.color} />
               <span className="text-xs font-medium text-text-muted">{c.label}</span>
@@ -98,7 +99,7 @@ export default function ProfileStatsPage() {
             <div className="mt-2 text-2xl font-bold text-foreground leading-tight">
               {c.value}
             </div>
-          </div>
+          </Card>
         ))}
       </div>
     </div>

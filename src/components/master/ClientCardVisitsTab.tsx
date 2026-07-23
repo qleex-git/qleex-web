@@ -5,6 +5,7 @@ import { CalendarDays, ChevronDown, User } from 'lucide-react'
 import { useClientVisits } from '@/hooks/useClientCrm'
 import { useSalonClientVisits } from '@/hooks/useSalonClientCrm'
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/shared/EmptyState'
 import type { ClientVisit } from '@/types/api'
 
@@ -85,7 +86,7 @@ function VisitRow({ visit }: { visit: ClientVisit }) {
   const hasNote = visit.masterNote && visit.masterNote.trim().length > 0
 
   return (
-    <div className="rounded-xl border border-border-rest bg-card overflow-hidden">
+    <Card variant="flat" padding="none" className="rounded-xl overflow-hidden">
       <button
         onClick={() => hasNote && setExpanded(e => !e)}
         className={cn(
@@ -140,6 +141,6 @@ function VisitRow({ visit }: { visit: ClientVisit }) {
           <p className="text-xs text-foreground/60 whitespace-pre-wrap">{visit.masterNote}</p>
         </div>
       )}
-    </div>
+    </Card>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { useQuery } from '@tanstack/react-query'
 import { Star, ImageIcon, MessageSquare } from 'lucide-react'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
@@ -50,7 +51,7 @@ export default function MasterReviewsPage() {
           <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
             <Star size={28} className="text-primary" />
           </div>
-          <p className="font-display text-lg font-semibold text-foreground">Пока нет отзывов</p>
+          <p className="font-display text-xl font-semibold text-foreground">Пока нет отзывов</p>
           <p className="mt-2 text-sm text-muted-foreground">Отзывы появятся после завершённых записей</p>
         </div>
       )}
@@ -91,7 +92,7 @@ export default function MasterReviewsPage() {
 function ReviewSummaryHeader({ summary }: { summary: ReviewSummary }) {
   const avg = summary.averageRating
   return (
-    <div data-testid="master-reviews-summary" className="rounded-2xl border border-border-rest bg-card p-4 sm:p-5">
+    <Card data-testid="master-reviews-summary" variant="flat" padding="none" className="p-4 sm:p-5">
       <div className="flex items-center gap-5">
         <div className="shrink-0 text-center">
           <p className="font-display text-4xl font-bold leading-none text-foreground">{avg != null ? avg.toFixed(1) : '—'}</p>
@@ -124,7 +125,7 @@ function ReviewSummaryHeader({ summary }: { summary: ReviewSummary }) {
           Вы ответили на {Math.round(summary.replyRate * 100)}% отзывов
         </p>
       )}
-    </div>
+    </Card>
   )
 }
 

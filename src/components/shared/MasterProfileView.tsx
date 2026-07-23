@@ -321,7 +321,7 @@ export function MasterProfileView({ master, reviews, masterId, source = 'id', in
         >
           <button
             className="w-full max-w-lg rounded-full bg-foreground py-3.5 text-sm font-bold text-background transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
-            style={{ boxShadow: '0 -4px 20px rgba(var(--raw-dark-rgb), 0.2), 0 4px 12px rgba(var(--raw-dark-rgb), 0.15)' }}
+            style={{ boxShadow: 'var(--shadow-float-cta)' }}
             onClick={() => setBookingOpen(true)}
           >
             {minPrice
@@ -406,7 +406,7 @@ export function MasterProfileSkeleton() {
 export function MasterNotFound() {
   return (
     <div data-testid="master-profile-not-found" className="flex min-h-[60dvh] flex-col items-center justify-center px-5 text-center">
-      <p className="font-display text-lg text-foreground">Мастер не найден</p>
+      <p className="font-display text-xl text-foreground">Мастер не найден</p>
       <p className="mt-2 text-sm text-text-muted">Возможно, профиль был удалён или перемещён</p>
       <Link
         href="/masters"

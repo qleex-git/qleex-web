@@ -189,7 +189,7 @@ export function DashboardSalon() {
       {/* ═══ MASTER BREAKDOWN — who's producing now; operational, stays above the earnings chart ═══ */}
       {stats && (
         <section>
-          <h2 className="mb-3 font-display text-lg font-semibold text-foreground">По мастерам</h2>
+          <h2 className="mb-3 font-display text-xl font-semibold text-foreground">По мастерам</h2>
 
           {/* Top performers */}
           {performers && (

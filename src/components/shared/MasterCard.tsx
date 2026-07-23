@@ -16,6 +16,7 @@ import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Clock, MapPin, Camera, Sparkles } from 'lucide-react'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
+import { Card } from '@/components/ui/card'
 import { MasterCardPortfolio } from '@/components/shared/MasterCardPortfolio'
 import { SocialProofChip } from '@/components/shared/SocialProofChip'
 import { formatNextSlot, formatSlotTime } from '@/lib/format'
@@ -182,7 +183,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
                   индексировались, а вес на профили не передавался. Клик по
                   имени не должен всплывать в обработчик карточки — иначе
                   навигация уходит дважды. */}
-              <p data-testid="master-card-name" className="min-w-0 flex-1 truncate font-display text-base font-bold leading-tight text-foreground sm:text-lg">
+              <p data-testid="master-card-name" className="min-w-0 flex-1 truncate font-display text-base font-bold leading-tight text-foreground sm:text-xl">
                 <Link href={href} onClick={(e) => e.stopPropagation()} className="outline-none hover:underline focus-visible:underline">
                   {master.displayName}
                 </Link>
@@ -351,7 +352,7 @@ export function MasterCard({ master, featured, index, compact, linkSource }: { m
 
 export function MasterCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-rest bg-card shadow-sm">
+    <Card variant="flat" padding="none" className="overflow-hidden shadow-sm">
       <div className="h-52 motion-shimmer sm:h-60" />
       <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-2">
@@ -362,6 +363,6 @@ export function MasterCardSkeleton() {
         <div className="h-3 w-24 rounded-full motion-shimmer" />
         <div className="h-11 w-full rounded-full motion-shimmer" />
       </div>
-    </div>
+    </Card>
   )
 }

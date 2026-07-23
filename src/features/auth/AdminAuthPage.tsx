@@ -13,6 +13,7 @@ import { useOtpInput } from '@/hooks/useOtpInput'
 import { useResendTimer } from '@/hooks/useResendTimer'
 import { sanitizeReturnTo } from '@/lib/routes'
 import { FormError, fieldErrorProps } from '@/components/ui/form-error'
+import { Card } from '@/components/ui/card'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { captchaErrorMessage } from '@/lib/captcha'
 import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
@@ -231,7 +232,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border-rest bg-card p-7 shadow-sm">
+          <Card variant="flat" padding="none" className="rounded-xl p-7 shadow-sm">
             {step === 'credentials' && (
               <div className="space-y-5">
                 <div>
@@ -291,14 +292,14 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
               <div className="space-y-5">
                 <button onClick={() => { setStep('credentials'); setPreAuthToken(''); otp.reset() }} className="flex items-center gap-1 text-sm text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
                 <div className="text-center">
-                  <h2 className="text-lg font-semibold text-foreground">Код подтверждения</h2>
+                  <h2 className="text-xl font-semibold text-foreground">Код подтверждения</h2>
                   <p className="mt-1 text-sm text-text-muted">{email}</p>
                 </div>
                 <div className="flex justify-center gap-2" onPaste={otp.onPaste}>
                   {otp.values.map((v, i) => (
                     <input key={i} ref={el => { otp.refs.current[i] = el }} type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={1} value={v} aria-label={`Цифра ${i + 1} кода подтверждения`}
                       onChange={e => otp.onChange(i, e.target.value)} onKeyDown={e => otp.onKeyDown(i, e)} autoFocus={i === 0} // eslint-disable-line jsx-a11y/no-autofocus
-                      className="h-12 w-10 rounded-lg border border-border-rest text-center text-lg font-bold text-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-foreground/20" />
+                      className="h-12 w-10 rounded-lg border border-border-rest text-center text-xl font-bold text-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-foreground/20" />
                   ))}
                 </div>
                 {loading && <div className="flex justify-center"><Loader2 size={18} className="animate-spin text-text-muted" /></div>}
@@ -310,7 +311,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
               <div className="space-y-5">
                 <button onClick={() => { setStep('credentials'); setPreAuthToken('') }} className="flex items-center gap-1 text-sm text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
                 <div className="text-center">
-                  <h2 className="text-lg font-semibold text-foreground">Вход по passkey</h2>
+                  <h2 className="text-xl font-semibold text-foreground">Вход по passkey</h2>
                   <p className="mt-1 text-sm text-text-muted">{email}</p>
                 </div>
                 <button onClick={() => void doWebauthn()} disabled={loading}
@@ -327,7 +328,7 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
               <div className="space-y-5">
                 <button onClick={() => setStep('webauthn')} className="flex items-center gap-1 text-sm text-text-muted hover:text-foreground"><ChevronLeft size={16} /> Назад</button>
                 <div className="text-center">
-                  <h2 className="text-lg font-semibold text-foreground">Код восстановления</h2>
+                  <h2 className="text-xl font-semibold text-foreground">Код восстановления</h2>
                   <p className="mt-1 text-sm text-text-muted">Одноразовый код из списка, выданного при настройке passkey.</p>
                 </div>
                 <input type="text" aria-label="Код восстановления" value={recoveryCode} onChange={e => setRecoveryCode(e.target.value)}
@@ -344,12 +345,12 @@ export function AdminAuthPage({ returnTo: rawReturnTo }: AdminAuthPageProps) {
             {step === 'role-check' && roleResult === 'denied' && (
               <div className="flex flex-col items-center text-center py-4 space-y-5">
                 <div className="flex h-14 w-14 items-center justify-center rounded-full bg-state-error/10"><ShieldX size={24} className="text-state-error" /></div>
-                <div><h2 className="text-lg font-semibold text-foreground">Доступ запрещён</h2><p className="mt-2 text-sm text-text-muted">Только для администраторов.</p></div>
+                <div><h2 className="text-xl font-semibold text-foreground">Доступ запрещён</h2><p className="mt-2 text-sm text-text-muted">Только для администраторов.</p></div>
                 <button onClick={doLogout} className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-rest py-2.5 text-sm font-medium text-text-secondary hover:bg-surface-tinted"><LogOut size={16} /> Выйти</button>
               </div>
             )}
             {step === 'role-check' && roleResult === 'loading' && <div className="flex items-center justify-center py-8"><div className="h-6 w-6 animate-spin rounded-full border-2 border-border-rest border-t-foreground" /></div>}
-          </div>
+          </Card>
           <p className="mt-6 text-center text-xs text-text-placeholder">Доступ только для администраторов</p>
         </div>
       </div>

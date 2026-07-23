@@ -22,7 +22,7 @@ export default function SearchAnalyticsPage() {
       <div className="space-y-6">
         <DateRangePicker {...range} />
         <div className="rounded-lg border border-state-warning/30 bg-state-warning/10 p-6 text-center">
-          <p className="text-lg font-medium text-state-warning">Данные ещё собираются</p>
+          <p className="text-xl font-medium text-state-warning">Данные ещё собираются</p>
           <p className="mt-2 text-sm text-state-warning">
             Поисковая аналитика станет доступна после накопления достаточного объёма событий.
           </p>

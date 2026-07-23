@@ -33,7 +33,7 @@ export default function AdminError({
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-state-warning/10">
         <AlertTriangle size={28} className="text-state-warning" />
       </div>
-      <h2 className="font-display text-lg font-semibold text-foreground">
+      <h2 className="font-display text-xl font-semibold text-foreground">
         Ошибка в админке
       </h2>
       <p className="mt-1 max-w-sm text-sm text-text-muted">

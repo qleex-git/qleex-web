@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { toast } from 'sonner'
@@ -62,7 +63,7 @@ export function AdminPortfolioGallery({
   const list = photos ?? []
 
   return (
-    <div className="rounded-2xl border bg-card p-5 space-y-3">
+    <Card variant="flat" className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="font-semibold">Портфолио</p>
         <span className="text-xs text-text-muted">{list.length} фото</span>
@@ -185,6 +186,6 @@ export function AdminPortfolioGallery({
         isPending={remove.isPending}
         onConfirm={(reason) => { if (deleteTarget) remove.mutate({ photoId: deleteTarget, reason }) }}
       />
-    </div>
+    </Card>
   )
 }

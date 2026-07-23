@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { MoreHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -187,7 +188,7 @@ export function ModerationActionMenu({ subject, userId, masterId, variant, onDon
     const primary = actions.slice(0, 4)
     const overflow = actions.slice(4)
     return (
-      <div className="rounded-2xl border bg-card p-4">
+      <Card variant="flat" padding="sm">
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-sm font-semibold">Действия</span>
           {primary.map((a) => {
@@ -230,7 +231,7 @@ export function ModerationActionMenu({ subject, userId, masterId, variant, onDon
           )}
         </div>
         {dialogs}
-      </div>
+      </Card>
     )
   }
 

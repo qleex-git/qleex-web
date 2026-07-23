@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { Card } from '@/components/ui/card'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { useMasterStats } from '@/hooks/useMasterStats'
@@ -82,7 +83,7 @@ export default function PromotePage() {
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Rocket size={16} />
             </span>
-            <h2 className="font-display text-lg font-semibold text-foreground">Расскажите о себе первым клиентам</h2>
+            <h2 className="font-display text-xl font-semibold text-foreground">Расскажите о себе первым клиентам</h2>
           </div>
           <p className="mt-1.5 text-sm text-foreground/60">
             {profile.moderationStatus === 'DRAFT'
@@ -108,7 +109,7 @@ export default function PromotePage() {
       {hasActivity && proof.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {proof.map(({ icon: Icon, value, label, delta }) => (
-            <div key={label} className="relative rounded-2xl border border-border-rest bg-card p-3 text-center">
+            <Card key={label} variant="flat" padding="none" className="relative p-3 text-center">
               {delta != null && delta > 0 && (
                 <span className="absolute right-1.5 top-1.5 rounded-full bg-state-success/10 px-1.5 py-0.5 text-2xs font-semibold leading-none text-state-success">
                   +{delta}
@@ -117,7 +118,7 @@ export default function PromotePage() {
               <Icon size={16} className="mx-auto text-primary" />
               <p className="mt-1 text-base font-bold text-foreground leading-none">{value}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
-            </div>
+            </Card>
           ))}
         </div>
       )}

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
 import { Trash2, User as UserIcon } from 'lucide-react'
 
@@ -27,7 +28,7 @@ export function AdminAvatarCard({
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
-    <div className="rounded-2xl border bg-card p-5 space-y-3">
+    <Card variant="flat" className="space-y-3">
       <p className="font-semibold">{title}</p>
       <div className="flex items-center gap-4">
         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-surface-tinted ring-1 ring-border-rest">
@@ -63,6 +64,6 @@ export function AdminAvatarCard({
         isPending={isPending}
         onConfirm={(reason) => { onDelete(reason); setConfirmOpen(false) }}
       />
-    </div>
+    </Card>
   )
 }

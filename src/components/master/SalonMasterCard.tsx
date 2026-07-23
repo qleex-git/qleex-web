@@ -6,6 +6,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Clock, Briefcase, Trash2, Pencil, Palmtree } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import type { SalonMasterData } from '@/lib/api'
 
 interface SalonMasterCardProps {
@@ -22,7 +23,7 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
   const serviceCount = master.services.length
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-card p-4 space-y-3">
+    <Card variant="flat" padding="sm" className="space-y-3">
       {/* Header */}
       <div className="flex items-center gap-3">
         {master.avatarUrl ? (
@@ -100,6 +101,6 @@ export function SalonMasterCard({ master, onEdit, onEditSchedule, onEditServices
           <Trash2 size={14} />
         </button>
       </div>
-    </div>
+    </Card>
   )
 }

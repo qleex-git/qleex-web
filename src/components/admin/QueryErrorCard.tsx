@@ -2,6 +2,7 @@
 
 import { AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 interface QueryErrorCardProps {
   title?: string
@@ -15,7 +16,7 @@ export function QueryErrorCard({
   onRetry,
 }: QueryErrorCardProps) {
   return (
-    <div className="rounded-2xl border bg-card p-6 flex flex-col items-center gap-3 text-center" data-testid="query-error-card">
+    <Card variant="flat" padding="lg" className="items-center gap-3 text-center" data-testid="query-error-card">
       <AlertCircle size={32} className="text-state-error" />
       <p className="font-semibold">{title}</p>
       <p className="text-sm text-text-muted">{message}</p>
@@ -24,6 +25,6 @@ export function QueryErrorCard({
           Повторить
         </Button>
       )}
-    </div>
+    </Card>
   )
 }

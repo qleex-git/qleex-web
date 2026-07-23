@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { useFilterParams, numberCodec } from '@/hooks/useFilterParams'
 import { usePayouts, usePayoutSummary, usePayoutSettings, useUpdatePayoutSettings } from '@/hooks/usePayouts'
 import { Section, Field, FormInput } from '@/components/master/MasterForm'
@@ -86,7 +87,7 @@ function PayoutsContent() {
               {payouts.map(p => {
                 const meta = STATUS_META[p.status] ?? { label: p.status, color: 'bg-muted text-foreground/50' }
                 return (
-                  <div key={p.id} className="flex items-center justify-between rounded-xl border border-border-rest bg-card p-3">
+                  <Card key={p.id} variant="flat" padding="none" className="flex-row items-center justify-between rounded-xl p-3">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-foreground">
                         {formatKopecks(p.netAmountKopecks)}
@@ -101,7 +102,7 @@ function PayoutsContent() {
                       </span>
                       <span className="text-xs text-foreground/40">{formatDateShort(p.createdAt)}</span>
                     </div>
-                  </div>
+                  </Card>
                 )
               })}
             </div>
@@ -145,13 +146,13 @@ export default function PayoutsPage() {
 
 function SummaryCard({ label, value, icon, color }: { label: string; value: string; icon: React.ReactNode; color: string }) {
   return (
-    <div className="rounded-2xl border border-border-rest bg-card p-4">
+    <Card variant="flat" padding="sm">
       <div className="flex items-center gap-2">
         <span className={color}>{icon}</span>
         <p className="text-sm font-medium text-foreground/70">{label}</p>
       </div>
       <p className="mt-1.5 text-xl font-bold text-foreground">{value}</p>
-    </div>
+    </Card>
   )
 }
 

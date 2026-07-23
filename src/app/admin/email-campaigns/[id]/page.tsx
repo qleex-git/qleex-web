@@ -423,7 +423,7 @@ function Stat({ label, value, alert = false }: { label: string; value: number; a
   return (
     <div>
       <dt className="text-xs uppercase text-text-muted">{label}</dt>
-      <dd className={`text-lg font-medium ${alert ? 'text-state-error' : ''}`}>
+      <dd className={`text-xl font-medium ${alert ? 'text-state-error' : ''}`}>
         {value.toLocaleString('ru-RU')}
       </dd>
     </div>

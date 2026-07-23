@@ -3,6 +3,7 @@
 import { useState, useId } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import type { AccessNotes } from '@/lib/location/types'
 
@@ -34,7 +35,7 @@ export function ArrivalDetailsForm({
     !!(value.entrance || value.floor || value.apartment || value.intercom || value.parkingHint || value.comment)
 
   return (
-    <div className="rounded-xl border border-border-rest bg-card">
+    <Card variant="flat" padding="none" className="rounded-xl">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -92,7 +93,7 @@ export function ArrivalDetailsForm({
           />
         </div>
       )}
-    </div>
+    </Card>
   )
 }
 

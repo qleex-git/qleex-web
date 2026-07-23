@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, CheckCircle2, AlertCircle, Loader2, Smartphone, ExternalLink } from 'lucide-react'
@@ -127,10 +128,10 @@ export default function FnsPartnerPage() {
 
       {/* Loading */}
       {loading && (
-        <div className="flex items-center gap-2 rounded-2xl border border-border-rest bg-card p-4 text-sm text-text-secondary">
+        <Card variant="flat" padding="sm" className="flex-row items-center gap-2 text-sm text-text-secondary">
           <Loader2 size={16} className="animate-spin" />
           Загружаем статус…
-        </div>
+        </Card>
       )}
 
       {/* Error */}
@@ -156,7 +157,8 @@ export default function FnsPartnerPage() {
       )}
 
       {/* Permission scope explanation */}
-      <details className="mt-6 rounded-2xl border border-border-rest bg-card p-4">
+      <Card asChild variant="flat" padding="sm" className="mt-6 block">
+      <details>
         <summary className="cursor-pointer text-sm font-medium text-foreground">
           Какие разрешения мы запрашиваем
         </summary>
@@ -188,6 +190,7 @@ export default function FnsPartnerPage() {
           .
         </p>
       </details>
+      </Card>
 
       <p className="mt-6 text-center text-xs text-text-muted">
         После подключения статус обновится в течение нескольких минут.

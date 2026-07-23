@@ -6,6 +6,7 @@
  */
 
 import { useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -162,7 +163,7 @@ export default function MasterServicesPage() {
 
       {/* Form */}
       {showForm && (
-        <div data-testid="master-services-form" className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
+        <Card data-testid="master-services-form" variant="flat" padding="md" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-semibold text-foreground">{editing ? 'Редактировать услугу' : 'Новая услуга'}</h2>
             <button onClick={closeForm} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground hover:bg-surface-tinted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -227,7 +228,7 @@ export default function MasterServicesPage() {
               </button>
             </div>
           </form>
-        </div>
+        </Card>
       )}
 
       {/* List */}
@@ -280,8 +281,8 @@ function SortableServiceCard({ s, slug, onEdit, onDelete, isDeleting, showHandle
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: s.id })
   const style = { transform: CSS.Transform.toString(transform), transition }
   return (
-    <div ref={setNodeRef} style={style} data-testid={`master-service-${s.id}`}
-      className="flex items-center gap-3 rounded-2xl border border-border-rest bg-card p-4">
+    <Card ref={setNodeRef} style={style} data-testid={`master-service-${s.id}`}
+      variant="flat" padding="sm" className="flex-row items-center gap-3">
       {showHandle && (
         <button {...attributes} {...listeners} className="cursor-grab touch-none text-muted-foreground hover:text-foreground" aria-label="Перетащить">
           <GripVertical size={16} />
@@ -314,7 +315,7 @@ function SortableServiceCard({ s, slug, onEdit, onDelete, isDeleting, showHandle
           <Trash2 size={16} />
         </button>
       </div>
-    </div>
+    </Card>
   )
 }
 

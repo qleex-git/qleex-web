@@ -382,7 +382,7 @@ export function MastersCatalogPage({ initialQuery, initialData, embedded = false
               <Drawer open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
                 <DrawerContent className="max-h-[85svh]">
                   <DrawerHeader className="pb-2">
-                    <DrawerTitle className="font-display text-lg font-semibold">Фильтры</DrawerTitle>
+                    <DrawerTitle className="font-display text-xl font-semibold">Фильтры</DrawerTitle>
                   </DrawerHeader>
                   <div className="overflow-y-auto overscroll-contain flex-1 px-4 pb-4">
                     {filterContent}

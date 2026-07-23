@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Plus, Pencil, Trash2, Clock, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Section, Field, FormInput } from '@/components/master/MasterForm'
 import { Textarea } from '@/components/ui/textarea'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
@@ -89,7 +90,7 @@ function ServiceCard({ service, onEdit }: { service: SalonServiceData; onEdit: (
   const category = CATEGORY_OPTIONS.find(c => c.value === service.category)
 
   return (
-    <div className="rounded-xl border border-border-rest bg-card px-4 py-3 flex items-center gap-3">
+    <Card variant="flat" padding="none" className="rounded-xl px-4 py-3 flex-row items-center gap-3">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <p className="text-sm font-semibold text-foreground truncate">{service.title}</p>
@@ -112,7 +113,7 @@ function ServiceCard({ service, onEdit }: { service: SalonServiceData; onEdit: (
       >
         <Pencil size={14} />
       </button>
-    </div>
+    </Card>
   )
 }
 

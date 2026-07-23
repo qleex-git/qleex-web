@@ -46,7 +46,19 @@ export function BookingAssignmentSection({
         </p>
       ) : (
         <div className="relative">
+          {/*
+            Deliberately a native <select>, NOT the ui/select primitive.
+            This section only ever renders inside BookingDetailSheet →
+            ResponsiveSheet, which below 768px is BottomSheet — a vaul Drawer.
+            ResponsiveSheet never passes `dragFromHandleOnly`, so the sheet body
+            is drag-eligible, and a Radix listbox would add a second portal on
+            top of the drawer's: the open gesture can read as drag-to-dismiss,
+            the drawer's scroll-lock can freeze the listbox on iOS Safari, and a
+            tap on an item can land as an outside-click on the drawer overlay.
+            Same reasoning as the other in-sheet selects across the repo.
+          */}
           <select
+            id="assignment-select"
             data-testid="assignment-select"
             value={selectValue}
             onChange={handleChange}

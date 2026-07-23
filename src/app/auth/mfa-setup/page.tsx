@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Loader2, KeyRound, Trash2, ShieldCheck } from 'lucide-react'
@@ -124,7 +125,7 @@ export default function MfaSetupPage() {
 
   return (
     <main className="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center px-4 py-10">
-      <div className="rounded-2xl border border-border-rest bg-card p-7 shadow-sm">
+      <Card variant="flat" padding="none" className="p-7 shadow-sm">
         <div className="mb-1 flex items-center gap-2">
           <ShieldCheck size={20} className="text-primary" />
           <h1 className="text-xl font-semibold text-foreground">Passkey</h1>
@@ -184,7 +185,7 @@ export default function MfaSetupPage() {
             Готово
           </button>
         </div>
-      </div>
+      </Card>
       <StepUpModal open={stepUp.modalOpen} onOpenChange={stepUp.setModalOpen} onPassed={stepUp.handlePassed} actionLabel={stepUpLabel} />
 
       <AlertDialog open={confirmState !== null} onOpenChange={(o) => { if (!o) setConfirmState(null) }}>

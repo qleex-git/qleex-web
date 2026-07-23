@@ -3,6 +3,7 @@
 // F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
+import { Card } from '@/components/ui/card'
 import Image from 'next/image'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
@@ -301,7 +302,7 @@ export default function SalonMasterDetailPage() {
           <StatCard label="Записей" value={stats.totalBookings} sub="за период" icon={<CalendarDays size={16} />} color="text-primary" />
           <StatCard label="Выручка" value={`${(stats.gmvKopecks / 100).toLocaleString('ru-RU')} ₽`} sub="за период" icon={<TrendingUp size={16} />} color="text-accent" />
           <StatCard label="Завершено" value={stats.completedBookings} sub={stats.completionRate != null ? `${Math.round(stats.completionRate)}%` : 'мало данных'} icon={<TrendingUp size={16} />} color="text-state-success" />
-          <div className="rounded-2xl border border-border-rest bg-card p-4">
+          <Card variant="flat" padding="sm">
             <div className="flex items-center gap-2">
               <Star size={16} className="text-accent" />
               <p className="text-sm font-medium text-foreground/70">Рейтинг</p>
@@ -316,13 +317,14 @@ export default function SalonMasterDetailPage() {
             ) : (
               <p className="mt-2 text-sm text-foreground/50">Пока нет отзывов</p>
             )}
-          </div>
+          </Card>
         </div>
       ) : null}
 
       {/* ═══ CHART ═══ */}
       {stats && (
-        <section className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
+        <Card asChild variant="flat" padding="md" className="space-y-4">
+        <section>
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-semibold text-foreground">Динамика</h2>
             <div className="flex gap-1">
@@ -337,6 +339,7 @@ export default function SalonMasterDetailPage() {
           <PeriodSelector value={period} onChange={handlePeriodChange} />
           <EarningsChart data={chartData} />
         </section>
+        </Card>
       )}
 
       {/* ═══ SCHEDULE ═══ */}
@@ -409,7 +412,8 @@ export default function SalonMasterDetailPage() {
       )}
 
       {/* ═══ SERVICES ═══ */}
-      <section className="rounded-2xl border border-border-rest bg-card p-5">
+      <Card asChild variant="flat" padding="md">
+      <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-display text-base font-semibold text-foreground">Услуги</h2>
           <button
@@ -432,6 +436,7 @@ export default function SalonMasterDetailPage() {
           </div>
         )}
       </section>
+      </Card>
 
       <SalonMasterServicesSheet
         open={showServicesSheet}

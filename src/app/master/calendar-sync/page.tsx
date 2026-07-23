@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { notFound } from 'next/navigation'
 import { isCalendarSyncEnabled } from '@/lib/features'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -111,7 +112,8 @@ export default function CalendarSyncPage() {
       ) : accounts && accounts.length > 0 ? (
         <ul className="space-y-2" data-testid="calendar-sync-list">
           {accounts.map((a: CalendarSyncAccount) => (
-            <li key={a.id} data-testid="calendar-sync-row" className="flex items-center gap-3 rounded-xl border border-border-rest bg-card p-3">
+            <Card asChild key={a.id} variant="flat" padding="none" className="flex-row items-center gap-3 rounded-xl p-3">
+            <li data-testid="calendar-sync-row">
               <CalendarSync size={18} className="shrink-0 text-text-secondary" />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
@@ -145,6 +147,7 @@ export default function CalendarSyncPage() {
                 )
               })()}
             </li>
+            </Card>
           ))}
         </ul>
       ) : (

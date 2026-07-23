@@ -11,6 +11,7 @@ import { useSeenIds } from '@/hooks/useSeenIds'
 import { useToday } from '@/hooks/useToday'
 import { cardEnter, pressable } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import { initials } from '@/lib/format'
 import { MapPin } from 'lucide-react'
 import type { MasterProfileSummary } from '@/types/api'
@@ -68,7 +69,9 @@ export function HomeMasterCard({
   const href = master.slug ? `/masters/${master.slug}` : `/masters/${master.id}`
 
   return (
-    <div
+    <Card
+      variant="flat"
+      padding="none"
       role="button"
       tabIndex={0}
       onClick={() => router.push(href)}
@@ -79,7 +82,7 @@ export function HomeMasterCard({
       onPointerEnter={() => { if (!slowConnection) router.prefetch(href) }}
       onFocus={() => { if (!slowConnection) router.prefetch(href) }}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border border-border-rest bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
+        'group overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
         'hover:shadow-[var(--shadow-lifted)]',
         pressable({ motionOK }),
         motion.className,
@@ -131,7 +134,7 @@ export function HomeMasterCard({
       {/* ═══ INFO ═══ */}
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
-          <p className="font-display text-base font-bold leading-tight text-foreground sm:text-lg">
+          <p className="font-display text-base font-bold leading-tight text-foreground sm:text-xl">
             {master.displayName}
           </p>
           {master.averageRating != null && master.reviewCount > 0 && (
@@ -162,13 +165,13 @@ export function HomeMasterCard({
 
         <div className="flex-1" />
       </div>
-    </div>
+    </Card>
   )
 }
 
 export function HomeMasterCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border-rest bg-card shadow-sm">
+    <Card variant="flat" padding="none" className="overflow-hidden shadow-sm">
       <div className="h-40 motion-shimmer sm:h-44" />
       <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-2">
@@ -178,6 +181,6 @@ export function HomeMasterCardSkeleton() {
         <div className="h-3 w-20 rounded-full motion-shimmer" />
         <div className="h-3 w-24 rounded-full motion-shimmer" />
       </div>
-    </div>
+    </Card>
   )
 }

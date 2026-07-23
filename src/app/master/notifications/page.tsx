@@ -106,7 +106,7 @@ export default function MasterNotificationsPage() {
     <div className="mx-auto max-w-lg px-4 pt-4 pb-6">
       <PushNotificationPrompt />
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Уведомления</h1>
+        <h1 className="text-xl font-semibold">Уведомления</h1>
         {hasUnread && (
           <Button variant="ghost" size="sm" onClick={() => markRead(undefined)}>
             Отметить все прочитанными

@@ -6,6 +6,8 @@ import { toast } from 'sonner'
 import { useRecurringBreaks, useCreateRecurringBreak, useDeleteRecurringBreak } from '@/hooks/useRecurringBreaks'
 import { TimeInput } from '@/components/master/TimeInput'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { Card } from '@/components/ui/card'
+import { FormError } from '@/components/ui/form-error'
 import { DAYS } from './schedule-utils'
 import type { WeekdayKey } from '@/types/api'
 
@@ -112,7 +114,7 @@ export function RecurringBreaksSection() {
   const visibleBreaks = breaks.filter((b) => !hidden.has(b.id))
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-card p-4" data-testid="recurring-breaks-section">
+    <Card variant="flat" padding="sm" data-testid="recurring-breaks-section">
       <p className="text-sm font-semibold text-foreground">Повторяющиеся перерывы</p>
       <p className="mt-0.5 text-xs text-muted-foreground">
         Например, обед каждый будний день — это время не предлагается для записи.
@@ -207,11 +209,15 @@ export function RecurringBreaksSection() {
           <Clock size={14} className="text-muted-foreground" />
           {/* TimeInput, not <input type="time"> — the native picker renders
               12h AM/PM on some iOS Safari / non-WebKit locales (see globals.css). */}
+          {/* The range error belongs to BOTH halves — either end can be the
+              wrong one, so both point at the same message. */}
           <TimeInput
             value={start}
             onChange={setStart}
             aria-label="Начало перерыва"
             className="w-[88px]"
+            aria-invalid={!timesValid}
+            aria-describedby={!timesValid ? 'recurring-break-times-error' : undefined}
           />
           <span className="text-foreground/50">–</span>
           <TimeInput
@@ -219,6 +225,8 @@ export function RecurringBreaksSection() {
             onChange={setEnd}
             aria-label="Конец перерыва"
             className="w-[88px]"
+            aria-invalid={!timesValid}
+            aria-describedby={!timesValid ? 'recurring-break-times-error' : undefined}
           />
           <button
             type="button"
@@ -229,8 +237,11 @@ export function RecurringBreaksSection() {
             <Plus size={14} /> Добавить
           </button>
         </div>
-        {!timesValid && <p className="text-xs text-state-error">Конец должен быть позже начала</p>}
+        {/* announce={false}: recomputed on every time edit. */}
+        <FormError id="recurring-break-times-error" announce={false} className="text-xs">
+          {!timesValid ? 'Конец должен быть позже начала' : null}
+        </FormError>
       </div>
-    </div>
+    </Card>
   )
 }

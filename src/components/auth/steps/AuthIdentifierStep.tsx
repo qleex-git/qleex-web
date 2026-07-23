@@ -223,7 +223,7 @@ export function AuthIdentifierStep({
               data-testid="auth-email-input"
               aria-label="Электронная почта"
               className={cn(
-                'h-14 w-full rounded-2xl border bg-surface-base px-4 text-lg font-medium outline-none transition-all placeholder:text-text-placeholder',
+                'h-14 w-full rounded-2xl border bg-surface-base px-4 text-xl font-medium outline-none transition-all placeholder:text-text-placeholder',
                 emailForm.formState.errors.email
                   ? 'border-state-error focus:border-state-error'
                   : 'border-border-interactive focus:border-border-focus focus:shadow-[var(--shadow-brand-ring)]',

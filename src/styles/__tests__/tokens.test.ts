@@ -141,10 +141,19 @@ describe('Design Token Integrity', () => {
     // in :root undetected: the token was added in the 2026-07-20 colour audit,
     // was never appended to the enumeration, and so was never checked at all —
     // while its .dark half was caught and correctly written as a var().
-    // 19 enumerated vs 30 declared is not a gate.
+    // A ~20-token enumeration against a ramp of 30+ is not a gate.
+    //
+    // NB the floor message deliberately carries NO exact count. It used to
+    // ("~30" here, "~23" below) and both numbers rotted the moment the ramp
+    // grew — twice in 2026-07 alone, most recently when the alpha-token pass
+    // added --q-primary-glow-rgb / --q-scrim-rgb to both blocks. A hand-kept
+    // number in an assertion message is documentation that nothing verifies,
+    // so it is guaranteed to end up lying. The threshold IS the contract;
+    // it only has to be low enough to survive legitimate pruning and high
+    // enough to catch a gutted block.
     it('no --q-* in :root hardcodes a colour', () => {
       const declared = Object.entries(rootDecl).filter(([token]) => token.startsWith('--q-'))
-      expect(declared.length, 'anti-vacuity: :root should declare ~30 --q-* tokens').toBeGreaterThan(25)
+      expect(declared.length, 'anti-vacuity: :root declares far more --q-* than this floor').toBeGreaterThan(25)
 
       const offenders = declared
         .filter(([, value]) => !value.startsWith('var('))
@@ -174,7 +183,8 @@ describe('Design Token Integrity', () => {
     // foundation. Every --q-* the dark theme overrides must point at a token.
     it('no --q-* in .dark hardcodes a colour', () => {
       const overridden = Object.entries(darkDecl).filter(([token]) => token.startsWith('--q-'))
-      expect(overridden.length, 'anti-vacuity: .dark should override ~23 --q-* tokens').toBeGreaterThan(15)
+      // No exact count on purpose — see the :root floor above.
+      expect(overridden.length, 'anti-vacuity: .dark overrides far more --q-* than this floor').toBeGreaterThan(15)
 
       const offenders = overridden
         .filter(([, value]) => !value.startsWith('var('))

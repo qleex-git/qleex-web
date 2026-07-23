@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { showPaymentProcessingUi } from '@/lib/payment-visibility'
 import { useLegalInfo } from '@/hooks/useLegalInfo'
+import { Card } from '@/components/ui/card'
 
 function TermsOperatorBlock() {
   const info = useLegalInfo()
@@ -15,7 +16,7 @@ function TermsOperatorBlock() {
         role="note"
         className="mt-14 rounded-2xl border border-amber-300/40 bg-amber-50/40 p-6 dark:bg-amber-950/10"
       >
-        <h3 className="text-lg font-bold text-foreground">Реквизиты Оператора</h3>
+        <h3 className="text-xl font-bold text-foreground">Реквизиты Оператора</h3>
         <p className="mt-3 text-sm leading-relaxed text-text-secondary">
           Юридические реквизиты Оператора (наименование, ИНН, ОГРН, адрес)
           публикуются после регистрации юридического лица. До этого момента
@@ -34,8 +35,8 @@ function TermsOperatorBlock() {
   }
 
   return (
-    <div className="mt-14 rounded-2xl border border-border-rest bg-card p-6">
-      <h3 className="text-lg font-bold">Реквизиты Оператора</h3>
+    <Card variant="flat" padding="lg" className="mt-14">
+      <h3 className="text-xl font-bold">Реквизиты Оператора</h3>
       <dl className="mt-4 space-y-2 text-sm leading-relaxed text-text-secondary">
         <div>
           <dt className="inline font-medium text-foreground">Наименование: </dt>
@@ -71,7 +72,7 @@ function TermsOperatorBlock() {
           </dd>
         </div>
       </dl>
-    </div>
+    </Card>
   )
 }
 
@@ -423,9 +424,9 @@ export function TermsPage() {
 
       {/* Mobile TOC */}
       <div className="mx-auto max-w-6xl px-5 pb-8 md:hidden sm:px-8">
-        <div className="rounded-2xl border border-border-rest bg-card p-5">
+        <Card variant="flat" padding="md">
           <TableOfContents sections={sections} activeId={activeId} />
-        </div>
+        </Card>
       </div>
 
       {/* 2-column layout */}
@@ -446,7 +447,7 @@ export function TermsPage() {
                   href={`#${section.id}`}
                   className="group mb-4 flex items-center gap-2"
                 >
-                  <h2 className="text-lg font-bold">{i + 1}. {section.heading}</h2>
+                  <h2 className="text-xl font-bold">{i + 1}. {section.heading}</h2>
                   <LinkIcon />
                 </a>
                 <div className="space-y-3">

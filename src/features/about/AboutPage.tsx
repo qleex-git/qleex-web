@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
+import { Card } from '@/components/ui/card'
 
 
 const VALUES = [
@@ -71,7 +72,7 @@ export function AboutPage() {
             Мы делаем запись к мастерам{' '}
             <GradientText>простой</GradientText>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-xl">
             Qleex — платформа, которая соединяет клиентов с лучшими бьюти-мастерами.
             Без звонков, без ожидания, без лишних шагов.
           </p>
@@ -82,10 +83,10 @@ export function AboutPage() {
       <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8">
         <div className="grid grid-cols-3 gap-3 sm:gap-4">
           {STATS.map((s) => (
-            <div key={s.label} className="rounded-2xl border border-border-rest bg-card p-6 text-center">
+            <Card key={s.label} variant="flat" padding="lg" className="text-center">
               <div className="text-2xl font-bold text-primary sm:text-3xl">{s.value}</div>
               <div className="mt-1 text-xs text-text-secondary sm:text-sm">{s.label}</div>
-            </div>
+            </Card>
           ))}
         </div>
       </section>
@@ -105,13 +106,13 @@ export function AboutPage() {
         <h2 className="mb-10 text-center text-2xl font-bold sm:text-3xl">Наши ценности</h2>
         <div className="grid gap-6 sm:grid-cols-2">
           {VALUES.map((v) => (
-            <div key={v.title} className="rounded-2xl border border-border-rest bg-card p-6">
+            <Card key={v.title} variant="flat" padding="lg">
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-surface-footer text-primary">
                 {v.icon}
               </div>
-              <h3 className="text-lg font-semibold">{v.title}</h3>
+              <h3 className="text-xl font-semibold">{v.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-text-secondary">{v.text}</p>
-            </div>
+            </Card>
           ))}
         </div>
       </section>

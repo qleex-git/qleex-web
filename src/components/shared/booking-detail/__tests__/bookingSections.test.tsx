@@ -1,7 +1,7 @@
 /**
  * Tests for booking detail sub-sections.
  */
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render as rtlRender, screen, fireEvent } from '@testing-library/react'
 
 vi.mock('@/lib/payments-enabled', () => ({ isPaymentsEnabled: () => true }))
@@ -24,11 +24,19 @@ import { BookingStatusSection } from '../BookingStatusSection'
 import { Row } from '../../booking-steps/Row'
 import type { ActionsModel, StatusModel, PaymentModel } from '../bookingPolicy'
 
+// Hoisted so the assignment tests can drive the master list and assert on the
+// mutation. The previous shape (`mutate: vi.fn()` created inline per render)
+// made the whole select → assign path unobservable: nothing could ever check
+// that picking a master actually assigns one.
+const { assignMutate, salonMasters } = vi.hoisted(() => ({
+  assignMutate: vi.fn(),
+  salonMasters: { current: [] as Array<{ id: string; displayName: string }> },
+}))
 vi.mock('@/hooks/useSalonMasters', () => ({
-  useSalonMasters: () => ({ data: [] }),
+  useSalonMasters: () => ({ data: salonMasters.current }),
 }))
 vi.mock('@/hooks/useSalonCalendarBookings', () => ({
-  useAssignSalonMaster: () => ({ mutate: vi.fn(), isPending: false }),
+  useAssignSalonMaster: () => ({ mutate: assignMutate, isPending: false }),
 }))
 
 const booking = {
@@ -319,6 +327,43 @@ describe('BookingStatusSection', () => {
 import { BookingAssignmentSection } from '../BookingAssignmentSection'
 
 describe('BookingAssignmentSection', () => {
+  beforeEach(() => {
+    assignMutate.mockClear()
+    salonMasters.current = []
+  })
+
+  it('assigns the picked master', () => {
+    salonMasters.current = [{ id: 'sm1', displayName: 'Ольга' }]
+    render(
+      <BookingAssignmentSection
+        bookingId="b1"
+        currentSalonMasterId={null}
+        currentSalonMasterName={null}
+      />,
+    )
+    fireEvent.change(screen.getByTestId('assignment-select'), { target: { value: 'sm1' } })
+    expect(assignMutate).toHaveBeenCalledWith({ bookingId: 'b1', salonMasterId: 'sm1' })
+  })
+
+  it('maps the "__unassigned__" sentinel back to null', () => {
+    salonMasters.current = [{ id: 'sm1', displayName: 'Ольга' }]
+    render(
+      <BookingAssignmentSection
+        bookingId="b1"
+        currentSalonMasterId="sm1"
+        currentSalonMasterName="Ольга"
+      />,
+    )
+    fireEvent.change(screen.getByTestId('assignment-select'), { target: { value: '__unassigned__' } })
+    expect(assignMutate).toHaveBeenCalledWith({ bookingId: 'b1', salonMasterId: null })
+  })
+
+  // NB: no test for the `newId === currentSalonMasterId` no-op guard. React's
+  // change plugin tracks the control's value and does not emit onChange when it
+  // is unchanged, so a `fireEvent.change` with the current value never reaches
+  // the handler — such a test passes with the guard deleted and is therefore
+  // worthless. The guard stays as defence-in-depth, untested on purpose.
+
   it('renders with no masters and "Не назначен" selected', () => {
     render(
       <BookingAssignmentSection

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Card } from '@/components/ui/card'
 import type { Metadata } from 'next'
 import { publicFetch } from '@/lib/server/public-api'
 import type { SalonListing } from '@/types/api'
@@ -70,10 +71,13 @@ export default async function SalonsIndexPage() {
         <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {salons.map((s) => (
             <li key={s.id}>
-              <Link
-                href={`/salons/${s.id}`}
-                className="block rounded-2xl border border-border-interactive bg-card px-4 py-4 transition-colors hover:border-border-focus"
+              <Card
+                asChild
+                variant="flat"
+                padding="none"
+                className="block border-border-interactive px-4 py-4 transition-colors hover:border-border-focus"
               >
+                <Link href={`/salons/${s.id}`}>
                 <span className="block text-sm font-semibold">{s.name}</span>
                 <span className="mt-1 block text-xs text-text-secondary">
                   {[s.city, s.masterCount ? `${s.masterCount} ${pluralMasters(s.masterCount)}` : null]
@@ -85,7 +89,8 @@ export default async function SalonsIndexPage() {
                     ★ {s.avgRating.toFixed(1)} ({s.reviewCount})
                   </span>
                 )}
-              </Link>
+                </Link>
+              </Card>
             </li>
           ))}
         </ul>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Card } from '@/components/ui/card'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Check, Info } from 'lucide-react'
@@ -133,8 +134,19 @@ export default function MasterSignupPage() {
           {FORMS.map((form) => {
             const selected = taxStatus === form.value
             return (
-              <button
+              <Card
+                asChild
                 key={form.value}
+                variant="flat"
+                padding="md"
+                className={cn(
+                  'block w-full text-left transition-all',
+                  selected
+                    ? 'border-primary shadow-[var(--shadow-brand-hover)]'
+                    : 'border-border-rest hover:border-border-interactive',
+                )}
+              >
+              <button
                 type="button"
                 data-testid={`tax-form-${form.value.toLowerCase()}`}
                 onClick={() => {
@@ -143,12 +155,6 @@ export default function MasterSignupPage() {
                 }}
                 aria-pressed={selected}
                 aria-label={form.title}
-                className={cn(
-                  'block w-full rounded-2xl border bg-card p-5 text-left transition-all',
-                  selected
-                    ? 'border-primary shadow-[var(--shadow-brand-hover)]'
-                    : 'border-border-rest hover:border-border-interactive',
-                )}
               >
                 <div className="flex items-start gap-3">
                   <div
@@ -182,6 +188,7 @@ export default function MasterSignupPage() {
                   </div>
                 </div>
               </button>
+              </Card>
             )
           })}
         </div>
@@ -258,10 +265,13 @@ export default function MasterSignupPage() {
               </span>
             </p>
           </div>
-          <label
-            htmlFor="master-terms-accept"
-            className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-xl border border-border-rest bg-card p-3.5 hover:border-border-focus"
+          <Card
+            asChild
+            variant="flat"
+            padding="none"
+            className="mt-4 flex-row cursor-pointer items-start gap-2.5 rounded-xl p-3.5 hover:border-border-focus"
           >
+          <label htmlFor="master-terms-accept">
             {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
             <input
               id="master-terms-accept"
@@ -285,6 +295,7 @@ export default function MasterSignupPage() {
               <span className="ml-1 text-state-error">*</span>
             </span>
           </label>
+          </Card>
         </section>
       )}
 

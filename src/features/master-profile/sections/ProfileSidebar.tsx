@@ -5,6 +5,7 @@ import { ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { instagramUrl, tiktokUrl } from '@/lib/social'
 import { freeCancellationLabel } from '@/lib/cancellation-policy'
+import { Card } from '@/components/ui/card'
 import { LocationCard } from '@/components/location/LocationCard'
 import { locationFromMaster } from '@/lib/location/from-master'
 import { InstagramLogo, TikTokLogo } from '../icons/SocialLogos'
@@ -34,7 +35,7 @@ export function ProfileSidebar({
   return (
     <aside className="hidden w-[380px] shrink-0 lg:block">
       <div className="sticky top-6 space-y-4">
-        <div className="rounded-2xl border border-border-rest bg-card p-6 shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
+        <Card variant="flat" padding="lg" className="shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
           {!selectedService && <p className="text-sm text-text-muted">от</p>}
           <p className="text-3xl font-bold text-foreground">
             {selectedService
@@ -64,17 +65,17 @@ export function ProfileSidebar({
             <ShieldCheck size={13} className="text-primary/60" />
             {freeCancellationLabel(master.cancellationWindowHours)}
           </p>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border border-border-rest bg-card p-5">
+        <Card variant="flat" padding="md">
           <h3 className="font-display text-base font-semibold text-foreground">Расписание</h3>
           <div className="mt-3 space-y-0.5">
             {renderScheduleRows()}
           </div>
-        </div>
+        </Card>
 
         {(master.socialInstagram || master.socialTiktok) && (
-          <div className="rounded-2xl border border-border-rest bg-card p-5">
+          <Card variant="flat" padding="md">
             <h3 className="text-sm font-medium text-text-muted">Социальные сети</h3>
             <div className="mt-3 flex gap-2">
               {master.socialInstagram && (
@@ -90,7 +91,7 @@ export function ProfileSidebar({
                 </a>
               )}
             </div>
-          </div>
+          </Card>
         )}
 
         {loc && (

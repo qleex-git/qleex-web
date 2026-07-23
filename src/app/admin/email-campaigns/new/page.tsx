@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { FormError } from '@/components/ui/form-error'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth'
@@ -119,12 +120,13 @@ export default function NewEmailCampaignPage() {
           <Input
             id="title"
             placeholder="Например: Майская акция 2026"
-            aria-invalid={!!form.formState.errors.title}
+            error={!!form.formState.errors.title}
+            errorId="title-error"
             {...form.register('title')}
           />
-          {form.formState.errors.title && (
-            <p className="text-sm text-state-error mt-1">{form.formState.errors.title.message}</p>
-          )}
+          <FormError id="title-error" className="mt-1">
+            {form.formState.errors.title?.message}
+          </FormError>
           <p className="text-xs text-text-muted mt-1">
             Видно только в админ-панели. Не показывается получателям.
           </p>
@@ -136,12 +138,13 @@ export default function NewEmailCampaignPage() {
             id="subject"
             placeholder="Например: 30% скидка на майские"
             maxLength={78}
-            aria-invalid={!!form.formState.errors.subject}
+            error={!!form.formState.errors.subject}
+            errorId="subject-error"
             {...form.register('subject')}
           />
-          {form.formState.errors.subject && (
-            <p className="text-sm text-state-error mt-1">{form.formState.errors.subject.message}</p>
-          )}
+          <FormError id="subject-error" className="mt-1">
+            {form.formState.errors.subject?.message}
+          </FormError>
           <p className="text-xs text-text-muted mt-1">
             ≤ 78 символов. Без ALL-CAPS длиннее 6 символов и без !!!.
           </p>
@@ -155,11 +158,12 @@ export default function NewEmailCampaignPage() {
             resize="vertical"
             className={textareaCls}
             error={!!form.formState.errors.bodyHtml}
+            errorId="bodyHtml-error"
             {...form.register('bodyHtml')}
           />
-          {form.formState.errors.bodyHtml && (
-            <p className="text-sm text-state-error mt-1">{form.formState.errors.bodyHtml.message}</p>
-          )}
+          <FormError id="bodyHtml-error" className="mt-1">
+            {form.formState.errors.bodyHtml?.message}
+          </FormError>
           <p className="text-xs text-text-muted mt-1">
             HTML очищается серверным jsoup safelist&apos;ом перед сохранением.
             {' '}<code className="bg-surface-tinted px-1 py-0.5 rounded text-xs">&lt;script&gt;</code>,{' '}
@@ -176,11 +180,12 @@ export default function NewEmailCampaignPage() {
             resize="vertical"
             className={textareaCls}
             error={!!form.formState.errors.audienceFilter}
+            errorId="audienceFilter-error"
             {...form.register('audienceFilter')}
           />
-          {form.formState.errors.audienceFilter && (
-            <p className="text-sm text-state-error mt-1">{form.formState.errors.audienceFilter.message}</p>
-          )}
+          <FormError id="audienceFilter-error" className="mt-1">
+            {form.formState.errors.audienceFilter?.message}
+          </FormError>
           <p className="text-xs text-text-muted mt-1">
             Поля: <code>roles</code>, <code>hasBookings</code>, <code>lastBookingAfter</code>,{' '}
             <code>totalBookingsMin</code>, <code>registeredAfter</code>, <code>userIds</code> (массив UUID

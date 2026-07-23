@@ -804,7 +804,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                       <UserPlus size={28} className="text-foreground/80" />
                     </div>
                     <div>
-                      <h2 className="font-display text-lg font-semibold text-foreground">Создайте профиль мастера</h2>
+                      <h2 className="font-display text-xl font-semibold text-foreground">Создайте профиль мастера</h2>
                       <p className="mt-2 text-sm text-text-muted">Пара шагов — и вас смогут находить и записываться.</p>
                     </div>
                     {/* Guided onboarding wizard (chromeless, host-rewrites to /master/onboarding). */}
@@ -820,7 +820,7 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                       <ShieldX size={28} className="text-state-error" />
                     </div>
                     <div>
-                      <h2 className="font-display text-lg font-semibold text-foreground">Доступ запрещён</h2>
+                      <h2 className="font-display text-xl font-semibold text-foreground">Доступ запрещён</h2>
                       <p className="mt-2 text-sm text-text-muted">Ваш аккаунт не имеет прав мастера.</p>
                     </div>
                     <button onClick={handleLogout}

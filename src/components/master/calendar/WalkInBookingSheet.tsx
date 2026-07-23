@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { CalendarIcon, ChevronDown, Loader2, X } from 'lucide-react'
@@ -248,10 +248,20 @@ export function WalkInBookingSheet({ open, onOpenChange, startsAt, services, pre
   )
 }
 
+/**
+ * A named GROUP, not a labelled field — every call site wraps several controls
+ * (time + date, the service list + its add-picker, the notify checkbox), so a
+ * `<label htmlFor>` would have to pick one of them and silently mislabel the
+ * rest. `role="group"` + `aria-labelledby` names the whole set instead, which
+ * is what the visible caption actually describes. Individual controls still
+ * carry their own `aria-label`; this makes the caption reachable rather than
+ * decorative.
+ */
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const labelId = useId()
   return (
-    <div className="space-y-1.5">
-      <p className="text-xs font-medium text-text-muted">{label}</p>
+    <div className="space-y-1.5" role="group" aria-labelledby={labelId}>
+      <p id={labelId} className="text-xs font-medium text-text-muted">{label}</p>
       {children}
     </div>
   )

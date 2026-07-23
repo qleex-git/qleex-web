@@ -25,7 +25,7 @@ const DONE: Booking['status'][] = ['COMPLETED', 'CANCELLED', 'NO_SHOW']
 // Shared overrides so all three empty branches keep the page's original
 // 64px-circle + display-heading treatment rather than EmptyState's default scale.
 const EMPTY_ICON_CLASS = 'mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted'
-const EMPTY_TITLE_CLASS = 'font-display text-lg font-semibold text-foreground'
+const EMPTY_TITLE_CLASS = 'font-display text-xl font-semibold text-foreground'
 const EMPTY_DESCRIPTION_CLASS = 'mt-2 max-w-xs text-sm text-text-muted'
 
 // F98: provide a fallback that matches the inner page's first-paint skeleton.

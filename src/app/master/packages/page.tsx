@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
 import { useMasterPackages, useCreatePackage, useUpdatePackage, useDeletePackage } from '@/hooks/useMasterPackages'
@@ -179,7 +180,7 @@ export default function PackagesPage() {
       ) : (
         <div className="space-y-3">
           {packages.map(pkg => (
-            <div key={pkg.id} className="flex items-center justify-between rounded-2xl border border-border-rest bg-card p-4">
+            <Card key={pkg.id} variant="flat" padding="sm" className="flex-row items-center justify-between">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-semibold text-foreground truncate">{pkg.name}</p>
@@ -200,7 +201,7 @@ export default function PackagesPage() {
                   <Trash2 size={16} />
                 </button>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

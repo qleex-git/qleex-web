@@ -158,7 +158,7 @@ function Stat({
   return (
     <div data-testid={testId} className="rounded-xl bg-surface-tinted px-3 py-3 text-center">
       <Icon size={16} className="mx-auto text-text-muted" />
-      <p className="mt-1 text-lg font-semibold text-foreground">{value}</p>
+      <p className="mt-1 text-xl font-semibold text-foreground">{value}</p>
       <p className="text-xs text-text-muted">{label}</p>
     </div>
   )

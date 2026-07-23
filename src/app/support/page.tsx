@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { Card } from '@/components/ui/card'
 import { supportApi } from '@/lib/admin-api'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
@@ -33,20 +34,20 @@ export default function SupportDashboardPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-border-rest bg-card p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
+        <Card variant="flat" padding="md" className="transition-all hover:shadow-[var(--shadow-elevated)]">
           <div className="flex items-center gap-2 mb-2">
             <CalendarDays size={16} className="text-accent" />
             <span className="text-sm text-text-muted">Ожидают подтверждения</span>
           </div>
           {isLoading ? <div className="h-8 w-12 rounded-lg motion-shimmer" /> : <p className="font-display text-3xl font-bold text-foreground">{pending.length}</p>}
-        </div>
-        <div className="rounded-2xl border border-border-rest bg-card p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
+        </Card>
+        <Card variant="flat" padding="md" className="transition-all hover:shadow-[var(--shadow-elevated)]">
           <div className="flex items-center gap-2 mb-2">
             <CalendarDays size={16} className="text-state-success" />
             <span className="text-sm text-text-muted">Подтверждённых</span>
           </div>
           {isLoading ? <div className="h-8 w-12 rounded-lg motion-shimmer" /> : <p className="font-display text-3xl font-bold text-foreground">{confirmed.length}</p>}
-        </div>
+        </Card>
       </div>
 
       {/* Quick links */}
@@ -57,7 +58,7 @@ export default function SupportDashboardPage() {
           { href: '/support/tickets', icon: MessageSquare, title: 'Тикеты', sub: 'Обращения пользователей' },
         ].map(({ href, icon: Icon, title, sub }) => (
           <Link key={href} href={href}>
-            <div className="flex items-center gap-3.5 rounded-2xl border border-border-rest bg-card p-4 transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
+            <Card variant="flat" padding="sm" className="flex-row items-center gap-3.5 transition-all duration-200 hover:shadow-[var(--shadow-elevated)] cursor-pointer">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted">
                 <Icon size={18} className="text-primary" />
               </div>
@@ -65,7 +66,7 @@ export default function SupportDashboardPage() {
                 <p className="text-sm font-medium text-foreground">{title}</p>
                 <p className="text-xs text-text-muted">{sub}</p>
               </div>
-            </div>
+            </Card>
           </Link>
         ))}
       </div>
@@ -73,7 +74,7 @@ export default function SupportDashboardPage() {
       {/* Pending bookings */}
       {pending.length > 0 && (
         <div>
-          <h2 className="font-display text-lg font-semibold text-foreground mb-4">Требуют внимания</h2>
+          <h2 className="font-display text-xl font-semibold text-foreground mb-4">Требуют внимания</h2>
           <DataSurface
             items={pending.slice(0, 5)}
             density="compact"

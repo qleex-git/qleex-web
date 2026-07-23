@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { ChevronLeft, AlertTriangle, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ArrivalReadinessBadge } from '@/components/location/ArrivalReadinessBadge'
+import { Card } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ArrivalReadiness, QualitySuggestion } from '@/lib/location/types'
 
@@ -124,9 +125,9 @@ export default function AdminLocationQualityPage() {
         </div>
       )}
       {!query.isLoading && !query.isError && rows.length === 0 && (
-        <div className="rounded-xl border border-border-rest bg-card p-6 text-center text-sm text-text-muted">
+        <Card variant="flat" padding="lg" className="rounded-xl text-center text-sm text-text-muted">
           Нет профилей со score &lt; {threshold}
-        </div>
+        </Card>
       )}
       <div className="space-y-2">
         {rows.map((row) => (
@@ -155,7 +156,7 @@ function Filters({
   onCityChange: (v: string) => void
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-border-rest bg-card p-3">
+    <Card variant="flat" padding="none" className="mb-4 flex-row flex-wrap items-end gap-3 p-3">
       <label htmlFor="lq-threshold" className="flex flex-col gap-1 text-xs text-text-muted">
         Порог
         <input
@@ -200,7 +201,7 @@ function Filters({
           className="rounded-lg border border-border-rest bg-surface-default px-2 py-1 text-sm"
         />
       </label>
-    </div>
+    </Card>
   )
 }
 
@@ -217,7 +218,7 @@ function TotalsBanner({ data }: { data: PageDto | undefined }) {
 function RowCard({ row }: { row: RowDto }) {
   const { breakdown, suggestions, arrivalReadiness, kind } = row
   return (
-    <div className="rounded-2xl border border-border-rest bg-card p-3">
+    <Card variant="flat" padding="none" className="p-3">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
@@ -264,7 +265,7 @@ function RowCard({ row }: { row: RowDto }) {
           ))}
         </ul>
       )}
-    </div>
+    </Card>
   )
 }
 

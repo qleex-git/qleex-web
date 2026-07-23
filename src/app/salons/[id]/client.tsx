@@ -3,6 +3,7 @@
 // F101: migrated to `next/image` (prod hosts in next.config.ts remotePatterns).
 
 import { useState } from 'react'
+import { Card } from '@/components/ui/card'
 import Image from 'next/image'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'next/navigation'
@@ -99,7 +100,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
         {/* ═══ LOCATION ═══ */}
         {salonHasLocation(s) && (
           <section className="mt-8">
-            <h2 className="font-display text-lg font-semibold text-foreground mb-4">Адрес</h2>
+            <h2 className="font-display text-xl font-semibold text-foreground mb-4">Адрес</h2>
             <LocationCard
               location={salonToPublicLocation(s)}
               context="salon_page"
@@ -111,7 +112,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
 
         {/* ═══ SERVICES ═══ */}
         <section className="mt-8">
-          <h2 className="font-display text-lg font-semibold text-foreground mb-4">Услуги</h2>
+          <h2 className="font-display text-xl font-semibold text-foreground mb-4">Услуги</h2>
 
           {catalogLoading && (
             <div className="space-y-3">
@@ -138,7 +139,7 @@ export function SalonDetailClient({ salonId, initialSalon }: Props) {
 
         {/* ═══ TEAM ═══ */}
         <section className="mt-8">
-          <h2 className="font-display text-lg font-semibold text-foreground mb-4">Команда</h2>
+          <h2 className="font-display text-xl font-semibold text-foreground mb-4">Команда</h2>
 
           {mastersLoading && (
             <div className="flex gap-3 overflow-x-auto scrollbar-none pb-2">
@@ -182,7 +183,7 @@ function ServiceCard({ service, onBook }: { service: SalonCatalogService; onBook
   const isSinglePrice = service.minPriceKopecks === service.maxPriceKopecks
 
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-border-rest bg-card p-4 transition-all hover:shadow-[var(--shadow-elevated)]">
+    <Card variant="flat" padding="sm" className="flex-row items-center justify-between transition-all hover:shadow-[var(--shadow-elevated)]">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-foreground truncate">{service.name}</p>
         <div className="flex items-center gap-2 mt-0.5 text-xs text-foreground/50">
@@ -197,16 +198,19 @@ function ServiceCard({ service, onBook }: { service: SalonCatalogService; onBook
       >
         Записаться
       </button>
-    </div>
+    </Card>
   )
 }
 
 function MiniMasterCard({ master, onClick }: { master: SalonMasterData; onClick: () => void }) {
   return (
-    <button
-      onClick={onClick}
-      className="flex shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-border-rest bg-card p-3 w-20 transition-all hover:shadow-[var(--shadow-elevated)]"
+    <Card
+      asChild
+      variant="flat"
+      padding="none"
+      className="shrink-0 items-center gap-1.5 p-3 w-20 transition-all hover:shadow-[var(--shadow-elevated)]"
     >
+    <button onClick={onClick}>
       {master.avatarUrl ? (
         <Image src={master.avatarUrl} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
       ) : (
@@ -228,6 +232,7 @@ function MiniMasterCard({ master, onClick }: { master: SalonMasterData; onClick:
         </span>
       )}
     </button>
+    </Card>
   )
 }
 

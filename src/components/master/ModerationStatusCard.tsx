@@ -34,7 +34,7 @@ export function ModerationStatusCard({ profile }: { profile: MasterProfile }) {
         <span className="flex size-8 items-center justify-center rounded-lg bg-state-warning/15 text-state-warning">
           <Clock size={16} />
         </span>
-        <h2 className="font-display text-lg font-semibold text-state-warning">Профиль на проверке</h2>
+        <h2 className="font-display text-xl font-semibold text-state-warning">Профиль на проверке</h2>
       </div>
 
       {/* Status timeline — Submitted → Under review → Live in catalog. */}

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { supportApi } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { FormError } from '@/components/ui/form-error'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { CopyIdButton } from '@/components/admin/CopyIdButton'
@@ -92,14 +93,22 @@ export default function SupportPayoutsPage() {
             <div className="flex-1 space-y-1">
               <Input value={masterIdInput} onChange={(e) => setMasterIdInput(e.target.value)}
                 placeholder="Master ID (UUID)" className="rounded-xl h-9"
+                error={masterIdError} errorId="support-payouts-master-id-error"
                 onKeyDown={(e) => e.key === 'Enter' && applyFilters()} />
-              {masterIdError && <p className="text-xs text-state-error">Некорректный UUID</p>}
+              {/* announce={false}: re-validated on every keystroke — an assertive
+                  live region here would interrupt on every character typed. */}
+              <FormError id="support-payouts-master-id-error" announce={false} className="text-xs">
+                {masterIdError ? 'Некорректный UUID' : null}
+              </FormError>
             </div>
             <div className="flex-1 space-y-1">
               <Input value={bookingIdInput} onChange={(e) => setBookingIdInput(e.target.value)}
                 placeholder="Booking ID (UUID)" className="rounded-xl h-9"
+                error={bookingIdError} errorId="support-payouts-booking-id-error"
                 onKeyDown={(e) => e.key === 'Enter' && applyFilters()} />
-              {bookingIdError && <p className="text-xs text-state-error">Некорректный UUID</p>}
+              <FormError id="support-payouts-booking-id-error" announce={false} className="text-xs">
+                {bookingIdError ? 'Некорректный UUID' : null}
+              </FormError>
             </div>
           </FilterDrawer>
         }

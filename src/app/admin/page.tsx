@@ -7,6 +7,7 @@ import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { MobileDataCard } from '@/components/shared/MobileDataCard'
+import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Users, Briefcase, CalendarDays, Clock, Calendar } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -103,7 +104,7 @@ export default function AdminDashboardPage() {
       ) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {cards.map(({ label, value, icon: Icon, color }) => (
-            <div key={label} className="rounded-2xl border border-border-rest bg-card p-5 transition-all hover:shadow-[var(--shadow-elevated)]">
+            <Card key={label} variant="flat" padding="md" className="transition-all hover:shadow-[var(--shadow-elevated)]">
               <div className="flex items-center gap-2 mb-3">
                 <Icon size={18} className={color} />
                 <span className="text-sm text-text-muted">{label}</span>
@@ -113,14 +114,14 @@ export default function AdminDashboardPage() {
               ) : (
                 <p className="font-display text-3xl font-bold text-foreground">{value ?? '—'}</p>
               )}
-            </div>
+            </Card>
           ))}
         </div>
       )}
 
       {/* Recent bookings */}
       <div>
-        <h2 className="font-display text-lg font-semibold text-foreground mb-4">Последние записи</h2>
+        <h2 className="font-display text-xl font-semibold text-foreground mb-4">Последние записи</h2>
         {bookingsError && !bookings ? (
           <QueryErrorCard onRetry={() => void refetchBookings()} />
         ) : (

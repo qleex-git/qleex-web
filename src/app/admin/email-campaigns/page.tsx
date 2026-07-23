@@ -7,6 +7,7 @@ import { emailCampaignsApi } from '@/lib/admin-email-campaigns-api'
 import { handleStaffError } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { DataSurface } from '@/components/shared/DataSurface'
@@ -81,7 +82,7 @@ export default function AdminEmailCampaignsPage() {
           title="Email-рассылки"
           description="Маркетинговые рассылки по подписавшимся пользователям."
         />
-        <div className="rounded-2xl border bg-card p-6">
+        <Card variant="flat" padding="lg">
           <div className="flex items-start gap-3">
             <Mail className="h-5 w-5 mt-0.5 text-text-muted" aria-hidden />
             <div>
@@ -97,7 +98,7 @@ export default function AdminEmailCampaignsPage() {
               </p>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
     )
   }

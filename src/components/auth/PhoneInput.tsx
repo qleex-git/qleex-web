@@ -284,13 +284,13 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus, v
         <div className="relative flex h-full flex-1 items-center px-3">
           <div className="pointer-events-none absolute inset-0 flex select-none items-center overflow-hidden px-3">
             {!country && !digits ? (
-              <span className={cn('whitespace-nowrap text-lg font-medium tracking-wider', dark ? 'text-white/20' : 'text-text-placeholder/50')}>
+              <span className={cn('whitespace-nowrap text-xl font-medium tracking-wider', dark ? 'text-white/20' : 'text-text-placeholder/50')}>
                 +000 000 000 000
               </span>
             ) : (
               <>
-                <span className={cn('whitespace-nowrap text-lg font-medium tracking-wider', dark ? 'text-white' : 'text-foreground')}>{filled}</span>
-                <span className={cn('whitespace-nowrap text-lg font-medium tracking-wider', dark ? 'text-white/20' : 'text-text-placeholder/50')}>{ghost}</span>
+                <span className={cn('whitespace-nowrap text-xl font-medium tracking-wider', dark ? 'text-white' : 'text-foreground')}>{filled}</span>
+                <span className={cn('whitespace-nowrap text-xl font-medium tracking-wider', dark ? 'text-white/20' : 'text-text-placeholder/50')}>{ghost}</span>
               </>
             )}
           </div>
@@ -304,7 +304,7 @@ export function PhoneInput({ onChange, onReady, onSubmit, disabled, autoFocus, v
             onChange={handlePhoneInput}
             onKeyDown={handlePhoneKeyDown}
             disabled={disabled}
-            className="relative h-full w-full bg-transparent text-lg font-medium tracking-wider outline-none"
+            className="relative h-full w-full bg-transparent text-xl font-medium tracking-wider outline-none"
             style={{ color: 'transparent', caretColor: dark ? '#fff' : 'var(--foreground)' }}
           />
         </div>

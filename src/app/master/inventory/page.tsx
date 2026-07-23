@@ -370,25 +370,25 @@ function ItemsSection() {
           </div>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Field label="Название" error={errors.name?.message} required className="sm:col-span-2">
-                <FormInput data-testid="master-inventory-name-input" {...register('name')} placeholder="Лак для ногтей" error={!!errors.name} />
+              <Field label="Название" htmlFor="inventory-name" error={errors.name?.message} required className="sm:col-span-2">
+                <FormInput id="inventory-name" data-testid="master-inventory-name-input" {...register('name')} placeholder="Лак для ногтей" error={!!errors.name} />
               </Field>
-              <Field label="Ед. изм." error={errors.unit?.message} required hint="мл, шт, г">
-                <FormInput data-testid="master-inventory-unit-input" {...register('unit')} placeholder="мл" error={!!errors.unit} />
+              <Field label="Ед. изм." htmlFor="inventory-unit" error={errors.unit?.message} required hint="мл, шт, г">
+                <FormInput id="inventory-unit" data-testid="master-inventory-unit-input" {...register('unit')} placeholder="мл" error={!!errors.unit} />
               </Field>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <Field label="Стоимость за единицу" error={errors.costRub?.message} required>
+              <Field label="Стоимость за единицу" htmlFor="inventory-cost" error={errors.costRub?.message} required>
                 <div className="relative">
-                  <FormInput data-testid="master-inventory-cost-input" {...register('costRub', { valueAsNumber: true })} type="number" inputMode="decimal" step="0.01" min={0} placeholder="150" error={!!errors.costRub} className="pr-14" />
+                  <FormInput id="inventory-cost" data-testid="master-inventory-cost-input" {...register('costRub', { valueAsNumber: true })} type="number" inputMode="decimal" step="0.01" min={0} placeholder="150" error={!!errors.costRub} className="pr-14" />
                   <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">₽</span>
                 </div>
               </Field>
-              <Field label="Остаток" error={errors.stockUnits?.message} required>
-                <FormInput data-testid="master-inventory-stock-input" {...register('stockUnits', { valueAsNumber: true })} type="number" inputMode="decimal" step="0.001" min={0} placeholder="500" error={!!errors.stockUnits} />
+              <Field label="Остаток" htmlFor="inventory-stock" error={errors.stockUnits?.message} required>
+                <FormInput id="inventory-stock" data-testid="master-inventory-stock-input" {...register('stockUnits', { valueAsNumber: true })} type="number" inputMode="decimal" step="0.001" min={0} placeholder="500" error={!!errors.stockUnits} />
               </Field>
-              <Field label="Порог низкого запаса" error={errors.lowStockUnits?.message} hint="Необязательно">
-                <FormInput data-testid="master-inventory-lowstock-input" {...register('lowStockUnits', { setValueAs: optionalNumber })} type="number" inputMode="decimal" step="0.001" min={0} placeholder="50" />
+              <Field label="Порог низкого запаса" htmlFor="inventory-lowstock" error={errors.lowStockUnits?.message} hint="Необязательно">
+                <FormInput id="inventory-lowstock" data-testid="master-inventory-lowstock-input" {...register('lowStockUnits', { setValueAs: optionalNumber })} type="number" inputMode="decimal" step="0.001" min={0} placeholder="50" />
               </Field>
             </div>
             <div className="flex gap-2 pt-1">
@@ -601,7 +601,7 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
             <p className="text-sm font-medium text-foreground truncate">{l.name}</p>
           </div>
           <div className="relative w-28 shrink-0">
-            <FormInput type="number" inputMode="decimal" step="0.001" min={0} value={l.qty}
+            <FormInput aria-label={`Количество, ${l.name}`} type="number" inputMode="decimal" step="0.001" min={0} value={l.qty}
               onChange={(e) => setQty(l.inventoryItemId, e.target.value)} className="pr-12 h-11" />
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{l.unit}</span>
           </div>
@@ -616,11 +616,11 @@ function ServiceBomEditor({ service, items }: { service: MasterService; items: I
       {available.length > 0 ? (
         <div className="flex items-center gap-2 pt-1">
           <div className="flex-1 min-w-0">
-            <FormSelect value={pickId} onChange={(e) => setPickId(e.target.value)} placeholder="Выберите материал"
+            <FormSelect aria-label="Материал" value={pickId} onChange={(e) => setPickId(e.target.value)} placeholder="Выберите материал"
               options={available.map((i) => ({ value: i.id, label: `${i.name} (${i.unit})` }))} className="h-11" />
           </div>
           <div className="w-24 shrink-0">
-            <FormInput type="number" inputMode="decimal" step="0.001" min={0} value={pickQty}
+            <FormInput aria-label="Количество" type="number" inputMode="decimal" step="0.001" min={0} value={pickQty}
               onChange={(e) => setPickQty(e.target.value)} placeholder="кол-во" className="h-11" />
           </div>
           <button type="button" onClick={addLine} disabled={!pickId || !(Number(pickQty) > 0)} aria-label="Добавить материал"

@@ -71,7 +71,7 @@ export function RebookAtCheckout({ booking, open, onClose }: RebookAtCheckoutPro
             <UserRoundCheck className="size-7 text-primary" />
           </div>
           <div className="space-y-1">
-            <p className="font-display text-lg font-semibold text-foreground">Записать {clientName} снова?</p>
+            <p className="font-display text-xl font-semibold text-foreground">Записать {clientName} снова?</p>
             <p className="text-sm text-text-muted">
               Предложите следующую запись, пока клиент рядом — так клиенты возвращаются чаще.
             </p>

@@ -11,6 +11,7 @@ import { PENDING_PHONE_CHANGE_KEY } from '@/hooks/usePhoneManagement'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { FormError } from '@/components/ui/form-error'
@@ -174,7 +175,8 @@ export function AccountSecuritySections() {
 
   return (
     <>
-      <section className="rounded-2xl border border-border-rest bg-card p-5">
+      <Card asChild variant="flat">
+      <section>
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">
             <Mail size={18} />
@@ -252,11 +254,13 @@ export function AccountSecuritySections() {
           </form>
         )}
       </section>
+      </Card>
 
       {phoneSectionVisible && <PendingPhoneChangeBanner />}
 
       {phoneSectionVisible && (
-        <section data-testid="security-phone-section" className="mt-4 rounded-2xl border border-border-rest bg-card p-5">
+        <Card asChild variant="flat" className="mt-4">
+        <section data-testid="security-phone-section">
           <div className="mb-4 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">
               <Phone size={18} />
@@ -326,6 +330,7 @@ export function AccountSecuritySections() {
             </form>
           )}
         </section>
+        </Card>
       )}
 
       <SessionsSection />

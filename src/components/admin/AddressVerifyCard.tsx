@@ -168,8 +168,12 @@ function SnapDialog({
             cityHint={profile.city || undefined}
             onChange={setPicked}
           />
+          {/* role="status" (polite), NOT aria-invalid: the address the operator
+              typed is not wrong, it is merely not yet pinned. The picker is a
+              composite widget with no single control to mark invalid, so the
+              blocking condition is announced instead of attached. */}
           {!coordsValid && (picked?.address?.length ?? 0) > 0 && (
-            <p className="text-xs text-state-warning">Поставьте точку на карте — для сохранения нужны координаты.</p>
+            <p role="status" className="text-xs text-state-warning">Поставьте точку на карте — для сохранения нужны координаты.</p>
           )}
           {/* The control IS nested and IS matched by htmlFor; jsx-a11y only
               recognises lowercase intrinsic elements, so <Textarea> reads as
@@ -179,6 +183,9 @@ function SnapDialog({
           <label htmlFor="snap-reason" className="block text-sm">
             Причина <span className="text-state-error" aria-hidden>*</span>
             <Textarea id="snap-reason" aria-label="Причина"
+              // Conditional on the hint actually rendering — a permanent pointer
+              // at an element that only sometimes exists is a dangling reference.
+              aria-describedby={coordsValid && addressValid && !reasonValid ? 'snap-reason-hint' : undefined}
               className="mt-1" rows={3}
               value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Минимум 5 символов" />
           </label>
@@ -186,7 +193,7 @@ function SnapDialog({
               "нажмите Сохранить", but a SNAP override also needs an audit reason — without this hint the
               greyed-out Save button (address already confirmed) reads as a bug. */}
           {coordsValid && addressValid && !reasonValid && (
-            <p className="text-xs text-state-warning">
+            <p id="snap-reason-hint" className="text-xs text-state-warning">
               Укажите причину (минимум 5 символов), чтобы сохранить — действие попадёт в аудит.
             </p>
           )}

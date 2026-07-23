@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Loader2 } from 'lucide-react'
 
@@ -70,11 +71,11 @@ export function DataSurface<T>({
         <>
           <div className="space-y-3 md:hidden">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="rounded-2xl border bg-card p-4 space-y-3">
+              <Card key={i} variant="flat" padding="sm" className="space-y-3">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
                 <Skeleton className="h-3 w-2/3" />
-              </div>
+              </Card>
             ))}
           </div>
           <div className="hidden md:block">

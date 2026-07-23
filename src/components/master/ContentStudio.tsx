@@ -7,6 +7,7 @@ import { mastersApi } from '@/lib/api'
 import { useGenerateContent } from '@/hooks/useContent'
 import { toClient } from '@/lib/urls'
 import { StyledQr } from '@/components/master/StyledQr'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -50,7 +51,8 @@ export function ContentStudio() {
   const sharedUrl = bookingUrl ? `${bookingUrl}?source=shared` : null
 
   return (
-    <section className="rounded-2xl border border-border-rest bg-card p-4 sm:p-6 space-y-4">
+    <Card asChild variant="flat" padding="sm" className="sm:p-6 space-y-4">
+    <section>
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Sparkles size={18} />
@@ -114,6 +116,7 @@ export function ContentStudio() {
         </div>
       )}
     </section>
+    </Card>
   )
 }
 
@@ -131,7 +134,7 @@ function VariantCard({ variant, bookingUrl }: { variant: ContentVariant; booking
   }
 
   return (
-    <div data-testid="content-variant" className="flex flex-col rounded-2xl border border-border-rest bg-card p-4">
+    <Card data-testid="content-variant" variant="flat" padding="sm">
       <div className="mb-2 flex items-center justify-between">
         <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', accent)}>{variant.label}</span>
         <button type="button" data-testid="content-copy-btn" onClick={copy} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/80">
@@ -139,6 +142,6 @@ function VariantCard({ variant, bookingUrl }: { variant: ContentVariant; booking
         </button>
       </div>
       <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{text}</p>
-    </div>
+    </Card>
   )
 }

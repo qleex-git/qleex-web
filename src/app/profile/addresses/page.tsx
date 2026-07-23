@@ -132,7 +132,7 @@ export default function ProfileAddressesPage() {
         >
           <ChevronLeft size={18} />
         </Link>
-        <h1 className="text-lg font-semibold">Мои адреса</h1>
+        <h1 className="text-xl font-semibold">Мои адреса</h1>
       </header>
 
       {addresses.length === 0 && !list.isLoading && (

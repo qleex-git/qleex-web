@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { useBookings, useConfirmBooking, useCompleteBooking, useNoShow, useArriveBooking } from '@/hooks/useBookings'
 import { BOOKING_STATUS_META } from '@/features/bookings/statusMeta'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -216,15 +217,17 @@ function BookingMobileCard({
   const date = new Date(booking.startsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div
+     
+    <Card
+      variant="flat"
+      padding="sm"
       data-testid={`master-bookings-row-${booking.id}`}
       role={onTap ? 'button' : undefined}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+       
       tabIndex={onTap ? 0 : undefined}
       onClick={onTap}
       onKeyDown={onTap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } : undefined}
-      className={cn('rounded-2xl border border-border-rest bg-card p-4 space-y-3', onTap && 'cursor-pointer transition-all hover:shadow-[var(--shadow-elevated)]')}
+      className={cn('space-y-3', onTap && 'cursor-pointer transition-all hover:shadow-[var(--shadow-elevated)]')}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -267,6 +270,6 @@ function BookingMobileCard({
           )}
         </div>
       )}
-    </div>
+    </Card>
   )
 }

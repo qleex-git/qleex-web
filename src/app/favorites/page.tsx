@@ -146,7 +146,7 @@ function AuthedFavoritesView() {
               icon={<Heart size={28} className="text-primary" />}
               iconClassName="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted"
               title="В избранном пока пусто"
-              titleClassName="font-display text-lg font-semibold text-foreground"
+              titleClassName="font-display text-xl font-semibold text-foreground"
               description="Сохраняйте мастеров, чтобы записаться к ним в один клик"
               descriptionClassName="mt-2 max-w-xs text-sm text-text-muted"
               actions={

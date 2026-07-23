@@ -2,6 +2,7 @@
 
 import { useBookings } from '@/hooks/useBookings'
 import { RequestReviewButton } from '@/components/master/RequestReviewButton'
+import { Card } from '@/components/ui/card'
 
 function formatDate(iso: string): string {
   const d = new Date(iso)
@@ -25,7 +26,7 @@ export function CollectReviewsCard() {
   if (unreviewed.length === 0) return null
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-card p-4">
+    <Card variant="flat" padding="sm">
       <p className="text-sm font-semibold text-foreground">Соберите отзывы</p>
       <p className="mt-0.5 text-xs text-muted-foreground">
         Отзывы поднимают вас в каталоге. Попросите клиентов оценить недавние визиты.
@@ -41,6 +42,6 @@ export function CollectReviewsCard() {
           </div>
         ))}
       </div>
-    </div>
+    </Card>
   )
 }

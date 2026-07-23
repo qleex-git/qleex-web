@@ -67,7 +67,7 @@ export function ProfileTypeSwitchDialog({ target, isPending, onConfirm, onCancel
                 <copy.icon size={26} />
               </div>
               <AlertDialogHeader className="space-y-2">
-                <AlertDialogTitle className="text-center text-lg font-bold">{copy.title}</AlertDialogTitle>
+                <AlertDialogTitle className="text-center text-xl font-bold">{copy.title}</AlertDialogTitle>
                 <AlertDialogDescription className="text-center text-sm leading-relaxed text-muted-foreground">
                   {copy.lead}
                 </AlertDialogDescription>

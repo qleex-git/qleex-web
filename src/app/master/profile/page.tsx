@@ -308,25 +308,27 @@ export default function MasterProfilePage() {
             <div className="flex-1 min-w-0">
               <Field
                 label="Имя / название"
+                htmlFor="profile-display-name"
                 error={errors.displayName?.message}
                 required
                 hint="Это имя увидят клиенты — оно же отображается в меню слева"
               >
-                <FormInput {...register('displayName')} placeholder="Анна Иванова" error={!!errors.displayName} />
+                <FormInput id="profile-display-name" {...register('displayName')} placeholder="Анна Иванова" error={!!errors.displayName} />
               </Field>
             </div>
           </div>
 
-          <Field label="О себе" error={errors.bio?.message} hint="Опыт, специализация, чем вы отличаетесь">
-            <FormTextarea {...register('bio')} placeholder="Расскажите о своём опыте и специализации..." rows={4} />
+          <Field label="О себе" htmlFor="profile-bio" error={errors.bio?.message} hint="Опыт, специализация, чем вы отличаетесь">
+            <FormTextarea id="profile-bio" {...register('bio')} placeholder="Расскажите о своём опыте и специализации..." rows={4} />
           </Field>
         </Section>
 
         {/* ═══ Местоположение ═══ */}
         <Section title="Местоположение" description="Город и адрес — клиенты увидят их в профиле и на карте">
-          <Field label="Город" error={errors.city?.message} required>
+          <Field label="Город" htmlFor="profile-city" error={errors.city?.message} required>
             <div className="relative">
               <select
+                id="profile-city"
                 {...register('city')}
                 className={cn(
                   'h-11 w-full appearance-none rounded-xl border bg-surface-base pl-4 pr-10 text-sm text-foreground outline-none transition-colors',
@@ -381,9 +383,11 @@ export default function MasterProfilePage() {
 
           <Field
             label="Выезд к клиенту"
+            htmlFor="profile-service-radius"
             hint="Радиус выезда от вашего адреса в км. 0 — не выезжаю. Зона показывается на карте и в профиле."
           >
             <input
+              id="profile-service-radius"
               type="number"
               min={0}
               max={200}
@@ -423,11 +427,12 @@ export default function MasterProfilePage() {
               </p>
             )}
           </Field>
-          <Field label="Работаю с (год)" error={errors.workingSince?.message} hint="Опыт повышает доверие клиентов">
+          <Field label="Работаю с (год)" htmlFor="profile-working-since" error={errors.workingSince?.message} hint="Опыт повышает доверие клиентов">
             {/* Bounded year dropdown — нельзя выбрать будущий или нереальный год
                 (constrain-at-the-control, как в BirthDatePicker). */}
             <div className="relative max-w-[180px]">
               <select
+                id="profile-working-since"
                 {...register('workingSince', { setValueAs: (v) => (v === '' || v == null ? undefined : Number(v)) })}
                 className={cn(
                   'h-11 w-full appearance-none rounded-xl border bg-surface-base pl-4 pr-10 text-sm text-foreground outline-none transition-colors',
@@ -446,42 +451,42 @@ export default function MasterProfilePage() {
         {/* ═══ Социальные сети ═══ */}
         <Section title="Социальные сети" description="Клиенты смогут перейти в ваши соцсети">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Instagram" error={errors.socialInstagram?.message}>
+            <Field label="Instagram" htmlFor="profile-social-instagram" error={errors.socialInstagram?.message}>
               <div className="relative">
                 <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   <Instagram size={16} />
                 </div>
-                <FormInput {...register('socialInstagram')} placeholder="username" className="pl-10" />
+                <FormInput id="profile-social-instagram" {...register('socialInstagram')} placeholder="username" className="pl-10" />
               </div>
             </Field>
-            <Field label="TikTok" error={errors.socialTiktok?.message}>
+            <Field label="TikTok" htmlFor="profile-social-tiktok" error={errors.socialTiktok?.message}>
               <div className="relative">
                 <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   <Music2 size={16} />
                 </div>
-                <FormInput {...register('socialTiktok')} placeholder="username" className="pl-10" />
+                <FormInput id="profile-social-tiktok" {...register('socialTiktok')} placeholder="username" className="pl-10" />
               </div>
             </Field>
-            <Field label="VK" error={errors.socialVk?.message}>
+            <Field label="VK" htmlFor="profile-social-vk" error={errors.socialVk?.message}>
               <div className="relative">
                 <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">VK</div>
-                <FormInput {...register('socialVk')} placeholder="username или id" className="pl-10" />
+                <FormInput id="profile-social-vk" {...register('socialVk')} placeholder="username или id" className="pl-10" />
               </div>
             </Field>
-            <Field label="Telegram" error={errors.socialTelegram?.message}>
+            <Field label="Telegram" htmlFor="profile-social-telegram" error={errors.socialTelegram?.message}>
               <div className="relative">
                 <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   <Send size={16} />
                 </div>
-                <FormInput {...register('socialTelegram')} placeholder="username" className="pl-10" />
+                <FormInput id="profile-social-telegram" {...register('socialTelegram')} placeholder="username" className="pl-10" />
               </div>
             </Field>
-            <Field label="Сайт" error={errors.website?.message}>
+            <Field label="Сайт" htmlFor="profile-website" error={errors.website?.message}>
               <div className="relative">
                 <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   <Globe size={16} />
                 </div>
-                <FormInput {...register('website')} placeholder="example.com" className="pl-10" />
+                <FormInput id="profile-website" {...register('website')} placeholder="example.com" className="pl-10" />
               </div>
             </Field>
           </div>
@@ -489,12 +494,13 @@ export default function MasterProfilePage() {
 
         {/* ═══ Параметры записи ═══ */}
         <Section title="Параметры записи" description="Настройки бронирования и отмены">
-          <Field label="Окно бесплатной отмены" error={errors.cancellationWindowHours?.message} hint="0 — клиент может отменить в любое время">
+          <Field label="Окно бесплатной отмены" htmlFor="profile-cancellation-window" error={errors.cancellationWindowHours?.message} hint="0 — клиент может отменить в любое время">
             <div className="relative">
               <FormInput
                 type="number"
                 inputMode="numeric"
                 digitsOnly
+                id="profile-cancellation-window"
                 {...register('cancellationWindowHours', { valueAsNumber: true })}
                 min={0} max={168}
                 placeholder="24"
@@ -506,9 +512,10 @@ export default function MasterProfilePage() {
           </Field>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Мин. время до записи" error={errors.minAdvanceMinutes?.message} hint="Клиенты не смогут записаться менее чем за это время">
+            <Field label="Мин. время до записи" htmlFor="profile-min-advance" error={errors.minAdvanceMinutes?.message} hint="Клиенты не смогут записаться менее чем за это время">
               <div className="relative">
                 <FormInput
+                  id="profile-min-advance"
                   {...register('minAdvanceMinutes', { valueAsNumber: true })}
                   type="number" inputMode="numeric" digitsOnly
                   min={0} max={10080} placeholder="120"
@@ -518,9 +525,10 @@ export default function MasterProfilePage() {
                 <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">мин</span>
               </div>
             </Field>
-            <Field label="Макс. горизонт записи" error={errors.maxAdvanceDays?.message} hint="На сколько дней вперёд доступна запись">
+            <Field label="Макс. горизонт записи" htmlFor="profile-max-advance" error={errors.maxAdvanceDays?.message} hint="На сколько дней вперёд доступна запись">
               <div className="relative">
                 <FormInput
+                  id="profile-max-advance"
                   {...register('maxAdvanceDays', { valueAsNumber: true })}
                   type="number" inputMode="numeric" digitsOnly
                   min={1} max={365} placeholder="90"

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Badge, type badgeVariants } from '@/components/ui/badge'
 import { Button, type buttonVariants } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import type { LucideIcon } from 'lucide-react'
 import type { VariantProps } from 'class-variance-authority'
 
@@ -52,12 +53,17 @@ export function MobileDataCard({
   const Tag = isClickable ? 'button' : 'div'
 
   return (
-    <Tag
+    <Card
+      asChild
+      variant="flat"
+      padding="sm"
       className={cn(
-        'w-full rounded-2xl border bg-card p-4 space-y-2 text-left',
+        'w-full space-y-2 text-left',
         isClickable && 'cursor-pointer hover:bg-surface-tinted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
+    >
+    <Tag
       onClick={isClickable ? onClick : undefined}
       tabIndex={isClickable ? 0 : undefined}
       role={isClickable ? 'button' : undefined}
@@ -104,5 +110,6 @@ export function MobileDataCard({
         </div>
       )}
     </Tag>
+    </Card>
   )
 }

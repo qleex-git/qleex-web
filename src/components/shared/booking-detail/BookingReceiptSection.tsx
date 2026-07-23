@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Receipt } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { showPaymentProcessingUi } from '@/lib/payment-visibility'
@@ -63,9 +64,11 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
       </Button>
 
       {open && (
-        <div
+        <Card
           data-testid="receipt-details"
-          className="mx-1 mt-1 rounded-xl border bg-card px-4 py-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200"
+          variant="flat"
+          padding="none"
+          className="mx-1 mt-1 rounded-xl px-4 py-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200"
         >
           {/* Line items */}
           <div className="space-y-1.5">
@@ -95,7 +98,7 @@ export function BookingReceiptSection({ booking }: BookingReceiptSectionProps) {
             {cardLabel && <p data-testid="receipt-card">{cardLabel}</p>}
             {receipt.paidAt && <p data-testid="receipt-date">Оплачено {formatDate(receipt.paidAt)}</p>}
           </div>
-        </div>
+        </Card>
       )}
     </div>
   )

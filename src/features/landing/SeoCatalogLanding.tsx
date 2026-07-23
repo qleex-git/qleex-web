@@ -3,6 +3,7 @@ import { MastersCatalogPage, type InitialQuery } from '@/features/masters/Master
 import type { MasterProfileSummary } from '@/types/api'
 import type { LandingScope, LandingSummary } from '@/lib/api/landing-summary'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { Card } from '@/components/ui/card'
 import {
   breadcrumbSchema,
   faqSchema,
@@ -248,13 +249,13 @@ export function SeoCatalogLanding({
 
           {faq && faq.length > 0 && (
             <div className="mt-12">
-              <h2 className="text-lg font-semibold">Частые вопросы</h2>
+              <h2 className="text-xl font-semibold">Частые вопросы</h2>
               <dl className="mt-4 space-y-4">
                 {faq.map((item) => (
-                  <div key={item.q} className="rounded-2xl border border-border-interactive bg-card p-4">
+                  <Card key={item.q} variant="flat" padding="sm" className="border-border-interactive">
                     <dt className="font-medium">{item.q}</dt>
                     <dd className="mt-1 text-sm text-text-secondary">{item.a}</dd>
-                  </div>
+                  </Card>
                 ))}
               </dl>
             </div>

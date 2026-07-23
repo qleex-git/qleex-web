@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
+import { Card } from '@/components/ui/card'
 import { useReviewShowcase } from '@/hooks/useReviews'
 import { isPublicReviewsEnabled } from '@/lib/features'
 import type { ShowcaseReview } from '@/lib/api'
@@ -35,7 +36,7 @@ function Stars({ count }: { count: number }) {
 function ReviewCard({ review }: { review: ShowcaseReview }) {
   const date = new Date(review.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
   return (
-    <div className="break-inside-avoid rounded-2xl border border-border-rest bg-card p-6 transition-all hover:shadow-[var(--shadow-brand-hover-soft)]">
+    <Card variant="flat" padding="lg" className="break-inside-avoid transition-all hover:shadow-[var(--shadow-brand-hover-soft)]">
       <Stars count={review.rating} />
       <p className="mt-3 text-sm leading-relaxed text-foreground">&laquo;{review.text}&raquo;</p>
       {review.photos.length > 0 && (
@@ -60,7 +61,7 @@ function ReviewCard({ review }: { review: ShowcaseReview }) {
         </div>
         <span className="shrink-0 text-xs text-text-muted">{date}</span>
       </div>
-    </div>
+    </Card>
   )
 }
 
@@ -99,7 +100,7 @@ export function ReviewsPage() {
             Отзывы наших{' '}
             <GradientText>клиентов</GradientText>
           </h1>
-          <p className="mx-auto mt-4 max-w-lg text-base text-text-secondary sm:text-lg">
+          <p className="mx-auto mt-4 max-w-lg text-base text-text-secondary sm:text-xl">
             Реальные истории людей, которые нашли своего мастера на Qleex.
           </p>
         </div>

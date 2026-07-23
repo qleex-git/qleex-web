@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Section } from '@/components/master/MasterForm'
 import { TimeInput } from '@/components/master/TimeInput'
+import { FormError } from '@/components/ui/form-error'
 import { GridEdgeHint, useSyncedGridScroll } from '@/components/master/calendar/gridScroll'
 import { cn } from '@/lib/utils'
 import {
@@ -336,12 +337,16 @@ export function ExceptionCalendar({
               {hoursOpen && (
                 <div className="mt-3 space-y-2">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    {/* The range error belongs to BOTH halves — either one can be
+                        the wrong end of it, so both point at the same message. */}
                     <TimeInput
                       value={start}
                       aria-label="Начало особых часов"
                       onChange={setStart}
                       step={slotStepMinutes}
                       className="w-[88px] sm:w-[100px]"
+                      aria-invalid={!!error}
+                      aria-describedby={error ? 'exception-hours-error' : undefined}
                     />
                     <span className="text-foreground/30 text-sm">—</span>
                     <TimeInput
@@ -350,6 +355,8 @@ export function ExceptionCalendar({
                       onChange={setEnd}
                       step={slotStepMinutes}
                       className="w-[88px] sm:w-[100px]"
+                      aria-invalid={!!error}
+                      aria-describedby={error ? 'exception-hours-error' : undefined}
                     />
                     <button
                       type="button"
@@ -361,9 +368,12 @@ export function ExceptionCalendar({
                       Сохранить
                     </button>
                   </div>
-                  {error && (
-                    <p data-testid="exception-hours-error" className="text-xs text-state-error">{error}</p>
-                  )}
+                  {/* announce={false}: recomputed on every time edit — assertive
+                      here would interrupt on each keystroke. */}
+                  <FormError id="exception-hours-error" announce={false}
+                    data-testid="exception-hours-error" className="text-xs">
+                    {error}
+                  </FormError>
                   <p className="text-xs text-muted-foreground">
                     В этот день запись будет доступна только в указанное окно — обычное расписание не применяется.
                   </p>

@@ -199,6 +199,21 @@ export function CatalogResultsToolbar({
 
         <div className="relative inline-flex shrink-0 items-center">
           <ArrowUpDown size={13} aria-hidden className="pointer-events-none absolute left-3 text-text-muted" />
+          {/*
+            Deliberately native. This is the public catalog's primary sort
+            control, and it lives inside the `sticky ... backdrop-blur` bar
+            above: a Radix Select would have to portal a listbox out of that
+            blurred, stacked container and re-run collision detection every
+            time the bar re-pins during scroll. Native gives the OS wheel
+            picker on touch (where most catalog traffic is), renders before
+            hydration, and — the load-bearing bit — is a single controlled node
+            whose `value` is driven straight from `currentSort`, so the
+            `sortOptions` ↔ URL reconciliation right above (which synthesises a
+            matching <option> for a hand-typed ?sort=…) has exactly one place
+            to land. The option list is plain label/value pairs, so the
+            primitive would add nothing but the portal. Height/font floors:
+            min-h-11 plus the 16px coarse-pointer rule in globals.css.
+          */}
           <select
             aria-label="Сортировка"
             value={currentSort}

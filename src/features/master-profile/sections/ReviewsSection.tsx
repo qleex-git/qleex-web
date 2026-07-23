@@ -1,6 +1,7 @@
 'use client'
 
 import { ChevronRight } from 'lucide-react'
+import { Card } from '@/components/ui/card'
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -47,7 +48,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
 
       {/* Rating summary — the brass plaque */}
       {averageRating != null && reviewCount > 0 && (
-        <div className="mt-5 flex items-center gap-5 rounded-2xl border border-border-rest bg-card p-5">
+        <Card variant="flat" padding="md" className="mt-5 flex-row items-center gap-5">
           {/* Big number */}
           <span className="font-display text-5xl font-bold leading-none text-foreground">
             {averageRating.toFixed(1)}
@@ -69,14 +70,14 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
               {reviewCount} {pluralReviews(reviewCount)}
             </p>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Review cards — the guest book entries */}
       {reviews.length > 0 ? (
         <div className="mt-4 space-y-3">
           {reviews.map((review) => (
-            <div key={review.id} className="rounded-2xl border border-border-rest bg-card p-5">
+            <Card key={review.id} variant="flat" padding="md">
               {/* Header — name, date, stars */}
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -113,7 +114,7 @@ export function ReviewsSection({ averageRating, reviewCount, reviews, onShowAll 
                   </p>
                 </div>
               )}
-            </div>
+            </Card>
           ))}
 
           {/* Show all button */}

@@ -6,6 +6,7 @@ import { Bookmark, Check, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '@/lib/axios'
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 
 interface SaveStudioSuggestionProps {
   bookingId: string
@@ -66,6 +67,16 @@ export function SaveStudioSuggestion({
   if (status !== 'COMPLETED' || !hasAddress) return null
 
   return (
+    <Card
+      asChild
+      variant="flat"
+      padding="none"
+      className={cn(
+        'flex-row w-full items-center gap-3 p-3 text-left transition-colors',
+        'hover:bg-surface-tinted disabled:cursor-default disabled:hover:bg-card',
+        className,
+      )}
+    >
     <button
       type="button"
       onClick={() => {
@@ -73,11 +84,6 @@ export function SaveStudioSuggestion({
         mutation.mutate()
       }}
       disabled={saved || mutation.isPending}
-      className={cn(
-        'flex w-full items-center gap-3 rounded-2xl border border-border-rest bg-card p-3 text-left transition-colors',
-        'hover:bg-surface-tinted disabled:cursor-default disabled:hover:bg-card',
-        className,
-      )}
     >
       <span
         className={cn(
@@ -104,6 +110,7 @@ export function SaveStudioSuggestion({
         </p>
       </span>
     </button>
+    </Card>
   )
 }
 

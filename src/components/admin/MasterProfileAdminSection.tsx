@@ -44,7 +44,7 @@ export function MasterProfileAdminSection({
   return (
     <div id="master-profile" className="space-y-4 scroll-mt-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Профиль мастера</h2>
+        <h2 className="text-xl font-semibold">Профиль мастера</h2>
         <a
           href={publicHref}
           target="_blank"

@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import { MapPin, Copy, Check, AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -100,9 +101,11 @@ export function LocationCard({
   const showThumbnail = showMap && hasCoords && !isTilesFailed
 
   return (
-    <div
+    <Card
+      variant="flat"
+      padding="none"
       className={cn(
-        'overflow-hidden rounded-2xl border border-border-rest bg-card',
+        'overflow-hidden',
         compact ? 'p-3' : 'p-4',
         className,
       )}
@@ -180,6 +183,6 @@ export function LocationCard({
           {copied ? 'Скопировано' : 'Скопировать'}
         </button>
       </div>
-    </div>
+    </Card>
   )
 }

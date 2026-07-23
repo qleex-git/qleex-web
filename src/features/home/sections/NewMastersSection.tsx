@@ -102,7 +102,7 @@ function NewMasterCard({ master: m, index: i }: { master: MasterProfileSummary; 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="font-display text-base font-bold text-foreground sm:text-lg">{m.displayName}</h3>
+            <h3 className="font-display text-base font-bold text-foreground sm:text-xl">{m.displayName}</h3>
             {spec && <p className="mt-0.5 text-xs font-medium text-primary">{spec}</p>}
             <p className="mt-1 text-xs text-text-muted">{m.city}</p>
           </div>

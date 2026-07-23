@@ -74,7 +74,7 @@ function CollectionCard({ collection, href }: { collection: CollectionData; href
       {/* Decorative only — carries no information the title/desc don't. */}
       <div aria-hidden="true" className="relative h-36 sm:h-40" style={{ background: collection.gradient }} />
       <div className="flex flex-1 flex-col bg-card p-5">
-        <h3 className="font-display text-base font-bold text-foreground sm:text-lg">
+        <h3 className="font-display text-base font-bold text-foreground sm:text-xl">
           {collection.title}
         </h3>
         <p className="mt-1 text-xs text-text-muted">{collection.desc}</p>

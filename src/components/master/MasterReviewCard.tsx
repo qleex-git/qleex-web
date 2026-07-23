@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { StarRating } from '@/components/shared/StarRating'
+import { Card } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { ReviewPhotoStrip } from '@/components/shared/ReviewPhotoStrip'
 import { ReviewReplyForm } from './ReviewReplyForm'
@@ -42,7 +43,7 @@ export function MasterReviewCard({ review }: { review: Review }) {
   }
 
   return (
-    <div className="rounded-2xl border border-border-rest bg-card p-4 space-y-2">
+    <Card variant="flat" padding="sm" className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <StarRating value={review.rating} size="sm" readonly />
@@ -115,6 +116,6 @@ export function MasterReviewCard({ review }: { review: Review }) {
       ) : (
         <ReviewReplyForm reviewId={review.id} />
       )}
-    </div>
+    </Card>
   )
 }

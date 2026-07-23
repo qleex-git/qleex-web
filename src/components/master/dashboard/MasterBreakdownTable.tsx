@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import type { SalonMasterStatsRow } from '@/types/api'
 import { Star, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 type SortKey = 'totalBookings' | 'gmvKopecks' | 'completionRate' | 'avgRating' | 'uniqueClients'
@@ -78,7 +79,7 @@ export function MasterBreakdownTable({ rows }: Props) {
     <>
       {/* Desktop table */}
       <div className="hidden md:block" data-testid="master-breakdown-table">
-        <div className="rounded-2xl border border-border-rest bg-card overflow-hidden">
+        <Card variant="flat" padding="none" className="overflow-hidden">
           <table className="w-full text-left">
             <thead>
               <tr className="border-b border-border-rest bg-surface-tinted/50">
@@ -146,7 +147,7 @@ export function MasterBreakdownTable({ rows }: Props) {
               })}
             </tbody>
           </table>
-        </div>
+        </Card>
       </div>
 
       {/* Mobile cards */}
@@ -170,16 +171,24 @@ export function MasterBreakdownTable({ rows }: Props) {
         {sorted.map(row => {
           const hasActivity = row.totalBookings > 0
           return (
-            // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-            <div
+            <Card
               key={row.salonMasterId}
+              variant="flat"
+              padding="sm"
               className={cn(
-                'rounded-2xl border border-border-rest bg-card p-4 cursor-pointer hover:shadow-[var(--shadow-elevated)] transition-all',
+                'cursor-pointer hover:shadow-[var(--shadow-elevated)] transition-all',
                 !hasActivity && 'opacity-50',
               )}
               onClick={() => router.push(`/master/salon/${row.salonMasterId}`)}
-              tabIndex={0} // eslint-disable-line jsx-a11y/no-noninteractive-tabindex
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') router.push(`/master/salon/${row.salonMasterId}`) }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  // Space scrolls the page on a non-button element.
+                  e.preventDefault()
+                  router.push(`/master/salon/${row.salonMasterId}`)
+                }
+              }}
               data-testid={`breakdown-card-${row.salonMasterId}`}
             >
               <div className="flex items-center gap-2.5 mb-3">
@@ -198,7 +207,7 @@ export function MasterBreakdownTable({ rows }: Props) {
                 <MiniStat label="Завершено" value={formatRate(row.completionRate)} />
                 <MiniStat label="Рейтинг" value={row.avgRating != null ? `${formatRating(row.avgRating)} ★` : '—'} />
               </div>
-            </div>
+            </Card>
           )
         })}
       </div>

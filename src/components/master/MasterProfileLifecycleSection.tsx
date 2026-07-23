@@ -5,6 +5,7 @@ import { mastersApi } from '@/lib/api'
 import { toast } from 'sonner'
 import { PendingProfileDeletionBanner } from '@/components/shared/PendingProfileDeletionBanner'
 import { DeleteProfileDialog } from '@/components/shared/DeleteProfileDialog'
+import { Card } from '@/components/ui/card'
 
 const SUPPORT_BLOCKED_MAILTO = 'mailto:hello@qleex.com?subject=' + encodeURIComponent('Разблокировка профиля')
 
@@ -75,7 +76,7 @@ export function MasterProfileLifecycleSection() {
       )}
 
       {!hasDeletionPending && !blockedByAdmin && (
-        <div className="rounded-2xl border border-border-rest bg-card p-4 flex items-center justify-between">
+        <Card variant="flat" padding="sm" className="flex-row items-center justify-between">
           <div>
             <p className="text-sm font-medium text-foreground">
               {active ? 'Профиль активен' : 'Профиль приостановлен'}
@@ -98,7 +99,7 @@ export function MasterProfileLifecycleSection() {
           >
             {active ? 'Приостановить' : 'Возобновить'}
           </button>
-        </div>
+        </Card>
       )}
 
       {!hasDeletionPending && (

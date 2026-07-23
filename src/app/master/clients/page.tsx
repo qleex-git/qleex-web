@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useState, useMemo, useCallback, useEffect } from 'react'
+import { Card } from '@/components/ui/card'
 import axios from 'axios'
 import dynamic from 'next/dynamic'
 import { useSearchParams, useRouter } from 'next/navigation'
@@ -313,7 +314,7 @@ function IndividualClientsPage() {
 
       {/* Birthdays */}
       {birthdays && birthdays.length > 0 && (
-        <div data-testid="birthday-widget" className="rounded-2xl border border-border-rest bg-card px-4 py-3 space-y-1.5">
+        <Card data-testid="birthday-widget" variant="flat" padding="none" className="px-4 py-3 space-y-1.5">
           <button className="flex items-center gap-1.5 w-full text-sm font-medium text-foreground" onClick={() => setBdayOpen(!bdayOpen)}>
             <Cake size={14} className="text-pink-600 dark:text-pink-400" />
             Дни рождения ({birthdays.length})
@@ -325,7 +326,7 @@ function IndividualClientsPage() {
               {b.daysUntil === 0 ? ' (сегодня!)' : ` (через ${b.daysUntil} дн)`}
             </p>
           ))}
-        </div>
+        </Card>
       )}
 
       {/* Loading */}

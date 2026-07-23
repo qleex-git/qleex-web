@@ -23,7 +23,7 @@ export default function PromoCodesPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 pt-8 pb-8 sm:px-8 space-y-4">
-      <h1 className="text-lg font-bold">Мои промокоды</h1>
+      <h1 className="text-xl font-bold">Мои промокоды</h1>
 
       {isLoading && (
         <div className="space-y-3">
@@ -79,7 +79,7 @@ function PromoCodeCard({ code }: { code: import('@/types/api').UserPromoCode }) 
           <Badge variant={TYPE_BADGE_VARIANT[code.type] ?? 'outline'} className="text-xs">
             {code.typeLabel}
           </Badge>
-          <p className="font-bold text-lg tracking-wider">{code.code}</p>
+          <p className="font-bold text-xl tracking-wider">{code.code}</p>
         </div>
         <button
           data-testid={`promo-copy-${code.id}`}

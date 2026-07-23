@@ -1,4 +1,5 @@
 import { Clock } from 'lucide-react'
+import { Card } from '@/components/ui/card'
 
 interface ServiceVariantView {
   price: number
@@ -25,10 +26,11 @@ export function MasterServicesList({ services }: MasterServicesListProps) {
   return (
     <div className="space-y-3 pb-4">
       {services.map((s) => (
-        <div
+        <Card
           key={s.id}
           data-testid="master-profile-service-item"
-          className="rounded-2xl border border-border-rest bg-card p-4"
+          variant="flat"
+          padding="sm"
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
@@ -52,7 +54,7 @@ export function MasterServicesList({ services }: MasterServicesListProps) {
               ) : null}
             </div>
           </div>
-        </div>
+        </Card>
       ))}
     </div>
   )

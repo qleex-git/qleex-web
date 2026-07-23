@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { supportApi } from '@/lib/admin-api'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
+import { Card } from '@/components/ui/card'
 import { useFilterParams, stringCodec, numberCodec } from '@/hooks/useFilterParams'
 
 const STATUS_LABEL: Record<string, string> = {
@@ -53,7 +54,7 @@ function AdminTicketsContent() {
       {data && data.length === 0 && <p className="text-sm text-text-muted">Тикетов нет</p>}
 
       {data && data.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border bg-card">
+        <Card variant="flat" padding="none" className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-text-muted">
@@ -81,7 +82,7 @@ function AdminTicketsContent() {
               ))}
             </tbody>
           </table>
-        </div>
+        </Card>
       )}
 
       <div className="flex items-center gap-3 text-sm">

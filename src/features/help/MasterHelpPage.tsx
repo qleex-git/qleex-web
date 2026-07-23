@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { GradientText } from '@/components/shared/GradientText'
+import { Card } from '@/components/ui/card'
 import { showPayoutUi, showPaymentProcessingUi } from '@/lib/payment-visibility'
 
 /* ── Quick Actions ──────────────────────────────────────────────────── */
@@ -103,7 +104,7 @@ export function MasterHelpPage() {
             Помощь{' '}
             <GradientText>мастерам</GradientText>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-xl">
             Ответы на вопросы о работе с платформой, расписании, оплатах и клиентах.
           </p>
         </div>
@@ -129,14 +130,17 @@ export function MasterHelpPage() {
 
       {/* Topics — gradient fills on hover */}
       <section className="mx-auto max-w-4xl px-5 pb-12 sm:px-8">
-        <h2 className="mb-6 text-lg font-bold">Популярные темы</h2>
+        <h2 className="mb-6 text-xl font-bold">Популярные темы</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {topics.map((topic) => (
-            <Link
+            <Card
               key={topic.title}
-              href={topic.href}
-              className="group relative overflow-hidden rounded-2xl border border-border-rest bg-card p-5 transition sm:p-6-all hover:border-primary/30 hover:shadow-[var(--shadow-brand-hover-soft)]"
+              asChild
+              variant="flat"
+              padding="md"
+              className="group relative overflow-hidden transition hover:border-primary/30 hover:shadow-[var(--shadow-brand-hover-soft)]"
             >
+              <Link href={topic.href}>
               <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100" style={{ background: topic.gradient }} />
               <div className="relative">
                 <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 text-primary">
@@ -145,17 +149,21 @@ export function MasterHelpPage() {
                 <h3 className="text-base font-semibold group-hover:text-primary">{topic.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{topic.description}</p>
               </div>
-            </Link>
+              </Link>
+            </Card>
           ))}
         </div>
       </section>
 
       {/* FAQ link — gold accent */}
       <section className="mx-auto max-w-4xl px-5 pb-12 sm:px-8">
-        <Link
-          href="/help-center"
-          className="group flex items-center justify-between rounded-2xl border border-border-rest bg-card p-5 transition sm:p-6-all hover:border-primary/30 hover:shadow-[var(--shadow-brand-hover-soft)]"
+        <Card
+          asChild
+          variant="flat"
+          padding="md"
+          className="group flex-row items-center justify-between transition hover:border-primary/30 hover:shadow-[var(--shadow-brand-hover-soft)]"
         >
+          <Link href="/help-center">
           <div className="flex items-center gap-4">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[rgba(var(--q-accent-rgb),0.12)] to-[rgba(var(--q-accent-rgb),0.04)]">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--q-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -170,7 +178,8 @@ export function MasterHelpPage() {
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" className="shrink-0 text-text-muted transition-transform group-hover:translate-x-1 group-hover:text-primary">
             <path d="M7 4l6 6-6 6" />
           </svg>
-        </Link>
+          </Link>
+        </Card>
       </section>
 
       {/* CTA — full-bleed gradient band (matches the client help page). */}

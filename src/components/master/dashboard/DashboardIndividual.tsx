@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { dateKeyInTz } from '@/components/master/calendar/calendar-utils'
 import { getBookingStatusMeta, getMasterActions } from '@/features/bookings/statusMeta'
 import { BookingCard, BookingCardSkeleton } from '@/components/shared/BookingCard'
+import { Card } from '@/components/ui/card'
 import { mastersApi } from '@/lib/api'
 import { useQuery } from '@tanstack/react-query'
 import { useMasterStats } from '@/hooks/useMasterStats'
@@ -196,7 +197,7 @@ export function DashboardIndividual() {
           bottom of the page to the top of the content stack; earnings/stats now sit below. */}
       <section>
         <div className="flex items-center gap-2">
-          <h2 className="font-display text-lg font-semibold text-foreground">Сегодня</h2>
+          <h2 className="font-display text-xl font-semibold text-foreground">Сегодня</h2>
           {todayBookings.length > 0 && (
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
               {todayBookings.length}
@@ -233,7 +234,7 @@ export function DashboardIndividual() {
       {/* ═══ UPCOMING — near-term work, follows «Сегодня» ═══ */}
       {upcoming.length > 0 && (
         <section>
-          <h2 className="font-display text-lg font-semibold text-foreground">Ближайшие</h2>
+          <h2 className="font-display text-xl font-semibold text-foreground">Ближайшие</h2>
           <div className="mt-3 space-y-2">
             {upcoming.map((b, i) => (
               <BookingCard key={b.id} booking={b} userRole="MASTER" index={i} />
@@ -308,7 +309,8 @@ function EarningsSection() {
   }
 
   return (
-    <section className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
+    <Card asChild variant="flat" className="space-y-4">
+    <section>
       <div className="flex items-center gap-2">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-accent">
           <TrendingUp size={16} />
@@ -382,6 +384,7 @@ function EarningsSection() {
         {exportMutation.isPending ? 'Экспорт...' : 'Экспорт'}
       </button>
     </section>
+    </Card>
   )
 }
 
@@ -392,7 +395,7 @@ function EarningStat({ label, value, muted, accent }: { label: string; value: nu
     <div className="text-center">
       <p className="text-sm font-medium text-foreground/60">{label}</p>
       <p className={cn(
-        'mt-0.5 font-display text-lg font-bold',
+        'mt-0.5 font-display text-xl font-bold',
         accent ? 'text-accent' : muted ? 'text-foreground/40' : 'text-foreground',
       )}>
         {value.toLocaleString('ru-RU')} ₽
@@ -416,7 +419,7 @@ function MasterBookingCard({
   const actions = getMasterActions(booking.status)
 
   return (
-    <div data-testid={`master-booking-${booking.id}`} className="rounded-2xl border border-border-rest bg-card p-4 space-y-3">
+    <Card data-testid={`master-booking-${booking.id}`} variant="flat" padding="sm" className="space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p data-testid="master-booking-service" className="font-display text-base font-semibold text-foreground">{booking.serviceTitle}</p>
@@ -473,6 +476,6 @@ function MasterBookingCard({
           )}
         </div>
       )}
-    </div>
+    </Card>
   )
 }

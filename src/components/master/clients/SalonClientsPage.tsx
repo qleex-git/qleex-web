@@ -11,6 +11,7 @@ import { SEGMENT_META, SORT_OPTIONS, formatRubles } from '@/lib/crm'
 import { TagsManager } from '@/components/master/TagsManager'
 import { Search, Settings, Star, Clock, Cake, ChevronDown, ChevronUp, Users, Download, User } from 'lucide-react'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { useDebounce } from '@/hooks/useDebounce'
@@ -185,7 +186,7 @@ export function SalonClientsPage() {
 
       {/* Birthdays */}
       {birthdays && birthdays.length > 0 && (
-        <div data-testid="birthday-widget" className="rounded-2xl border border-border-rest bg-card px-4 py-3 space-y-1.5">
+        <Card data-testid="birthday-widget" variant="flat" padding="none" className="px-4 py-3 space-y-1.5">
           <button className="flex items-center gap-1.5 w-full text-sm font-medium text-foreground" onClick={() => setBdayOpen(!bdayOpen)}>
             <Cake size={14} className="text-pink-500 dark:text-pink-400" />
             Дни рождения ({birthdays.length})
@@ -197,7 +198,7 @@ export function SalonClientsPage() {
               {b.daysUntil === 0 ? ' (сегодня!)' : ` (через ${b.daysUntil} дн)`}
             </p>
           ))}
-        </div>
+        </Card>
       )}
 
       {/* Loading */}
@@ -257,16 +258,18 @@ function SalonClientCard({ client, onSelect }: { client: MasterClient; onSelect:
   const lastMaster = (client as MasterClient & { lastSalonMasterName?: string }).lastSalonMasterName
 
   return (
-    <div
+    <Card
       data-testid="client-card"
       role="button"
       tabIndex={0}
+      variant="flat"
+      padding="sm"
       aria-label={`Открыть карточку клиента: ${client.name ?? 'Клиент'}`}
       onClick={() => onSelect(client)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(client) }
       }}
-      className="cursor-pointer rounded-2xl border border-border-rest bg-card p-4 space-y-2 transition-all hover:shadow-[var(--shadow-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      className="cursor-pointer space-y-2 transition-all hover:shadow-[var(--shadow-elevated)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -326,6 +329,6 @@ function SalonClientCard({ client, onSelect }: { client: MasterClient; onSelect:
           Просрочка {client.overdueByDays} дн
         </p>
       )}
-    </div>
+    </Card>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { notFound } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { Users, FileText } from 'lucide-react'
@@ -106,7 +107,8 @@ function StaffCard({ staff, from, to }: { staff: StaffPayrollRow; from: string; 
   const hasConfig = staff.config != null
 
   return (
-    <section className="rounded-2xl border bg-card p-4">
+    <Card asChild variant="flat" padding="sm">
+    <section>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-foreground">{staff.displayName}{!staff.active && <span className="ml-2 text-xs text-text-muted">(неактивен)</span>}</h2>
         {hasConfig && (
@@ -180,5 +182,6 @@ function StaffCard({ staff, from, to }: { staff: StaffPayrollRow; from: string; 
         </ul>
       )}
     </section>
+    </Card>
   )
 }

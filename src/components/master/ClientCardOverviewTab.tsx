@@ -194,7 +194,7 @@ export function ClientCardOverviewTab({ clientId, client }: ClientCardOverviewTa
 function StatCard({ label, value, testId }: { label: string; value: string; testId: string }) {
   return (
     <div data-testid={testId} className="rounded-xl border p-3 text-center">
-      <p className="text-lg font-semibold">{value}</p>
+      <p className="text-xl font-semibold">{value}</p>
       <p className="text-xs text-text-muted">{label}</p>
     </div>
   )

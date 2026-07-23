@@ -211,7 +211,7 @@ export function HeroSection({
           <h1 className="font-display text-3xl font-semibold leading-[1.15] tracking-[-0.02em] sm:text-5xl lg:text-6xl">
             Мгновенная запись<br />к <GradientText>мастерам красоты</GradientText>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:mt-6 sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:mt-6 sm:text-xl">
             Откройте для себя проверенных мастеров рядом с вами за 30 секунд
           </p>
           <div className="mt-8">

@@ -87,7 +87,7 @@ export function ProfileSetupCard({ profile, source }: ProfileSetupCardProps) {
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Sparkles size={16} />
           </span>
-          <h2 className="font-display text-lg font-semibold text-foreground">Создайте профиль за пару минут</h2>
+          <h2 className="font-display text-xl font-semibold text-foreground">Создайте профиль за пару минут</h2>
         </div>
         <p className="mt-1.5 text-sm text-foreground/60">
           Шаг 1 — выберите город и тип. Дальше добавим услуги и расписание, и мы отправим профиль на проверку.

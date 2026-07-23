@@ -106,12 +106,7 @@ export function MasterProfileHeader({
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(
-              to bottom,
-              transparent 30%,
-              rgba(var(--raw-dark-rgb), 0.15) 55%,
-              rgba(var(--raw-dark-rgb), 0.65) 100%
-            )`,
+            background: 'var(--gradient-media-scrim)',
           }}
         />
 

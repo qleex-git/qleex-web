@@ -92,8 +92,11 @@ export function ReportButton({ targetType, contextId, className }: ReportButtonP
               aria-label="Причина жалобы"
               placeholder="Причина жалобы…"
             />
+            {/* role="alert" — without it the failure is only ever conveyed by
+                colour: the dialog stays open, the button re-enables, and a
+                screen-reader user is told nothing about why nothing happened. */}
             {mutation.isError && (
-              <p className="text-sm text-state-error">Не удалось отправить. Попробуйте позже.</p>
+              <p role="alert" className="text-sm text-state-error">Не удалось отправить. Попробуйте позже.</p>
             )}
             <DialogFooter>
               <Button variant="ghost" onClick={() => setOpen(false)}>

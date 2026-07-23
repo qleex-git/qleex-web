@@ -8,6 +8,7 @@ import { useGuestFavoriteMasters } from '@/hooks/useFavorites'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
 import { MasterCardSkeleton } from '@/components/shared/MasterCard'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { Card } from '@/components/ui/card'
 import { useAuthSheetStore } from '@/stores/auth-sheet'
 import { track } from '@/lib/analytics'
 
@@ -64,7 +65,7 @@ export function GuestFavoritesView() {
           icon={<Heart size={28} className="text-primary" />}
           iconClassName="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted"
           title="В избранном пока пусто"
-          titleClassName="font-display text-lg font-semibold text-foreground"
+          titleClassName="font-display text-xl font-semibold text-foreground"
           description="Сохраняйте мастеров, чтобы записаться к ним в один клик"
           descriptionClassName="mt-2 max-w-xs text-sm text-text-muted"
           actions={
@@ -82,9 +83,11 @@ export function GuestFavoritesView() {
 
       {!isLoading && count > 0 && (
         <>
-          <div
+          <Card
+            variant="flat"
+            padding="sm"
             data-testid="guest-favorites-nudge"
-            className="mt-6 flex flex-col gap-3 rounded-xl border border-border-rest bg-surface-tinted/50 p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="mt-6 gap-3 rounded-xl bg-surface-tinted/50 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-sm text-text-secondary">
               Избранное сохранено на этом устройстве. Войдите, чтобы оно было доступно везде.
@@ -99,17 +102,19 @@ export function GuestFavoritesView() {
             >
               Войти
             </button>
-          </div>
+          </Card>
 
           <div
             data-testid="guest-favorites-list"
             className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
             {masters!.map((master) => (
-              <div
+              <Card
                 key={master.id}
+                variant="flat"
+                padding="sm"
                 data-testid={`guest-favorite-${master.id}`}
-                className="flex items-center gap-3 rounded-xl border border-border-rest bg-card p-4"
+                className="flex-row items-center gap-3 rounded-xl"
               >
                 <Link
                   href={master.slug ? `/m/${master.slug}` : `/masters/${master.id}`}
@@ -126,7 +131,7 @@ export function GuestFavoritesView() {
                   ) : (
                     <span
                       aria-hidden
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-tinted font-display text-lg font-semibold text-primary"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-tinted font-display text-xl font-semibold text-primary"
                     >
                       {master.displayName.slice(0, 1)}
                     </span>
@@ -139,7 +144,7 @@ export function GuestFavoritesView() {
                   </span>
                 </Link>
                 <FavoriteButton masterId={master.id} masterName={master.displayName} source="favorites_guest" />
-              </div>
+              </Card>
             ))}
           </div>
         </>

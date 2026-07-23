@@ -204,7 +204,7 @@ export function FeaturedSection({ masters, onTapMaster }: FeaturedSectionProps) 
 
                   {/* Name overlay — bottom right */}
                   <div className="absolute bottom-3.5 right-3.5 max-w-[55%] text-right">
-                    <h3 className="font-display text-lg font-semibold leading-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.3)]">
+                    <h3 className="font-display text-xl font-semibold leading-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.3)]">
                       {master.displayName}
                     </h3>
                   </div>

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { CATEGORY_OPTIONS, categoryToSlug, CategoryIcon } from '@/lib/categories'
+import { Card } from '@/components/ui/card'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbSchema } from '@/lib/seo/schema'
 import { isIndexableHost } from '@/lib/seo/host-gate'
@@ -38,13 +39,17 @@ export default async function CategoriesPage() {
       <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {CATEGORY_OPTIONS.map((c) => (
           <li key={c.value}>
-            <Link
-              href={`/categories/${categoryToSlug(c.value)}`}
-              className="flex min-w-0 items-center gap-3 rounded-2xl border border-border-interactive bg-card px-4 py-4 transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.98]"
+            <Card
+              asChild
+              variant="flat"
+              padding="none"
+              className="flex-row min-w-0 items-center gap-3 border-border-interactive px-4 py-4 transition-[color,border-color,transform] hover:border-border-focus hover:text-primary active:scale-[0.98]"
             >
+              <Link href={`/categories/${categoryToSlug(c.value)}`}>
               <CategoryIcon category={c.value} size={22} className="shrink-0 text-primary" />
               <span className="min-w-0 truncate text-sm font-medium">{c.label}</span>
-            </Link>
+              </Link>
+            </Card>
           </li>
         ))}
       </ul>

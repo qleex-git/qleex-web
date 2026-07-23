@@ -181,7 +181,7 @@ function AdminAuditContent() {
         globals.css.
       */}
       <select value={action} onChange={(e) => setFilter('action', e.target.value)} aria-label="Действие"
-        className="h-11 w-full rounded-lg border bg-surface-base px-3 text-sm md:h-8 md:w-auto">
+        className="h-11 w-full rounded-lg border border-border-rest bg-surface-base px-3 text-sm md:h-8 md:w-auto">
         <option value="">Все действия</option>
         {groupedActions.map(([cat, list]) => (
           <optgroup key={cat} label={CATEGORY_LABEL[cat]}>
@@ -190,7 +190,7 @@ function AdminAuditContent() {
         ))}
       </select>
       <select value={entityType} onChange={(e) => setFilter('entityType', e.target.value)} aria-label="Тип сущности"
-        className="h-11 w-full rounded-lg border bg-surface-base px-3 text-sm md:h-8 md:w-auto">
+        className="h-11 w-full rounded-lg border border-border-rest bg-surface-base px-3 text-sm md:h-8 md:w-auto">
         <option value="">Все типы</option>
         {ENTITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
       </select>

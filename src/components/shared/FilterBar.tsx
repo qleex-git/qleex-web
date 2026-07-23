@@ -300,6 +300,7 @@ function CategoryPicker({ value, onSelect }: { value?: ServiceCategory; onSelect
 // ── Price Picker ───────────────────────────────────────────────────────────
 
 import { Input } from '@/components/ui/input'
+import { FormError } from '@/components/ui/form-error'
 
 function PricePicker({
   min, max, onSelect,
@@ -378,6 +379,8 @@ function PricePicker({
           onChange={(e) => { setCustomMin(e.target.value); setError('') }}
           className="flex-1"
           min={0}
+          error={!!error}
+          errorId="filterbar-price-error"
         />
         <span className="text-text-muted">—</span>
         <Input
@@ -388,6 +391,8 @@ function PricePicker({
           onChange={(e) => { setCustomMax(e.target.value); setError('') }}
           className="flex-1"
           min={0}
+          error={!!error}
+          errorId="filterbar-price-error"
         />
         <button
           type="button"
@@ -397,7 +402,10 @@ function PricePicker({
           OK
         </button>
       </div>
-      {error && <p className="text-sm text-state-error" data-testid="price-error">{error}</p>}
+      {/* Set on «OK», cleared on the next keystroke — announce it. */}
+      <FormError id="filterbar-price-error" className="text-sm" data-testid="price-error">
+        {error}
+      </FormError>
     </div>
   )
 }

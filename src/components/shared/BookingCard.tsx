@@ -17,6 +17,7 @@ import { useSeenIds } from '@/hooks/useSeenIds'
 import { useBookingLock } from '@/hooks/useBookingLock'
 import { cardEnter, statusHighlight } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import { BOOKING_STATUS_META, PAYMENT_STATUS_META } from '@/features/bookings/statusMeta'
 import { isPaymentsEnabled } from '@/lib/payments-enabled'
 import type { Booking } from '@/types/api'
@@ -316,7 +317,7 @@ export function BookingCard({
 
 export function BookingCardSkeleton() {
   return (
-    <div className="rounded-2xl border border-border-rest bg-card p-5 space-y-4">
+    <Card variant="flat" className="space-y-4">
       <div className="flex justify-between">
         <div className="flex gap-3">
           <div className="h-11 w-11 rounded-full motion-shimmer shrink-0" />
@@ -335,6 +336,6 @@ export function BookingCardSkeleton() {
         <div className="h-3.5 w-16 rounded-full motion-shimmer" />
         <div className="h-3.5 w-12 rounded-full motion-shimmer" />
       </div>
-    </div>
+    </Card>
   )
 }

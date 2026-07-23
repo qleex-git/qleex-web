@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save } from 'lucide-react'
 import { toast } from 'sonner'
@@ -103,7 +104,7 @@ export default function ProfileEditPage() {
         </h1>
       </div>
 
-      <div className="rounded-2xl border border-border-rest bg-card p-6 space-y-5">
+      <Card variant="flat" padding="lg" className="space-y-5">
         <AvatarUpload
           currentUrl={avatarUrl}
           onUploaded={setAvatarUrl}
@@ -156,7 +157,7 @@ export default function ProfileEditPage() {
             {saving ? 'Сохраняем...' : 'Сохранить'}
           </Button>
         </div>
-      </div>
+      </Card>
     </div>
   )
 }

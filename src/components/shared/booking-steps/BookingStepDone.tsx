@@ -1,6 +1,7 @@
 'use client'
 
 import { FavoritePrompt } from '@/components/shared/FavoritePrompt'
+import { Card } from '@/components/ui/card'
 import { Check, CalendarPlus, CalendarClock, Gift } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -137,7 +138,8 @@ export function BookingStepDone({ masterId, className, onClose, onGoToBookings, 
       {/* Appointment summary + add-to-calendar (only when the flow threads the data) */}
       {appointment && (
         <div className="mb-6 w-full space-y-3">
-          <dl className="space-y-2.5 rounded-2xl border border-border-rest bg-card p-4 text-left">
+          <Card asChild variant="flat" padding="sm" className="space-y-2.5 text-left">
+          <dl>
             <div className="flex items-start justify-between gap-3">
               <dt className="text-sm text-text-secondary">Услуга</dt>
               <dd className="text-right text-sm font-medium text-foreground">{appointment.serviceTitle}</dd>
@@ -157,6 +159,7 @@ export function BookingStepDone({ masterId, className, onClose, onGoToBookings, 
               </div>
             )}
           </dl>
+          </Card>
           <button
             type="button"
             data-testid="booking-done-calendar-btn"

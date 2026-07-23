@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { ReasonDialog } from '@/components/admin/ReasonDialog'
@@ -59,11 +60,11 @@ export default function AdminPayoutDetailPage() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-6 w-32" />
-        <div className="rounded-2xl border bg-card p-6 space-y-3">
+        <Card variant="flat" padding="lg" className="space-y-3">
           {Array.from({ length: 10 }).map((_, i) => (
             <Skeleton key={i} className="h-5 w-full" />
           ))}
-        </div>
+        </Card>
       </div>
     )
   }
@@ -83,7 +84,7 @@ export default function AdminPayoutDetailPage() {
 
       <h1 className="text-2xl font-bold">Выплата</h1>
 
-      <div className="rounded-2xl border bg-card p-6 divide-y">
+      <Card variant="flat" padding="lg" className="divide-y">
         <Row label="ID"><CopyIdButton id={payout.id} /></Row>
         <Row label="Payment ID"><CopyIdButton id={payout.paymentId} /></Row>
         <Row label="Статус">
@@ -105,7 +106,7 @@ export default function AdminPayoutDetailPage() {
           </Row>
         )}
         <Row label="Создана">{formatDateTime(payout.createdAt, true)}</Row>
-      </div>
+      </Card>
 
       {canRetry && (
         <div>

@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { Clock, User, ChevronLeft, Palmtree, CalendarDays } from 'lucide-react'
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { Card } from '@/components/ui/card'
 import type { SalonServiceOffering, SalonAnySlot } from '@/types/api'
 
 type Step = 'service' | 'master' | 'time' | 'confirm' | 'done'
@@ -437,7 +438,7 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
         {/* ═══ CONFIRM ═══ */}
         {step === 'confirm' && selectedSlot && (
           <div className="space-y-4" data-testid="step-confirm">
-            <div className="rounded-2xl border border-border-rest bg-card p-4 space-y-3">
+            <Card variant="flat" padding="sm" className="space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-xs text-foreground/50">Салон</p>
                 <p className="text-sm font-medium text-foreground">{salonName}</p>
@@ -460,9 +461,9 @@ export function SalonBookingSheet({ open, onOpenChange, salonId, salonName, init
               </div>
               <div className="border-t border-border-rest pt-3 flex items-center justify-between">
                 <p className="text-sm font-semibold text-foreground">Стоимость</p>
-                <p className="text-lg font-bold text-foreground">{(selectedSlot.priceKopecks / 100).toLocaleString('ru-RU')} ₽</p>
+                <p className="text-xl font-bold text-foreground">{(selectedSlot.priceKopecks / 100).toLocaleString('ru-RU')} ₽</p>
               </div>
-            </div>
+            </Card>
 
             {/* 152-ФЗ ст.6 ч.1 п.5 — PD-transfer notice (shared with the master confirm step). */}
             <PdTransferNotice testId="salon-transfer-notice" />

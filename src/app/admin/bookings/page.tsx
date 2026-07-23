@@ -167,7 +167,7 @@ function AdminBookingsContent() {
     <div className="p-4 space-y-4">
       {/* Header: name + prominent status */}
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold text-lg truncate">{selectedBooking.masterName}</h2>
+        <h2 className="font-semibold text-xl truncate">{selectedBooking.masterName}</h2>
         <Badge variant={getBookingStatusMeta(selectedBooking.status).variant} className="shrink-0 text-xs">
           {getBookingStatusMeta(selectedBooking.status).shortLabel}
         </Badge>

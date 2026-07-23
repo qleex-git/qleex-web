@@ -219,7 +219,7 @@ export function BookingStepDate({ date, minDate, masterId, serviceId, formatTime
         >
           <ChevronLeft size={18} />
         </button>
-        <h3 className="font-display text-lg font-semibold text-foreground">
+        <h3 className="font-display text-xl font-semibold text-foreground">
           {MONTH_NAMES[viewMonth]} {viewYear}
         </h3>
         <button

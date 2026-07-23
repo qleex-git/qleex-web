@@ -171,7 +171,7 @@ export function MasterSidebar() {
 
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 px-4">
-        <span className="font-display text-lg font-bold bg-gradient-to-r from-[#7C3AED] to-[#D4AF37] bg-clip-text text-transparent">
+        <span className="font-display text-xl font-bold bg-gradient-to-r from-[#7C3AED] to-[#D4AF37] bg-clip-text text-transparent">
           Qleex
         </span>
         <span className="rounded-full bg-primary/8 px-2 py-0.5 text-2xs font-bold text-primary">

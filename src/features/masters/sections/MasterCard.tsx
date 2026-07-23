@@ -4,6 +4,7 @@
 
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import { Clock, MapPin } from 'lucide-react'
 import { CARD_GRADIENTS } from '@/features/masters/constants'
 import { useToday } from '@/hooks/useToday'
@@ -172,7 +173,7 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
       {/* ═══ PLACARD ═══ */}
       <div className="flex flex-1 flex-col px-5 pb-5 pt-[18px]">
         {/* Name */}
-        <h3 className="font-display text-lg font-semibold leading-tight text-foreground">
+        <h3 className="font-display text-xl font-semibold leading-tight text-foreground">
           {master.displayName}
         </h3>
 
@@ -241,7 +242,7 @@ export function MasterCard({ master, featured, index, onTap, onBook }: MasterCar
 
 export function MasterCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-3xl border border-border-rest bg-card">
+    <Card variant="flat" padding="none" className="overflow-hidden rounded-3xl">
       <div className="h-[200px] motion-shimmer sm:h-[240px]" />
       <div className="space-y-3 px-5 pb-5 pt-[18px]">
         <div className="h-[18px] w-3/5 rounded-full motion-shimmer" />
@@ -255,6 +256,6 @@ export function MasterCardSkeleton() {
           <div className="h-10 w-24 rounded-full motion-shimmer" />
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

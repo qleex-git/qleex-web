@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
 import { Sparkles, ArrowUp } from 'lucide-react'
 import type { LocationQualityScore } from '@/lib/location/types'
 
@@ -39,7 +40,7 @@ export function QualityScoreBar({ score, hideSuggestions = false, className }: Q
         : 'text-state-error'
 
   return (
-    <div className={cn('rounded-xl border border-border-rest bg-card p-3', className)}>
+    <Card variant="flat" padding="none" className={cn('rounded-xl p-3', className)}>
       <div className="flex items-center gap-2">
         <Sparkles size={14} className={cn('shrink-0', textColour)} />
         <span className="text-sm font-medium text-foreground">Качество адреса</span>
@@ -72,6 +73,6 @@ export function QualityScoreBar({ score, hideSuggestions = false, className }: Q
           ))}
         </ul>
       )}
-    </div>
+    </Card>
   )
 }

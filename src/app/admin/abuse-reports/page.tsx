@@ -7,6 +7,7 @@ import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
 import { AccessDenied } from '@/components/admin/AccessDenied'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   AlertDialog,
@@ -89,7 +90,7 @@ function AbuseReportsContent() {
       {data && data.items.length > 0 && (
         <div className="space-y-2">
           {data.items.map((r) => (
-            <div key={r.id} className="rounded-2xl border bg-card p-3">
+            <Card key={r.id} variant="flat" padding="none" className="p-3">
               <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
                 <span className="font-medium text-foreground">{r.targetType}</span>
                 <span>· {STATUS_LABEL[r.status] ?? r.status}</span>
@@ -103,7 +104,7 @@ function AbuseReportsContent() {
                   <Button size="sm" variant="outline" onClick={() => setConfirmTarget({ id: r.id, newStatus: 'DISMISSED' })} disabled={pendingId === r.id}>Отклонить</Button>
                 </div>
               )}
-            </div>
+            </Card>
           ))}
         </div>
       )}

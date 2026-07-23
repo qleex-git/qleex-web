@@ -20,12 +20,16 @@ export function StatCard({ label, value, sub, icon, color }: { label: string; va
 export function QuickAction({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
   return (
     <Link href={href}>
-      <div className="flex items-center gap-2.5 rounded-2xl border border-border-rest bg-card px-4 py-3 transition-all duration-200 hover:shadow-[var(--shadow-elevated)]">
+      <Card
+        variant="flat"
+        padding="none"
+        className="flex-row items-center gap-2.5 px-4 py-3 transition-all duration-200 hover:shadow-[var(--shadow-elevated)]"
+      >
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-tinted text-primary">
           {icon}
         </div>
         <span className="text-sm font-medium text-foreground">{label}</span>
-      </div>
+      </Card>
     </Link>
   )
 }

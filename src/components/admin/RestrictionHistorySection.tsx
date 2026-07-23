@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { adminApi } from '@/lib/admin-api'
+import { Card } from '@/components/ui/card'
 
 const TYPE_LABEL: Record<string, string> = { BAN: 'Бан', SUSPEND: 'Блокировка' }
 
@@ -22,7 +23,7 @@ export function RestrictionHistorySection({ userId }: { userId: string }) {
   if (!data || data.length === 0) return null
 
   return (
-    <div className="rounded-2xl border bg-card p-4 space-y-2">
+    <Card variant="flat" padding="sm" className="space-y-2">
       <h2 className="text-sm font-semibold">История ограничений</h2>
       <ul className="space-y-2 text-sm">
         {data.map((r) => (
@@ -36,6 +37,6 @@ export function RestrictionHistorySection({ userId }: { userId: string }) {
           </li>
         ))}
       </ul>
-    </div>
+    </Card>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Card } from '@/components/ui/card'
 import { useState } from 'react'
 import { mastersApi } from '@/lib/api'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -155,7 +156,7 @@ export default function MasterPortfolioPage() {
 
       {/* Upload area */}
       {canAdd && (
-        <div className="rounded-2xl border border-border-rest bg-card p-5 space-y-3">
+        <Card variant="flat" padding="md" className="space-y-3">
           <h2 className="text-sm font-medium text-foreground">Добавить фото работ</h2>
           <ImageUpload
             multiple
@@ -171,7 +172,7 @@ export default function MasterPortfolioPage() {
               Загрузка {batch.done} из {batch.total}…
             </p>
           )}
-        </div>
+        </Card>
       )}
 
       {/* Grid */}
@@ -186,7 +187,7 @@ export default function MasterPortfolioPage() {
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-tinted">
             <ImageIcon size={24} className="text-primary" />
           </div>
-          <p className="font-display text-lg font-semibold text-foreground">Нет фото</p>
+          <p className="font-display text-xl font-semibold text-foreground">Нет фото</p>
           <p className="mt-1.5 text-sm text-muted-foreground">Добавьте первое фото в портфолио</p>
         </div>
       ) : (

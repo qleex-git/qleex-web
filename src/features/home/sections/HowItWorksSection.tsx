@@ -128,7 +128,7 @@ export function HowItWorksSection() {
 
                 {/* Text */}
                 <h3
-                  className="mt-5 font-display text-base font-semibold text-foreground sm:text-lg"
+                  className="mt-5 font-display text-base font-semibold text-foreground sm:text-xl"
                 >
                   {step.title}
                 </h3>

@@ -559,7 +559,7 @@ export default function MasterOnboardingPage() {
       <div className="mx-auto max-w-lg px-5 py-8">
         {/* Brand + progress */}
         <div className="mb-6 flex items-center gap-2">
-          <GradientText className="text-lg font-bold">Qleex</GradientText>
+          <GradientText className="text-xl font-bold">Qleex</GradientText>
           <span className="rounded-full bg-primary/8 px-2 py-0.5 text-2xs font-bold text-primary">Master</span>
         </div>
         {step < 7 && (

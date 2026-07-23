@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { ExternalLink, User as UserIcon, ArrowDown } from 'lucide-react'
+import { Card } from '@/components/ui/card'
 import type { AdminMasterProfile } from '@/types/admin'
 import { MOD_STATUS_COLORS, usePublicProfileHref } from '@/lib/master-profile-ui'
 import { getMasterModerationMeta } from '@/lib/masterModerationMeta'
@@ -23,7 +24,7 @@ export function MasterSummaryHeader({ profile, masterId }: { profile: AdminMaste
     : 0
 
   return (
-    <div className="rounded-2xl border bg-card p-5">
+    <Card variant="flat">
       <div className="flex items-start gap-4">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-surface-tinted ring-1 ring-border-rest">
           {profile.avatarUrl ? (
@@ -37,7 +38,7 @@ export function MasterSummaryHeader({ profile, masterId }: { profile: AdminMaste
 
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-lg font-semibold">{profile.displayName}</p>
+            <p className="truncate text-xl font-semibold">{profile.displayName}</p>
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${MOD_STATUS_COLORS[profile.moderationStatus] ?? 'bg-muted text-foreground/60'}`}>
               {pending ? 'Нужно подтвердить' : getMasterModerationMeta(profile.moderationStatus).label}
             </span>
@@ -73,6 +74,6 @@ export function MasterSummaryHeader({ profile, masterId }: { profile: AdminMaste
           Управление профилем <ArrowDown size={14} />
         </a>
       </div>
-    </div>
+    </Card>
   )
 }

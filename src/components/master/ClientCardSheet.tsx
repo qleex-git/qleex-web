@@ -74,7 +74,7 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client, onBook }
                   {(client.name ?? 'К').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <p data-testid="client-card-name" className="text-lg font-semibold">
+              <p data-testid="client-card-name" className="text-xl font-semibold">
                 {client.name || 'Клиент'}
               </p>
             </div>

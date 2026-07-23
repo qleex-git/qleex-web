@@ -14,11 +14,14 @@
      (which lives in the `utilities` cascade layer) regardless of specificity, so
      it actually wins. Fine (mouse) pointers are untouched → desktop keeps 14px.
    • <input> is bumped too, EXCEPT intentionally-large fields (the auth hero uses
-     text-lg) so they aren't shrunk. New code should still prefer ui/input. */
+     text-xl) so they aren't shrunk. New code should still prefer ui/input.
+   • The `text-lg` clause was dropped when the ramp collapsed 18px into
+     --text-xl: the utility no longer exists, so an element carrying that class
+     gets no font-size from it and SHOULD fall to the 16px floor. */
 @media (pointer: coarse) {
-  textarea:not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]),
-  select:not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]),
-  input:not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]) {
+  textarea:not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]),
+  select:not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]),
+  input:not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]) {
     font-size: 16px;
   }
 }
@@ -135,8 +138,11 @@
   --text-sm--line-height: 1.25rem;   /* 20px */
   --text-base: 1rem;                 /* 16px */
   --text-base--line-height: 1.5rem;  /* 24px */
-  --text-lg: 1.125rem;               /* 18px */
-  --text-lg--line-height: 1.75rem;   /* 28px */
+  /* 18px (--text-lg) was collapsed into --text-xl on 2026-07-22: the two steps
+     shared line-height 28px and read as the same size at every call site, so
+     the ramp carried a distinction the eye could not see. Codemod: text-lg →
+     text-xl across 74 files. Do not reintroduce an 18px step without also
+     giving it a line-height that separates it from 20px. */
   --text-xl: 1.25rem;                /* 20px */
   --text-xl--line-height: 1.75rem;   /* 28px */
   --text-2xl: 1.5rem;                /* 24px */
@@ -301,6 +307,18 @@
      if --q-primary ever moves, this moves with it. */
   --q-primary-rgb: var(--raw-violet-rgb);
   --q-accent-rgb: var(--raw-gold-rgb);
+  /* Channel-list form of --raw-violet-glow (#A78BFA), the one on-brand light
+     violet the decorative washes/ambient stacks rotate through. Same rule as
+     the pair above: frozen in both themes, so it is a literal drop-in for the
+     raw form. -rgb only — there is no solid --q-primary-glow because nothing
+     paints that violet opaquely; it exists purely as an alpha stop. */
+  --q-primary-glow-rgb: var(--raw-violet-glow-rgb);
+  /* Channel-list form of the brand near-black, for SCRIMS and the shadows of
+     floating chrome — things that sit over media or over content, never on the
+     page ground. Deliberately NOT --q-foreground(-rgb): --q-foreground FLIPS
+     to near-white in .dark, and a scrim that flips stops darkening the photo it
+     exists to darken. This one is frozen dark in both themes. */
+  --q-scrim-rgb: var(--raw-dark-rgb);
 
   /* Surfaces */
   --q-surface-base: var(--raw-warm-white);
@@ -431,8 +449,8 @@
   --gradient-gold-step: linear-gradient(145deg, var(--raw-gold) 0%, var(--raw-gold-glow) 40%, var(--raw-gold) 70%, var(--raw-gold-text) 100%);
   --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
   --shadow-lifted: 0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-glow-violet: 0 8px 28px rgba(var(--raw-violet-rgb), 0.25);
-  --shadow-glow-gold: 0 8px 28px rgba(var(--raw-gold-rgb), 0.3);
+  --shadow-glow-violet: 0 8px 28px rgba(var(--q-primary-rgb), 0.25);
+  --shadow-glow-gold: 0 8px 28px rgba(var(--q-accent-rgb), 0.3);
 
   /* ── Ambient page washes + decorative glows ────────────────────
    * The marketing / help / reviews pages paint the same handful of
@@ -445,42 +463,53 @@
 
   /* Top-of-page ambient stack (About, HelpCenter, Help, MasterHelp, Reviews). */
   --ambient-page:
-    radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.10) 0%, transparent 60%),
-    radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.10) 0%, transparent 50%),
-    radial-gradient(ellipse 80% 50% at 70% 100%, rgba(var(--raw-violet-rgb), 0.04) 0%, transparent 50%);
+    radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--q-primary-rgb), 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--q-accent-rgb), 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--q-primary-glow-rgb), 0.10) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 50% at 70% 100%, rgba(var(--q-primary-rgb), 0.04) 0%, transparent 50%);
   /* Hero variant — same shapes, one stop stronger. */
   --ambient-hero:
-    radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--raw-violet-glow-rgb), 0.15) 0%, transparent 50%);
+    radial-gradient(ellipse 120% 80% at 20% 0%, rgba(var(--q-primary-rgb), 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 70% at 80% 0%, rgba(var(--q-accent-rgb), 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 140% 60% at 50% 0%, rgba(var(--q-primary-glow-rgb), 0.15) 0%, transparent 50%);
   /* Mid-page section band. */
   --ambient-section:
-    radial-gradient(ellipse 70% 60% at 20% 60%, rgba(var(--raw-violet-rgb), 0.12) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 50% at 80% 60%, rgba(var(--raw-gold-rgb), 0.08) 0%, transparent 50%);
+    radial-gradient(ellipse 70% 60% at 20% 60%, rgba(var(--q-primary-rgb), 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 80% 60%, rgba(var(--q-accent-rgb), 0.08) 0%, transparent 50%);
   /* Optional 5th layer stacked under --ambient-page by the help-center variant:
      a low gold lift in the bottom-left. Separate token (not folded into
      --ambient-page) because only that one page carries it. */
   --ambient-page-tail:
-    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%);
+    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(var(--q-accent-rgb), 0.03) 0%, transparent 50%);
   /* Footer-side lift. */
   --ambient-footer:
-    radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--raw-violet-rgb), 0.06) 0%, transparent 70%),
-    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(var(--raw-gold-rgb), 0.03) 0%, transparent 50%);
+    radial-gradient(ellipse 80% 80% at 50% 100%, rgba(var(--q-primary-rgb), 0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 20% 80%, rgba(var(--q-accent-rgb), 0.03) 0%, transparent 50%);
 
   /* Tinted card faces — 145deg, two stops. */
-  --wash-card-violet: linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.06) 0%, rgba(var(--raw-violet-glow-rgb), 0.04) 100%);
-  --wash-card-gold: linear-gradient(145deg, rgba(var(--raw-gold-rgb), 0.06) 0%, rgba(var(--raw-gold-rgb), 0.02) 100%);
-  --wash-card-glow: linear-gradient(145deg, rgba(var(--raw-violet-glow-rgb), 0.06) 0%, rgba(var(--raw-violet-rgb), 0.03) 100%);
-  --wash-card-duo: linear-gradient(145deg, rgba(var(--raw-violet-rgb), 0.04) 0%, rgba(var(--raw-gold-rgb), 0.04) 100%);
+  --wash-card-violet: linear-gradient(145deg, rgba(var(--q-primary-rgb), 0.06) 0%, rgba(var(--q-primary-glow-rgb), 0.04) 100%);
+  --wash-card-gold: linear-gradient(145deg, rgba(var(--q-accent-rgb), 0.06) 0%, rgba(var(--q-accent-rgb), 0.02) 100%);
+  --wash-card-glow: linear-gradient(145deg, rgba(var(--q-primary-glow-rgb), 0.06) 0%, rgba(var(--q-primary-rgb), 0.03) 100%);
+  --wash-card-duo: linear-gradient(145deg, rgba(var(--q-primary-rgb), 0.04) 0%, rgba(var(--q-accent-rgb), 0.04) 100%);
+
+  /* Bottom-anchored scrim laid over cover media (master/salon hero photo) so
+     the white name + rating stay legible whatever the photo is. Transparent
+     through the top third, then ramps to 0.65 near-black at the very bottom.
+     Frozen dark in both themes — see --q-scrim-rgb. */
+  --gradient-media-scrim: linear-gradient(
+    to bottom,
+    transparent 30%,
+    rgba(var(--q-scrim-rgb), 0.15) 55%,
+    rgba(var(--q-scrim-rgb), 0.65) 100%
+  );
 
   /* Blurred corner orbs. */
   --glow-orb-violet: radial-gradient(circle, var(--raw-violet) 0%, transparent 70%);
   --glow-orb-gold: radial-gradient(circle, var(--raw-gold) 0%, transparent 70%);
 
   /* Brand-tinted hover lift on the help/quick-link cards. */
-  --shadow-brand-hover: 0 4px 24px rgba(var(--raw-violet-rgb), 0.12);
-  --shadow-brand-hover-soft: 0 4px 24px rgba(var(--raw-violet-rgb), 0.10);
+  --shadow-brand-hover: 0 4px 24px rgba(var(--q-primary-rgb), 0.12);
+  --shadow-brand-hover-soft: 0 4px 24px rgba(var(--q-primary-rgb), 0.10);
 
   /* ── Brand shadow scale ────────────────────────────────────────
    * NOTE — do NOT write an arbitrary shadow utility literally in this comment.
@@ -497,20 +526,25 @@
    * by ≤0.05 alpha or a few px of blur (imperceptible, and the point: the
    * elevation language is now finite and nameable).
    * ═══════════════════════════════════════════════════════════════ */
-  --shadow-brand-ring: 0 0 0 3px rgba(var(--raw-violet-rgb), 0.08);
-  --shadow-brand-ring-strong: 0 0 0 3px rgba(var(--raw-violet-rgb), 0.15);
-  --shadow-brand-ring-lifted: 0 0 0 4px rgba(var(--raw-violet-rgb), 0.06), 0 12px 40px rgba(0, 0, 0, 0.08);
-  --shadow-error-ring: 0 0 0 3px rgba(var(--raw-error-rgb), 0.10);
-  --shadow-brand-sm: 0 2px 8px rgba(var(--raw-violet-rgb), 0.2);
-  --shadow-brand-sm-hover: 0 2px 8px rgba(var(--raw-violet-rgb), 0.3);
-  --shadow-brand-md: 0 4px 16px rgba(var(--raw-violet-rgb), 0.25);
-  --shadow-brand-lg: 0 8px 32px rgba(var(--raw-violet-rgb), 0.35);
-  --shadow-brand-xl: 0 12px 40px rgba(var(--raw-violet-rgb), 0.45);
+  --shadow-brand-ring: 0 0 0 3px rgba(var(--q-primary-rgb), 0.08);
+  --shadow-brand-ring-strong: 0 0 0 3px rgba(var(--q-primary-rgb), 0.15);
+  --shadow-brand-ring-lifted: 0 0 0 4px rgba(var(--q-primary-rgb), 0.06), 0 12px 40px rgba(0, 0, 0, 0.08);
+  --shadow-error-ring: 0 0 0 3px rgba(var(--q-state-error-solid-rgb), 0.10);
+  --shadow-brand-sm: 0 2px 8px rgba(var(--q-primary-rgb), 0.2);
+  --shadow-brand-sm-hover: 0 2px 8px rgba(var(--q-primary-rgb), 0.3);
+  --shadow-brand-md: 0 4px 16px rgba(var(--q-primary-rgb), 0.25);
+  --shadow-brand-lg: 0 8px 32px rgba(var(--q-primary-rgb), 0.35);
+  --shadow-brand-xl: 0 12px 40px rgba(var(--q-primary-rgb), 0.45);
   /* Elevated card: brand tint carried by a black base layer. */
-  --shadow-brand-elevated: 0 12px 40px rgba(var(--raw-violet-rgb), 0.1), 0 4px 12px rgba(0, 0, 0, 0.04);
-  --shadow-hairline-lift: 0 4px 20px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(var(--raw-violet-rgb), 0.04);
-  --shadow-gold-sm: 0 4px 20px rgba(var(--raw-gold-rgb), 0.08);
-  --shadow-gold-lg: 0 16px 48px rgba(var(--raw-gold-rgb), 0.15), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-brand-elevated: 0 12px 40px rgba(var(--q-primary-rgb), 0.1), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --shadow-hairline-lift: 0 4px 20px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(var(--q-primary-rgb), 0.04);
+  /* Floating sticky CTA (the bottom "Записаться" pill). Unlike every step of
+     the scale above it casts UPWARD as well as downward — the pill hovers over
+     scrolling content, so it needs to detach from what passes beneath it.
+     Neutral brand-ink tint, frozen in both themes (see --q-scrim-rgb). */
+  --shadow-float-cta: 0 -4px 20px rgba(var(--q-scrim-rgb), 0.2), 0 4px 12px rgba(var(--q-scrim-rgb), 0.15);
+  --shadow-gold-sm: 0 4px 20px rgba(var(--q-accent-rgb), 0.08);
+  --shadow-gold-lg: 0 16px 48px rgba(var(--q-accent-rgb), 0.15), 0 4px 16px rgba(0, 0, 0, 0.06);
 
   /* ══ Layout / Safe Areas ═══════════════════════════════════ */
   --sai-top: env(safe-area-inset-top, 0px);
@@ -688,6 +722,10 @@
      channel form must never drift from the colour it mirrors. */
   --q-primary-rgb: var(--raw-violet-rgb);
   --q-accent-rgb: var(--raw-gold-rgb);
+  --q-primary-glow-rgb: var(--raw-violet-glow-rgb);
+  /* Frozen dark in .dark too — a scrim over a cover photo must darken it in
+     BOTH themes, so this one does not follow --q-foreground's flip. */
+  --q-scrim-rgb: var(--raw-dark-rgb);
 
   /* FIX (colour audit 2026-07-20): --q-foreground was defined ONLY at :root
      (#1A1625 near-black ink) and never remapped here — so any surface filled
@@ -918,5 +956,5 @@ html {
   background: color-mix(in srgb, var(--q-surface-card) 88%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(var(--raw-violet-rgb), 0.10);
+  border-bottom: 1px solid rgba(var(--q-primary-rgb), 0.10);
 }

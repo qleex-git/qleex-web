@@ -168,7 +168,7 @@ export function HomeTopBar({ scrollY, isAuthenticated, onLogin }: HomeTopBarProp
                     >
                       <Avatar className="h-14 w-14 shrink-0">
                         {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
-                        <AvatarFallback className="bg-surface-tinted text-primary text-lg font-semibold">
+                        <AvatarFallback className="bg-surface-tinted text-primary text-xl font-semibold">
                           {initials ?? <User size={22} />}
                         </AvatarFallback>
                       </Avatar>

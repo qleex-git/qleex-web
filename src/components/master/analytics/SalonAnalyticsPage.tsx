@@ -203,11 +203,21 @@ export function SalonAnalyticsPage() {
             {d.masters.map(m => {
               const occ = occupancy.data?.masters.find(o => o.salonMasterId === m.salonMasterId)
               return (
-                // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
-                <div
+                <Card
                   key={m.salonMasterId}
-                  className="flex items-center gap-3 rounded-xl border border-border-rest bg-card p-3 cursor-pointer hover:bg-surface-tinted/30 transition-colors"
+                  variant="flat"
+                  padding="none"
+                  className="flex-row items-center gap-3 rounded-xl p-3 cursor-pointer hover:bg-surface-tinted/30 transition-colors"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => router.push(`/master/salon/${m.salonMasterId}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      // Space scrolls the page on a non-button element.
+                      e.preventDefault()
+                      router.push(`/master/salon/${m.salonMasterId}`)
+                    }
+                  }}
                 >
                   {m.avatarUrl ? (
                     <Image src={m.avatarUrl} alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
@@ -232,7 +242,7 @@ export function SalonAnalyticsPage() {
                       {occ.occupancyPercent != null ? `${Math.round(occ.occupancyPercent)}%` : '—'}
                     </span>
                   )}
-                </div>
+                </Card>
               )
             })}
           </div>
@@ -292,7 +302,7 @@ export function SalonAnalyticsPage() {
       )}
 
       {/* ═══ BLOCK 5: CLIENTS + SERVICES (collapsed) ═══ */}
-      <div className="rounded-2xl border border-border-rest bg-card overflow-hidden">
+      <Card variant="flat" padding="none" className="overflow-hidden">
         <button
           onClick={() => setDetailsOpen(o => !o)}
           className="flex w-full items-center justify-between p-4 text-left hover:bg-surface-tinted/30 transition-colors"
@@ -401,7 +411,7 @@ export function SalonAnalyticsPage() {
             )}
           </div>
         )}
-      </div>
+      </Card>
     </div>
   )
 }
@@ -409,13 +419,13 @@ export function SalonAnalyticsPage() {
 function MixCard({ label, value, total, color }: { label: string; value: number; total: number; color: string }) {
   const pct = total > 0 ? Math.round(value / total * 100) : 0
   return (
-    <div className="rounded-xl border border-border-rest bg-card p-3">
+    <Card variant="flat" padding="none" className="rounded-xl p-3">
       <div className="flex items-center gap-1.5 mb-1">
         <div className={cn('h-2 w-2 rounded-full', color)} />
         <p className="text-xs text-foreground/50">{label}</p>
       </div>
       <p className="text-base font-bold text-foreground">{value}</p>
       <p className="text-2xs text-foreground/40">{pct}%</p>
-    </div>
+    </Card>
   )
 }

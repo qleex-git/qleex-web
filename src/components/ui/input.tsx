@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
  *   - focus: 2-px ring in primary/10 + primary border (premium, no shadcn glow)
  *   - aria-invalid maps to state-error border + matching ring
  *
- * For the "hero" auth identifier input (large, text-lg) use the bespoke
+ * For the "hero" auth identifier input (large, text-xl) use the bespoke
  * style inside AuthIdentifierStep.tsx — that one is intentionally bigger
  * because it's the primary input of the whole flow.
  *

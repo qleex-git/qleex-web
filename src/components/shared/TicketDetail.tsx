@@ -50,7 +50,7 @@ export function TicketDetail({ detail, onReply, isReplying, isStaff }: Props) {
       {/* Header */}
       <div className="space-y-3 mb-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold truncate">{ticket.subject || 'Обращение'}</h2>
+          <h2 className="text-xl font-bold truncate">{ticket.subject || 'Обращение'}</h2>
           <TicketStatusBadge status={ticket.status} />
         </div>
 

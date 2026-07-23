@@ -156,7 +156,7 @@ export function ClientMobileHeader() {
               text twice on /cities, /help-center; a double-h1 SEO/a11y violation elsewhere).
               This bar is a wayfinding label, not the document heading. */}
           {!isRoot && title && (
-            <div className="min-w-0 flex-1 truncate text-lg font-semibold text-foreground">
+            <div className="min-w-0 flex-1 truncate text-xl font-semibold text-foreground">
               {title}
             </div>
           )}

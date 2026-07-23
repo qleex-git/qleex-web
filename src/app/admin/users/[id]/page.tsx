@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminApi, handleStaffError } from '@/lib/admin-api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { FormError } from '@/components/ui/form-error'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Card } from '@/components/ui/card'
 import { QueryErrorCard } from '@/components/admin/QueryErrorCard'
@@ -428,6 +429,9 @@ function PlatformFeeSection({
               onChange={(e) => setFee(e.target.value)}
               className="w-28 rounded-xl"
               placeholder="0"
+              aria-label="Комиссия платформы, %"
+              error={!isValid && fee !== ''}
+              errorId="admin-user-fee-error"
             />
             <span className="text-sm text-text-muted">%</span>
             <Button
@@ -439,9 +443,10 @@ function PlatformFeeSection({
               Сохранить
             </Button>
           </div>
-          {!isValid && fee !== '' && (
-            <p className="text-xs text-state-error">Значение от 0 до 100</p>
-          )}
+          {/* announce={false}: re-validated on every keystroke. */}
+          <FormError id="admin-user-fee-error" announce={false} className="text-xs">
+            {!isValid && fee !== '' ? 'Значение от 0 до 100' : null}
+          </FormError>
           <p className="text-xs text-text-muted">
             Эффективная ставка сейчас:{' '}
             <span className="font-medium text-foreground">

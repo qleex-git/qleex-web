@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { Card } from '@/components/ui/card'
 import Link from 'next/link'
 import { ArrowLeft, Info, FileText, Shield, Cookie, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -31,10 +32,8 @@ export default function ProfileAboutPage() {
       </div>
 
       {/* ═══ Version ═══ */}
-      <section
-        data-testid="about-version-section"
-        className="rounded-2xl border border-border-rest bg-card p-5"
-      >
+      <Card asChild variant="flat" padding="md">
+      <section data-testid="about-version-section">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-tinted text-primary">
             <Info size={18} />
@@ -47,9 +46,11 @@ export default function ProfileAboutPage() {
           </div>
         </div>
       </section>
+      </Card>
 
       {/* ═══ Legal documents ═══ */}
-      <section className="mt-4 rounded-2xl border border-border-rest bg-card p-5">
+      <Card asChild variant="flat" padding="md" className="mt-4">
+      <section>
         <h2 className="mb-3 font-medium text-foreground">Юридические документы</h2>
         <ul className="space-y-2">
           <LegalLink href="/terms" icon={FileText} label="Условия использования" />
@@ -58,6 +59,7 @@ export default function ProfileAboutPage() {
           <LegalLink href="/legal" icon={FileText} label="Все документы" />
         </ul>
       </section>
+      </Card>
 
       <p className="mt-6 px-1 text-xs text-text-placeholder">
         © {new Date().getFullYear()} Qleex

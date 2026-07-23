@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Info } from 'lucide-react'
+import { Card } from '@/components/ui/card'
 import { CardSelector } from '@/components/shared/CardSelector'
 import { PromoCodeInput } from '@/features/bookings/PromoCodeInput'
 import { GiftCardInput } from '@/components/shared/booking-steps/GiftCardInput'
@@ -57,7 +58,7 @@ export function BookingStepConfirm({
     <div key="confirm" className={cn('space-y-3.5', className)}>
 
       {/* ═══ RECEIPT CARD ═══ */}
-      <div className="rounded-2xl border border-border-rest bg-card px-4 py-4">
+      <Card variant="flat" padding="none" className="px-4 py-4">
         <h3 className="font-display text-base font-semibold text-foreground">
           {viewModel.variantName
             ? `${viewModel.serviceTitle} — ${viewModel.variantName}`
@@ -95,7 +96,7 @@ export function BookingStepConfirm({
             </span>
           </div>
         )}
-      </div>
+      </Card>
 
       {/* ═══ PAYMENT / OFFLINE SETTLEMENT ═══ */}
       {!showPaymentProcessingUi() && effectivePrice > 0 && (

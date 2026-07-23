@@ -2,6 +2,7 @@
 
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { useMasterWaitlist } from '@/hooks/useMasterWaitlist'
 import { mastersApi } from '@/lib/api'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -110,11 +111,14 @@ export function MasterWaitlistSheet({ open, onOpenChange, date, dateLabel }: Mas
             {entries.map((e) => {
               const expiry = e.status === 'OFFERED' ? offerExpiryLabel(e.offerExpiresAt) : null
               return (
-                <li
+                <Card
                   key={e.id}
-                  data-testid="master-waitlist-row"
-                  className="flex items-center gap-3 rounded-xl border border-border-rest bg-card p-3"
+                  asChild
+                  variant="flat"
+                  padding="none"
+                  className="flex-row items-center gap-3 rounded-xl p-3"
                 >
+                <li data-testid="master-waitlist-row">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-tinted text-xs font-semibold text-text-secondary">
                     {e.position}
                   </span>
@@ -146,6 +150,7 @@ export function MasterWaitlistSheet({ open, onOpenChange, date, dateLabel }: Mas
                     </span>
                   )}
                 </li>
+                </Card>
               )
             })}
           </ul>

@@ -9,6 +9,7 @@ import {
   ChevronDown,
   CheckCircle2,
 } from 'lucide-react'
+import { Card } from '@/components/ui/card'
 import { BusinessCtaButton } from './BusinessCtaButton'
 import { isTelegramAuthEnabled } from '@/lib/features'
 
@@ -99,7 +100,7 @@ export function BusinessLanding() {
           <h1 className="font-display text-3xl font-semibold text-foreground sm:text-4xl lg:text-5xl">
             Онлайн-запись клиентов — без хлопот
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-xl">
             Qleex — это онлайн-расписание, напоминания клиентам и аналитика загрузки. Клиенты записываются сами — никаких таблиц в блокноте и звонков «у вас занято?»
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
@@ -261,7 +262,7 @@ function FeatureCard({
   badge?: string
 }) {
   return (
-    <div className="relative rounded-2xl border border-border-default bg-card p-6">
+    <Card variant="flat" padding="lg" className="relative">
       {badge && (
         <span className="absolute right-4 top-4 rounded-full bg-surface-tinted px-2.5 py-1 text-xs font-semibold text-text-muted">
           {badge}
@@ -270,23 +271,25 @@ function FeatureCard({
       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-raw-violet-light text-raw-violet">
         {icon}
       </div>
-      <h3 className="mt-4 font-display text-lg font-semibold text-foreground">{title}</h3>
+      <h3 className="mt-4 font-display text-xl font-semibold text-foreground">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-text-secondary">{text}</p>
-    </div>
+    </Card>
   )
 }
 
 function Step({ n, title, text }: { n: number; title: string; text: string }) {
   return (
-    <li className="flex gap-5 rounded-2xl border border-border-default bg-card p-5">
+    <Card asChild variant="flat" padding="md" className="flex-row gap-5">
+      <li>
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground font-display text-base font-bold text-background">
         {n}
       </div>
       <div>
-        <h3 className="font-display text-lg font-semibold text-foreground">{title}</h3>
+        <h3 className="font-display text-xl font-semibold text-foreground">{title}</h3>
         <p className="mt-1 text-sm leading-relaxed text-text-secondary">{text}</p>
       </div>
-    </li>
+      </li>
+    </Card>
   )
 }
 

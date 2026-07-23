@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils'
 import { track } from '@/lib/analytics'
 import { Clock, MapPin } from 'lucide-react'
 import { FavoriteButton } from '@/components/shared/FavoriteButton'
+import { Card } from '@/components/ui/card'
 import { formatNextSlot, initials } from '@/lib/format'
 import { formatDistance } from '@/lib/location/format-distance'
 import type { FavoriteMasterCard as FavoriteMasterCardType } from '@/types/api'
@@ -92,18 +93,19 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
   }
 
   return (
-    <div
+    <Card
       data-testid={`favorite-card-${master.id}`}
       role="button"
       tabIndex={0}
+      variant="flat"
+      padding="none"
       onClick={handleCardClick}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick() } }}
       onAnimationEnd={() => markSeen(master.id)}
       onPointerEnter={() => { if (!slowConnection) router.prefetch(href) }}
       onFocus={() => { if (!slowConnection) router.prefetch(href) }}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
-        'border-rest',
+        'group overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-1 cursor-pointer',
         'hover:shadow-[var(--shadow-lifted)]',
         pressable({ motionOK }),
         motion.className,
@@ -160,7 +162,7 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
       <div className="flex flex-1 flex-col p-5">
         {/* Name + Rating row */}
         <div className="flex items-start justify-between gap-2">
-          <p data-testid="master-card-name" className="font-display text-base font-bold leading-tight text-foreground sm:text-lg">
+          <p data-testid="master-card-name" className="font-display text-base font-bold leading-tight text-foreground sm:text-xl">
             {master.displayName}
           </p>
           {master.averageRating != null && master.reviewCount > 0 && (
@@ -282,6 +284,6 @@ export function FavoriteMasterCard({ card, index }: { card: FavoriteMasterCardTy
           {card.canBookAgain ? 'Записаться снова' : 'Записаться'}
         </button>
       </div>
-    </div>
+    </Card>
   )
 }

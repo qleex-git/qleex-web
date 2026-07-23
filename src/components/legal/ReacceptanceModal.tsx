@@ -141,7 +141,7 @@ export function ReacceptanceModal() {
       >
         <div className="space-y-4">
           <div>
-            <DialogTitle className="text-lg font-semibold">
+            <DialogTitle className="text-xl font-semibold">
               Обновлены условия использования
             </DialogTitle>
             <DialogDescription className="mt-2 text-sm text-text-secondary">

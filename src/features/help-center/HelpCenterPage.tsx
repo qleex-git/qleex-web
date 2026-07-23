@@ -174,7 +174,7 @@ export function HelpCenterPage() {
             Справочный{' '}
             <GradientText>центр</GradientText>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-xl">
             Ответы на частые вопросы для клиентов и мастеров.
           </p>
           <div className="mx-auto mt-7 flex max-w-md items-center gap-2.5 rounded-full border border-border-interactive bg-card px-4 py-3 text-left shadow-sm focus-within:border-border-focus">
@@ -210,7 +210,7 @@ export function HelpCenterPage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 text-primary">
                   {section.icon}
                 </div>
-                <h2 className="text-lg font-bold">{section.title}</h2>
+                <h2 className="text-xl font-bold">{section.title}</h2>
               </div>
               <div className="flex flex-col gap-3">
                 {section.items.map((item) => (

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Card } from '@/components/ui/card'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonsApi, mastersApi, type SalonMasterData } from '@/lib/api'
 import type { Salon } from '@/types/api'
@@ -49,7 +50,7 @@ export default function SalonPage() {
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-tinted mb-4">
           <Building2 size={28} className="text-muted-foreground" />
         </div>
-        <h2 className="text-lg font-semibold text-foreground">Эта страница для владельцев салонов</h2>
+        <h2 className="text-xl font-semibold text-foreground">Эта страница для владельцев салонов</h2>
         <p className="mt-2 text-sm text-muted-foreground max-w-sm">
           Чтобы управлять салоном, смените тип профиля в настройках
         </p>
@@ -153,7 +154,7 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
       {tab === 'info' && (
         <div className="space-y-5">
           {/* Public link */}
-          <div className="rounded-2xl border border-border-rest bg-card p-4">
+          <Card variant="flat" padding="sm">
             <p className="text-xs font-medium text-muted-foreground mb-2">Публичная ссылка</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 truncate rounded-xl bg-surface-tinted px-3 py-2 text-sm text-muted-foreground">{salonUrl}</code>
@@ -165,7 +166,7 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
                 {copied ? <Check size={14} /> : <Copy size={14} />}
               </button>
             </div>
-          </div>
+          </Card>
 
           {/* Edit form */}
           <Section title="Настройки салона" description="Информация, которую увидят клиенты">
