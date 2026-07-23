@@ -19,7 +19,7 @@ import {
   useDeactivateSalonMaster, useReplaceSalonMasterSchedule, useReplaceSalonMasterServices,
   useSetSalonMasterScheduleConfig,
 } from '@/hooks/useSalonMasters'
-import { useTodayDateString } from '@/hooks/useToday'
+import { todayStr } from '@/app/master/schedule/schedule-utils'
 import { toast } from 'sonner'
 import { handleMutationError } from '@/lib/handle-mutation-error'
 import { AvatarUpload } from '@/components/ui/AvatarUpload'
@@ -237,7 +237,8 @@ function SalonMastersTab() {
   const replaceSchedule = useReplaceSalonMasterSchedule()
   const setScheduleConfig = useSetSalonMasterScheduleConfig()
   const replaceServices = useReplaceSalonMasterServices()
-  const today = useTodayDateString()
+  // ISO yyyy-MM-dd — CyclicScheduleEditor parses this; mirrors the individual page's `todayStr()`.
+  const today = todayStr()
 
   const [masterSheetOpen, setMasterSheetOpen] = useState(false)
   const [editingMaster, setEditingMaster] = useState<SalonMasterData | null>(null)
@@ -327,6 +328,13 @@ function SalonMastersTab() {
         onSaveScheduleConfig={(payload) => {
           if (scheduleSheetMaster) {
             setScheduleConfig.mutate({ id: scheduleSheetMaster.id, payload }, { onSuccess: () => setScheduleSheetMaster(null) })
+          }
+        }}
+        onClearToWeekly={() => {
+          // Silent CYCLIC→WEEKLY: persist the clear but keep the sheet open so the owner
+          // can immediately set weekly hours (a modal can't leave them on the page like /master/schedule does).
+          if (scheduleSheetMaster) {
+            setScheduleConfig.mutate({ id: scheduleSheetMaster.id, payload: { scheduleType: 'WEEKLY' } })
           }
         }}
         isPending={replaceSchedule.isPending}

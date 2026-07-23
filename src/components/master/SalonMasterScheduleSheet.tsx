@@ -15,12 +15,21 @@ interface SalonMasterScheduleSheetProps {
   onOpenChange: (open: boolean) => void
   master: SalonMasterData | null
   onSave: (slots: SalonMasterSchedulePayload[]) => void
-  /** «Тип графика» (Feature 4, V91) — WEEKLY ↔ CYCLIC rotation via schedule-config endpoint. */
+  /**
+   * Explicit CYCLIC save (the «Сохранить сменный график» button). Closes the sheet on success.
+   */
   onSaveScheduleConfig: (payload: SetScheduleConfigDto) => void
+  /**
+   * Silent CYCLIC→WEEKLY clear fired by the type toggle. Persists `scheduleType='WEEKLY'`
+   * but MUST keep the sheet open so the owner can then edit the revealed weekly grid — a
+   * modal can't mirror the individual master's full-page "toggle then edit in place" flow
+   * unless the clear is separated from the sheet-closing save above.
+   */
+  onClearToWeekly: () => void
   isPending: boolean
   scheduleConfigPending: boolean
-  /** Today as `yyyy-MM-dd` (SSR-safe from the parent's useTodayDateString). */
-  today: string | null
+  /** Today as `yyyy-MM-dd` (ISO — CyclicScheduleEditor parses it; NOT `toDateString()`). */
+  today: string
 }
 
 export function SalonMasterScheduleSheet({
@@ -29,6 +38,7 @@ export function SalonMasterScheduleSheet({
   master,
   onSave,
   onSaveScheduleConfig,
+  onClearToWeekly,
   isPending,
   scheduleConfigPending,
   today,
@@ -90,9 +100,10 @@ export function SalonMasterScheduleSheet({
   function handleTypeChange(next: ScheduleType) {
     setScheduleType(next)
     // Persist the clear-to-weekly only when the STORED type was CYCLIC — a
-    // no-op WEEKLY→WEEKLY write would just churn the server for nothing.
+    // no-op WEEKLY→WEEKLY write would just churn the server for nothing. Uses the
+    // silent handler so the sheet stays open for the owner to edit the weekly grid.
     if (next === 'WEEKLY' && master?.scheduleType === 'CYCLIC') {
-      onSaveScheduleConfig({ scheduleType: 'WEEKLY' })
+      onClearToWeekly()
     }
   }
 
@@ -138,7 +149,7 @@ export function SalonMasterScheduleSheet({
         ) : (
           <CyclicScheduleEditor
             initial={cyclicInitial}
-            today={today ?? ''}
+            today={today}
             onSave={onSaveScheduleConfig}
             isSaving={scheduleConfigPending}
           />
