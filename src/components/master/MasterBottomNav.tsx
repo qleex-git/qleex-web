@@ -28,6 +28,7 @@ import {
   ArrowLeftRight,
   Activity,
   PiggyBank,
+  LifeBuoy,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { mastersApi } from '@/lib/api'
@@ -84,6 +85,7 @@ const INDIVIDUAL_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Аккаунт', items: [
     { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
     { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
+    { shortPath: '/tickets', icon: LifeBuoy, label: 'Поддержка' },
   ] },
 ]
 
@@ -110,6 +112,7 @@ const SALON_MORE_SECTIONS: MoreSectionDef[] = [
   { label: 'Аккаунт', items: [
     { shortPath: '/profile', icon: Briefcase, label: 'Профиль' },
     { shortPath: '/notifications', icon: Bell, label: 'Уведомления' },
+    { shortPath: '/tickets', icon: LifeBuoy, label: 'Поддержка' },
   ] },
 ]
 

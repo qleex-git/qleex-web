@@ -297,8 +297,8 @@ export interface ScheduleValidation {
  * at least one working day, and every window of every enabled day must have
  * endTime strictly after startTime (no zero-length / inverted rows). Since a day
  * can now hold several windows (split day), windows of the same day must also
- * not overlap — the backend accepts overlapping rows silently and the slot
- * engine would then offer the same minute twice. Runs before the confirm dialog
+ * not overlap — the backend rejects overlapping rows (BE c7ef3190), and the slot
+ * engine would otherwise offer the same minute twice. Runs before the confirm dialog
  * so a fat-fingered 18:00–09:00 (or a silently narrowed day) never reaches
  * replaceSchedule — which server-side auto-cancels out-of-hours bookings and
  * recurring breaks.
