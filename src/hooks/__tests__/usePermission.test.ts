@@ -39,14 +39,33 @@ describe('usePermission', () => {
     unmount()
   })
 
-  it('returns unsupported when permission query rejects', async () => {
+  it('returns unsupported when the capability itself is absent', async () => {
+    // No `geolocation` on navigator at all — the one honest 'unsupported'.
     vi.stubGlobal('navigator', {
-      permissions: { query: vi.fn().mockRejectedValue(new TypeError('not supported')) },
+      permissions: { query: vi.fn().mockResolvedValue({ state: 'prompt', onchange: null }) },
     })
 
-    const { result, unmount } = renderHook(() => usePermission('camera'))
+    const { result, unmount } = renderHook(() => usePermission('geolocation'))
     await waitFor(() => expect(result.current.state).toBe('unsupported'))
     expect(result.current.isSupported).toBe(false)
+    unmount()
+  })
+
+  // Regression guard. permissions.query() rejects with TypeError for any name
+  // the engine does not recognise, which says nothing about the capability.
+  // Mapping that onto 'unsupported' made the UI announce "ваш браузер не
+  // поддерживает геолокацию" and hide the nearby-search controls on a browser
+  // that merely could not answer — the user was never even offered the ask.
+  it('stays requestable when the query rejects but the capability exists', async () => {
+    vi.stubGlobal('navigator', {
+      permissions: { query: vi.fn().mockRejectedValue(new TypeError('not supported')) },
+      geolocation: {},
+    })
+
+    const { result, unmount } = renderHook(() => usePermission('geolocation'))
+    await waitFor(() => expect(result.current.state).toBe('unknown'))
+    expect(result.current.isSupported).toBe(true)
+    expect(result.current.canRequest).toBe(true)
     unmount()
   })
 
@@ -54,6 +73,7 @@ describe('usePermission', () => {
     const mockStatus = { state: 'denied', onchange: null }
     vi.stubGlobal('navigator', {
       permissions: { query: vi.fn().mockResolvedValue(mockStatus) },
+      geolocation: {},
     })
 
     const { result, unmount } = renderHook(() => usePermission('geolocation'))
@@ -139,6 +159,9 @@ describe('usePermission', () => {
     const mockStatus = { state: 'granted', onchange: null }
     const query = vi.fn().mockResolvedValue(mockStatus)
     vi.stubGlobal('navigator', { permissions: { query }, geolocation: {} })
+    // This case uses 'notifications' to get a registry entry isolated from the
+    // 'geolocation' tests above; its capability probe reads window.Notification.
+    vi.stubGlobal('Notification', function Notification() {})
 
     const first = renderHook(() => usePermission('notifications'))
     await waitFor(() => expect(first.result.current.state).toBe('granted'))

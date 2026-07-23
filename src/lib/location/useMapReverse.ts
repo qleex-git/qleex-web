@@ -191,8 +191,11 @@ export function useMapReverse(
   // Auto-locate on open (delivery-app pattern): once the map is loaded, prompt
   // for geolocation and centre on the user — but only for a NEW address (editing
   // an existing point must not jump away from it). Fires once per mount; the
-  // browser permission banner surfaces here. Denied/unsupported degrade silently
-  // (request() short-circuits), so the manual search/drag flow is unaffected.
+  // browser permission banner surfaces here. Denied/unsupported still degrade
+  // silently — `request()` no longer short-circuits on a queried `denied` (it
+  // attempts, because that state is unreliable across engines), but a blocked
+  // permission rejects instantly with no dialog and resolves to null, so the
+  // manual search/drag flow is unaffected either way.
   const autoLocatedRef = useRef(false)
   const handleMapLoad = useCallback(() => {
     if (!autoLocate || initialCoords || autoLocatedRef.current) return

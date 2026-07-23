@@ -59,14 +59,14 @@ export function useCurrentLocation(): UseCurrentLocationReturn {
           resolve(null)
           return
         }
-        if (permissionHook.isDenied) {
-          setError({
-            code: 'denied',
-            message: 'Геолокация отключена. Включите в настройках браузера.',
-          })
-          resolve(null)
-          return
-        }
+        // Deliberately NO short-circuit on a queried `denied`. It used to refuse
+        // here, which is wrong on every browser that reports a stale or
+        // conservative state: WebKit keeps saying 'prompt' for a blocked origin
+        // (and re-asks on a later visit), Chrome's dismissal embargo expires by
+        // itself after 7 days, and a permission the user has just re-allowed can
+        // be reported late. A genuinely blocked permission rejects instantly with
+        // PERMISSION_DENIED and shows no dialog, so attempting costs nothing and
+        // the error branch below produces the same message it used to.
         setIsRequesting(true)
         setError(null)
         navigator.geolocation.getCurrentPosition(
@@ -86,7 +86,7 @@ export function useCurrentLocation(): UseCurrentLocationReturn {
               code,
               message:
                 code === 'denied'
-                  ? 'Геолокация отключена. Включите в настройках браузера.'
+                  ? 'Браузер блокирует геолокацию. Разрешите её для сайта и нажмите снова.'
                   : code === 'timeout'
                     ? 'Не удалось определить местоположение — попробуйте ещё раз'
                     : 'Не удалось определить местоположение',
@@ -97,7 +97,7 @@ export function useCurrentLocation(): UseCurrentLocationReturn {
         )
       })
     },
-    [permissionHook.isDenied],
+    [],
   )
 
   return {

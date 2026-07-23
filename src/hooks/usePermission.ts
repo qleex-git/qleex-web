@@ -32,6 +32,43 @@ interface PermissionEntry {
 
 const registry = new Map<BrowserPermission, PermissionEntry>()
 
+/**
+ * Does the underlying capability exist at all?
+ *
+ * This is NOT the same question as "can the Permissions API report its state",
+ * and conflating the two was a real bug. `navigator.permissions.query()` rejects
+ * with a TypeError for any permission NAME the engine does not recognise
+ * (https://developer.mozilla.org/en-US/docs/Web/API/Permissions/query), which
+ * says nothing about whether the capability itself works. Mapping that rejection
+ * onto `'unsupported'` made the UI announce "ваш браузер не поддерживает
+ * геолокацию" — and hide the nearby-search controls entirely — for a browser
+ * that simply could not answer the question.
+ *
+ * So: a rejected query means "we cannot READ the state" → `'unknown'`, which
+ * `canRequest` already treats as requestable (the gesture-driven request is the
+ * source of truth). `'unsupported'` is reserved for the capability genuinely
+ * being absent, which is what every consumer of `isSupported` actually means.
+ *
+ * Field notes, verified 2026-07 against MDN browser-compat-data and WebKit:
+ *  - Safari 16+ DOES implement `permissions.query` and DOES accept the
+ *    'geolocation' name — but its answer is not a denial oracle: WebKit reports
+ *    'prompt' for an origin the user blocked until `getCurrentPosition()` has
+ *    actually been called in the current document. Never gate the ask on a
+ *    queried 'denied'; attempt, then branch on the error code.
+ *  - Safari ships `PermissionStatus.onchange` but the event NEVER FIRES
+ *    (bugs.webkit.org/show_bug.cgi?id=259432, still open). Live recovery is a
+ *    Chromium/Gecko-only bonus, not a mechanism to depend on.
+ *  - Android WebView has no `navigator.permissions` at all — handled by the
+ *    feature-detect below, which is why it must stay a detect and not a
+ *    try/catch.
+ */
+const CAPABILITY_PRESENT: Record<BrowserPermission, () => boolean> = {
+  geolocation: () => typeof navigator !== 'undefined' && 'geolocation' in navigator,
+  notifications: () => typeof window !== 'undefined' && 'Notification' in window,
+  camera: () => typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia),
+  microphone: () => typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia),
+}
+
 function getEntry(name: BrowserPermission): PermissionEntry {
   let entry = registry.get(name)
   if (!entry) {
@@ -54,6 +91,12 @@ function setEntryState(entry: PermissionEntry, next: PermissionUXState): void {
 
 function startQuery(name: BrowserPermission, entry: PermissionEntry): void {
   entry.started = true
+
+  // The capability itself is missing — the only honest 'unsupported'.
+  if (typeof navigator !== 'undefined' && !CAPABILITY_PRESENT[name]()) {
+    setEntryState(entry, 'unsupported')
+    return
+  }
 
   // navigator absent (SSR), Permissions API absent, or — the WebView edge the
   // codebase worries about elsewhere — query is not a function → stay 'unknown'
@@ -84,9 +127,12 @@ function startQuery(name: BrowserPermission, entry: PermissionEntry): void {
       }
     })
     .catch(() => {
-      // Permission name not supported by this browser.
+      // The Permissions API cannot report THIS name — it rejects with TypeError
+      // for anything the engine does not recognise. That says nothing about
+      // whether the capability works, so stay 'unknown' and let the UI offer the
+      // ask instead of declaring the browser incapable. See CAPABILITY_PRESENT.
       if (registry.get(name) !== entry) return
-      setEntryState(entry, 'unsupported')
+      setEntryState(entry, 'unknown')
     })
 }
 

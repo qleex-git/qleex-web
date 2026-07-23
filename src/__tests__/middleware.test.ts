@@ -340,6 +340,62 @@ describe('Security headers', () => {
     expect(res.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin')
   })
 
+  // Permissions-Policy. Nothing asserted these before, which is how a header
+  // that silently killed a shipped feature went unnoticed: the master's
+  // studio-address picker calls getCurrentPosition, and `geolocation=()` made
+  // the browser reject it with PERMISSION_DENIED and no dialog — indistinguishable
+  // in the UI from the user having blocked it themselves.
+  it('client: geolocation allowed for self', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
+    expect(res.headers.get('Permissions-Policy')).toContain('geolocation=(self)')
+  })
+
+  it('master: geolocation allowed for self (address picker needs it)', async () => {
+    const res = await middleware(createRequest('/profile', 'master.qleex.com'))
+    expect(res.headers.get('Permissions-Policy')).toContain('geolocation=(self)')
+  })
+
+  // admin + support deny it, and neither renders a geolocation control — the
+  // header and the UI have to agree, or the console prompts an operator for a
+  // permission it will then refuse.
+  it('admin: geolocation stays denied — the picker hides its geolocate control', async () => {
+    const res = await middleware(createRequest('/dashboard', 'admin.qleex.com'))
+    expect(res.headers.get('Permissions-Policy')).toContain('geolocation=()')
+    expect(res.headers.get('Permissions-Policy')).not.toContain('geolocation=(self)')
+  })
+
+  it('support: geolocation stays denied — no geolocation UI there', async () => {
+    const res = await middleware(createRequest('/tickets', 'support.qleex.com'))
+    expect(res.headers.get('Permissions-Policy')).toContain('geolocation=()')
+  })
+
+  it('camera and microphone stay denied everywhere', async () => {
+    for (const host of ['qleex.com', 'master.qleex.com', 'admin.qleex.com', 'support.qleex.com']) {
+      const res = await middleware(createRequest('/', host))
+      const policy = res.headers.get('Permissions-Policy')!
+      expect(policy, host).toContain('camera=()')
+      expect(policy, host).toContain('microphone=()')
+    }
+  })
+
+  it('unknown host reject path: every feature denied', async () => {
+    // The branch an attacker probing an unmapped host actually reaches. It was
+    // the one context with no header assertion at all.
+    const res = await middleware(createRequest('/x', 'nonexistent.qleex.com'))
+    expect(res.headers.get('Permissions-Policy')).toBe('camera=(), microphone=(), geolocation=()')
+  })
+
+  // EXACT string, not toContain. Permissions-Policy is an RFC 8941 structured
+  // field, and a malformed member invalidates the WHOLE header value rather than
+  // just itself — so writing `geolocation=self` (a bare token; the allowlist must
+  // be a parenthesised inner list) would silently drop the camera and microphone
+  // denials too. A substring assertion cannot see that; pinning the full value
+  // for one context can.
+  it('client: full Permissions-Policy value is exactly the intended one', async () => {
+    const res = await middleware(createRequest('/masters', 'qleex.com'))
+    expect(res.headers.get('Permissions-Policy')).toBe('camera=(), microphone=(), geolocation=(self)')
+  })
+
   // X-Frame-Options
   it('master: X-Frame-Options DENY', async () => {
     const res = await middleware(createRequest('/dashboard', 'master.qleex.com'))

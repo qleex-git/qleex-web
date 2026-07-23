@@ -42,6 +42,23 @@ beforeEach(() => {
   mockReverse.mockReset()
 })
 
+describe('MasterAddressPicker — geolocate control', () => {
+  // Rendered against the REAL component, not a mock. The admin console relies on
+  // this control being absent: its host sends `Permissions-Policy: geolocation=()`,
+  // so a visible crosshair would prompt an operator for a permission the page
+  // then refuses. A prop-plumbing assertion cannot see an inverted JSX condition
+  // or a flipped default — this can.
+  it('shows the crosshair by default (a master pinning their own studio)', () => {
+    render(<MasterAddressPicker value="" cityHint="Москва" onChange={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Моя геопозиция' })).toBeInTheDocument()
+  })
+
+  it('hides the crosshair when showGeolocate is false', () => {
+    render(<MasterAddressPicker value="" cityHint="Москва" showGeolocate={false} onChange={vi.fn()} />)
+    expect(screen.queryByRole('button', { name: 'Моя геопозиция' })).not.toBeInTheDocument()
+  })
+})
+
 describe('MasterAddressPicker', () => {
   it('does NOT call onChange on mount (autoLocate off → no unsolicited form dirty)', async () => {
     const onChange = vi.fn()

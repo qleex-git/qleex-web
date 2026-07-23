@@ -161,6 +161,11 @@ function SnapDialog({
         </DialogHeader>
         <div className="space-y-3">
           <MasterAddressPicker
+            // No "моя геопозиция" here: the operator is correcting SOMEONE
+            // ELSE'S address, so their own position is meaningless — and the
+            // admin host denies geolocation outright, so the control could only
+            // ever fail while prompting for a permission we do not want.
+            showGeolocate={false}
             value={profile.address ?? ''}
             initialCoords={profile.latitude != null && profile.longitude != null
               ? { lat: profile.latitude, lng: profile.longitude }

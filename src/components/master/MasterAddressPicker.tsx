@@ -37,6 +37,17 @@ interface MasterAddressPickerProps {
   radiusKm?: number
   /** Existing arrival details (for editing). */
   initialAccessNotes?: AccessNotes
+  /**
+   * Show the "моя геопозиция" crosshair. Default on — a master pinning their own
+   * studio is exactly what it is for.
+   *
+   * OFF in the admin console: an operator correcting someone else's address has
+   * no use for their own coordinates, and the button would ask the operator for
+   * a geolocation permission on every visit for nothing. The admin host also
+   * ships `Permissions-Policy: geolocation=()`, so leaving it visible would give
+   * a control that can only ever fail.
+   */
+  showGeolocate?: boolean
   /** Fired ONLY when the user confirms — panning alone never commits. */
   onChange: (result: MasterAddressResult) => void
 }
@@ -56,6 +67,7 @@ export function MasterAddressPicker({
   needsVerification,
   radiusKm,
   initialAccessNotes,
+  showGeolocate = true,
   onChange,
 }: MasterAddressPickerProps) {
   const [accessNotes, setAccessNotes] = useState<AccessNotes>(initialAccessNotes ?? {})
@@ -152,14 +164,16 @@ export function MasterAddressPicker({
           className="h-[300px]"
         />
 
-        <button
-          type="button"
-          onClick={handleGeolocate}
-          aria-label="Моя геопозиция"
-          className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-card text-foreground/70 shadow-md transition-colors hover:bg-muted active:scale-95"
-        >
-          {isRequesting ? <Loader2 size={18} className="animate-spin text-primary" /> : <Crosshair size={18} className="text-primary" />}
-        </button>
+        {showGeolocate && (
+          <button
+            type="button"
+            onClick={handleGeolocate}
+            aria-label="Моя геопозиция"
+            className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-card text-foreground/70 shadow-md transition-colors hover:bg-muted active:scale-95"
+          >
+            {isRequesting ? <Loader2 size={18} className="animate-spin text-primary" /> : <Crosshair size={18} className="text-primary" />}
+          </button>
+        )}
 
         <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full bg-foreground/80 px-3 py-1 text-xs font-medium text-background">
           {ui.zoomTooFar ? 'Приблизьте карту, чтобы выбрать дом' : ui.reverseBusy ? 'Определяем адрес…' : 'Двигайте карту, чтобы выбрать точку'}

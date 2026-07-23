@@ -233,7 +233,20 @@ function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string, 
       res.headers.set('Cross-Origin-Opener-Policy', 'same-origin')
       res.headers.set('Cross-Origin-Resource-Policy', 'same-site')
       res.headers.set('Referrer-Policy', 'strict-origin')
-      res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+      // Master ships a geolocation control: MasterAddressPicker's crosshair
+      // button, on /master/profile and /master/onboarding, is how a master pins
+      // their studio on the map. Denying it here made that button fail with
+      // PERMISSION_DENIED and no dialog — and the UI then told the master to
+      // "включите в настройках браузера", advice that could never work, because
+      // it was this header refusing, not them. Support has no geolocation UI at
+      // all (verified: no AddressPicker/useMapReverse under the support tree),
+      // so it keeps the full denial.
+      res.headers.set(
+        'Permissions-Policy',
+        ctx === 'master'
+          ? 'camera=(), microphone=(), geolocation=(self)'
+          : 'camera=(), microphone=(), geolocation=()',
+      )
       break
 
     case 'admin':
@@ -242,6 +255,11 @@ function setSecurityHeaders(res: NextResponse, ctx: HostContext, nonce: string, 
       res.headers.set('Cross-Origin-Embedder-Policy', 'require-corp')
       res.headers.set('Cross-Origin-Resource-Policy', 'same-site')
       res.headers.set('Referrer-Policy', 'no-referrer')
+      // Geolocation stays fully denied in the admin console, on purpose. The one
+      // picker here (AddressVerifyCard) edits SOMEONE ELSE'S address, so the
+      // operator's own position is never wanted — and the picker is passed
+      // `showGeolocate={false}` so no control is rendered that this header would
+      // then have to reject. Header and UI agree; nothing prompts.
       res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
       break
 

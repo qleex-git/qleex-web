@@ -14,10 +14,21 @@ interface LocationPrePromptProps {
    * Called when the native geolocation request fails (the user pressed Block,
    * or a timeout / position-unavailable error). When provided, the PARENT owns
    * the failure UX — it should close the sheet and fall back — and the inline
-   * error is NOT shown. When omitted (e.g. {@link DetectCityButton}), the sheet
-   * keeps its own inline error and stays open so the user can retry.
+   * error is NOT shown. When omitted, the sheet keeps its own inline error and
+   * stays open so the user can retry.
+   *
+   * Of the three call sites, `DetectCityButton` and `LocationAutoPrompt` pass it
+   * — an inline "не удалось" inside the explainer is a dead end, whereas those
+   * parents can offer the browser-specific guide and resume afterwards.
+   * `MastersCatalogPage` deliberately does not: there the sheet is the whole
+   * interaction, so keeping it open with an inline retry is the better shape.
+   *
+   * `code` is the raw `GeolocationPositionError.code` (1 = PERMISSION_DENIED,
+   * 2 = POSITION_UNAVAILABLE, 3 = TIMEOUT). Without it a parent cannot tell a
+   * block from a bad fix, and would send a user whose settings are already
+   * correct off to "fix" them.
    */
-  onError?: (message: string) => void
+  onError?: (message: string, code?: number) => void
 }
 
 export function LocationPrePrompt({ open, onOpenChange, onLocationGranted, onDismiss, onError }: LocationPrePromptProps) {
@@ -37,12 +48,12 @@ export function LocationPrePrompt({ open, onOpenChange, onLocationGranted, onDis
         })
         onOpenChange(false)
       },
-      () => {
+      (err) => {
         setRequesting(false)
         const message = 'Не удалось получить доступ к геолокации'
         if (onError) {
           // Parent-owned failure UX (auto-prompt: close + remember + IP fallback).
-          onError(message)
+          onError(message, err?.code)
           onOpenChange(false)
         } else {
           setError(message)

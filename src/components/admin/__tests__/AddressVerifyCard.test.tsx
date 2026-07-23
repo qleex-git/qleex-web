@@ -6,20 +6,24 @@ import type { MasterAddressResult } from '@/components/master/MasterAddressPicke
 
 // Mock the map picker (maplibre/canvas don't run in jsdom). Expose a button that
 // emits a full result (address + coords), so we can drive the SNAP flow.
+const pickerProps = vi.hoisted(() => ({ last: {} as Record<string, unknown> }))
 vi.mock('@/components/master/MasterAddressPicker', () => ({
-  MasterAddressPicker: ({ onChange }: { onChange: (r: MasterAddressResult) => void }) => (
-    <button
-      type="button"
-      data-testid="mock-pick"
-      onClick={() => onChange({
-        address: 'ул. Тверская, д. 1',
-        lat: 55.76, lng: 37.61,
-        precisionLevel: 'EXACT', geoSource: 'DADATA',
-      })}
-    >
-      pick
-    </button>
-  ),
+  MasterAddressPicker: (props: { onChange: (r: MasterAddressResult) => void }) => {
+    pickerProps.last = props as unknown as Record<string, unknown>
+    return (
+      <button
+        type="button"
+        data-testid="mock-pick"
+        onClick={() => props.onChange({
+          address: 'ул. Тверская, д. 1',
+          lat: 55.76, lng: 37.61,
+          precisionLevel: 'EXACT', geoSource: 'DADATA',
+        })}
+      >
+        pick
+      </button>
+    )
+  },
 }))
 
 const mockVerify = vi.fn()
@@ -47,6 +51,16 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => { mockVerify.mockReset().mockResolvedValue({ data: { data: {} } }) })
 
 describe('AddressVerifyCard — Исправить адрес (SNAP)', () => {
+  // The admin host sends `Permissions-Policy: geolocation=()`, so a visible
+  // geolocate control could only ever prompt the operator and then fail. It is
+  // also meaningless here: the operator is fixing SOMEONE ELSE'S address.
+  it('hides the geolocate control in the admin console', async () => {
+    render(<AddressVerifyCard masterId="m1" profile={profile} canModerate />, { wrapper })
+    fireEvent.click(screen.getByRole('button', { name: 'Исправить адрес' }))
+
+    expect(pickerProps.last.showGeolocate).toBe(false)
+  })
+
   it('sends address + coordinates on SNAP', async () => {
     render(<AddressVerifyCard masterId="m1" profile={profile} canModerate />, { wrapper })
 
