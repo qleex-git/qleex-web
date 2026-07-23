@@ -4,10 +4,11 @@ import { useState, useMemo, useEffect } from 'react'
 import { ResponsiveSheet } from '@/components/shared/ResponsiveSheet'
 import { useWalkInBooking } from '@/hooks/useWalkIn'
 import { useSalonMasters } from '@/hooks/useSalonMasters'
+import { useSalonResources } from '@/hooks/useSalonResources'
 import { useInvalidateSalonCalendar } from '@/hooks/useSalonCalendarBookings'
 import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
-import { Loader2, User, Scissors } from 'lucide-react'
+import { Loader2, User, Scissors, DoorOpen } from 'lucide-react'
 import { TimeInput } from '@/components/master/TimeInput'
 import { ClientPicker, type SelectedClient } from './ClientPicker'
 import { cn } from '@/lib/utils'
@@ -20,6 +21,8 @@ interface QuickAddBookingSheetProps {
   startsAt: Date | null
   /** Pre-filled salon master from clicked column (null = unassigned) */
   salonMasterId: string | null
+  /** Pre-filled salon resource (room/equipment) from a clicked resource column (null = none) */
+  salonResourceId?: string | null
   /**
    * Salon owner's master profile ID. No longer used since T0.4 — the walk-in path derives the
    * booking's master from the authenticated owner — but kept for caller compatibility.
@@ -38,15 +41,21 @@ export function QuickAddBookingSheet({
   onOpenChange,
   startsAt,
   salonMasterId,
+  salonResourceId = null,
 }: QuickAddBookingSheetProps) {
   const walkIn = useWalkInBooking()
   const invalidate = useInvalidateSalonCalendar()
   const { data: masters = [] } = useSalonMasters()
+  const { data: resources = [] } = useSalonResources()
+
+  // Only active resources are pickable for a new booking.
+  const activeResources = useMemo(() => resources.filter((r) => r.active), [resources])
 
   // Form state
   const [selected, setSelected] = useState<SelectedClient | null>(null)
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null)
   const [selectedMasterId, setSelectedMasterId] = useState<string | null>(salonMasterId)
+  const [selectedResourceId, setSelectedResourceId] = useState<string | null>(salonResourceId)
   const [time, setTime] = useState(startsAt ? format(startsAt, 'HH:mm') : '10:00')
 
   // Sync form state when props change (e.g., clicking a different empty slot).
@@ -55,10 +64,11 @@ export function QuickAddBookingSheet({
   useEffect(() => {
     if (!open) return // only (re)seed while the sheet is open; ignore background prop churn
     setSelectedMasterId(salonMasterId)
+    setSelectedResourceId(salonResourceId)
     setTime(startsAt ? format(startsAt, 'HH:mm') : '10:00')
     setSelectedServiceId(null)
     setSelected(null)
-  }, [open, startsAt, salonMasterId])
+  }, [open, startsAt, salonMasterId, salonResourceId])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Services for selected master
@@ -94,6 +104,7 @@ export function QuickAddBookingSheet({
       serviceId: selectedServiceId,
       startsAt: computedStartsAt,
       ...(selectedMasterId ? { salonMasterId: selectedMasterId } : {}),
+      ...(selectedResourceId ? { salonResourceId: selectedResourceId } : {}),
     }
     const payload = selected.kind === 'existing'
       ? { ...base, clientId: selected.clientId }
@@ -111,6 +122,7 @@ export function QuickAddBookingSheet({
     setSelected(null)
     setSelectedServiceId(null)
     setSelectedMasterId(salonMasterId)
+    setSelectedResourceId(salonResourceId)
     setTime(startsAt ? format(startsAt, 'HH:mm') : '10:00')
   }
 
@@ -200,6 +212,28 @@ export function QuickAddBookingSheet({
             </p>
           )}
         </div>
+
+        {/* Resource (room / equipment) — optional. Owner-only concept; clients never pick one. */}
+        {activeResources.length > 0 && (
+          <div className="space-y-1.5">
+            <label htmlFor="quick-booking-resource" className="text-xs font-medium text-text-muted flex items-center gap-1 block">
+              <DoorOpen size={12} /> Ресурс
+              <select
+                id="quick-booking-resource"
+                value={selectedResourceId ?? '__none__'}
+                onChange={(e) => setSelectedResourceId(e.target.value === '__none__' ? null : e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-border-rest bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring appearance-none cursor-pointer"
+              >
+                <option value="__none__">Без ресурса</option>
+                {activeResources.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}{r.kind === 'EQUIPMENT' ? ' · оборудование' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
 
         {/* Client — shared picker (existing search + new-by-phone + dup-detection). T0.4: required. */}
         <div className="space-y-1.5">

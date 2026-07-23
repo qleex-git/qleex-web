@@ -32,6 +32,10 @@ vi.mock('@/hooks/useSalonCalendarBookings', () => ({
   useInvalidateSalonCalendar: vi.fn(() => vi.fn()),
 }))
 
+vi.mock('@/hooks/useSalonResources', () => ({
+  useSalonResources: vi.fn(() => ({ data: [] })),
+}))
+
 vi.mock('@/components/master/TimeInput', () => ({
   TimeInput: ({ value }: { value: string }) =>
     React.createElement('input', { 'data-testid': 'time-input', value, readOnly: true }),

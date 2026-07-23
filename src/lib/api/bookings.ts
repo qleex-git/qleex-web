@@ -68,6 +68,8 @@ export const bookingsApi = {
     notifyClient?: boolean
     /** T0.4 — salon owner logging a walk-in for one of their salon's masters. */
     salonMasterId?: string
+    /** Salon rooms/resources — the room/equipment this walk-in occupies (owner-only). */
+    salonResourceId?: string | null
   }) =>
     api.post<ApiResponse<Booking>>('/app/bookings/walk-in', data),
 

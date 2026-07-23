@@ -54,6 +54,7 @@ import {
   BookingReviewSection,
   BookingReceiptSection,
   BookingAssignmentSection,
+  BookingResourceSection,
   resolveStatusModel,
   resolvePaymentModel,
   resolveActionsModel,
@@ -177,6 +178,14 @@ export function BookingDetailSheet({ booking, open, onOpenChange, userRole = 'CL
               bookingId={booking.id}
               currentSalonMasterId={booking.salonMasterId ?? null}
               currentSalonMasterName={booking.salonMasterName ?? null}
+            />
+          )}
+
+          {userRole === 'MASTER' && isSalonOwner && (
+            <BookingResourceSection
+              bookingId={booking.id}
+              currentSalonResourceId={booking.salonResourceId ?? null}
+              currentSalonResourceName={booking.salonResourceName ?? null}
             />
           )}
 

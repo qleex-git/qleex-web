@@ -18,6 +18,8 @@ import type {
   TimeBlock,
   SalonMasterDetailStats,
   UpdateSlotStepRequest,
+  SalonResourceDto,
+  SalonResourceKind,
 } from '@/types/api'
 import type { components } from '@/types/api-generated'
 
@@ -245,4 +247,30 @@ export const salonCalendarApi = {
 
   assignMaster: (bookingId: string, salonMasterId: string | null) =>
     api.put<ApiResponse<Booking>>(`/app/bookings/${bookingId}/assign-master`, { salonMasterId }),
+
+  /**
+   * Assign / reassign / clear the salon resource (room or equipment) a booking
+   * occupies. `null` clears it. 409 «Ресурс занят в это время» when the target
+   * resource already has an overlapping booking.
+   */
+  setBookingResource: (bookingId: string, salonResourceId: string | null) =>
+    api.put<ApiResponse<Booking>>(`/app/bookings/${bookingId}/resource`, { salonResourceId }),
+}
+
+// ─── Salon Resources (rooms / equipment) ─────────────────────────────────────
+// Types live in `@/types/api` (SalonResourceDto / SalonResourceKind); the barrel
+// re-exports them from there so consumers can keep importing from `@/lib/api`.
+
+export const salonResourcesApi = {
+  list: () =>
+    api.get<ApiResponse<SalonResourceDto[]>>('/app/salons/me/resources'),
+
+  create: (data: { name: string; kind: SalonResourceKind }) =>
+    api.post<ApiResponse<SalonResourceDto>>('/app/salons/me/resources', data),
+
+  update: (id: string, data: { name?: string; kind?: SalonResourceKind; active?: boolean }) =>
+    api.put<ApiResponse<SalonResourceDto>>(`/app/salons/me/resources/${id}`, data),
+
+  delete: (id: string) =>
+    api.delete<ApiResponse<null>>(`/app/salons/me/resources/${id}`),
 }

@@ -44,3 +44,28 @@ export function useAssignSalonMaster() {
     },
   })
 }
+
+/**
+ * Assign / reassign / clear the salon resource (room or equipment) of a booking.
+ * `null` clears it. Surfaces the backend's 409 «Ресурс занят в это время» as its
+ * own toast so the owner sees why a drop/assign was rejected.
+ */
+export function useSetBookingResource() {
+  const invalidate = useInvalidateSalonCalendar()
+
+  return useMutation({
+    mutationFn: ({ bookingId, salonResourceId }: { bookingId: string; salonResourceId: string | null }) =>
+      salonCalendarApi.setBookingResource(bookingId, salonResourceId),
+    onSuccess: (_data, variables) => {
+      toast.success(variables.salonResourceId ? 'Ресурс назначен' : 'Ресурс снят с записи')
+      invalidate()
+    },
+    onError: (err: unknown) => {
+      const status =
+        typeof err === 'object' && err !== null && 'response' in err
+          ? (err as { response?: { status?: number } }).response?.status
+          : undefined
+      toast.error(status === 409 ? 'Ресурс занят в это время' : 'Не удалось назначить ресурс')
+    },
+  })
+}

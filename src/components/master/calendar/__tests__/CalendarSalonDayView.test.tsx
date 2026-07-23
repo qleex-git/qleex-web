@@ -42,6 +42,7 @@ vi.mock('@/hooks/useBookings', () => ({
 
 vi.mock('@/hooks/useSalonCalendarBookings', () => ({
   useAssignSalonMaster: vi.fn(() => ({ mutate: vi.fn() })),
+  useSetBookingResource: vi.fn(() => ({ mutate: vi.fn() })),
   useInvalidateSalonCalendar: vi.fn(() => vi.fn()),
 }))
 

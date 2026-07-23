@@ -9,6 +9,9 @@ import { useMasterWaitlist } from '@/hooks/useMasterWaitlist'
 import { MasterWaitlistSheet } from '@/components/master/calendar/MasterWaitlistSheet'
 import { useCalendarBookings } from '@/hooks/useCalendarBookings'
 import { useSalonCalendarBookings } from '@/hooks/useSalonCalendarBookings'
+import { useSalonResources } from '@/hooks/useSalonResources'
+import { regroupColumnsByResource } from '@/components/master/calendar/salon-resource-grouping'
+import { SalonGroupingToggle, type SalonGrouping } from '@/components/master/calendar/SalonGroupingToggle'
 import { CalendarDateNav } from '@/components/master/calendar/CalendarDateNav'
 import { CalendarViewToggle, type CalendarView } from '@/components/master/calendar/CalendarViewToggle'
 import { CalendarDayView } from '@/components/master/calendar/CalendarDayView'
@@ -38,6 +41,8 @@ export default function MasterCalendarPage() {
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [filteredMasterIds, setFilteredMasterIds] = useState<Set<string> | null>(null)
+  // Salon calendar column grouping — by staff (default) or by room/equipment.
+  const [grouping, setGrouping] = useState<SalonGrouping>('master')
   // Notify-the-client-on-drag-move preference (default ON, persisted). Read in an
   // effect after mount inside the hook → no SSR hydration mismatch.
   const [notifyOnMove, setNotifyOnMove] = useMoveNotifyPref()
@@ -56,6 +61,7 @@ export default function MasterCalendarPage() {
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const [quickAddTime, setQuickAddTime] = useState<Date | null>(null)
   const [quickAddMasterId, setQuickAddMasterId] = useState<string | null>(null)
+  const [quickAddResourceId, setQuickAddResourceId] = useState<string | null>(null)
 
   // Solo walk-in state (B6)
   const [walkInOpen, setWalkInOpen] = useState(false)
@@ -138,6 +144,22 @@ export default function MasterCalendarPage() {
     isSalonOwner && !profileLoading,
   )
 
+  // Salon resources — only fetched for the owner, and only consumed while the
+  // «Ресурсы» grouping is active. Kept enabled whenever the owner is on the
+  // calendar so the toggle flips instantly without a fetch flash.
+  const { data: resources = [] } = useSalonResources(isSalonOwner && !profileLoading)
+
+  // Columns actually rendered: the master-grouped API columns, or the same
+  // bookings re-pivoted by resource. Regrouping is client-side from identical
+  // data, so switching grouping never refetches.
+  const displayColumns = useMemo(() => {
+    if (!salonCalendar) return []
+    if (grouping === 'resource') {
+      return regroupColumnsByResource(salonCalendar.columns, resources).columns
+    }
+    return salonCalendar.columns
+  }, [salonCalendar, grouping, resources])
+
   const schedule = profile?.schedule ?? []
   // Stable ref so the WalkInBookingSheet reset effect isn't re-fired by a fresh `[]`.
   const walkInServices = useMemo(() => profile?.services ?? [], [profile?.services])
@@ -149,11 +171,19 @@ export default function MasterCalendarPage() {
     setSheetOpen(true)
   }, [])
 
-  const handleSlotClick = useCallback((time: Date, salonMasterId: string | null) => {
+  // The clicked column's id means a salon master in staff grouping, a resource
+  // in resource grouping — seed whichever axis it is and clear the other.
+  const handleSlotClick = useCallback((time: Date, columnId: string | null) => {
     setQuickAddTime(time)
-    setQuickAddMasterId(salonMasterId)
+    if (grouping === 'resource') {
+      setQuickAddMasterId(null)
+      setQuickAddResourceId(columnId)
+    } else {
+      setQuickAddMasterId(columnId)
+      setQuickAddResourceId(null)
+    }
     setQuickAddOpen(true)
-  }, [])
+  }, [grouping])
 
   // «Новая запись» header button — opens the same quick-add the master gets by tapping a slot,
   // pre-seeded at the current time (the date/time stay editable inside the sheet). Salon owners
@@ -341,22 +371,28 @@ export default function MasterCalendarPage() {
         </div>
       )}
 
-      {/* ── Filter bar — salon only ── */}
+      {/* ── Grouping toggle + filter bar — salon only ── */}
       {isSalonOwner && salonCalendar && (
-        <SalonMasterFilterBar
-          masters={salonCalendar.columns
-            .filter(c => !c.isUnassigned)
-            .map(c => ({
-              id: c.salonMasterId!,
-              displayName: c.displayName,
-              avatarUrl: c.avatarUrl,
-              bookingCount: c.bookingCount,
-            }))}
-          hasUnassigned={salonCalendar.unassignedCount > 0}
-          unassignedCount={salonCalendar.unassignedCount}
-          selectedIds={filteredMasterIds}
-          onSelectionChange={setFilteredMasterIds}
-        />
+        <div className="flex flex-col gap-1 px-1 pt-1">
+          <SalonGroupingToggle value={grouping} onChange={setGrouping} />
+          {/* The staff filter chips only make sense while grouping by staff. */}
+          {grouping === 'master' && (
+            <SalonMasterFilterBar
+              masters={salonCalendar.columns
+                .filter(c => !c.isUnassigned)
+                .map(c => ({
+                  id: c.salonMasterId!,
+                  displayName: c.displayName,
+                  avatarUrl: c.avatarUrl,
+                  bookingCount: c.bookingCount,
+                }))}
+              hasUnassigned={salonCalendar.unassignedCount > 0}
+              unassignedCount={salonCalendar.unassignedCount}
+              selectedIds={filteredMasterIds}
+              onSelectionChange={setFilteredMasterIds}
+            />
+          )}
+        </div>
       )}
 
       {/* ── Calendar body ── */}
@@ -364,10 +400,11 @@ export default function MasterCalendarPage() {
         isSalonOwner && salonCalendar ? (
           <CalendarSalonDayView
             date={selectedDate}
-            columns={salonCalendar.columns}
-            filteredMasterIds={filteredMasterIds}
+            columns={displayColumns}
+            filteredMasterIds={grouping === 'resource' ? null : filteredMasterIds}
             onSelectBooking={handleSelectBooking}
             onSlotClick={handleSlotClick}
+            groupBy={grouping}
           />
         ) : (
           <CalendarDayView
@@ -395,8 +432,8 @@ export default function MasterCalendarPage() {
         isSalonOwner && salonCalendar ? (
           <CalendarSalonWeekView
             date={selectedDate}
-            columns={salonCalendar.columns}
-            filteredMasterIds={filteredMasterIds}
+            columns={displayColumns}
+            filteredMasterIds={grouping === 'resource' ? null : filteredMasterIds}
             onSelectBooking={handleSelectBooking}
           />
         ) : (
@@ -427,6 +464,7 @@ export default function MasterCalendarPage() {
           onOpenChange={setQuickAddOpen}
           startsAt={quickAddTime}
           salonMasterId={quickAddMasterId}
+          salonResourceId={quickAddResourceId}
           masterId={profile.id}
         />
       )}

@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { salonsApi, mastersApi, type SalonMasterData } from '@/lib/api'
 import type { Salon } from '@/types/api'
-import { Building2, Copy, Check, Users, Settings, Plus, Scissors } from 'lucide-react'
+import { Building2, Copy, Check, Users, Settings, Plus, Scissors, DoorOpen } from 'lucide-react'
 import { Section, Field, FormInput, FormTextarea } from '@/components/master/MasterForm'
 import { Button } from '@/components/ui/button'
 import { SalonMasterCard } from '@/components/master/SalonMasterCard'
@@ -13,6 +13,7 @@ import { SalonMasterSheet } from '@/components/master/SalonMasterSheet'
 import { SalonMasterScheduleSheet } from '@/components/master/SalonMasterScheduleSheet'
 import { SalonMasterServicesSheet } from '@/components/master/SalonMasterServicesSheet'
 import { SalonServicesCatalog } from '@/components/master/SalonServicesCatalog'
+import { SalonResourcesCatalog } from '@/components/master/SalonResourcesCatalog'
 import {
   useSalonMasters, useCreateSalonMaster, useUpdateSalonMaster,
   useDeactivateSalonMaster, useReplaceSalonMasterSchedule, useReplaceSalonMasterServices,
@@ -71,12 +72,13 @@ export default function SalonPage() {
 
 /* ── Tabs ─────────────────────────────────────────────────────────── */
 
-type Tab = 'info' | 'services' | 'masters'
+type Tab = 'info' | 'services' | 'masters' | 'resources'
 
 const TABS: { key: Tab; label: string; icon: React.ElementType }[] = [
   { key: 'info', label: 'Инфо', icon: Settings },
   { key: 'services', label: 'Услуги', icon: Scissors },
   { key: 'masters', label: 'Мастера', icon: Users },
+  { key: 'resources', label: 'Ресурсы', icon: DoorOpen },
 ]
 
 /* ── Dashboard ────────────────────────────────────────────────────── */
@@ -216,6 +218,9 @@ function SalonDashboard({ salon }: { salon: SalonData }) {
 
       {/* Tab: Masters */}
       {tab === 'masters' && <SalonMastersTab />}
+
+      {/* Tab: Resources (rooms / equipment) */}
+      {tab === 'resources' && <SalonResourcesCatalog />}
     </div>
   )
 }

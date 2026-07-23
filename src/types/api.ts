@@ -95,6 +95,17 @@ export type Booking              = Omit<
   'master'
 > & {
   master: BookingMaster
+  /**
+   * Salon rooms/resources. The backend `BookingDto` gained these two fields, but
+   * `openapi.json` has not been regenerated yet (needs a live backend) — so they
+   * are hand-added here, same precedent as the `slotStepMinutes` / `slotType`
+   * widening above. Delete this block and let them go native on the next
+   * `npm run gen:schema` + `gen:api`. Optional-nullable to mirror the sibling
+   * `salonMasterId` / `salonMasterName` shape (Springdoc renders nullable Kotlin
+   * fields as merely optional), so existing `Booking` fixtures stay valid.
+   */
+  salonResourceId?: string | null
+  salonResourceName?: string | null
 }
 export type SlotDto              = components['schemas']['SlotDto']
 export type Review               = components['schemas']['ReviewDto']
@@ -1009,6 +1020,31 @@ export interface SalonOccupancy {
     occupancyPercent: number | null
     workloadState: 'UNDERUTILIZED' | 'BALANCED' | 'HIGH_LOAD'
   }>
+}
+
+// ─── Salon Resources (rooms / equipment) ────────────────────────────────────
+
+/**
+ * Kind of a bookable salon resource. Wire-level literals from the backend
+ * `SalonResourceDto` (Kotlin enum-as-TEXT). NARROWING: the backend has not
+ * published `SalonResourceDto` to `openapi.json` yet, so this — and the DTO
+ * below — are hand-added (same precedent as `SlotType`). Replace with the
+ * generated schema on the next `gen:api`.
+ */
+export type SalonResourceKind = 'ROOM' | 'EQUIPMENT'
+
+/**
+ * A bookable salon resource (a room or a piece of equipment). Owned by the
+ * salon; clients never pick one — assignment is a salon-owner action. `active`
+ * is false once soft-deleted; `sortOrder` drives column order in the calendar's
+ * «Ресурсы» view.
+ */
+export interface SalonResourceDto {
+  id: string
+  name: string
+  kind: SalonResourceKind
+  sortOrder: number
+  active: boolean
 }
 
 // ─── Salon Booking ──────────────────────────────────────────────────────────

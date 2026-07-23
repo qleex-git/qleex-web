@@ -21,7 +21,7 @@ import {
   type WorkingInterval,
 } from './calendar-utils'
 import { useRescheduleBooking } from '@/hooks/useBookings'
-import { useAssignSalonMaster, useInvalidateSalonCalendar } from '@/hooks/useSalonCalendarBookings'
+import { useAssignSalonMaster, useSetBookingResource, useInvalidateSalonCalendar } from '@/hooks/useSalonCalendarBookings'
 import { toast } from 'sonner'
 import type { Booking } from '@/types/api'
 import type { SalonCalendarColumn } from '@/lib/api'
@@ -34,7 +34,15 @@ interface CalendarSalonDayViewProps {
   columns: SalonCalendarColumn[]
   filteredMasterIds: Set<string> | null // null = all
   onSelectBooking: (booking: Booking) => void
-  onSlotClick?: (time: Date, salonMasterId: string | null) => void
+  /** Second arg is the column's id — a salon master id in 'master' mode, a resource id in 'resource' mode (null = unassigned column). */
+  onSlotClick?: (time: Date, columnId: string | null) => void
+  /**
+   * What the columns represent. 'master' (default): dropping a booking across
+   * columns reassigns its salon master. 'resource': dropping reassigns its salon
+   * resource (room/equipment). Only the DnD target action differs — layout is
+   * identical because `columns` already carries the regrouped shape.
+   */
+  groupBy?: 'master' | 'resource'
 }
 
 interface ProcessedColumn {
@@ -50,9 +58,13 @@ export function CalendarSalonDayView({
   filteredMasterIds,
   onSelectBooking,
   onSlotClick,
+  groupBy = 'master',
 }: CalendarSalonDayViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
-  const { headerRef, onBodyScroll, canScrollX, scrollRegionProps } = useSyncedGridScroll(scrollRef, 'Сетка дня по мастерам')
+  const { headerRef, onBodyScroll, canScrollX, scrollRegionProps } = useSyncedGridScroll(
+    scrollRef,
+    groupBy === 'resource' ? 'Сетка дня по ресурсам' : 'Сетка дня по мастерам',
+  )
   const didScroll = useRef(false)
 
   const { start: dayStart, end: dayEnd } = getDayRange(date)
@@ -64,7 +76,34 @@ export function CalendarSalonDayView({
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null)
   const reschedule = useRescheduleBooking()
   const assign = useAssignSalonMaster()
+  const setResource = useSetBookingResource()
   const invalidate = useInvalidateSalonCalendar()
+
+  // Reassign the booking's column target — master or resource per `groupBy`.
+  // Returns a promise-less mutate; error handling matches the master path
+  // (surface + refetch so the optimistic column move never silently reverts).
+  const reassignColumn = useCallback(
+    (bookingId: string, targetColumnId: string) => {
+      const newId = targetColumnId === UNASSIGNED_KEY ? null : targetColumnId
+      if (groupBy === 'resource') {
+        setResource.mutate(
+          { bookingId, salonResourceId: newId },
+          { onError: () => { invalidate() } },
+        )
+      } else {
+        assign.mutate(
+          { bookingId, salonMasterId: newId },
+          {
+            onError: () => {
+              toast.error('Не удалось сменить мастера')
+              invalidate()
+            },
+          },
+        )
+      }
+    },
+    [groupBy, assign, setResource, invalidate],
+  )
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -167,19 +206,10 @@ export function CalendarSalonDayView({
         {
           onSuccess: () => {
             if (columnChanged) {
-              const newMasterId = targetColumnId === UNASSIGNED_KEY ? null : targetColumnId
-              // The reschedule already landed; if the master reassignment fails we
-              // must surface it and refetch so the column move doesn't silently
-              // revert in the UI (mirrors the outer reschedule error handler).
-              assign.mutate(
-                { bookingId, salonMasterId: newMasterId },
-                {
-                  onError: () => {
-                    toast.error('Не удалось сменить мастера')
-                    invalidate()
-                  },
-                },
-              )
+              // The reschedule already landed; the column reassignment (master or
+              // resource per groupBy) surfaces its own error + refetch so the move
+              // never silently reverts in the UI.
+              reassignColumn(bookingId, targetColumnId)
             }
             toast.success('Запись перенесена')
           },
@@ -190,10 +220,9 @@ export function CalendarSalonDayView({
         },
       )
     } else if (columnChanged) {
-      const newMasterId = targetColumnId === UNASSIGNED_KEY ? null : targetColumnId
-      assign.mutate({ bookingId, salonMasterId: newMasterId })
+      reassignColumn(bookingId, targetColumnId)
     }
-  }, [globalBookingMap, reschedule, assign, invalidate])
+  }, [globalBookingMap, reschedule, reassignColumn, invalidate])
 
   // ── Active block for drag overlay ──────────────────────────────────
 
@@ -242,7 +271,9 @@ export function CalendarSalonDayView({
   if (visibleColumns.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center py-20 text-center">
-        <p className="text-sm text-muted-foreground">Нет видимых мастеров</p>
+        <p className="text-sm text-muted-foreground">
+          {groupBy === 'resource' ? 'Нет ресурсов и записей' : 'Нет видимых мастеров'}
+        </p>
       </div>
     )
   }
@@ -397,7 +428,7 @@ function DroppableColumn({
       onClick={handleBackgroundClick}
       className={cn(
         'relative flex-1 transition-colors duration-150',
-        proc.column.isUnassigned && 'bg-amber-50/20',
+        proc.column.isUnassigned && 'bg-state-warning/5',
         colIdx > 0 && 'border-l border-border-rest/20',
         isOver && 'bg-primary/5',
       )}

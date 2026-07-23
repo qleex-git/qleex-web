@@ -15,6 +15,7 @@ export {
   salonMastersApi,
   salonServicesApi,
   salonCalendarApi,
+  salonResourcesApi,
   type SalonMasterSchedulePayload,
   type SalonMasterServicePayload,
   type SalonServiceData,
@@ -22,6 +23,7 @@ export {
   type SalonCalendarColumn,
   type SalonCalendarData,
 } from './salons'
+export type { SalonResourceDto, SalonResourceKind } from '@/types/api'
 export { notificationsApi, pushApi } from './notifications'
 export {
   cardsApi,
