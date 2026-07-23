@@ -13,6 +13,7 @@ import type {
   TicketType,
   Booking,
   BirthdayItem,
+  BlockedClientDto,
   ClientNote,
   ClientSort,
   ClientSegment,
@@ -209,6 +210,19 @@ export const crmApi = {
   // feature #1 «Депозит по риску» — lazy no-show reliability signal for the CRM client card.
   getClientReliability: (clientId: string) =>
     api.get<ApiResponse<ClientReliability | null>>(`/app/masters/me/clients/${clientId}/reliability`),
+
+  // «Чёрный список» — clients this master blocked from ONLINE self-booking. Walk-ins (the master's
+  // own action) are never affected — the block only refuses the client's own online booking server-side.
+  getBlockedClients: () =>
+    api.get<ApiResponse<BlockedClientDto[]>>('/app/masters/me/clients/blocked'),
+
+  // Idempotent: re-blocking an already-blocked client updates the reason. 400 if not one of my clients.
+  blockClient: (clientId: string, reason?: string | null) =>
+    api.post<ApiResponse<BlockedClientDto>>(`/app/masters/me/clients/${clientId}/block`, { reason: reason ?? null }),
+
+  // No-op if the client was not blocked.
+  unblockClient: (clientId: string) =>
+    api.delete<ApiResponse<null>>(`/app/masters/me/clients/${clientId}/block`),
 }
 
 // ─── Retention / «Возврат клиентов» ──────────────────────────────────────────

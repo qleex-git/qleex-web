@@ -69,6 +69,9 @@ vi.mock('@/hooks/useClientCrm', () => ({
   useAssignTag: () => ({ mutate: vi.fn(), isPending: false }),
   useRemoveTag: () => ({ mutate: vi.fn(), isPending: false }),
   useClientReliability: () => ({ data: reliabilityData }),
+  useBlockedClients: () => ({ data: [], isLoading: false, isError: false }),
+  useBlockClient: () => ({ mutate: vi.fn(), isPending: false }),
+  useUnblockClient: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
 beforeEach(() => { reliabilityData = null })

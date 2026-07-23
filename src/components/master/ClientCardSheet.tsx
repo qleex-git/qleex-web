@@ -9,6 +9,7 @@ import { ClientCardOverviewTab } from '@/components/master/ClientCardOverviewTab
 import { ClientCardNotesTab } from '@/components/master/ClientCardNotesTab'
 import { ClientCardVisitsTab } from '@/components/master/ClientCardVisitsTab'
 import { ClientCardPhotosTab } from '@/components/master/ClientCardPhotosTab'
+import { ClientBlockAction } from '@/components/master/ClientBlockAction'
 import { useClientNote, useUpsertClientNote, useClientReliability } from '@/hooks/useClientCrm'
 import { SEGMENT_META, RISK_META } from '@/lib/crm'
 import { cn } from '@/lib/utils'
@@ -173,6 +174,10 @@ export function ClientCardSheet({ clientId, open, onOpenChange, client, onBook }
 
         {/* Tier 2 #8 — issue a cash/off-platform abonement to this client (flag-gated, payments-independent). */}
         {isPackageIssueEnabled() && <IssuePackageSection clientId={clientId} />}
+
+        {/* «Чёрный список» — block/unblock this client from ONLINE self-booking (walk-ins unaffected).
+            Lazily fetches the blocklist only while the card is open. */}
+        <ClientBlockAction clientId={clientId} clientName={client.name} enabled={open} />
 
         {/* Tabs */}
         <Tabs defaultValue="overview">

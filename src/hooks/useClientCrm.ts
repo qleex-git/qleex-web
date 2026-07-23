@@ -13,6 +13,7 @@ export const crmKeys = {
   clientNote: (clientId: string) => ['crm', 'clientNote', clientId] as const,
   clientVisits: (clientId: string) => ['crm', 'clientVisits', clientId] as const,
   clientReliability: (clientId: string) => ['crm', 'clientReliability', clientId] as const,
+  blockedClients: () => ['crm', 'blockedClients'] as const,
   tags: () => ['crm', 'tags'] as const,
 }
 
@@ -85,6 +86,47 @@ export function useClientReliability(clientId: string | undefined, enabled = tru
       return data.data ?? null
     },
     enabled: !!clientId && enabled,
+  })
+}
+
+// ─── Client blocklist («Чёрный список») ───────────────────────────────────────
+
+/**
+ * The master's blocked-client list — clients refused ONLINE self-booking. There is no per-client
+ * "is blocked" endpoint, so the card cross-references this list by clientId. `enabled` lets the card
+ * fetch only while it's open (mirrors useClientReliability). Blocking never affects walk-ins.
+ */
+export function useBlockedClients(enabled = true) {
+  return useQuery({
+    queryKey: crmKeys.blockedClients(),
+    queryFn: async () => {
+      const { data } = await crmApi.getBlockedClients()
+      return data.data ?? []
+    },
+    enabled,
+  })
+}
+
+export function useBlockClient() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ clientId, reason }: { clientId: string; reason?: string | null }) =>
+      crmApi.blockClient(clientId, reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: crmKeys.blockedClients() })
+      qc.invalidateQueries({ queryKey: ['crm', 'clients'] })
+    },
+  })
+}
+
+export function useUnblockClient() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (clientId: string) => crmApi.unblockClient(clientId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: crmKeys.blockedClients() })
+      qc.invalidateQueries({ queryKey: ['crm', 'clients'] })
+    },
   })
 }
 

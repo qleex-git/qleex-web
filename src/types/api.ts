@@ -295,6 +295,22 @@ export type MasterClient         = Nullable<
   'lastSalonMasterName' | 'lastServiceId'
 >
 
+/**
+ * A client this master has put on the «чёрный список» — blocked from ONLINE
+ * self-booking only. Blocking never stops the master adding them as a walk-in
+ * (the master's own action); only the client's own online booking is refused
+ * server-side. Mirrors `BlockedClientDto` (backend). NARROWING: the backend has
+ * not published this DTO to `openapi.json` yet (needs a live backend for
+ * `gen:api`), so it is hand-added, same precedent as `SalonResourceDto` /
+ * `MasterCredentialDto`. Replace with the generated schema on the next
+ * `gen:api`. `blockedAt` is an ISO-8601 instant string.
+ */
+export interface BlockedClientDto {
+  clientId: string
+  reason: string | null
+  blockedAt: string
+}
+
 // ─── Retention / «Возврат клиентов» (Батч 3 — not yet in codegen) ─────────────
 /** Master win-back dashboard summary. Money in RUBLES. */
 export interface RetentionSummary {
