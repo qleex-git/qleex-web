@@ -145,10 +145,10 @@ export type MasterCatalogPage = components['schemas']['MasterCatalogPage'] & {
 }
 /**
  * Owner-view fields the backend *nulls out* on the public / generalised path
- * (`maxBookingsPerDay`, `slotStepMinutes`, `slotType`, moderation reasons, geo
- * precision extras). Springdoc renders them as plain optionals, so the `| null`
- * has to be re-applied through `Nullable` — see the helper's note on why an
- * intersection would drop it.
+ * (`maxBookingsPerDay`, `slotStepMinutes`, `slotType`, the Feature-4 cyclic-schedule
+ * config, moderation reasons, geo precision extras). Springdoc renders them as plain
+ * optionals, so the `| null` has to be re-applied through `Nullable` — see the helper's
+ * note on why an intersection would drop it.
  */
 export type MasterProfile        = Nullable<
   components['schemas']['MasterProfileDto'],
@@ -161,6 +161,15 @@ export type MasterProfile        = Nullable<
   | 'maxBookingsPerDay'
   | 'slotStepMinutes'
   | 'slotType'
+  // Feature 4 — masked to null on the public view, same as the slot config above.
+  | 'scheduleType'
+  | 'cycleWorkDays'
+  | 'cycleOffDays'
+  | 'cycleAnchorDate'
+  | 'cycleStartTime'
+  | 'cycleEndTime'
+  | 'scheduleEffectiveFrom'
+  | 'scheduleEffectiveTo'
 > & {
   // NB: the own-profile self-pause flag is `active` (from MasterProfileDto, @JsonProperty("active")),
   // NOT `isActive` — that key only exists on AdminMasterProfileDto. Don't re-add an `isActive?` here.
