@@ -513,6 +513,7 @@ const MASTER_POLICY: HostPolicy = {
     '/calendar': '/master/calendar',
     '/clients': '/master/clients',
     '/portfolio': '/master/portfolio',
+    '/credentials': '/master/credentials',
     '/profile': '/master/profile',
     '/onboarding': '/master/onboarding',
     // No /master/settings/privacy file — page identical для master+client (auth-state based).

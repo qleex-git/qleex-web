@@ -60,3 +60,8 @@ export {
   type ClaimReferralResult,
   type ReferralStatus,
 } from './referrals'
+export {
+  masterCredentialsApi,
+  type CreateMasterCredential,
+  type UpdateMasterCredential,
+} from './credentials'

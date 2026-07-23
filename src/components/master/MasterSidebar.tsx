@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, CalendarDays, Calendar, Briefcase, Clock, ImageIcon,
-  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Activity, Coins, Search, HandCoins, Star, CalendarSync, ArrowLeftRight,
+  LogOut, User, TrendingUp, Users, UsersRound, Bell, Wallet, Package, MessageSquare, FileText, Sparkles, UserRoundCheck, Boxes, PiggyBank, Activity, Coins, Search, HandCoins, Star, CalendarSync, ArrowLeftRight, Award,
 } from 'lucide-react'
 import { COMMAND_PALETTE_EVENT } from '@/components/master/CommandPalette'
 import { ThemeToggle } from '@/components/shared/ThemeToggle'
@@ -48,6 +48,7 @@ const INDIVIDUAL_GROUPS: NavGroup[] = [
     { href: '/packages', icon: Package, label: 'Пакеты', visible: showPackagesUi },
     { href: '/inventory', icon: Boxes, label: 'Склад', visible: isInventoryEnabled },
     { href: '/portfolio', icon: ImageIcon, label: 'Портфолио' },
+    { href: '/credentials', icon: Award, label: 'Документы' },
     { href: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { section: 'Аналитика и финансы', items: [
@@ -79,6 +80,7 @@ const SALON_GROUPS: NavGroup[] = [
   ] },
   { section: 'Витрина', items: [
     { href: '/services', icon: Briefcase, label: 'Услуги' },
+    { href: '/credentials', icon: Award, label: 'Документы' },
     { href: '/reviews', icon: Star, label: 'Отзывы' },
   ] },
   { section: 'Аналитика и финансы', items: [

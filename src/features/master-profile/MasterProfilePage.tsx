@@ -35,6 +35,7 @@ import { TrustBar } from './sections/TrustBar'
 import { PortfolioStrip } from './sections/PortfolioStrip'
 import { ServicesSection } from './sections/ServicesSection'
 import { ProfileWaitlistCta } from './sections/ProfileWaitlistCta'
+import { CredentialsSection } from './sections/CredentialsSection'
 import { ReviewsSection } from './sections/ReviewsSection'
 import { StickyBookingBar } from './sections/StickyBookingBar'
 import { SimilarMasters } from './sections/SimilarMasters'
@@ -503,6 +504,11 @@ export function MasterProfilePage({
                 selectedServiceId={selectedServiceId}
                 onNeedService={promptServiceSelection}
               />
+            </div>
+
+            {/* ═══ CREDENTIALS (trust) ═══ */}
+            <div className="mt-8 border-b border-border-rest pb-8 empty:hidden empty:mt-0 empty:border-0 empty:pb-0">
+              <CredentialsSection masterId={masterId} masterName={master.displayName} />
             </div>
 
             {/* ═══ REVIEWS ═══ */}

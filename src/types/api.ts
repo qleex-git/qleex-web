@@ -223,6 +223,33 @@ export type MasterSchedule       = components['schemas']['MasterScheduleDto']
 export type PortfolioPhoto       = components['schemas']['PortfolioPhotoDto']
 export type ServiceVariant       = components['schemas']['ServiceVariantDto']
 
+/**
+ * Kind of trust document («Документы») a master publishes on the public profile.
+ * Wire-level literals from the backend `MasterCredentialKind` (Kotlin enum-as-TEXT).
+ * NARROWING: the backend has not published the credential DTOs to `openapi.json`
+ * yet (needs a live backend for `gen:api`), so this — and `MasterCredentialDto`
+ * below — are hand-added, same precedent as `SlotType` / `SalonResourceDto`.
+ * Replace with the generated schema on the next `gen:api`.
+ */
+export type MasterCredentialKind = 'DIPLOMA' | 'CERTIFICATE' | 'LICENSE' | 'AWARD' | 'OTHER'
+
+/**
+ * A master's trust document (diploma / certificate / license / award) shown on
+ * the public profile. Mirrors `MasterCredentialDto` (backend). `moderationStatus`
+ * is `APPROVED` on upload (auto-approve) and flips to `REJECTED` only via async
+ * image processing — the owner list dims a rejected row; public reads hide it.
+ */
+export interface MasterCredentialDto {
+  id: string
+  title: string
+  url: string
+  kind: MasterCredentialKind
+  issuer: string | null
+  issuedYear: number | null
+  sortOrder: number
+  moderationStatus: 'PENDING' | 'APPROVED' | 'REJECTED'
+}
+
 // ─── Trust & Stats ───────────────────────────────────────────────────────────
 
 export type MasterTrust          = components['schemas']['MasterTrustDto']

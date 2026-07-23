@@ -66,4 +66,7 @@ export {
   type ReferralReward,
   type ClaimReferralResult,
   type ReferralStatus,
+  masterCredentialsApi,
+  type CreateMasterCredential,
+  type UpdateMasterCredential,
 } from './api/index'
