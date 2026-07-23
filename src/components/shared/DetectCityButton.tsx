@@ -115,7 +115,7 @@ export function DetectCityButton({ onDetected, className }: DetectCityButtonProp
       //  - The cached state can lag a permission the user already re-allowed.
       // Pressing the button again IS the retry — no settings round-trip needed
       // once the block is lifted.
-      trackCityDetect({ outcome: 'requested', source: 'granted' })
+      trackCityDetect({ outcome: 'requested', source: 'denied-retry' })
       locate()
       return
     }
@@ -164,10 +164,23 @@ export function DetectCityButton({ onDetected, className }: DetectCityButtonProp
     if (justReset && status === 'denied' && !inFlight.current) setStatus('idle')
   }, [perm.isDenied, perm.isGranted, status])
 
-  // Engines whose PermissionStatus.onchange genuinely fires, i.e. the ones where
-  // the auto-resume effect above can actually run. Memoised: detectBrowser reads
-  // navigator, so it must not run during SSR-matching first render logic.
+  // Can the auto-resume effect above actually fire here? It hangs on
+  // PermissionStatus.onchange, which needs TWO things, so this needs two gates —
+  // UA sniffing alone gets it wrong in both directions:
+  //  - The Permissions API must EXIST. Android WebView has none, yet a generic
+  //    in-app WebView (VK, Instagram, a partner app — anything without the
+  //    Telegram marker detectBrowser keys on) still carries "Chrome" in its UA
+  //    and would be classified 'chrome'. Promising "продолжим сами" there
+  //    strands the user: nothing can ever tell the page the permission changed.
+  //  - The engine must actually FIRE the event. Safari ships the handler but
+  //    never fires it (WebKit bug 259432) — and Safari DOES have the Permissions
+  //    API, so the capability check alone would wrongly include it.
+  // Both together: API present (excludes WebView) AND a firing engine (excludes
+  // Safari). Memoised because detectBrowser/navigator must not run SSR-side.
   const resumesItself = useMemo(() => {
+    if (typeof navigator === 'undefined' || typeof navigator.permissions?.query !== 'function') {
+      return false
+    }
     const kind = detectBrowser()
     return kind === 'chrome' || kind === 'edge' || kind === 'yandex' || kind === 'firefox'
   }, [])

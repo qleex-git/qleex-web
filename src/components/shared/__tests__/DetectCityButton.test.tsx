@@ -141,6 +141,32 @@ describe('DetectCityButton — the denial hint must not overpromise', () => {
     expect(screen.getByText(/мы продолжим сами/i)).toBeInTheDocument()
   })
 
+  it('asks for a second tap in a WebView with no Permissions API, despite a Chrome UA', async () => {
+    // A generic in-app WebView (VK/Instagram/partner app) carries "Chrome" in
+    // its UA but has no navigator.permissions, so onchange can never fire. The
+    // UA says "chrome" — only the capability gate keeps us from over-promising.
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',
+      platform: 'Linux armv8l',
+      maxTouchPoints: 5,
+      geolocation: { getCurrentPosition },
+      // no `permissions` at all
+    })
+
+    render(<DetectCityButton onDetected={vi.fn()} />)
+    await act(async () => {})
+    // No Permissions API → state stays 'unknown', so the first click opens the
+    // explainer; getCurrentPosition runs only after "Разрешить доступ".
+    fireEvent.click(screen.getByTestId('detect-city-button'))
+    fireEvent.click(await screen.findByRole('button', { name: /разрешить доступ/i }))
+    const onError = getCurrentPosition.mock.calls[0]![1] as (e: unknown) => void
+    act(() => onError({ code: 1, PERMISSION_DENIED: 1, TIMEOUT: 3 }))
+    await screen.findByTestId('detect-city-help-button')
+
+    expect(screen.getByText(/нажмите ещё раз/i)).toBeInTheDocument()
+    expect(screen.queryByText(/мы продолжим сами/i)).not.toBeInTheDocument()
+  })
+
   it('asks for a second tap on Safari, where onchange never fires', async () => {
     // WebKit bug 259432: the handler exists, the event does not arrive. Telling
     // a Safari user "мы продолжим сами" strands them on a page that will never

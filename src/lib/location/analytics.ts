@@ -117,7 +117,11 @@ export function trackDirectionsOpened(args: {
  */
 export function trackCityDetect(args: {
   outcome: 'requested' | 'high' | 'low' | 'notfound' | 'denied' | 'unsupported' | 'dismissed'
-  source?: 'granted' | 'prompt'
+  // `granted` = requested from an already-granted state; `prompt` = via the soft
+  // explainer; `denied-retry` = requested despite a queried `denied` (we attempt
+  // anyway, because that state is unreliable across engines). Keeping the last
+  // distinct stops it from inflating the "granted" opt-in bucket.
+  source?: 'granted' | 'prompt' | 'denied-retry'
 }) {
   track('city_detect', args)
 }
