@@ -246,7 +246,10 @@ export type ServiceVariant       = components['schemas']['ServiceVariantDto']
  * below — are hand-added, same precedent as `SlotType` / `SalonResourceDto`.
  * Replace with the generated schema on the next `gen:api`.
  */
-export type MasterCredentialKind = NonNullable<components['schemas']['MasterCredentialDto']['kind']>
+// Derived from the REQUEST DTO: springdoc annotated the enum there, but left `kind` as bare
+// `string` on the response MasterCredentialDto — so deriving from the response would silently
+// widen this to `string` and lose the union (KIND_OPTIONS / kindLabel exhaustiveness).
+export type MasterCredentialKind = NonNullable<components['schemas']['AddMasterCredentialDto']['kind']>
 
 /**
  * A master's trust document (diploma / certificate / license / award) shown on
@@ -255,7 +258,16 @@ export type MasterCredentialKind = NonNullable<components['schemas']['MasterCred
  * `moderationStatus` is effectively always `APPROVED`. The REJECTED-handling in the
  * UI is defensive only (reserved for a future human-review queue; public reads hide it).
  */
-export type MasterCredentialDto = components['schemas']['MasterCredentialDto']
+// springdoc emits `kind` and `moderationStatus` as bare `string` on this response DTO (the
+// enum annotation only landed on the request DTO), so narrow both like MasterProfile's enums —
+// consumers switch on `moderationStatus === 'REJECTED'` and index KIND_LABEL by `kind`.
+export type MasterCredentialDto = Omit<
+  components['schemas']['MasterCredentialDto'],
+  'kind' | 'moderationStatus'
+> & {
+  kind: MasterCredentialKind
+  moderationStatus: 'PENDING' | 'APPROVED' | 'REJECTED'
+}
 
 // ─── Trust & Stats ───────────────────────────────────────────────────────────
 
