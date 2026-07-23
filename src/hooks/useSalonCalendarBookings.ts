@@ -61,11 +61,18 @@ export function useSetBookingResource() {
       invalidate()
     },
     onError: (err: unknown) => {
-      const status =
+      // Surface the server's actual 409 reason so «Ресурс неактивен» (dropping onto an
+      // inactive resource that still shows because it holds a booking today) isn't
+      // mislabelled as «занят». Falls back to the busy message / generic.
+      const resp =
         typeof err === 'object' && err !== null && 'response' in err
-          ? (err as { response?: { status?: number } }).response?.status
+          ? (err as { response?: { status?: number; data?: { message?: string } } }).response
           : undefined
-      toast.error(status === 409 ? 'Ресурс занят в это время' : 'Не удалось назначить ресурс')
+      toast.error(
+        resp?.status === 409
+          ? (resp.data?.message ?? 'Ресурс занят в это время')
+          : 'Не удалось назначить ресурс',
+      )
     },
   })
 }

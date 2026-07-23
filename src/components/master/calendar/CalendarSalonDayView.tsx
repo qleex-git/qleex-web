@@ -204,12 +204,15 @@ export function CalendarSalonDayView({
       reschedule.mutate(
         { bookingId, startsAt: newStartISO },
         {
-          onSuccess: () => {
+          onSuccess: (res) => {
             if (columnChanged) {
-              // The reschedule already landed; the column reassignment (master or
-              // resource per groupBy) surfaces its own error + refetch so the move
-              // never silently reverts in the UI.
-              reassignColumn(bookingId, targetColumnId)
+              // reschedule CANCELS the original and mints a NEW booking → reassign the
+              // SUCCESSOR, not the now-cancelled original id (which would leave the new
+              // booking on its carried-over column). The column reassignment (master or
+              // resource per groupBy) surfaces its own error + refetch so the move never
+              // silently reverts in the UI.
+              const newId = res.data.data?.newBooking?.id ?? bookingId
+              reassignColumn(newId, targetColumnId)
             }
             toast.success('Запись перенесена')
           },
