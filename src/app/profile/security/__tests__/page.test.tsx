@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
@@ -62,6 +62,14 @@ describe('ProfileSecurityPage', () => {
     mocks.setUser.mockReset()
     mocks.user = { id: 'u1', email: 'old@example.com' }
     mocks.isReady = true
+    // The email-management surface is flag-gated (prod audit 2026-07-29): the backend
+    // controller is @ConditionalOnProperty and 404s while the Phase-0 gate is closed.
+    // These cases describe the ENABLED deployment; the disabled one is pinned below.
+    vi.stubEnv('NEXT_PUBLIC_EMAIL_MANAGEMENT_ENABLED', 'true')
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
   })
 
   it('renders masked current email + change-trigger button when user has email', () => {
@@ -80,6 +88,17 @@ describe('ProfileSecurityPage', () => {
     expect(screen.getByText('Email не привязан')).toBeInTheDocument()
     expect(screen.getByTestId('security-add-email')).toBeInTheDocument()
     expect(screen.queryByTestId('security-change-email-trigger')).toBeNull()
+  })
+
+  it('hides every email action when the backend surface is gated off (prod state)', () => {
+    // Without this guard the buttons POST to routes that do not exist — the
+    // @ConditionalOnProperty controller is absent, so the call 404s.
+    vi.stubEnv('NEXT_PUBLIC_EMAIL_MANAGEMENT_ENABLED', 'false')
+    render(<ProfileSecurityPage />, { wrapper })
+    // The address itself stays visible — read-only and useful.
+    expect(screen.getByTestId('security-email-display')).toBeInTheDocument()
+    expect(screen.queryByTestId('security-change-email-trigger')).toBeNull()
+    expect(screen.queryByTestId('security-add-email')).toBeNull()
   })
 
   it('renders nothing while auth is not ready (prevents flicker)', () => {

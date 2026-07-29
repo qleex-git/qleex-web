@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Mail, Phone, ChevronLeft, AlertCircle } from 'lucide-react'
 import { maskEmail, maskPhone } from '@/lib/identifier-mask'
-import { isPhoneAuthEnabled, isPhoneManagementEnabled, isIdentityManagementEnabled } from '@/lib/features'
+import { isPhoneAuthEnabled, isPhoneManagementEnabled, isIdentityManagementEnabled, isEmailManagementEnabled } from '@/lib/features'
 import { ConnectedAccountsSection } from '@/components/profile/ConnectedAccountsSection'
 import { inlineErrorMessage } from '@/lib/inline-error'
 import { phoneChangeInlineHint } from '@/lib/phone-change-error'
@@ -174,6 +174,10 @@ export function AccountSecuritySections() {
   // not be able to attach/change a number that can't receive an SMS code.
   // Management flag still required (both must be on) — see lib/features.ts.
   const phoneSectionVisible = isPhoneManagementEnabled() && isPhoneAuthEnabled()
+  // Prod audit 2026-07-29: the backend email-management surface is a Phase-0 gate
+  // (@ConditionalOnProperty → 404 while off). The ADDRESS stays visible either way —
+  // it is read-only and useful; only the actions that POST to those routes are gated.
+  const emailActionsVisible = isEmailManagementEnabled()
 
   return (
     <>
@@ -191,13 +195,13 @@ export function AccountSecuritySections() {
           </div>
         </div>
 
-        {!user.email && (
+        {!user.email && emailActionsVisible && (
           <Button type="button" data-testid="security-add-email" onClick={() => setAddOpen(true)} className="w-full sm:w-auto">
             Добавить email
           </Button>
         )}
 
-        {user.email && step === 'idle' && (
+        {user.email && emailActionsVisible && step === 'idle' && (
           <Button type="button" variant="outline" data-testid="security-change-email-trigger" onClick={() => setStep('email')} className="w-full sm:w-auto">
             Сменить email
           </Button>
@@ -339,7 +343,7 @@ export function AccountSecuritySections() {
 
       {isIdentityManagementEnabled() && <ConnectedAccountsSection />}
 
-      <EmailAddDialog open={addOpen} onOpenChange={setAddOpen} onVerified={refreshUser} />
+      {emailActionsVisible && <EmailAddDialog open={addOpen} onOpenChange={setAddOpen} onVerified={refreshUser} />}
       <PhoneAddDialog open={phoneAddOpen} onOpenChange={setPhoneAddOpen} onVerified={refreshUser} />
     </>
   )

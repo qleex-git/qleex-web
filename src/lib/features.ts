@@ -50,6 +50,29 @@ export function isPhoneManagementEnabled(): boolean {
 }
 
 /**
+ * Master switch for the email-management surface (add email / change email in
+ * `/profile/security`), mirroring the backend `app.email.management.enabled`.
+ *
+ * Why it exists (prod audit 2026-07-29): the backend flag is a documented
+ * Phase-0 gate — OFF in prod until the pre-flip checklist in
+ * `docs/runbooks/email-management-flag.md` is satisfied — and
+ * `EmailManagementController` is `@ConditionalOnProperty`, so every
+ * `/api/v1/app/me/email/*` route returns 404 while it is off. The frontend had
+ * shipped the Phase-1 UI with NO gate at all, so «Добавить email» / «Изменить
+ * email» were live buttons pointing at endpoints that do not exist.
+ *
+ * Not a guard for the BOOKING flow's `EmailAddDialog`: that one opens only in
+ * response to the backend's own `EMAIL_REQUIRED_FOR_BOOKING` error, so it is
+ * already impossible to reach while the surface is off.
+ *
+ * Build-time only (NEXT_PUBLIC_*). Backend toggle is
+ * `app.email.management.enabled`; the two MUST be flipped together.
+ */
+export function isEmailManagementEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_EMAIL_MANAGEMENT_ENABLED === 'true'
+}
+
+/**
  * Master switch for the Stage-4 identity-management surface (Connected
  * accounts).
  *
