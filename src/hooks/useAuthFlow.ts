@@ -17,6 +17,7 @@ import { track } from '@/lib/analytics'
 import { isPhoneAuthEnabled, isStubClaimEnabled } from '@/lib/features'
 import type { ClaimableStub } from '@/types/api'
 import { isCaptchaEnabled, getCaptchaProvider, captchaErrorMessage } from '@/lib/captcha'
+import { normalizeEmail, isValidEmail } from '@/lib/email'
 import { extractError } from '@/app/auth/utils'
 import {
   initialLegalAcceptanceState,
@@ -32,7 +33,16 @@ import {
 export type AuthStep = 'identifier' | 'otp' | 'telegram-otp' | 'claim-stub' | 'consent' | 'name' | 'magic-link' | 'magic-link-sent'
 export type AuthMode = 'phone' | 'email'
 
-const emailSchema = z.object({ email: z.string().email('Похоже, адрес введён неверно') })
+// Normalise BEFORE validating: a mobile keyboard suggestion appends a trailing
+// space and an in-app-browser paste can carry a NBSP / zero-width char, which
+// z.string().email() rejects on an address that looks perfect to the user.
+// The transformed value is what submitEmail/submitMagicLink send. See lib/email.
+const emailSchema = z.object({
+  email: z
+    .string()
+    .transform(normalizeEmail)
+    .refine(isValidEmail, 'Похоже, адрес введён неверно'),
+})
 const otpSchema = z.object({ code: z.string().length(6, 'Код из 6 цифр') })
 type EmailForm = z.infer<typeof emailSchema>
 type OtpForm = z.infer<typeof otpSchema>

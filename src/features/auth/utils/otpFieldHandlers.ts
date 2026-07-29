@@ -56,7 +56,8 @@ export function makeOtpHandlers(
   }
 }
 
-/** Lightweight email shape check — same regex used by MasterAuthPage + AdminAuthPage. */
-export function isValidEmail(e: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
-}
+// Re-exported for the surfaces that already import it from here. The
+// implementation moved to lib/email so the client sheet + admin/support pages
+// share ONE normalising validator (a raw trailing space from a mobile keyboard
+// suggestion used to silently dead-lock the "Получить код" button).
+export { isValidEmail } from '@/lib/email'

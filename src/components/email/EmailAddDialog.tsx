@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { isValidEmail, normalizeEmail } from '@/lib/email'
 import axios from 'axios'
 import {
   Dialog,
@@ -114,8 +115,10 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
       // the backend. Avoids leaking that the honeypot exists via timing.
       return
     }
-    const trimmed = email.trim()
-    if (!trimmed || !/^\S+@\S+\.\S+$/.test(trimmed)) {
+    // Normalise, never validate the raw field — a keyboard suggestion appends a
+    // trailing space and a paste can carry a NBSP / zero-width char (lib/email).
+    const trimmed = normalizeEmail(email)
+    if (!isValidEmail(trimmed)) {
       setEmailError('Введите корректный email')
       return
     }
@@ -144,7 +147,7 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
       return
     }
     try {
-      await verifyAdd.mutateAsync({ email: email.trim(), code })
+      await verifyAdd.mutateAsync({ email: normalizeEmail(email), code })
       toast.success('Email подтверждён')
       handleClose(false)
       onVerified?.()
@@ -193,7 +196,7 @@ export function EmailAddDialog({ open, onOpenChange, onVerified, reason = 'MISSI
                 autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => setEmail(normalizeEmail(e.target.value))}
                 disabled={requestAdd.isPending}
                 error={emailError}
                 errorId={EMAIL_ERROR_ID}

@@ -21,7 +21,8 @@ import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
 import { AuthConsentStep } from '@/components/auth/steps/AuthConsentStep'
 import { initialLegalAcceptanceState, type LegalAcceptanceState } from '@/components/auth/LegalAcceptanceCheckboxes'
 import { TurnstileActions } from '@/lib/turnstile-actions'
-import { isValidEmail, makeOtpHandlers } from './utils/otpFieldHandlers'
+import { makeOtpHandlers } from './utils/otpFieldHandlers'
+import { isValidEmail, normalizeEmail } from '@/lib/email'
 
 const PhoneInput = dynamic(
   () => import('@/components/auth/PhoneInput').then((m) => ({ default: m.PhoneInput })),
@@ -507,8 +508,13 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                       <Mail size={16} className="shrink-0 text-text-muted" />
                       <input
                         type="email"
+                        inputMode="email"
+                        autoComplete="email"
                         value={email}
-                        onChange={e => setEmail(e.target.value)}
+                        // Normalise ON INPUT: a mobile keyboard suggestion appends a
+                        // trailing space and an in-app-browser paste can carry a NBSP
+                        // — both used to leave the CTA dim with no explanation.
+                        onChange={e => setEmail(normalizeEmail(e.target.value))}
                         aria-label="Email"
                         placeholder="your@email.com"
                         className="flex-1 bg-transparent text-base text-foreground placeholder:text-text-placeholder outline-none"
@@ -516,6 +522,13 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                         onKeyDown={e => { if (e.key === 'Enter') handleRequestOtp() }}
                       />
                     </div>
+                    {/* Never leave a disabled CTA unexplained (Admin/Support already
+                        render this; Master did not — the reported dead end). */}
+                    {email.length > 0 && !isValidEmail(email) && (
+                      <p className="mt-2 text-sm text-state-error">
+                        Введите адрес целиком, например name@example.com
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -583,7 +596,9 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   <input
                     type="email"
                     value={email}
-                    onChange={e => setEmail(e.target.value)}
+                    inputMode="email"
+                    autoComplete="email"
+                    onChange={e => setEmail(normalizeEmail(e.target.value))}
                     onKeyDown={e => { if (e.key === 'Enter') handleRequestMagicLink() }}
                     aria-label="Email"
                     placeholder="your@email.com"
@@ -727,7 +742,9 @@ export function MasterAuthPage({ registrationContext, returnTo: rawReturnTo }: M
                   <input
                     type="email"
                     value={setupEmail}
-                    onChange={e => setSetupEmail(e.target.value)}
+                    inputMode="email"
+                    autoComplete="email"
+                    onChange={e => setSetupEmail(normalizeEmail(e.target.value))}
                     onKeyDown={e => { if (e.key === 'Enter') handleRequestSetupEmailOtp() }}
                     aria-label="Email"
                     placeholder="your@email.com"

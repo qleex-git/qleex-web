@@ -18,6 +18,7 @@ import { captchaErrorMessage } from '@/lib/captcha'
 import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { canAccessSupport } from '@/lib/permissions'
+import { isValidEmail, normalizeEmail } from '@/lib/email'
 
 type Step = 'credentials' | 'otp' | 'webauthn' | 'recovery' | 'role-check'
 type RoleResult = 'loading' | 'allowed' | 'denied'
@@ -27,10 +28,6 @@ type RoleResult = 'loading' | 'allowed' | 'denied'
 // login succeeded then immediately failed. Align to the layout guard.
 
 interface SupportAuthPageProps { returnTo: string }
-
-function isValidEmail(e: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
-}
 
 // A dismissed OS passkey prompt surfaces as NotAllowedError/AbortError — intentional, not a failure.
 function isWebauthnCancellation(err: unknown): boolean {
@@ -230,7 +227,7 @@ export function SupportAuthPage({ returnTo: rawReturnTo }: SupportAuthPageProps)
                   <div className="flex items-center gap-2 rounded-xl border border-border-rest bg-card px-4 py-3">
                     <Mail size={16} className="shrink-0 text-text-muted" />
                     <input id="support-email-input" type="email" inputMode="email" aria-label="Email" value={email}
-                      onChange={e => { setEmail(e.target.value); if (emailTouched) setEmailTouched(false) }}
+                      onChange={e => { setEmail(normalizeEmail(e.target.value)); if (emailTouched) setEmailTouched(false) }}
                       onBlur={() => setEmailTouched(true)}
                       {...fieldErrorProps(!!emailError, 'support-email-error')}
                       placeholder="support@qleex.com" data-testid="support-email-input"

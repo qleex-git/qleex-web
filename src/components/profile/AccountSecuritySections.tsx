@@ -26,6 +26,7 @@ import { SessionsSection } from '@/components/profile/SessionsSection'
 import { CaptchaWidget } from '@/components/auth/CaptchaWidget'
 import { TurnstileActions } from '@/lib/turnstile-actions'
 import { captchaErrorMessage } from '@/lib/captcha'
+import { isValidEmail, normalizeEmail } from '@/lib/email'
 import { useInvisibleCaptcha } from '@/hooks/useInvisibleCaptcha'
 
 /**
@@ -88,8 +89,9 @@ export function AccountSecuritySections() {
   async function handleSubmitNewEmail(e: React.FormEvent) {
     e.preventDefault()
     setEmailError(null)
-    const trimmed = newEmail.trim()
-    if (!/^\S+@\S+\.\S+$/.test(trimmed)) { setEmailError('Введите корректный email'); return }
+    // Normalise first — see lib/email (stray whitespace / NBSP from mobile input).
+    const trimmed = normalizeEmail(newEmail)
+    if (!isValidEmail(trimmed)) { setEmailError('Введите корректный email'); return }
     if (trimmed.toLowerCase() === user!.email?.toLowerCase()) { setEmailError('Новый email совпадает с текущим'); return }
     try {
       const captchaToken = await captcha.resolveToken()
@@ -110,7 +112,7 @@ export function AccountSecuritySections() {
     setCodeError(null)
     if (code.length !== 6) { setCodeError('Введите 6-значный код'); return }
     try {
-      await confirmChange.mutateAsync({ newEmail: newEmail.trim(), code })
+      await confirmChange.mutateAsync({ newEmail: normalizeEmail(newEmail), code })
       toast.success('Email изменён. На старый адрес отправлено письмо с возможностью отмены.')
       resetChangeFlow()
       await refreshUser()
@@ -209,7 +211,7 @@ export function AccountSecuritySections() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="security-new-email">Новый email</Label>
-              <Input id="security-new-email" data-testid="security-new-email-input" type="email" inputMode="email" autoComplete="email" placeholder="new@example.com" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} disabled={requestChange.isPending} error={emailError} errorId={EMAIL_ERROR_ID} />
+              <Input id="security-new-email" data-testid="security-new-email-input" type="email" inputMode="email" autoComplete="email" placeholder="new@example.com" value={newEmail} onChange={(e) => setNewEmail(normalizeEmail(e.target.value))} disabled={requestChange.isPending} error={emailError} errorId={EMAIL_ERROR_ID} />
               {/* Validated on submit only → role="alert" announces once per attempt. */}
               <FormError id={EMAIL_ERROR_ID} className="text-xs">{emailError}</FormError>
             </div>

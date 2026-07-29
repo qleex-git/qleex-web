@@ -29,13 +29,10 @@ import { useAuthStore } from '@/stores/auth'
 import { isSuperAdmin } from '@/lib/staff'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
+import { isValidEmail, normalizeEmail } from '@/lib/email'
 import { ShieldCheck, Trash2, Send, Users, UserCog, Scissors, KeyRound, Mail, Lock, Unlock, Ban, ScrollText, Search } from 'lucide-react'
 
 type Tab = 'admins' | 'supports' | 'users' | 'masters'
-
-function isValidEmail(e: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())
-}
 
 export default function AdminStaffPage() {
   const actorRole = useAuthStore((s) => s.user?.role ?? '')
@@ -204,10 +201,13 @@ function StatusButtons({ userId, status, disabled, invalidate }: {
 }
 
 /** Single-field modal (email / password) built on AlertDialog. */
-function FieldDialog({ open, onOpenChange, title, description, label, type, placeholder, actionLabel, isPending, validate, onConfirm }: {
+function FieldDialog({ open, onOpenChange, title, description, label, type, placeholder, actionLabel, isPending, validate, onConfirm, normalize,
+}: {
   open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string
   label: string; type: 'email' | 'password'; placeholder?: string; actionLabel: string
   isPending?: boolean; validate: (v: string) => string | null; onConfirm: (v: string) => void
+  /** Clean the value on input (email fields pass normalizeEmail — see lib/email). */
+  normalize?: (v: string) => string
 }) {
   const [value, setValue] = useState('')
   const err = value.length > 0 ? validate(value) : null
@@ -225,7 +225,7 @@ function FieldDialog({ open, onOpenChange, title, description, label, type, plac
               positive on the custom <Input> wrapper (rest of the codebase disables it the same way). */}
           {/* eslint-disable-next-line jsx-a11y/label-has-for */}
           <label htmlFor="field-dialog-input" className="text-sm font-medium text-foreground">{label}</label>
-          <Input id="field-dialog-input" type={type} value={value} placeholder={placeholder} onChange={(e) => setValue(e.target.value)}
+          <Input id="field-dialog-input" type={type} value={value} placeholder={placeholder} onChange={(e) => setValue(normalize ? normalize(e.target.value) : e.target.value)}
             error={err} errorId={errorId} />
           {/* This field re-validates on EVERY keystroke (password policy hints), so the
               message must NOT be an assertive live region — it would interrupt the
@@ -301,7 +301,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
   const invalidate = () => qc.invalidateQueries({ queryKey: ['admin', 'staff'] })
 
   const create = useMutation({
-    mutationFn: () => adminApi.createStaff(email.trim(), name.trim(), role),
+    mutationFn: () => adminApi.createStaff(normalizeEmail(email), name.trim(), role),
     onSuccess: () => { toast.success('Приглашение отправлено'); setEmail(''); setName(''); setEmailTouched(false); setNameTouched(false); invalidate() },
     onError: handleStaffError,
   })
@@ -332,7 +332,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
           <div className="flex-1 space-y-1.5">
             <Input placeholder="email@qleex.com" type="email" aria-label="Email сотрудника" value={email}
-              onChange={(e) => { setEmail(e.target.value); if (emailTouched) setEmailTouched(false) }}
+              onChange={(e) => { setEmail(normalizeEmail(e.target.value)); if (emailTouched) setEmailTouched(false) }}
               onBlur={() => setEmailTouched(true)}
               error={inviteEmailError} errorId="staff-invite-email-error" />
             <FormError id="staff-invite-email-error" className="text-xs">{inviteEmailError}</FormError>
@@ -400,6 +400,7 @@ function StaffTab({ staffRole: role, actorId, superAdmin }: { staffRole: 'ADMIN'
         description="Сотруднику уйдёт приглашение на новый адрес: ссылка подтверждения + новый временный пароль. Текущие сессии будут сброшены."
         label="Новый email" type="email" placeholder="new@qleex.com" actionLabel="Сменить"
         isPending={changeEmail.isPending}
+        normalize={normalizeEmail}
         validate={(v) => (isValidEmail(v) ? null : 'Некорректный email')}
         onConfirm={(v) => {
           const target = emailFor

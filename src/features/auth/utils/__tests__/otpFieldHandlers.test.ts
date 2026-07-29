@@ -19,8 +19,13 @@ describe('isValidEmail', () => {
     expect(isValidEmail('user@example')).toBe(false)
   })
 
-  it('rejects whitespace inside the address', () => {
-    expect(isValidEmail('user @example.com')).toBe(false)
+  // Deliberately inverted (2026-07): whitespace is now stripped before the
+  // shape check. A mobile keyboard suggestion appends a trailing space, and
+  // rejecting it dead-locked the "Получить код" button with no error shown.
+  // Full normalisation contract: lib/__tests__/email.test.ts.
+  it('accepts an address carrying stray whitespace', () => {
+    expect(isValidEmail('user @example.com')).toBe(true)
+    expect(isValidEmail('user@example.com ')).toBe(true)
   })
 })
 
