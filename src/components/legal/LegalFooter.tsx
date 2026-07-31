@@ -2,27 +2,29 @@
 
 import Link from 'next/link'
 import { useLegalInfo } from '@/hooks/useLegalInfo'
+import { ogrnLabel } from '@/lib/api/legal'
 
 /**
- * Operator identity disclosure block (149-ФЗ ст.10 + 38-ФЗ ст.18).
+ * Раскрытие сведений об операторе (149-ФЗ ст.10 ч.2, ЗоЗПП ст.9, 38-ФЗ ст.18).
+ * Рендерится в подвале каждой страницы.
  *
- * Renders on every page via the global footer. Pre-ООО when backend has
- * not yet been configured with `LEGAL_ENTITY_INN` / `LEGAL_ENTITY_OGRN` /
- * `LEGAL_ENTITY_ADDRESS`, displays a graceful fallback so the page
- * doesn't show empty rows.
+ * Достаточный минимум для ИП — ФИО со статусом «ИП», ОГРНИП и ИНН: именно по ним
+ * потребитель однозначно идентифицирует исполнителя и находит его в ЕГРИП.
+ * Поэтому блок считается заполненным по наличию названия + ИНН + ОГРН, а адрес
+ * необязателен (аудит 2026-07-31): у ИП это адрес места жительства, и раньше
+ * требование адреса в `hasFullIdentity` роняло весь блок в заглушку, скрывая
+ * уже опубликованные ИНН и ОГРНИП. Адрес отображается, если задан.
  *
- * The legal-document index lives at `/legal` — link is rendered alongside
- * the identity block so users can review all current versions in one
- * place (Sprint 3 page).
+ * Индекс документов — на `/legal`.
  */
 export function LegalFooter() {
   const info = useLegalInfo()
-  const hasFullIdentity = info && info.entityInn && info.entityOgrn && info.entityAddress
+  const hasIdentity = Boolean(info && info.entityName && info.entityInn && info.entityOgrn)
 
   return (
     <div className="border-t border-border-interactive bg-surface-base">
       <div className="mx-auto max-w-6xl px-5 py-6 text-xs leading-relaxed text-text-muted sm:px-8">
-        {hasFullIdentity ? (
+        {hasIdentity && info ? (
           <div className="grid grid-cols-1 gap-y-1 sm:grid-cols-2 sm:gap-x-8">
             <div>
               <span className="font-medium text-foreground">{info.entityName}</span>
@@ -35,8 +37,13 @@ export function LegalFooter() {
                 {info.supportEmail}
               </a>
             </div>
-            <div>ИНН {info.entityInn} · ОГРН {info.entityOgrn}</div>
-            <div className="sm:text-right">{info.entityAddress}</div>
+            <div>
+              ИНН {info.entityInn} · {ogrnLabel(info.entityOgrn)} {info.entityOgrn}
+            </div>
+            {info.entityAddress && <div className="sm:text-right">{info.entityAddress}</div>}
+            {info.entityRegistrar && (
+              <div className="sm:col-span-2">Зарегистрирован: {info.entityRegistrar}</div>
+            )}
           </div>
         ) : (
           <div className="text-center sm:text-left">
@@ -44,7 +51,7 @@ export function LegalFooter() {
               {info?.entityName || 'Qleex'}
             </span>
             <span className="ml-2 text-text-placeholder">
-              Юридические реквизиты будут опубликованы после регистрации юрлица.
+              Реквизиты оператора временно недоступны.
             </span>
           </div>
         )}

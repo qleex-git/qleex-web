@@ -3,15 +3,19 @@ import { api } from './helpers'
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080'
 
 /**
- * Operator identity disclosure block from `/actuator/info`. Backend exposes
- * via `info.legal.*` properties (see `application.yml`); blank values
- * pre-ООО render as a graceful fallback message in `LegalFooter`.
+ * Сведения об операторе для подвала. Бэкенд отдаёт их в `/api/v1/public/config`
+ * из свойств `app.legal.*` — теми же, что подставляются в подвал писем, поэтому
+ * сайт и почта не могут разъехаться.
+ *
+ * `entityAddress` может быть пустым осознанно: у ИП это адрес места жительства.
  */
 export interface LegalIdentityInfo {
   entityName: string
   entityInn: string
   entityOgrn: string
   entityAddress: string
+  /** Наименование зарегистрировавшего органа — ЗоЗПП ст.9 п.1 абз.2 требует его от ИП. */
+  entityRegistrar: string
   supportEmail: string
 }
 
@@ -41,26 +45,44 @@ export interface UserLegalAcceptance {
   withdrawnAt: string | null
 }
 
+/**
+ * Подпись номера государственной регистрации: у ИП это ОГРНИП (15 цифр),
+ * у юридического лица — ОГРН (13). Ошибка в подписи — не косметика: ЗоЗПП ст.9
+ * различает сведения о регистрации юрлица и ИП, и «ОГРН 3269…» ввело бы
+ * потребителя в заблуждение относительно организационно-правовой формы.
+ *
+ * Живёт рядом с типом, а не дублируется в подвале и в оферте.
+ */
+export function ogrnLabel(ogrn: string): 'ОГРНИП' | 'ОГРН' {
+  return ogrn.trim().length === 15 ? 'ОГРНИП' : 'ОГРН'
+}
+
 export const legalApi = {
   /**
-   * Operator identity from `/actuator/info`. Uses plain fetch (not the
-   * axios `api` instance) because actuator endpoints live at the root,
-   * not under `/api/v1`. Returns null on any error so `LegalFooter` can
-   * render its pre-ООО fallback gracefully.
+   * Сведения об операторе (149-ФЗ ст.10 ч.2, ЗоЗПП ст.9) из публичного конфига.
+   *
+   * Раньше читалось из `/actuator/info` — и это не работало на проде: nginx
+   * отдаёт `/actuator/*` наружу 403 (`allow 127.0.0.1; deny all`), поэтому подвал
+   * ВСЕГДА показывал заглушку «реквизиты будут опубликованы», сколько бы переменных
+   * окружения ни задали (аудит 2026-07-31, проверено на живом сайте). Публичные
+   * сведения теперь едут публичным эндпоинтом `/api/v1/public/config`.
+   *
+   * Возвращает null при любой ошибке — подвар рисует деградированный вариант.
    */
   async getIdentity(signal?: AbortSignal): Promise<LegalIdentityInfo | null> {
     try {
-      const res = await fetch(`${API_BASE}/actuator/info`, { signal, credentials: 'include' })
+      const res = await fetch(`${API_BASE}/api/v1/public/config`, { signal, credentials: 'include' })
       if (!res.ok) return null
       const json = await res.json()
-      const legal = json?.legal
+      const legal = json?.data?.legal
       if (!legal || typeof legal !== 'object') return null
       return {
-        entityName: legal.entityName ?? legal['entity-name'] ?? '',
-        entityInn: legal.entityInn ?? legal['entity-inn'] ?? '',
-        entityOgrn: legal.entityOgrn ?? legal['entity-ogrn'] ?? '',
-        entityAddress: legal.entityAddress ?? legal['entity-address'] ?? '',
-        supportEmail: legal.supportEmail ?? legal['support-email'] ?? '',
+        entityName: legal.entityName ?? '',
+        entityInn: legal.entityInn ?? '',
+        entityOgrn: legal.entityOgrn ?? '',
+        entityAddress: legal.entityAddress ?? '',
+        entityRegistrar: legal.entityRegistrar ?? '',
+        supportEmail: legal.supportEmail ?? '',
       }
     } catch {
       return null

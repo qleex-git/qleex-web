@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react'
 import { legalApi, type LegalIdentityInfo } from '@/lib/api/legal'
 
 /**
- * Fetches operator identity (149-ФЗ) from `/actuator/info` once per page
- * load. Cached at the module level so multiple `<LegalFooter>` instances
+ * Загружает сведения об операторе (149-ФЗ ст.10 ч.2) из `/api/v1/public/config`
+ * один раз на загрузку страницы. Cached at the module level so multiple `<LegalFooter>` instances
  * don't fan out the request.
  *
  * Returns:

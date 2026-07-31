@@ -62,16 +62,21 @@ describe('PrivacyPage — 152-ФЗ ст.18.1 ч.2 disclosure completeness', () =
     expect(screen.getAllByText(/НК РФ ст.23/).length).toBeGreaterThan(0)
   })
 
-  it('renders pre-ООО disclaimer when operator info is empty', () => {
+  it('называет оператором ИП, а не юрлицо, и не обещает будущую регистрацию', () => {
+    // До 2026-07-31 Политика утверждала, что оператор — «юридическое лицо, реквизиты
+    // которого будут опубликованы после регистрации», и что сервис работает в закрытом
+    // режиме. ИП зарегистрирован, сервис открыт — обе формулировки стали неправдой.
     render(<PrivacyPage />)
-    // Multiple sections mention "публикуются после регистрации" — both
-    // the operator block + clause about responsible officer.
     expect(
-      screen.getAllByText(/публикуются после регистрации юридического лица/).length,
+      screen.getAllByText(/индивидуальным предпринимателем/i).length,
     ).toBeGreaterThan(0)
-    expect(
-      screen.getAllByText(/публикуются после регистрации юридического лица/)[0],
-    ).toBeInTheDocument()
+    expect(screen.queryByText(/публикуются после регистрации юридического лица/)).toBeNull()
+    expect(screen.queryByText(/закрытом режиме/)).toBeNull()
+  })
+
+  it('ссылается на 152-ФЗ ст.3 п.2 — ИП является оператором ПДн наравне с юрлицом', () => {
+    render(<PrivacyPage />)
+    expect(screen.getAllByText(/152-ФЗ ст\.3 п\.2/).length).toBeGreaterThan(0)
   })
 
   it('does NOT render literal placeholders like [будет уточнено]', () => {
