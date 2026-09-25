@@ -29,21 +29,26 @@ export function useLegalInfo(): LegalIdentityInfo | null {
     // useState(cached) above already seeds state from the module cache.
     if (cached) return
 
-    const controller = new AbortController()
-    const promise = inFlight ?? legalApi.getIdentity(controller.signal)
-    if (!inFlight) inFlight = promise
+    // The request is SHARED by every consumer on the page, so no single consumer
+    // may cancel it: binding it to the first consumer's AbortController meant that
+    // consumer unmounting before the response aborted the fetch for everyone, and
+    // the remaining footer was stuck on the "temporarily unavailable" fallback.
+    // It is one small public GET — letting it finish is cheaper than refcounting.
+    if (!inFlight) {
+      inFlight = legalApi.getIdentity().then((result) => {
+        if (result) cached = result
+        inFlight = null
+        return result
+      })
+    }
 
     let active = true
-    promise.then((result) => {
-      if (result) cached = result
+    void inFlight.then((result) => {
       if (active) setInfo(result)
-    }).finally(() => {
-      inFlight = null
     })
 
     return () => {
       active = false
-      controller.abort()
     }
   }, [fromServer])
 
