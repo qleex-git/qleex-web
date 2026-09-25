@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useServerLegalInfo } from '@/components/legal/LegalInfoProvider'
 import { legalApi, type LegalIdentityInfo } from '@/lib/api/legal'
 
 /**
@@ -18,9 +19,13 @@ let cached: LegalIdentityInfo | null = null
 let inFlight: Promise<LegalIdentityInfo | null> | null = null
 
 export function useLegalInfo(): LegalIdentityInfo | null {
-  const [info, setInfo] = useState<LegalIdentityInfo | null>(cached)
+  // Значение из серверного рендера: реквизиты уже в HTML, клиентский запрос не нужен.
+  const fromServer = useServerLegalInfo()
+  const [info, setInfo] = useState<LegalIdentityInfo | null>(fromServer ?? cached)
 
   useEffect(() => {
+    // Сервер уже всё отдал — не ходим в сеть (обычный путь после 2026-08-01).
+    if (fromServer) return
     // useState(cached) above already seeds state from the module cache.
     if (cached) return
 
@@ -40,7 +45,7 @@ export function useLegalInfo(): LegalIdentityInfo | null {
       active = false
       controller.abort()
     }
-  }, [])
+  }, [fromServer])
 
-  return info
+  return fromServer ?? info
 }

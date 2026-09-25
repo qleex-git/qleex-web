@@ -38,7 +38,9 @@ describe('контрольные суммы опубликованных рек�
   const INN = '661904305443'
 
   it('ОГРНИП проходит проверку контрольного разряда (остаток от деления на 13)', () => {
-    const control = Number(BigInt(OGRNIP.slice(0, 14)) % 13n % 10n)
+    // 14 цифр — это <1e14, то есть внутри безопасного диапазона Number:
+    // BigInt не нужен (и не собрался бы под текущий target).
+    const control = (Number(OGRNIP.slice(0, 14)) % 13) % 10
     expect(String(control)).toBe(OGRNIP[14])
     expect(OGRNIP).toHaveLength(15)
     expect(OGRNIP[0]).toBe('3') // признак записи: ИП
@@ -47,11 +49,12 @@ describe('контрольные суммы опубликованных рек�
   it('ИНН физлица проходит проверку двух контрольных разрядов', () => {
     const w1 = [7, 2, 4, 10, 3, 5, 9, 4, 6, 8]
     const w2 = [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8]
-    const d = [...INN].map(Number)
-    const n11 = (w1.reduce((a, w, i) => a + w * d[i], 0) % 11) % 10
-    const n12 = (w2.reduce((a, w, i) => a + w * d[i], 0) % 11) % 10
-    expect(n11).toBe(d[10])
-    expect(n12).toBe(d[11])
+    const digits = [...INN].map(Number)
+    const at = (i: number): number => digits[i] ?? 0
+    const n11 = (w1.reduce((acc, w, i) => acc + w * at(i), 0) % 11) % 10
+    const n12 = (w2.reduce((acc, w, i) => acc + w * at(i), 0) % 11) % 10
+    expect(n11).toBe(at(10))
+    expect(n12).toBe(at(11))
     expect(INN).toHaveLength(12)
   })
 

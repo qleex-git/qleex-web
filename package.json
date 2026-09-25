@@ -35,7 +35,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^5.2.2",
     "@marsidev/react-turnstile": "^1.4.2",
-    "@qleex/email-components": "git+https://github.com/qleex-git/email-components.git#7b12372d3618664451f371c6dbad8eaa26caab77",
+    "@qleex/email-components": "git+https://github.com/qleex-git/email-components.git#a165e4669b342386a3bbafcda7fe9ceaead81e9c",
     "@sentry/nextjs": "^10.40.0",
     "@simplewebauthn/browser": "^13.3.0",
     "@stomp/stompjs": "^7.3.0",

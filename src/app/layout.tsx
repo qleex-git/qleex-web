@@ -10,6 +10,8 @@ import { BottomNav } from '@/components/layout/BottomNav'
 import { CityConfirmBanner } from '@/components/shared/CityConfirmBanner'
 import { CityTravelNudge } from '@/components/permissions/CityTravelNudge'
 import { ClientFooter } from '@/components/layout/ClientFooter'
+import { LegalInfoProvider } from '@/components/legal/LegalInfoProvider'
+import { fetchLegalIdentity } from '@/lib/server/legal-identity'
 import { CityProvider } from '@/components/layout/CityProvider'
 import { LocationAutoPrompt } from '@/components/permissions/LocationAutoPrompt'
 import { DevChromeGate } from '@/components/layout/DevChromeGate'
@@ -105,7 +107,11 @@ export const viewport: Viewport = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const h = await headers()
+  // Сведения об операторе тянем на СЕРВЕРЕ: раскрытие по 149-ФЗ ст.10 ч.2 не должно
+  // зависеть от того, выполнился ли клиентский JS, и не должно мигать заглушкой
+  // «реквизиты временно недоступны» на первых кадрах. При ошибке — null, и
+  // useLegalInfo догрузит данные с клиента как раньше.
+  const [legalIdentity, h] = await Promise.all([fetchLegalIdentity(), headers()])
   const hostContext = getHostContext(h)
   const nonce = h.get('x-qleex-nonce') ?? undefined
   const showClientChrome = hostContext === 'client' || hostContext === 'dev'
@@ -178,6 +184,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Перейти к содержимому
         </a>
         <Providers hostContext={hostContext} gaId={GA4_ID} nonce={nonce}>
+          <LegalInfoProvider value={legalIdentity}>
           <CityProvider initialCityId={initialCityId} initialClarified={initialClarified} />
           {showClientChrome && <LocationAutoPrompt initialClarified={initialClarified} />}
           <div className="flex min-h-dvh flex-col">
@@ -219,6 +226,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 PWAs are separate origins, so exactly one ever mounts. */}
             {hostContext === 'client' && <AppBadge />}
           </div>
+          </LegalInfoProvider>
         </Providers>
       </body>
     </html>
